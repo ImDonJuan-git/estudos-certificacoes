@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>3.4 Plan mode ou execução direta | CCAR-F</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; margin: 0 0 18px; }
+  pre .cm { color: #8C9BAB; } pre .kw { color: #9DB8E8; } pre .st { color: #E2C59A; }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  svg .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, pre, .box { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<p class="crumb"><a href="../index.html">CCAR-F</a> / Domínio 3 / 3.4</p>
+<h1>Plan mode ou execução direta: quando planejar antes de mexer no código</h1>
+<p class="promise">Esta aula é sobre uma escolha que você faz antes de pedir uma mudança ao Claude Code: deixar ele investigar e propor um plano primeiro, ou mandar fazer direto.</p>
+
+<!-- MAPA -->
+<figure aria-label="Mapa: onde o plan mode e o subagente Explore ficam">
+<svg viewBox="0 0 720 256" role="img">
+  <defs>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#C9A96E"/></marker>
+  </defs>
+  <rect x="10" y="100" width="110" height="56" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="65" y="133" text-anchor="middle" font-size="14" fill="#263444">Você</text>
+  <rect x="170" y="14" width="250" height="232" rx="4" fill="#FCFAF7" stroke="#E6D5C1" stroke-width="1.5"/>
+  <text x="295" y="38" text-anchor="middle" font-size="14" fill="#5B4630" font-weight="600">Sessão do Claude Code</text>
+  <rect x="190" y="56" width="210" height="66" rx="4" fill="#FFFFFF" stroke="#C9A96E" stroke-width="1.5"/>
+  <text x="295" y="83" text-anchor="middle" font-size="14" fill="#5B4630" font-weight="600">Plan mode</text>
+  <text x="295" y="105" text-anchor="middle" font-size="12" fill="#5B4630">lê, explora, propõe um plano</text>
+  <rect x="190" y="166" width="210" height="60" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/>
+  <text x="295" y="191" text-anchor="middle" font-size="14" fill="#263444">Execução direta</text>
+  <text x="295" y="211" text-anchor="middle" font-size="12" fill="#4A5D72">edita os arquivos</text>
+  <line x1="225" y1="122" x2="225" y2="164" stroke="#3767A8" stroke-width="1.4" marker-end="url(#ao)"/>
+  <text x="238" y="148" font-size="11.5" fill="#4A5D72">plano aprovado</text>
+  <rect x="480" y="24" width="230" height="66" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="595" y="52" text-anchor="middle" font-size="14" fill="#263444">Subagente Explore</text>
+  <text x="595" y="74" text-anchor="middle" font-size="12" fill="#4A5D72">lê muito, devolve um resumo</text>
+  <rect x="480" y="170" width="230" height="60" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="595" y="196" text-anchor="middle" font-size="14" fill="#263444">Código do repositório</text>
+  <text x="595" y="216" text-anchor="middle" font-size="12" fill="#4A5D72" class="mono">52 arquivos</text>
+  <line x1="120" y1="118" x2="168" y2="118" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="170" y1="140" x2="122" y2="140" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#ab)"/>
+  <line x1="400" y1="74" x2="478" y2="48" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="480" y1="80" x2="402" y2="106" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#ab)"/>
+  <text x="436" y="124" font-size="11.5" fill="#5B4630">resumo</text>
+  <line x1="595" y1="90" x2="595" y2="168" stroke="#3767A8" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#ao)"/>
+  <line x1="400" y1="196" x2="478" y2="200" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 6 palavras</strong>
+  <dl>
+    <dt>Claude Code</dt>
+    <dd>O Claude rodando no terminal, dentro da pasta do seu projeto. Ele lê arquivos, roda comandos e edita código.</dd>
+    <dt>Plan mode (modo de planejamento)</dt>
+    <dd>Um jeito de trabalhar em que o Claude lê os arquivos, roda comandos para explorar e escreve um plano. As edições pelas ferramentas de arquivo ficam travadas até você aprovar.</dd>
+    <dt>Execução direta</dt>
+    <dd>O jeito normal: você pede e o Claude já edita os arquivos.</dd>
+    <dt>Contexto (janela de contexto)</dt>
+    <dd>Tudo que o Claude tem "na mesa" durante a conversa: suas mensagens, as respostas dele e tudo que ele leu. Tem tamanho máximo, medido em tokens (pedaços de texto).</dd>
+    <dt>Subagente</dt>
+    <dd>Uma segunda instância do Claude que a sessão principal chama para uma tarefa lateral. Ela trabalha com o próprio contexto e devolve só o resumo.</dd>
+    <dt>Stack trace (rastro da pilha)</dt>
+    <dd>A mensagem de erro que aponta o arquivo e a linha onde o programa quebrou, por exemplo <code>cupom.ts:42</code>.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>A analogia</h2>
+<h3>Trocar uma tomada ou reformar a cozinha</h3>
+<p>Numa obra, trocar uma tomada queimada não pede projeto: o eletricista chega e troca. Reformar a cozinha é outra coisa: mexe em parede, cano e fiação, e existem dois ou três jeitos de fazer. Antes de quebrar qualquer parede, o arquiteto faz uma <strong>visita técnica</strong> com prancheta, sem quebrar nada, e desenha a <strong>planta</strong>. O dono aprova a planta, e só então a equipe executa. Para medir o terreno inteiro, o arquiteto manda um <strong>topógrafo</strong>, que volta com uma folha de resumo em vez de despejar todas as medições na mesa dele.</p>
+<table>
+  <tr><th>Na obra</th><th>No Claude Code</th></tr>
+  <tr><td>Trocar uma tomada</td><td>Mudança pequena e clara: <strong>execução direta</strong></td></tr>
+  <tr><td>Reformar a cozinha</td><td>Mudança grande, em muitos arquivos, com mais de um jeito de fazer</td></tr>
+  <tr><td>Visita técnica com prancheta, sem quebrar nada</td><td><strong>Plan mode</strong>: lê e explora, sem editar</td></tr>
+  <tr><td>A planta</td><td>O plano que o Claude propõe</td></tr>
+  <tr><td>O dono aprova a planta</td><td>Você aprova o plano (ou pede mudanças)</td></tr>
+  <tr><td>A equipe executa a planta</td><td>Execução direta seguindo o plano aprovado</td></tr>
+  <tr><td>O topógrafo e a folha de resumo</td><td>O <strong>subagente Explore</strong> e o resumo que ele devolve</td></tr>
+  <tr><td>A mesa do arquiteto</td><td>O contexto da conversa principal</td></tr>
+</table>
+
+<!-- 1. CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>Duas tarefas na mesma manhã</h3>
+<p>Você é dev da loja online Aurora e usa o Claude Code no dia a dia (é o cenário 2 da prova, "geração de código com Claude Code"). Chegam duas tarefas:</p>
+<table>
+  <tr><th></th><th>Tarefa A: bug do cupom</th><th>Tarefa B: trocar a biblioteca de datas</th></tr>
+  <tr><td>O pedido</td><td>Cupom vencido está sendo aceito.</td><td>Sair da biblioteca <code>moment</code> e usar a <code>date-fns</code>.</td></tr>
+  <tr><td>Onde mexe</td><td>1 arquivo: <code>cupom.ts</code>. O stack trace aponta a linha 42.</td><td>52 arquivos usam <code>moment</code>, em 6 pastas.</td></tr>
+  <tr><td>Jeitos de fazer</td><td>Um: comparar a data de validade com a data de hoje.</td><td>Dois: trocar tudo de uma vez, ou criar um arquivo <code>datas.ts</code> que embrulha as funções e migrar aos poucos.</td></tr>
+  <tr><td>O que você sabe do código</td><td>Tudo que precisa: o erro mostra onde está.</td><td>Pouco: ninguém lembra quem usa fuso horário.</td></tr>
+</table>
+
+<!-- 2. O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg></span>O que quebra</h2>
+<h3>A tarefa B feita em execução direta</h3>
+<p>Você escreve "troque moment por date-fns no projeto todo" e deixa o Claude editar direto. Passo a passo:</p>
+<ol class="clean">
+  <li>O Claude escolhe o jeito "trocar tudo de uma vez" e edita os arquivos 1 a 17.</li>
+  <li>No arquivo 18, em <code>relatorios/</code>, ele descobre que os relatórios usam fuso horário, algo que a <code>date-fns</code> sozinha não cobre do mesmo jeito.</li>
+  <li>A abordagem muda para o arquivo <code>datas.ts</code>. Os 17 arquivos já editados precisam ser refeitos: é o <strong>retrabalho</strong>.</li>
+  <li>Enquanto isso, o Claude leu os 52 arquivos dentro da conversa principal. Se cada leitura ocupa em média 3.000 tokens, são cerca de 156.000 tokens de saída de exploração na mesa, empurrando para longe o que você combinou no começo.</li>
+</ol>
+
+<figure aria-label="Execução direta na migração: descoberta tardia e retrabalho">
+<svg viewBox="0 0 720 150" role="img">
+  <defs>
+    <marker id="ao2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+    <marker id="ae2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#B83A31"/></marker>
+  </defs>
+  <rect x="10" y="16" width="200" height="56" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="110" y="40" text-anchor="middle" font-size="13" fill="#263444">Arquivos 1 a 17</text>
+  <text x="110" y="60" text-anchor="middle" font-size="12" fill="#4A5D72">trocados um a um</text>
+  <rect x="260" y="16" width="200" height="56" rx="4" fill="#FBE6E3" stroke="#B83A31"/>
+  <text x="360" y="40" text-anchor="middle" font-size="13" fill="#B83A31">Arquivo 18: relatorios/</text>
+  <text x="360" y="60" text-anchor="middle" font-size="12" fill="#B83A31">usa fuso horário</text>
+  <rect x="510" y="16" width="200" height="56" rx="4" fill="#FBE6E3" stroke="#B83A31"/>
+  <text x="610" y="40" text-anchor="middle" font-size="13" fill="#B83A31">A abordagem muda</text>
+  <text x="610" y="60" text-anchor="middle" font-size="12" fill="#B83A31">17 arquivos refeitos</text>
+  <line x1="210" y1="44" x2="258" y2="44" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao2)"/>
+  <line x1="460" y1="44" x2="508" y2="44" stroke="#B83A31" stroke-width="1.6" marker-end="url(#ae2)"/>
+  <rect x="10" y="98" width="700" height="38" rx="4" fill="#FBE6E3" stroke="#B83A31"/>
+  <text x="360" y="122" text-anchor="middle" font-size="12" fill="#B83A31">Contexto principal: 52 leituras, cerca de 156.000 tokens de exploração</text>
+</svg>
+</figure>
+
+<p>O erro também existe ao contrário. Na tarefa A, você liga o plan mode para corrigir a linha 42. O Claude lê o arquivo, escreve um plano de 3 passos para uma correção de uma linha, e você gasta uma rodada aprovando algo que não tinha decisão nenhuma a tomar.</p>
+
+<!-- 3. POR QUÊ -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></span>Por que quebra</h2>
+<h3>Decidir antes de conhecer o terreno, e olhar tudo em cima da mesa</h3>
+<table>
+  <tr><th>Fato</th><th>Na obra</th><th>Consequência se ignorar</th></tr>
+  <tr><td>Na tarefa B, a escolha entre os dois jeitos depende do que existe no código.</td><td>Quebrar a parede antes de saber onde passa o cano.</td><td>A decisão errada aparece no arquivo 18, depois de 17 edições.</td></tr>
+  <tr><td>Exploração produz muito texto que você não vai reler.</td><td>Despejar todas as medições do terreno na mesa do arquiteto.</td><td>O contexto principal enche de leituras e sobra menos espaço para o que importa.</td></tr>
+  <tr><td>Na tarefa A, não há escolha a fazer: o erro diz onde e o que corrigir.</td><td>Pedir planta para trocar tomada.</td><td>Uma etapa de aprovação sem nada para decidir.</td></tr>
+</table>
+
+<!-- 4. NOME -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>O nome</h2>
+<h3>Plan mode, execução direta e o subagente Explore</h3>
+<p>Segundo a documentação do Claude Code, no <strong>plan mode</strong> o Claude pesquisa e propõe a mudança antes de começar: lê arquivos, roda comandos de terminal para explorar e escreve um plano. As edições feitas com as ferramentas de arquivo ficam travadas até você aprovar. Um detalhe da documentação: um comando de terminal rodado durante o planejamento ainda pode alterar arquivos, então o plan mode não é uma tranca absoluta.</p>
+<p>O guia da prova resume quando usar cada um:</p>
+<table>
+  <tr><th></th><th>Plan mode</th><th>Execução direta</th></tr>
+  <tr><td>Tamanho</td><td>Mudança em larga escala, muitos arquivos (o guia cita migração de biblioteca em 45 ou mais arquivos)</td><td>Mudança pequena, um arquivo ou uma função</td></tr>
+  <tr><td>Jeitos de fazer</td><td>Mais de um jeito válido</td><td>Um jeito óbvio</td></tr>
+  <tr><td>Decisão de arquitetura</td><td>Sim (dividir em microsserviços, escolher entre duas integrações com infraestrutura diferente)</td><td>Não</td></tr>
+  <tr><td>O que você já sabe</td><td>Pouco: precisa explorar</td><td>O bastante (um stack trace claro, uma validação de data a acrescentar)</td></tr>
+  <tr><td>Ganho</td><td>Explorar e desenhar com segurança antes de mudar, evitando retrabalho caro</td><td>Rapidez, sem etapa de aprovação</td></tr>
+</table>
+<p>O <strong>subagente Explore</strong> já vem pronto no Claude Code. A documentação o descreve como um agente rápido, feito para buscar e analisar código. Ele não tem as ferramentas de edição (Edit e Write), trabalha no próprio contexto e devolve só o resumo. O Claude escolhe o nível de profundidade: <code>quick</code> (busca pontual), <code>medium</code> (equilibrada) ou <code>very thorough</code> (análise completa).</p>
+<div class="key">
+  <strong>Ideia central</strong>
+  Plan mode serve para decidir; execução direta serve para fazer o que já está decidido. O subagente Explore serve para olhar muito código sem lotar a mesa: o contexto principal recebe o resumo, não as leituras.
+</div>
+
+<!-- 5. COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<h3>Tarefa B: planejar, depois executar o plano</h3>
+
+<figure aria-label="Plan mode, Explore, resumo, aprovação e execução">
+<svg viewBox="0 0 720 96" role="img">
+  <defs>
+    <marker id="ao3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+    <marker id="ab3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#C9A96E"/></marker>
+  </defs>
+  <rect x="10" y="16" width="128" height="60" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="1.5"/>
+  <text x="74" y="42" text-anchor="middle" font-size="13" fill="#5B4630" font-weight="600">1. Plan mode</text>
+  <text x="74" y="62" text-anchor="middle" font-size="11.5" fill="#5B4630">lê, não edita</text>
+  <rect x="153" y="16" width="128" height="60" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="217" y="42" text-anchor="middle" font-size="13" fill="#263444">2. Explore</text>
+  <text x="217" y="62" text-anchor="middle" font-size="11.5" fill="#4A5D72">mapeia 52 arquivos</text>
+  <rect x="296" y="16" width="128" height="60" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="360" y="42" text-anchor="middle" font-size="13" fill="#263444">3. Resumo</text>
+  <text x="360" y="62" text-anchor="middle" font-size="11.5" fill="#4A5D72">uns 2.000 tokens</text>
+  <rect x="439" y="16" width="128" height="60" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="503" y="42" text-anchor="middle" font-size="13" fill="#263444">4. Plano</text>
+  <text x="503" y="62" text-anchor="middle" font-size="11.5" fill="#4A5D72">você aprova</text>
+  <rect x="582" y="16" width="128" height="60" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="646" y="42" text-anchor="middle" font-size="13" fill="#2F8A5B">5. Execução</text>
+  <text x="646" y="62" text-anchor="middle" font-size="11.5" fill="#2F8A5B">segue o plano</text>
+  <line x1="138" y1="46" x2="151" y2="46" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao3)"/>
+  <line x1="281" y1="46" x2="294" y2="46" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#ab3)"/>
+  <line x1="424" y1="46" x2="437" y2="46" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao3)"/>
+  <line x1="567" y1="46" x2="580" y2="46" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao3)"/>
+</svg>
+</figure>
+
+<ol class="clean">
+  <li><strong>Entre no plan mode.</strong> Três jeitos, segundo a documentação: abrir com <code>claude --permission-mode plan</code>, apertar <code>Shift+Tab</code> no terminal até a barra mostrar "plan mode on", ou começar um único pedido com <code>/plan</code>.</li>
+  <li><strong>A exploração vai para o Explore.</strong> O Claude delega "ache todo uso de moment e diga quem usa fuso horário" ao subagente, no nível <code>very thorough</code>. O Explore lê os 52 arquivos no contexto dele.</li>
+  <li><strong>Volta só o resumo.</strong> Algo como: "52 arquivos usam moment; 9 deles, em <code>relatorios/</code>, usam fuso horário; 43 só formatam data". Na conta do exemplo, cerca de 2.000 tokens chegam à mesa, em vez de 156.000.</li>
+  <li><strong>O Claude propõe o plano.</strong> Com o fuso horário já descoberto, ele propõe criar <code>datas.ts</code> e migrar pasta por pasta. Você pode responder "No, keep planning" para pedir mudanças, ou apertar <code>Ctrl+G</code> para editar o plano no seu editor de texto.</li>
+  <li><strong>Você aprova e a execução começa.</strong> As opções de aprovação incluem aprovar e deixar as edições seguirem automaticamente, ou aprovar e revisar cada edição ("Yes, manually approve edits"). Aprovar sai do plan mode e o Claude passa a editar, seguindo o plano.</li>
+</ol>
+<p>Isso é o que o guia chama de combinar os dois: plan mode para investigar e desenhar, execução direta para implementar o que foi aprovado.</p>
+
+<h3>Tarefa A: direto</h3>
+<p>Para o cupom, sem plan mode: "Em <code>cupom.ts</code>, linha 42, o cupom vencido passa. Compare <code>validade</code> com a data de hoje e recuse se já passou." Uma mudança, um jeito, um arquivo.</p>
+
+<h3>Resumo: cada falha e o que a remove</h3>
+<table>
+  <tr><th>Falha</th><th>O que remove</th></tr>
+  <tr><td>Abordagem escolhida antes de saber do fuso horário</td><td>Plan mode: explora e desenha antes de editar.</td></tr>
+  <tr><td>17 arquivos refeitos</td><td>O plano aprovado chega antes da primeira edição.</td></tr>
+  <tr><td>156.000 tokens de leitura no contexto principal</td><td>Subagente Explore: lê no contexto dele e devolve um resumo.</td></tr>
+  <tr><td>Aprovação inútil na correção de uma linha</td><td>Execução direta para mudanças pequenas e claras.</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>Plan mode</dt>
+  <dd>Modo de permissão em que o Claude lê, explora e propõe um plano; as edições pelas ferramentas de arquivo esperam a sua aprovação. <span class="avoid">Evite: "modo somente leitura" (um comando de terminal ainda pode mudar arquivos).</span></dd>
+  <dt>Execução direta</dt>
+  <dd>Pedir a mudança e deixar o Claude editar na hora, sem etapa de plano.</dd>
+  <dt>Modo de permissão</dt>
+  <dd>A configuração que decide o que o Claude pode fazer sem perguntar. O plan mode é um deles.</dd>
+  <dt><code>--permission-mode plan</code></dt>
+  <dd>Opção de linha de comando que já abre a sessão no plan mode.</dd>
+  <dt><code>Shift+Tab</code></dt>
+  <dd>Atalho que alterna entre os modos de permissão no terminal, plan mode incluído.</dd>
+  <dt><code>Ctrl+G</code></dt>
+  <dd>Abre o plano proposto no seu editor de texto para você mudar antes de aprovar.</dd>
+  <dt>Subagente</dt>
+  <dd>Instância separada do Claude, com contexto próprio, que devolve só o resultado final à conversa principal.</dd>
+  <dt>Subagente Explore</dt>
+  <dd>Subagente embutido do Claude Code para buscar e analisar código, sem ferramentas de edição, com níveis <code>quick</code>, <code>medium</code> e <code>very thorough</code>.</dd>
+  <dt>Contexto (janela de contexto)</dt>
+  <dd>Tudo que o Claude enxerga na conversa, com tamanho máximo em tokens. <span class="avoid">Evite: "memória".</span></dd>
+  <dt>Token</dt>
+  <dd>O pedaço de texto que o modelo usa para medir tamanho.</dd>
+  <dt>Retrabalho</dt>
+  <dd>Refazer mudanças já feitas porque a abordagem mudou no meio.</dd>
+  <dt>Stack trace</dt>
+  <dd>Mensagem de erro com o caminho até a linha onde o programa quebrou.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. O time vai dividir o sistema de pedidos, hoje um único programa grande, em três microsserviços. Isso mexe em dezenas de arquivos e exige decidir onde fica a fronteira de cada serviço. Como começar?</p>
+  <button data-ok="0">Execução direta, deixando as fronteiras aparecerem conforme o código for sendo mudado.</button>
+  <button data-ok="1">Plan mode, para explorar as dependências e desenhar a divisão antes de editar.</button>
+  <button data-ok="0">Execução direta com um prompt longo que já diz como cada serviço deve ficar.</button>
+  <button data-ok="0">Execução direta, trocando para plan mode só se aparecer complexidade.</button>
+  <div class="why">Muitos arquivos e decisão de arquitetura são os sinais do plan mode. A complexidade já está no pedido, não vai "aparecer depois", e mandar a estrutura pronta supõe que você já conhece o código.</div>
+</div>
+
+<div class="q">
+  <p>2. Um teste mostra que a função <code>agendarEntrega</code> aceita datas no passado. O stack trace aponta <code>entrega.ts:88</code>, e a correção é acrescentar uma verificação de data. Qual abordagem?</p>
+  <button data-ok="1">Execução direta: mudança pequena, um arquivo, causa clara.</button>
+  <button data-ok="0">Plan mode, porque toda correção de bug merece um plano aprovado.</button>
+  <button data-ok="0">Subagente Explore no nível <code>very thorough</code> antes de qualquer coisa.</button>
+  <div class="why">O guia cita exatamente "acrescentar uma validação de data" e "bug de um arquivo com stack trace claro" como casos de execução direta. Planejar aqui só acrescenta uma aprovação sem decisão.</div>
+</div>
+
+<div class="q">
+  <p>3. Numa tarefa em várias fases, a primeira fase (descobrir onde cada tabela do banco é usada) lê 70 arquivos. Na segunda fase, o Claude começa a esquecer o que foi combinado no início da conversa. O que teria evitado isso?</p>
+  <button data-ok="0">Pedir ao Claude que leia os arquivos mais devagar.</button>
+  <button data-ok="0">Fazer a descoberta em execução direta em vez de plan mode.</button>
+  <button data-ok="1">Mandar a descoberta para o subagente Explore, que lê no contexto dele e devolve só o resumo.</button>
+  <div class="why">O problema é a saída de exploração ocupando o contexto principal. O Explore isola essa saída e a conversa principal recebe só o resumo.</div>
+</div>
+
+<div class="q">
+  <p>4. Você vai migrar o projeto de uma biblioteca de testes para outra, em 60 arquivos. Qual combinação o guia da prova recomenda?</p>
+  <button data-ok="0">Só plan mode do começo ao fim, para nunca editar sem plano.</button>
+  <button data-ok="1">Plan mode para investigar e desenhar a migração; depois, execução direta seguindo o plano aprovado.</button>
+  <button data-ok="0">Só execução direta, porque migração é trabalho repetitivo.</button>
+  <div class="why">O plan mode é para decidir o caminho. Depois de aprovado, implementar é execução, e o guia cita esse par como a combinação certa para uma migração de biblioteca.</div>
+</div>
+
+<div class="q">
+  <p>5. Para receber notificações de pagamento, o time pode usar webhooks (precisa de um endereço público) ou uma fila de mensagens (precisa de um serviço novo na infraestrutura). Ninguém decidiu ainda. O que fazer primeiro?</p>
+  <button data-ok="0">Execução direta com webhooks, que costuma ser mais simples.</button>
+  <button data-ok="0">Execução direta com os dois, para comparar o código pronto.</button>
+  <button data-ok="1">Plan mode, porque há dois jeitos válidos com exigências diferentes de infraestrutura.</button>
+  <div class="why">"Escolher entre abordagens de integração com infraestrutura diferente" é um dos exemplos do guia para plan mode. Implementar antes de decidir gera retrabalho.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://code.claude.com/docs/en/permission-modes">Permission modes</a>, Anthropic. O que o Claude faz no plan mode, como entrar (<code>Shift+Tab</code>, <code>/plan</code>, <code>--permission-mode plan</code>), as opções de aprovação e o <code>Ctrl+G</code>. <span class="next">Leia a seguir</span></li>
+  <li><a href="https://code.claude.com/docs/en/sub-agents">Subagents</a>, Anthropic. O subagente Explore: ferramentas, níveis de profundidade e o contexto separado que devolve só o resumo.</li>
+  <li><a href="https://code.claude.com/docs/en/common-workflows">Common workflows</a>, Anthropic. "Plan before editing" e "Delegate research to subagents".</li>
+  <li>Claude Certified Architect Foundations, Exam Guide v1.2, tarefa 3.4 e cenário 2. Os sinais de quando planejar e os exemplos (45 ou mais arquivos, microsserviços, validação de data).</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>

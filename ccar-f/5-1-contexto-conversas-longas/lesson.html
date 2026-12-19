@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>5.1 Contexto em conversas longas | CCAR-F</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; margin: 0 0 18px; }
+  pre .cm { color: #8C9BAB; } pre .kw { color: #9DB8E8; } pre .st { color: #E2C59A; }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  svg .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, pre, .box { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">CCAR-F</a> / Domínio 5 / 5.1</p>
+<h1>Conversas longas: o que não pode se perder quando o contexto enche</h1>
+<p class="promise">Esta aula é sobre montar cada chamada ao Claude de um jeito que os números, datas e pedidos do cliente continuem lá no turno 40, mesmo com resultados de ferramenta enormes e um teto de espaço.</p>
+
+<!-- MAPA -->
+<figure aria-label="Mapa: o que vai em cada chamada de uma conversa longa">
+<svg viewBox="0 0 720 266" role="img">
+  <defs>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#C9A96E"/></marker>
+  </defs>
+  <rect x="10" y="98" width="130" height="62" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="75" y="125" text-anchor="middle" font-size="14" fill="#263444">Ferramentas</text>
+  <text x="75" y="146" text-anchor="middle" font-size="11.5" fill="#4A5D72" class="mono">lookup_order</text>
+  <rect x="190" y="14" width="330" height="230" rx="4" fill="#FCFAF7" stroke="#E6D5C1" stroke-width="1.5"/>
+  <text x="355" y="38" text-anchor="middle" font-size="13.5" fill="#5B4630" font-weight="600">O que vai em cada chamada</text>
+  <rect x="208" y="50" width="294" height="34" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/>
+  <text x="355" y="72" text-anchor="middle" font-size="12.5" fill="#263444">Definições das ferramentas</text>
+  <rect x="208" y="92" width="294" height="34" rx="4" fill="#FFFFFF" stroke="#C9A96E" stroke-width="1.5"/>
+  <text x="355" y="114" text-anchor="middle" font-size="12.5" fill="#5B4630" font-weight="600">Fatos do caso (fixos)</text>
+  <rect x="208" y="134" width="294" height="34" rx="4" fill="#FFFFFF" stroke="#C9A96E" stroke-width="1.5"/>
+  <text x="355" y="156" text-anchor="middle" font-size="12.5" fill="#5B4630" font-weight="600">Histórico: janela deslizante</text>
+  <rect x="208" y="176" width="294" height="34" rx="4" fill="#FFFFFF" stroke="#C9A96E" stroke-width="1.5"/>
+  <text x="355" y="198" text-anchor="middle" font-size="12.5" fill="#5B4630" font-weight="600">Resultados cortados (5 campos)</text>
+  <text x="355" y="232" text-anchor="middle" font-size="12" fill="#5B4630" class="mono">teto: 40.000 tokens</text>
+  <rect x="580" y="98" width="130" height="62" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="645" y="134" text-anchor="middle" font-size="14" fill="#263444">Claude</text>
+  <line x1="188" y1="112" x2="142" y2="112" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="140" y1="146" x2="188" y2="146" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#ab)"/>
+  <line x1="520" y1="112" x2="578" y2="112" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="580" y1="146" x2="522" y2="146" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#ab)"/>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 6 palavras</strong>
+  <dl>
+    <dt>Token</dt>
+    <dd>O pedaço de texto que o modelo usa para medir tamanho. Todo limite desta aula é contado em tokens.</dd>
+    <dt>Janela de contexto</dt>
+    <dd>Tudo que o Claude consegue "ver" numa chamada, incluindo a resposta que ele vai escrever. Tem um teto fixo em tokens (200 mil ou 1 milhão, conforme o modelo).</dd>
+    <dt>Histórico (<code>messages</code>)</dt>
+    <dd>A lista de todas as mensagens da conversa. A API não lembra de nada: o seu programa manda a lista inteira em toda chamada.</dd>
+    <dt>Definição de ferramenta</dt>
+    <dd>O nome, a descrição e o formato dos dados de cada ferramenta. Vai no campo <code>tools</code> de toda chamada, e ocupa espaço como qualquer texto.</dd>
+    <dt>Resultado de ferramenta (<code>tool_result</code>)</dt>
+    <dd>O que a ferramenta devolveu, por exemplo os dados de um pedido. Entra no histórico e fica lá nas chamadas seguintes.</dd>
+    <dt>Resumo progressivo</dt>
+    <dd>Trocar as mensagens antigas por um resumo delas, de tempos em tempos, para liberar espaço.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>A analogia</h2>
+<h3>A prancheta no pé do leito</h3>
+<p>Pense numa enfermaria. No pé de cada leito fica uma <strong>prancheta</strong> que só comporta 20 folhas. A cada troca de plantão, a enfermeira nova lê a prancheta e decide o que fazer; ela não conhece o paciente, só sabe o que está escrito ali. Na frente vai uma <strong>folha de cabeçalho</strong> com o que nunca pode sumir: alergia a dipirona, insulina 10 unidades às 7h e às 19h. Atrás vêm as folhas de evolução, uma por plantão. Quando o laboratório manda um laudo de 40 itens, alguém copia só os 5 valores que importam. Quando a prancheta enche, as folhas mais antigas vão para o arquivo e ficam só as mais recentes, mas o cabeçalho fica.</p>
+<table>
+  <tr><th>Na enfermaria</th><th>No agente</th></tr>
+  <tr><td>A prancheta, que só comporta 20 folhas</td><td>A janela de contexto, com teto em tokens</td></tr>
+  <tr><td>A enfermeira do plantão, que só sabe o que está na prancheta</td><td>O Claude, em cada chamada</td></tr>
+  <tr><td>O manual de procedimentos grampeado na prancheta</td><td>As definições das ferramentas (ocupam folhas também)</td></tr>
+  <tr><td>A folha de cabeçalho (alergia, dose, horário)</td><td>O bloco de <strong>fatos do caso</strong></td></tr>
+  <tr><td>As folhas de evolução, uma por plantão</td><td>O histórico da conversa</td></tr>
+  <tr><td>O laudo de 40 itens, do qual só 5 importam</td><td>O resultado de ferramenta verboso</td></tr>
+  <tr><td>Copiar só os 5 valores</td><td>Cortar o resultado antes de guardar</td></tr>
+  <tr><td>Arquivar as folhas velhas e manter as últimas</td><td>A <strong>janela deslizante</strong></td></tr>
+  <tr><td>Passar o plantão dizendo só "paciente estável"</td><td>O resumo progressivo vago</td></tr>
+  <tr><td>A enfermeira com pressa que lê a primeira e a última folha</td><td>O efeito "perdido no meio"</td></tr>
+</table>
+
+<!-- 1. CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>Marina tem dois problemas e uma conversa de 38 turnos</h3>
+<p>É o cenário de agente de suporte da prova: um agente de atendimento da loja Lumen com as ferramentas <code>get_customer</code>, <code>lookup_order</code>, <code>process_refund</code> e <code>escalate_to_human</code>. A cliente Marina Costa (id <code>C-7731</code>) abre o chat e conta, nos primeiros turnos:</p>
+<table>
+  <tr><th>Fato</th><th>Valor</th></tr>
+  <tr><td>Problema 1</td><td>Pedido <code>48213</code>, um fone de R$ 349,90, chegou com defeito em 02/12.</td></tr>
+  <tr><td>O que ela quer</td><td>Estorno <strong>no cartão</strong>, não crédito na loja.</td></tr>
+  <tr><td>Prazo dela</td><td>Até 20/12 (ela viaja nesse dia).</td></tr>
+  <tr><td>Problema 2</td><td>Pedido <code>48297</code>: cobrado 2 vezes, R$ 89,00 cada, em 05/12.</td></tr>
+</table>
+<p>A conversa vai longe: fotos, endereço, dúvida sobre frete, 6 consultas ao <code>lookup_order</code>. São 38 turnos (cada ida e volta entre cliente e agente).</p>
+<p>O time decidiu um <strong>orçamento de contexto</strong> de <strong>no máximo</strong> 40.000 tokens por chamada, para a resposta sair rápida e barata. A conta do que vai em cada chamada fica assim:</p>
+<table>
+  <tr><th>Parte da chamada</th><th>Tamanho</th></tr>
+  <tr><td>Instruções do agente (prompt de sistema)</td><td>3.000 tokens</td></tr>
+  <tr><td>Definições de 18 ferramentas (o time ligou tudo que existia)</td><td>11.000 tokens</td></tr>
+  <tr><td>Espaço reservado para a resposta</td><td>4.000 tokens</td></tr>
+  <tr><td>Sobra para histórico e resultados</td><td>22.000 tokens</td></tr>
+</table>
+<p>Os tamanhos são de exemplo. O real depende das suas descrições e esquemas, e cada resposta da API mostra quanto a chamada consumiu no campo <code>usage</code>.</p>
+
+<!-- 2. O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg></span>O que quebra</h2>
+<h3>No turno 38, o agente oferece crédito na loja para "o pedido"</h3>
+
+<figure aria-label="Orçamento de 40 mil tokens lotado no turno 30">
+<svg viewBox="0 0 720 112" role="img">
+  <text x="10" y="18" font-size="12.5" fill="#4A5D72">Orçamento por chamada: 40.000 tokens (antes)</text>
+  <text x="36" y="42" text-anchor="middle" font-size="12" fill="#4A5D72">sistema</text>
+  <text x="159" y="42" text-anchor="middle" font-size="12" fill="#4A5D72">18 ferramentas</text>
+  <text x="290" y="42" text-anchor="middle" font-size="12" fill="#4A5D72">resposta</text>
+  <text x="517" y="42" text-anchor="middle" font-size="12" fill="#4A5D72">histórico + resultados</text>
+  <rect x="10" y="50" width="52.5" height="34" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="36" y="72" text-anchor="middle" font-size="12" fill="#263444" class="mono">3k</text>
+  <rect x="62.5" y="50" width="192.5" height="34" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="159" y="72" text-anchor="middle" font-size="12" fill="#263444" class="mono">11k</text>
+  <rect x="255" y="50" width="70" height="34" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="290" y="72" text-anchor="middle" font-size="12" fill="#263444" class="mono">4k</text>
+  <rect x="325" y="50" width="385" height="34" fill="#FBE6E3" stroke="#B83A31"/>
+  <text x="517" y="72" text-anchor="middle" font-size="12" fill="#B83A31" class="mono">22k: lota no turno 30</text>
+  <text x="517" y="104" text-anchor="middle" font-size="12" fill="#B83A31">6 consultas x 2.400 = 14.400 + conversa 7.600</text>
+</svg>
+</figure>
+
+<p>Passo a passo do que acontece:</p>
+<ol class="clean">
+  <li><strong>Resultados gordos.</strong> Cada <code>lookup_order</code> devolve 42 campos (código do armazém, peso, NCM, histórico de rastreio...), uns 2.400 tokens. Para a devolução, só 5 importam. As 6 consultas somam 14.400 tokens, a maior parte inútil.</li>
+  <li><strong>Ferramentas que ninguém usa.</strong> As 18 definições ocupam 11.000 tokens em <strong>toda</strong> chamada, mesmo as de estoque e de nota fiscal que o atendimento nunca chama.</li>
+  <li><strong>Lotou.</strong> No turno 30 o histórico passa dos 22.000 tokens que sobravam. O time liga um resumo automático: a cada 10 turnos, as mensagens antigas viram um parágrafo.</li>
+  <li><strong>O resumo apaga os números.</strong> Veja abaixo o que entrou e o que saiu.</li>
+  <li><strong>A resposta errada.</strong> No turno 38 o agente escreve: "Posso oferecer crédito na loja para o seu pedido". Errou a forma (ela pediu cartão), não diz qual pedido, e esqueceu a cobrança duplicada.</li>
+</ol>
+
+<figure aria-label="O resumo troca fatos exatos por frase vaga">
+<svg viewBox="0 0 720 182" role="img">
+  <defs>
+    <marker id="ae2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#B83A31"/></marker>
+  </defs>
+  <rect x="10" y="20" width="320" height="150" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="170" y="42" text-anchor="middle" font-size="12.5" fill="#263444" font-weight="600">O que Marina disse (turnos 1 a 30)</text>
+  <text x="26" y="68" font-size="12" fill="#263444">pedido 48213, fone, R$ 349,90</text>
+  <text x="26" y="88" font-size="12" fill="#263444">chegou com defeito em 02/12</text>
+  <text x="26" y="108" font-size="12" fill="#263444">quer estorno no cartão, não crédito</text>
+  <text x="26" y="128" font-size="12" fill="#263444">prazo dela: até 20/12</text>
+  <text x="26" y="148" font-size="12" fill="#263444">pedido 48297: cobrado 2x R$ 89,00</text>
+  <line x1="332" y1="95" x2="386" y2="95" stroke="#B83A31" stroke-width="1.6" marker-end="url(#ae2)"/>
+  <rect x="390" y="20" width="320" height="150" rx="4" fill="#FBE6E3" stroke="#B83A31"/>
+  <text x="550" y="42" text-anchor="middle" font-size="12.5" fill="#B83A31" font-weight="600">O resumo (turno 31)</text>
+  <text x="406" y="68" font-size="12" fill="#B83A31">"Cliente quer reembolso de um</text>
+  <text x="406" y="88" font-size="12" fill="#B83A31">pedido com defeito e reclamou</text>
+  <text x="406" y="108" font-size="12" fill="#B83A31">de uma cobrança."</text>
+  <text x="406" y="136" font-size="12" fill="#B83A31">Sumiram: 2 pedidos, 2 valores,</text>
+  <text x="406" y="156" font-size="12" fill="#B83A31">2 datas e "cartão, não crédito".</text>
+</svg>
+</figure>
+
+<p>O time tenta duas saídas rápidas, e as duas pioram:</p>
+<table>
+  <tr><th>Tentativa</th><th>O que acontece com Marina</th></tr>
+  <tr><td>"Mandar só as últimas 10 mensagens" (janela deslizante sem mais nada)</td><td>As mensagens dos turnos 1 a 5, onde ela deu os números dos pedidos, saem da janela. No turno 31 o agente pergunta de novo: "Qual é o número do seu pedido?". Ela já disse duas vezes.</td></tr>
+  <tr><td>"Colar as 6 consultas num bloco só e perguntar tudo de uma vez"</td><td>A consulta do pedido 48297 ficou na 3ª posição, no meio do bloco. A resposta cita a 1ª e a 6ª e ignora a cobrança duplicada.</td></tr>
+</table>
+
+<!-- 3. POR QUÊ -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></span>Por que quebra</h2>
+<h3>O espaço é um salário: contas fixas primeiro, o resto com o que sobra</h3>
+<p>Pense no teto como um salário. Antes de qualquer lazer, saem as contas fixas: instruções, definições de ferramentas e o espaço da resposta. Elas são cobradas em toda chamada, quer você use ou não. O histórico e os resultados vivem do que sobra. Com 18 ferramentas, o aluguel come mais de um quarto do salário.</p>
+<table>
+  <tr><th>Fato</th><th>Na enfermaria</th><th>Consequência se ignorar</th></tr>
+  <tr><td>Tudo que vai na chamada conta no teto: prompt de sistema, cada mensagem (inclusive os <code>tool_result</code>) e as definições das ferramentas.</td><td>O manual grampeado também ocupa folhas.</td><td>Ferramentas sobrando e resultados gordos espremem a conversa.</td></tr>
+  <tr><td>A API não guarda nada entre chamadas. Cada chamada leva o histórico anterior mais a mensagem nova.</td><td>A enfermeira nova só sabe o que está na prancheta.</td><td>O que saiu do histórico, o Claude nunca viu. Cortar mensagens às cegas apaga o que o cliente disse.</td></tr>
+  <tr><td>Resumo comprime. Números, porcentagens, datas e o que o cliente espera viram frases vagas.</td><td>"Paciente estável" no lugar de "insulina 10 unidades às 19h".</td><td>O agente responde certo para o resumo e errado para a cliente.</td></tr>
+  <tr><td>Mais contexto não é melhor. A documentação chama de <em>context rot</em> (apodrecimento do contexto): quanto mais tokens, pior a precisão e a lembrança.</td><td>Uma prancheta de 20 folhas cheia de laudos é pior de ler que 5 folhas certas.</td><td>Os 37 campos inúteis de cada consulta atrapalham a achar os 5 úteis.</td></tr>
+  <tr><td>Posição importa. O guia da prova chama de <strong>"lost in the middle"</strong> (perdido no meio): o modelo trata bem o começo e o fim de uma entrada longa e pode pular o que está no meio.</td><td>A enfermeira com pressa lê a primeira e a última folha.</td><td>A cobrança duplicada, na 3ª de 6 consultas, some da resposta.</td></tr>
+</table>
+
+<!-- 4. NOME -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>O nome</h2>
+<h3>Gerenciar o contexto da conversa</h3>
+<p>O guia da prova chama de <strong>gerenciar o contexto para preservar informação crítica em interações longas</strong>. Não é uma função da API: é a forma como o <em>seu programa</em> monta cada chamada. Ele decide o que fica fixo, o que é cortado, o que sai pela janela e em que ordem tudo aparece.</p>
+<div class="key">
+  <strong>Ideia central</strong>
+  Fato que não pode mudar (valor, data, número do pedido, o que o cliente pediu) não vai para dentro do resumo: fica num bloco próprio, copiado igual em toda chamada. O resto (resultados, mensagens antigas) pode ser cortado, resumido ou sair pela janela.
+</div>
+<table>
+  <tr><th></th><th>Bloco de fatos do caso</th><th>Histórico resumido</th></tr>
+  <tr><td>O que guarda</td><td>Valores exatos: R$ 349,90, 20/12, "cartão"</td><td>O fio da conversa: o que já foi tentado, o tom</td></tr>
+  <tr><td>Quem escreve</td><td>O seu programa, a partir das ferramentas e do que o cliente disse</td><td>Um resumo automático (seu ou da API)</td></tr>
+  <tr><td>Pode ser comprimido?</td><td>Não. Vai igual em toda chamada.</td><td>Sim. É para isso que existe.</td></tr>
+  <tr><td>Se faltar</td><td>Resposta com valor, prazo ou pedido errado</td><td>Agente repete perguntas ou perde o tom</td></tr>
+</table>
+
+<!-- 5. COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<h3>Seis ajustes na chamada da Marina</h3>
+
+<p><strong>1. Bloco de fatos do caso, fora do resumo.</strong> O programa mantém uma ficha com os fatos de transação (valores, datas, números de pedido, status) e a coloca no topo de toda chamada. Como Marina tem dois problemas, cada um vira um item separado, com id e status próprios: é a "camada separada" que o guia pede para sessões com vários problemas.</p>
+<p><strong>2. Cortar o resultado antes de guardar.</strong> Quando o <code>lookup_order</code> volta com 42 campos, o programa guarda só os 5 que servem para devolução. Cada consulta cai de 2.400 para uns 300 tokens.</p>
+<p>Em pseudo-código (código de mentira, em português). <code>#</code> abre um comentário, <code>=</code> guarda um valor num nome, e o que está entre <code>{ }</code> é uma ficha com campos.</p>
+<pre><span class="cm"># 1. a ficha fixa, montada pelo programa</span>
+fatos_do_caso = {
+  cliente:    <span class="st">"C-7731, Marina Costa"</span>,
+  problema_1: { pedido: <span class="st">"48213"</span>, item: <span class="st">"fone"</span>, valor: <span class="st">"R$ 349,90"</span>,
+                defeito_em: <span class="st">"02/12"</span>, quer: <span class="st">"estorno no cartão, NÃO crédito"</span>,
+                prazo_da_cliente: <span class="st">"20/12"</span>, status: <span class="st">"aberto"</span> },
+  problema_2: { pedido: <span class="st">"48297"</span>, cobranca_duplicada: <span class="st">"2 x R$ 89,00 em 05/12"</span>,
+                status: <span class="st">"aberto"</span> }
+}
+
+<span class="cm"># 2. cortar a saída da ferramenta antes de entrar no histórico</span>
+completo = lookup_order(<span class="st">"48213"</span>)                 <span class="cm"># 42 campos, ~2.400 tokens</span>
+curto    = manter_so(completo, numero, status, data_entrega,
+                     valor, prazo_devolucao)       <span class="cm"># 5 campos, ~300 tokens</span>
+historico.adicionar( tool_result(curto) )
+
+<span class="cm"># 3. montar a chamada</span>
+chamar_claude(
+  sistema     = instrucoes + fatos_do_caso,        <span class="cm"># no topo, nunca resumido</span>
+  ferramentas = as_5_do_atendimento,
+  mensagens   = ultimas_12_mensagens               <span class="cm"># a janela deslizante</span>
+)</pre>
+
+<p><strong>3. Janela deslizante, mas com os fatos presos fora dela.</strong> Janela deslizante é mandar só as últimas N mensagens (ou os últimos N resultados) e deixar as antigas saírem. Sozinha, ela apagou os números de Marina. Com o bloco de fatos fixo, pode sair a mensagem antiga: o número do pedido continua no topo. Para resultados de ferramenta, a API tem isso pronto, a <strong>limpeza de resultados</strong> (<em>context editing</em>, estratégia <code>clear_tool_uses_20250919</code>, em beta):</p>
+<table>
+  <tr><th>Parâmetro</th><th>O que faz</th><th>Valor padrão</th></tr>
+  <tr><td><code>trigger</code></td><td>A partir de quantos tokens de entrada a limpeza começa</td><td>100.000 tokens</td></tr>
+  <tr><td><code>keep</code></td><td>Quantos pares pedido/resultado mais recentes ficam intactos</td><td>3</td></tr>
+  <tr><td><code>exclude_tools</code></td><td>Ferramentas cujos resultados nunca são limpos</td><td>nenhuma</td></tr>
+</table>
+<p>A API apaga os resultados mais antigos primeiro e deixa um texto no lugar avisando o Claude que ali havia um resultado. Para conversas que vivem batendo no teto, a documentação indica como estratégia principal a <strong>compactação</strong> no servidor (o servidor resume as partes antigas). Repare que as duas comprimem ou apagam o passado: é exatamente por isso que os fatos do caso ficam fora delas.</p>
+
+<p><strong>4. Ordem pensada contra o "perdido no meio".</strong> Quando várias consultas ou achados entram juntos, o programa abre com um resumo dos achados principais e separa o resto em seções com cabeçalho explícito. A documentação da Anthropic, para entradas longas, manda pôr os documentos no topo e a pergunta no fim: em testes isso melhorou a qualidade da resposta em <strong>até</strong> 30%, sobretudo com vários documentos. Ela também sugere marcar cada documento com tags (<code>&lt;document&gt;</code>, <code>&lt;source&gt;</code>).</p>
+<table>
+  <tr><th>Ordem</th><th>O que vai</th></tr>
+  <tr><td>1</td><td>Fatos do caso (os 2 problemas)</td></tr>
+  <tr><td>2</td><td>Resumo dos achados: "48213 elegível a estorno; 48297 tem 2 cobranças, 1 a estornar"</td></tr>
+  <tr><td>3</td><td>Seções com cabeçalho: "Consulta 48213", "Consulta 48297"...</td></tr>
+  <tr><td>4</td><td>Últimas mensagens e a pergunta atual, no fim</td></tr>
+</table>
+
+<p><strong>5. Menos ferramentas na chamada.</strong> O atendimento usa 5 ferramentas, não 18. Ligar só as 5 derruba a conta fixa de 11.000 para uns 3.000 tokens. Quando um agente precisa mesmo de muitas, a documentação aponta a <strong>busca de ferramentas</strong> (<em>tool search</em>): as definições ficam fora do contexto e só entram quando o Claude pede.</p>
+
+<p><strong>6. Entre agentes: dado estruturado, não texto corrido.</strong> Se um subagente (agente auxiliar chamado por outro) pesquisa e outro agente usa o resultado, quem recebe tem orçamento curto também. O guia pede que o agente de cima devolva dados estruturados (fatos, citações, nota de relevância) em vez de texto longo e raciocínio passo a passo, sempre com metadados: data, onde está na fonte (documento, página) e como o dado foi obtido. Sem a data, quem recebe não sabe se "R$ 89,00" é de antes ou depois do estorno.</p>
+
+<figure aria-label="O mesmo orçamento depois dos ajustes">
+<svg viewBox="0 0 720 132" role="img">
+  <text x="10" y="18" font-size="12.5" fill="#4A5D72">Orçamento por chamada: 40.000 tokens (depois)</text>
+  <text x="36" y="42" text-anchor="middle" font-size="12" fill="#4A5D72">sistema</text>
+  <text x="168" y="42" text-anchor="middle" font-size="12" fill="#4A5D72">resposta</text>
+  <text x="456" y="42" text-anchor="middle" font-size="12" fill="#4A5D72">histórico + resultados</text>
+  <rect x="10" y="50" width="52.5" height="34" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="36" y="72" text-anchor="middle" font-size="12" fill="#263444" class="mono">3k</text>
+  <rect x="62.5" y="50" width="52.5" height="34" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="89" y="72" text-anchor="middle" font-size="12" fill="#263444" class="mono">3k</text>
+  <rect x="115" y="50" width="17.5" height="34" fill="#FCFAF7" stroke="#C9A96E" stroke-width="1.5"/>
+  <rect x="132.5" y="50" width="70" height="34" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="168" y="72" text-anchor="middle" font-size="12" fill="#263444" class="mono">4k</text>
+  <rect x="202.5" y="50" width="507.5" height="34" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="456" y="72" text-anchor="middle" font-size="12" fill="#2F8A5B" class="mono">29k: últimas 12 mensagens + consultas curtas</text>
+  <line x1="124" y1="84" x2="124" y2="98" stroke="#C9A96E" stroke-width="1.4"/>
+  <text x="130" y="104" font-size="12" fill="#5B4630">fatos do caso: 1k</text>
+  <line x1="89" y1="84" x2="89" y2="116" stroke="#CBD3DB" stroke-width="1.4"/>
+  <text x="94" y="124" font-size="12" fill="#4A5D72">5 ferramentas: 3k</text>
+</svg>
+</figure>
+
+<h3>Resumo: cada falha e o que a remove</h3>
+<table>
+  <tr><th>Falha</th><th>O que remove</th></tr>
+  <tr><td>Resumo apagou R$ 349,90, 20/12 e "cartão"</td><td>Bloco de fatos do caso, fora do resumo, em toda chamada</td></tr>
+  <tr><td>Os dois problemas se misturaram ("o pedido")</td><td>Um item por problema, com id e status, na camada separada</td></tr>
+  <tr><td>Consultas de 42 campos lotaram o histórico</td><td>Cortar para os 5 campos úteis antes de guardar</td></tr>
+  <tr><td>Agente perguntou de novo o número do pedido</td><td>Janela deslizante com os fatos presos fora dela</td></tr>
+  <tr><td>Cobrança duplicada sumiu no meio do bloco</td><td>Resumo dos achados no início, seções com cabeçalho, pergunta no fim</td></tr>
+  <tr><td>11.000 tokens de ferramentas sem uso</td><td>Só as 5 ferramentas do papel, ou busca de ferramentas</td></tr>
+  <tr><td>Agente seguinte recebe texto longo sem data nem fonte</td><td>Saída estruturada com metadados</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>Token</dt>
+  <dd>A unidade de tamanho de texto que o modelo usa. Tetos e custos são contados nela.</dd>
+  <dt>Janela de contexto</dt>
+  <dd>Tudo que o Claude vê numa chamada, resposta incluída, com teto fixo por modelo (200 mil ou 1 milhão de tokens). <span class="avoid">Evite: "memória do modelo".</span></dd>
+  <dt>Orçamento de contexto</dt>
+  <dd>Um limite que o seu time escolhe, abaixo do teto, para cada chamada ou para cada agente.</dd>
+  <dt>Histórico (<code>messages</code>)</dt>
+  <dd>A lista de mensagens reenviada inteira em toda chamada, porque a API não guarda nada entre chamadas.</dd>
+  <dt>Definições de ferramentas (<code>tools</code>)</dt>
+  <dd>Nome, descrição e esquema de cada ferramenta. Contam no teto em toda chamada, usadas ou não.</dd>
+  <dt>Resumo progressivo</dt>
+  <dd>Trocar mensagens antigas por um resumo de tempos em tempos. Risco: números, datas e pedidos do cliente viram frases vagas.</dd>
+  <dt>Bloco de fatos do caso</dt>
+  <dd>Ficha com valores, datas, pedidos e status, montada pelo programa e incluída igual em toda chamada, fora do histórico resumido. <span class="avoid">Evite: "resumo do caso" (resumo comprime; a ficha não).</span></dd>
+  <dt>Camada separada de problemas</dt>
+  <dd>Um item por problema do cliente (id do pedido, valor, status), para sessões com vários problemas não se misturarem.</dd>
+  <dt>Cortar a saída da ferramenta</dt>
+  <dd>Guardar só os campos relevantes de um resultado antes que ele entre no histórico.</dd>
+  <dt>Janela deslizante</dt>
+  <dd>Mandar só as últimas N mensagens ou os últimos N resultados; os mais antigos saem conforme entram novos. <span class="avoid">Evite: usar sem fixar os fatos do caso fora dela.</span></dd>
+  <dt>Limpeza de resultados (<code>clear_tool_uses_20250919</code>)</dt>
+  <dd>Estratégia de <em>context editing</em> da API: acima de <code>trigger</code> tokens apaga os resultados mais antigos e mantém os <code>keep</code> mais recentes (padrões: 100.000 e 3).</dd>
+  <dt>Compactação</dt>
+  <dd>Resumo automático, feito no servidor, das partes antigas da conversa. A estratégia principal indicada para conversas longas.</dd>
+  <dt>Context rot</dt>
+  <dd>A queda de precisão e de lembrança quando o contexto cresce. Motivo para escolher o que entra, não só caber.</dd>
+  <dt>Lost in the middle (perdido no meio)</dt>
+  <dd>O modelo processa bem o começo e o fim de entradas longas e pode omitir o que está no meio.</dd>
+  <dt>Busca de ferramentas (<em>tool search</em>)</dt>
+  <dd>Deixar as definições fora do contexto e carregá-las só quando o Claude pede.</dd>
+  <dt>Metadados</dt>
+  <dd>Dados sobre o dado: data, fonte, página, método. Permitem ao agente seguinte usar o fato sem confundir.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Um agente de banco resume o histórico a cada 15 turnos. No turno 40 ele diz ao cliente que a contestação é "de algumas compras recentes", mas o cliente tinha listado 3 compras com valor e data. Qual é a melhor correção?</p>
+  <button data-ok="0">Pedir no prompt que o resumo seja "mais detalhado".</button>
+  <button data-ok="1">Extrair valores, datas e ids das compras para um bloco de fatos do caso, incluído em toda chamada, fora do resumo.</button>
+  <button data-ok="0">Parar de resumir e trocar por um modelo com janela maior.</button>
+  <button data-ok="0">Resumir com mais frequência, a cada 5 turnos.</button>
+  <div class="why">Resumo é compressão: mesmo "detalhado", ele tende a trocar número por frase. Fatos de transação ficam num bloco próprio, copiado igual a cada chamada. Janela maior só adia o problema e não resolve o "context rot".</div>
+</div>
+
+<div class="q">
+  <p>2. O <code>lookup_order</code> devolve 45 campos por pedido. Numa troca, o agente só usa status, data de entrega, valor, prazo de devolução e número. Depois de 8 consultas o contexto está cheio. O que fazer?</p>
+  <button data-ok="1">Filtrar o resultado para os 5 campos antes de adicioná-lo ao histórico.</button>
+  <button data-ok="0">Instruir o Claude a ignorar os campos irrelevantes.</button>
+  <button data-ok="0">Reduzir o número de consultas para no máximo 3 por conversa.</button>
+  <div class="why">O resultado ocupa espaço pelo que tem, não pelo que o Claude usa. Instruir a ignorar não tira um token sequer. Cortar no programa, antes de guardar, é o ajuste que o guia descreve.</div>
+</div>
+
+<div class="q">
+  <p>3. Um agente de pesquisa recebe 12 relatórios colados em sequência e escreve a síntese. Os achados dos relatórios 5 a 8 quase nunca aparecem. Qual é a melhor mudança na montagem da entrada?</p>
+  <button data-ok="0">Embaralhar a ordem dos relatórios a cada execução.</button>
+  <button data-ok="0">Repetir os 12 relatórios duas vezes na mesma chamada.</button>
+  <button data-ok="1">Abrir com um resumo dos achados principais de todos, separar cada relatório com cabeçalho explícito e pôr a pergunta no fim.</button>
+  <div class="why">É o efeito "perdido no meio": começo e fim são bem lidos. Um resumo no topo puxa os achados do meio para uma posição forte, e os cabeçalhos ajudam a localizar cada parte. A documentação também indica documentos no topo e pergunta no fim.</div>
+</div>
+
+<div class="q">
+  <p>4. Para caber no orçamento, o programa manda só as últimas 10 mensagens. No turno 25 o agente pergunta de novo o CPF que o cliente deu no turno 2. Qual é a correção certa?</p>
+  <button data-ok="0">Aumentar a janela para 100 mensagens.</button>
+  <button data-ok="1">Manter a janela deslizante e prender os dados essenciais (CPF, pedido, valores) num bloco que nunca sai da chamada.</button>
+  <button data-ok="0">Mandar só a última mensagem, para economizar mais.</button>
+  <div class="why">A API só sabe o que vai na chamada. A janela deslizante é útil, mas o que não pode sumir fica fora dela. Aumentar a janela só muda em que turno o problema volta.</div>
+</div>
+
+<div class="q">
+  <p>5. Um agente tem 40 ferramentas de 3 servidores MCP. O campo <code>usage</code> mostra 25.000 tokens de entrada já no primeiro turno, antes de qualquer conversa. O que explica isso e o que reduz?</p>
+  <button data-ok="0">É o histórico vazio; não há o que fazer.</button>
+  <button data-ok="0">Definições de ferramenta não contam; o problema é o prompt de sistema.</button>
+  <button data-ok="1">As definições das 40 ferramentas contam no contexto em toda chamada. Reduz dar ao agente só as ferramentas do papel dele, ou carregar as definições sob demanda com busca de ferramentas.</button>
+  <div class="why">Tudo no campo <code>tools</code> entra no teto em toda chamada, usado ou não. Menos ferramentas por agente (ou definições carregadas só quando pedidas) libera espaço para a conversa.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://platform.claude.com/docs/en/build-with-claude/context-windows">Context windows</a>, Anthropic. O que conta no teto (sistema, mensagens, resultados, definições de ferramentas), o histórico reenviado a cada turno, <em>context rot</em>, compactação e busca de ferramentas. <span class="next">Leia a seguir</span></li>
+  <li><a href="https://platform.claude.com/docs/en/build-with-claude/context-editing">Context editing</a>, Anthropic. A limpeza de resultados <code>clear_tool_uses_20250919</code> com <code>trigger</code>, <code>keep</code> e <code>exclude_tools</code>.</li>
+  <li><a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices">Prompting best practices</a>, Anthropic, seção "Long context prompting". Documentos no topo, pergunta no fim (até 30% melhor), tags por documento.</li>
+  <li>Claude Certified Architect Foundations, Exam Guide v1.2, tarefa 5.1. Resumo progressivo, "lost in the middle", fatos do caso, os 40 campos por consulta e a janela deslizante vêm daqui.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>

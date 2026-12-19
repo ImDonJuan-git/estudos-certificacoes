@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>1.4 Regra obrigatória e handoff | CCAR-F</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; margin: 0 0 18px; }
+  pre .cm { color: #8C9BAB; } pre .kw { color: #9DB8E8; } pre .st { color: #E2C59A; }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  svg .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, pre, .box { break-inside: avoid; }
+  }
+.vid{position:relative;display:block;border:1px solid #E3E8ED;border-radius:4px;overflow:hidden;background:#000}.vid img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}.vid span{position:absolute;left:12px;bottom:12px;background:#fff;color:#1B2632;font-weight:500;font-size:14px;padding:6px 10px;border-radius:4px}@media print{.vid{display:none}}.vid{position:relative;display:block;border:1px solid #E3E8ED;border-radius:4px;overflow:hidden;background:#000;margin:16px 0}.vid img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}.vid span{position:absolute;left:12px;bottom:12px;background:#fff;color:#1B2632;font-weight:500;font-size:14px;padding:6px 10px;border-radius:4px}@media print{.vid{display:none}}</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">CCAR-F</a> / Domínio 1 / 1.4</p>
+<h1>Fluxos com regra obrigatória e handoff: o que o código garante e o que o prompt só pede</h1>
+<p class="promise">Esta aula é sobre duas coisas de um agente de atendimento: a regra que não pode falhar nunca (verificar o cliente antes de mexer em dinheiro) e a passagem do caso para um humano no meio do caminho, com um resumo que ele consiga usar sem ler a conversa.</p>
+
+<!-- MAPA -->
+<figure aria-label="Mapa: a trava fica entre o agente e o reembolso">
+<svg viewBox="0 0 720 282" role="img">
+  <defs>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#C9A96E"/></marker>
+  </defs>
+  <rect x="10" y="30" width="110" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="65" y="60" text-anchor="middle" font-size="14" fill="#263444">Cliente</text>
+  <rect x="180" y="20" width="190" height="70" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="275" y="50" text-anchor="middle" font-size="14" fill="#263444">Agente de suporte</text>
+  <text x="275" y="72" text-anchor="middle" font-size="12" fill="#4A5D72">Claude + prompt</text>
+  <rect x="430" y="24" width="280" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="570" y="54" text-anchor="middle" font-size="13" fill="#263444" class="mono">get_customer</text>
+  <rect x="240" y="130" width="130" height="70" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="1.5"/>
+  <text x="305" y="159" text-anchor="middle" font-size="14" fill="#5B4630" font-weight="600">Trava</text>
+  <text x="305" y="181" text-anchor="middle" font-size="12" fill="#5B4630" class="mono">ID verificado?</text>
+  <rect x="430" y="140" width="280" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="570" y="170" text-anchor="middle" font-size="13" fill="#263444" class="mono">process_refund</text>
+  <rect x="430" y="222" width="280" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="570" y="243" text-anchor="middle" font-size="13" fill="#263444">Atendente humano</text>
+  <text x="570" y="261" text-anchor="middle" font-size="11.5" fill="#4A5D72">recebe o resumo estruturado</text>
+  <line x1="120" y1="48" x2="178" y2="48" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="180" y1="66" x2="122" y2="66" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#ab)"/>
+  <line x1="370" y1="40" x2="428" y2="40" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="430" y1="58" x2="372" y2="58" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#ab)"/>
+  <line x1="570" y1="74" x2="372" y2="140" stroke="#C9A96E" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#ab)"/>
+  <line x1="305" y1="90" x2="305" y2="128" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="370" y1="165" x2="428" y2="165" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <polyline points="200,90 200,247 428,247" fill="none" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <text x="310" y="238" text-anchor="middle" font-size="12" fill="#3767A8" class="mono">escalate_to_human</text>
+</svg>
+</figure>
+<a class="vid" href="video.html"><img src="poster.jpg" alt=""><span>&#9654; Vídeo (3:01)</span></a>
+
+
+<div class="box">
+  <strong>Antes, 7 palavras</strong>
+  <dl>
+    <dt>Prompt de sistema</dt>
+    <dd>As instruções fixas que o agente recebe em toda conversa, como "verifique o cliente antes de reembolsar". O Claude <em>tende</em> a seguir, mas é ele quem decide cada passo.</dd>
+    <dt>Ferramenta MCP (Model Context Protocol, protocolo de contexto de modelo)</dt>
+    <dd>Uma ferramenta que o seu sistema oferece ao agente por um padrão aberto. Nesta aula: <code>get_customer</code>, <code>lookup_order</code>, <code>process_refund</code> e <code>escalate_to_human</code>.</dd>
+    <dt>Hook (gancho)</dt>
+    <dd>Uma função do <em>seu</em> código que roda sozinha num momento do loop, por exemplo logo antes de uma ferramenta rodar. Ela pode bloquear a chamada.</dd>
+    <dt>Pré-requisito</dt>
+    <dd>Um passo que precisa ter acontecido antes de outro ser permitido.</dd>
+    <dt>Determinístico e probabilístico</dt>
+    <dd>Determinístico: dá o mesmo resultado toda vez. Probabilístico: acerta quase sempre, mas pode falhar de vez em quando.</dd>
+    <dt>Escalar</dt>
+    <dd>Passar o caso para um atendente humano.</dd>
+    <dt>Handoff (passagem do caso)</dt>
+    <dd>O pacote de informações que vai junto quando o caso muda de mãos.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>A analogia</h2>
+<h3>O caixa da agência bancária</h3>
+<p>Numa agência, o <strong>caixa</strong> atende o cliente. Na parede há um <strong>cartaz</strong>: "Confira o documento antes de qualquer saque". Num dia corrido, o caixa conhece o cliente de vista e pula a conferência. Por isso o banco não confia só no cartaz: o <strong>sistema do caixa</strong> não libera o dinheiro enquanto o documento não passar no leitor. Quando o caso foge da alçada do caixa, ele chama o <strong>gerente</strong>, que não ouviu a conversa. Então o caixa entrega uma <strong>ficha de encaminhamento</strong> com o número da conta, o problema, o valor e o que ele sugere fazer.</p>
+<table>
+  <tr><th>Na agência</th><th>No sistema</th></tr>
+  <tr><td>Caixa</td><td>O agente de suporte (Claude)</td></tr>
+  <tr><td>Cartaz "confira o documento"</td><td>Instrução no prompt de sistema</td></tr>
+  <tr><td>Leitor de documento</td><td><code>get_customer</code></td></tr>
+  <tr><td>Liberar o dinheiro</td><td><code>process_refund</code></td></tr>
+  <tr><td>Sistema que só libera depois do leitor</td><td><strong>Trava programática</strong> (hook ou checagem no código)</td></tr>
+  <tr><td>Gerente que não ouviu a conversa</td><td>Atendente humano sem acesso à transcrição</td></tr>
+  <tr><td>Ficha de encaminhamento</td><td><strong>Handoff estruturado</strong></td></tr>
+  <tr><td>Cliente com três assuntos no mesmo atendimento</td><td>Pedido com várias questões, separadas em itens</td></tr>
+</table>
+
+<!-- 1. CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>A Marina tem dois problemas numa mensagem só</h3>
+<p>É o agente de suporte do cenário 1 da prova, com as quatro ferramentas MCP do guia. O prompt de sistema diz: "Sempre verifique o cliente com <code>get_customer</code> antes de qualquer reembolso." Chega esta mensagem:</p>
+<p>"Sou a Marina Souza. O pedido <code>55021</code> chegou com a tela quebrada, quero o reembolso de <strong>R$ 389,90</strong>. E o pedido <code>54870</code>, de março, foi cobrado duas vezes no cartão, <strong>R$ 1.240,00</strong> cada."</p>
+<table>
+  <tr><th>Item</th><th>O que pede</th><th>Ferramentas</th></tr>
+  <tr><td>1. Tela quebrada</td><td>Reembolso de R$ 389,90 do pedido 55021</td><td><code>get_customer</code>, <code>lookup_order</code>, <code>process_refund</code></td></tr>
+  <tr><td>2. Cobrança dupla</td><td>Estorno de R$ 1.240,00 do pedido 54870 no cartão</td><td><code>lookup_order</code> confirma; nenhuma ferramenta do agente estorna cartão, então precisa de humano</td></tr>
+</table>
+
+<!-- 2. O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg></span>O que quebra</h2>
+<h3>Três falhas no mesmo atendimento</h3>
+<p><strong>Falha 1: o agente pula a verificação.</strong> Na maioria das conversas ele segue o prompt. Mas, no exemplo, em 3 de cada 100 ele vê que a cliente já deu nome e número do pedido e chama <code>process_refund</code> direto. Existem três clientes chamadas "Marina Souza", e o reembolso cai na conta errada.</p>
+
+<figure aria-label="100 conversas: 97 verificam antes, 3 pulam a verificação">
+<svg viewBox="0 0 720 110" role="img">
+  <defs>
+    <pattern id="sq" width="18" height="18" patternUnits="userSpaceOnUse"><rect x="1" y="1" width="14" height="14" rx="2" fill="#E3F3EA" stroke="#2F8A5B" stroke-width="0.8"/></pattern>
+  </defs>
+  <rect x="18" y="18" width="450" height="72" fill="url(#sq)"/>
+  <rect x="109" y="19" width="14" height="14" rx="2" fill="#FBE6E3" stroke="#B83A31" stroke-width="1.2"/>
+  <rect x="325" y="37" width="14" height="14" rx="2" fill="#FBE6E3" stroke="#B83A31" stroke-width="1.2"/>
+  <rect x="181" y="73" width="14" height="14" rx="2" fill="#FBE6E3" stroke="#B83A31" stroke-width="1.2"/>
+  <text x="482" y="34" font-size="12" fill="#2F8A5B">97 de 100: get_customer antes</text>
+  <text x="482" y="58" font-size="12" fill="#B83A31">3 de 100: reembolso só pelo nome</text>
+  <text x="482" y="82" font-size="12" fill="#263444">1.000 por semana: 30 sem verificar</text>
+</svg>
+</figure>
+
+<p>O time reforça o prompt: "OBRIGATÓRIO. NUNCA reembolse sem <code>get_customer</code>." As falhas caem, mas não chegam a zero. Com dinheiro envolvido, um erro por semana já é prejuízo e reclamação.</p>
+
+<p><strong>Falha 2: o agente resolve só o primeiro assunto.</strong> Ele cuida da tela quebrada, responde "seu reembolso foi feito!" e encerra. A cobrança dupla de R$ 1.240,00 fica sem resposta, e a Marina volta no dia seguinte, mais irritada.</p>
+
+<p><strong>Falha 3: o handoff vazio.</strong> Para a cobrança dupla, o agente chama <code>escalate_to_human</code> com o texto "Cliente insatisfeita, favor verificar." O atendente humano não tem acesso à transcrição da conversa. Ele precisa perguntar tudo de novo: quem é, qual fatura, qual valor, o que já foi feito.</p>
+<table>
+  <tr><th>O que o humano recebe</th><th>O que ele precisa descobrir sozinho</th></tr>
+  <tr><td>"Cliente insatisfeita, favor verificar."</td><td>Qual cliente, qual cobrança, quanto, o que o agente já fez, o que fazer agora</td></tr>
+</table>
+
+<!-- 3. POR QUÊ -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></span>Por que quebra</h2>
+<h3>Instrução é pedido; código é trava</h3>
+<table>
+  <tr><th>Falha</th><th>Por quê</th><th>Na agência</th></tr>
+  <tr><td>Pula a verificação</td><td>O Claude decide cada chamada de ferramenta. Seguir o prompt é probabilístico: a taxa de falha é baixa, mas não é zero. O guia da prova diz isso com essas palavras.</td><td>O cartaz é lido, mas nada impede o caixa de pular.</td></tr>
+  <tr><td>Resolve só um assunto</td><td>A mensagem chegou como um bloco só. Ninguém a separou em itens antes de agir.</td><td>O caixa resolve o saque e esquece que o cliente também falou da tarifa.</td></tr>
+  <tr><td>Handoff vazio</td><td>O humano não vê a conversa. O que não estiver no resumo não existe para ele.</td><td>O gerente não estava no guichê.</td></tr>
+</table>
+
+<!-- 4. NOME -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>O nome</h2>
+<h3>Trava programática e handoff estruturado</h3>
+<p>A <strong>trava programática</strong> (o guia chama de <em>programmatic enforcement</em>: hooks e <em>prerequisite gates</em>, portões de pré-requisito) é uma checagem no seu código que impede uma ferramenta de rodar enquanto o passo anterior não aconteceu. O oposto é a <strong>orientação por prompt</strong>: escrever a ordem certa nas instruções e confiar que o Claude siga.</p>
+<table>
+  <tr><th></th><th>Orientação por prompt</th><th>Trava programática</th></tr>
+  <tr><td>Onde fica</td><td>No texto das instruções</td><td>No seu código, fora do Claude</td></tr>
+  <tr><td>Quem decide se a regra vale</td><td>O Claude, a cada passo</td><td>O programa, toda vez</td></tr>
+  <tr><td>Taxa de falha</td><td>Baixa, mas não zero</td><td>Zero para a regra que ela checa</td></tr>
+  <tr><td>Serve para</td><td>Tom, estilo, preferência, ordem que pode variar</td><td>Regra que não pode falhar: identidade antes de dinheiro</td></tr>
+</table>
+<p>O <strong>handoff estruturado</strong> é o resumo com campos fixos que vai para o humano quando o caso é escalado no meio do processo: dados do cliente, causa do problema e ação recomendada.</p>
+<div class="key">
+  <strong>Ideia central</strong>
+  Se a regra não pode falhar nem uma vez, ela vai para o código, não para o prompt. E quando o caso passa para um humano, o resumo tem que bastar sozinho, porque o humano não leu a conversa.
+</div>
+
+<!-- 5. COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<h3>1. A trava: <code>process_refund</code> só roda depois de um ID verificado</h3>
+<p>O seu programa guarda um valor, <code>cliente_verificado</code>. Ele começa vazio e só é preenchido quando <code>get_customer</code> devolve um cliente verificado. Antes de <code>process_refund</code> (e de <code>lookup_order</code>) rodar, o programa confere esse valor. Veja o caso da Marina com a trava ligada:</p>
+
+<figure aria-label="A trava nega o primeiro reembolso, o Claude verifica e tenta de novo">
+<svg viewBox="0 0 720 316" role="img">
+  <defs>
+    <marker id="ao4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+    <marker id="ab4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#C9A96E"/></marker>
+    <marker id="ae4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#B83A31"/></marker>
+  </defs>
+  <text x="80" y="18" text-anchor="middle" font-size="12.5" fill="#4A5D72">Claude</text>
+  <text x="360" y="18" text-anchor="middle" font-size="12.5" fill="#4A5D72">Trava (seu código)</text>
+  <text x="640" y="18" text-anchor="middle" font-size="12.5" fill="#4A5D72">Ferramentas</text>
+  <line x1="80" y1="26" x2="80" y2="306" stroke="#E3E8ED" stroke-width="2"/>
+  <line x1="360" y1="26" x2="360" y2="306" stroke="#E3E8ED" stroke-width="2"/>
+  <line x1="640" y1="26" x2="640" y2="306" stroke="#E3E8ED" stroke-width="2"/>
+  <line x1="84" y1="50" x2="354" y2="50" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao4)"/>
+  <text x="219" y="43" text-anchor="middle" font-size="12" fill="#3767A8">process_refund 55021 · R$ 389,90</text>
+  <line x1="356" y1="80" x2="86" y2="80" stroke="#B83A31" stroke-width="1.6" marker-end="url(#ae4)"/>
+  <text x="219" y="73" text-anchor="middle" font-size="12" fill="#B83A31">negado: chame get_customer antes</text>
+  <line x1="84" y1="122" x2="634" y2="122" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao4)"/>
+  <text x="500" y="115" text-anchor="middle" font-size="12" fill="#3767A8">get_customer · Marina, e-mail</text>
+  <line x1="636" y1="150" x2="86" y2="150" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#ab4)"/>
+  <text x="500" y="143" text-anchor="middle" font-size="12" fill="#5B4630">C-88412, verificado</text>
+  <rect x="270" y="162" width="180" height="30" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="360" y="182" text-anchor="middle" font-size="12" fill="#5B4630">guarda C-88412</text>
+  <line x1="84" y1="222" x2="634" y2="222" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao4)"/>
+  <text x="500" y="215" text-anchor="middle" font-size="12" fill="#3767A8">process_refund · C-88412 · 55021</text>
+  <line x1="636" y1="250" x2="86" y2="250" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#ab4)"/>
+  <text x="500" y="243" text-anchor="middle" font-size="12" fill="#5B4630">reembolso R-3301 feito</text>
+  <rect x="96" y="262" width="250" height="40" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="221" y="287" text-anchor="middle" font-size="12.5" fill="#2F8A5B">dinheiro só sai com ID verificado</text>
+</svg>
+</figure>
+
+<p>No Agent SDK, um jeito de montar isso é com <strong>hooks</strong>. O hook <code>PreToolUse</code> roda antes de uma ferramenta e pode bloqueá-la; o <code>PostToolUse</code> roda depois que ela devolve o resultado. Em pseudo-código (as linhas com <code>#</code> são comentários; <code>|</code> quer dizer "ou"):</p>
+<pre>cliente_verificado = nenhum
+
+<span class="kw">hook</span> PostToolUse, ferramenta <span class="st">"mcp__loja__get_customer"</span>:
+    <span class="kw">se</span> resultado.verificado:
+        cliente_verificado = resultado.id      <span class="cm"># C-88412</span>
+
+<span class="kw">hook</span> PreToolUse, ferramenta <span class="st">"mcp__loja__process_refund|mcp__loja__lookup_order"</span>:
+    <span class="kw">se</span> cliente_verificado <span class="kw">for</span> nenhum:
+        devolva permissionDecision = <span class="st">"deny"</span>,
+                permissionDecisionReason = <span class="st">"Verifique o cliente com get_customer antes."</span>
+    <span class="cm"># senão: não devolve nada e a ferramenta segue normal</span></pre>
+<p>Os dois campos com nome em inglês são os do Agent SDK, e vão dentro de <code>hookSpecificOutput</code>. O <code>"deny"</code> impede a chamada. O <code>permissionDecisionReason</code> explica ao Claude o motivo, e é por isso que, no desenho, ele entende o que fazer e chama <code>get_customer</code>. Se vários hooks responderem, o <code>"deny"</code> vence. O filtro usa o nome completo da ferramenta MCP, no formato <code>mcp__servidor__ferramenta</code> (aqui o servidor se chama <code>loja</code>). A trava também pode ficar dentro da própria ferramenta <code>process_refund</code>, no seu servidor: o que importa é que seja código, não texto.</p>
+<p>O prompt continua útil: ele explica a regra e faz o Claude acertar de primeira na maioria das vezes. A trava cobre as vezes que sobram.</p>
+<table>
+  <tr><th>Fica no prompt</th><th>Vai para o código</th></tr>
+  <tr><td>"Seja cordial", "confirme o endereço antes de fechar"</td><td>Identidade verificada antes de reembolso</td></tr>
+  <tr><td>Ordem preferida que pode variar caso a caso</td><td>Qualquer passo cuja falha custe dinheiro ou cause dano</td></tr>
+</table>
+
+<h3>2. Separar a mensagem em itens e investigar cada um</h3>
+<p>O agente quebra a mensagem da Marina em dois itens antes de agir. Os dois usam o mesmo contexto compartilhado: o cliente <code>C-88412</code>, verificado uma vez só. Como as consultas não dependem uma da outra, ele pede as duas na mesma resposta (em paralelo, como na aula 1.1), e só depois escreve <strong>uma</strong> resposta que fecha os dois assuntos:</p>
+<table>
+  <tr><th>Item</th><th>Investigação</th><th>Resultado</th></tr>
+  <tr><td>1. Tela quebrada</td><td><code>lookup_order 55021</code></td><td>Dentro da política: reembolso R-3301 de R$ 389,90</td></tr>
+  <tr><td>2. Cobrança dupla</td><td><code>lookup_order 54870</code></td><td>Duas cobranças iguais no cartão. Estorno está fora das ferramentas: escalar</td></tr>
+</table>
+<p>Resposta unificada: "Marina, o reembolso de R$ 389,90 do pedido 55021 foi feito. A cobrança dupla do pedido 54870 passei para a equipe financeira, com todos os dados; você não vai precisar repetir nada."</p>
+
+<h3>3. O handoff estruturado</h3>
+<p>O agente chama <code>escalate_to_human</code> com um resumo de campos fixos, que o humano entende sem abrir a conversa:</p>
+<table>
+  <tr><th>Campo</th><th>Valor no caso da Marina</th></tr>
+  <tr><td>ID do cliente</td><td><code>C-88412</code> (verificado por <code>get_customer</code>)</td></tr>
+  <tr><td>Causa raiz</td><td>Pedido 54870, de março, cobrado duas vezes no cartão</td></tr>
+  <tr><td>Valor</td><td>R$ 1.240,00 a estornar</td></tr>
+  <tr><td>O que já foi feito</td><td>Item 1 resolvido: reembolso R-3301 de R$ 389,90</td></tr>
+  <tr><td>Ação recomendada</td><td>Estornar uma das cobranças no cartão e avisar a cliente por e-mail</td></tr>
+</table>
+
+<h3>Resumo: cada falha e o que a remove</h3>
+<table>
+  <tr><th>Falha</th><th>O que remove</th></tr>
+  <tr><td>Reembolso sem verificação (3 em 100)</td><td>Trava programática: <code>process_refund</code> bloqueado até <code>get_customer</code> devolver um ID verificado.</td></tr>
+  <tr><td>Reforçar o prompt e ainda falhar</td><td>Regra obrigatória fora do prompt, num hook ou na ferramenta.</td></tr>
+  <tr><td>Cobrança dupla esquecida</td><td>Separar a mensagem em itens, investigar cada um e dar uma resposta só.</td></tr>
+  <tr><td>Humano perguntando tudo de novo</td><td>Handoff com ID do cliente, causa raiz, valor e ação recomendada.</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>Trava programática</dt>
+  <dd>Checagem no seu código que impede uma ferramenta de rodar até um pré-requisito acontecer. <span class="avoid">Evite: "regra no prompt", que é outra coisa.</span></dd>
+  <dt>Portão de pré-requisito (<em>prerequisite gate</em>)</dt>
+  <dd>Tipo de trava que bloqueia as chamadas seguintes até um passo anterior terminar, como <code>get_customer</code> antes de <code>process_refund</code>.</dd>
+  <dt>Orientação por prompt</dt>
+  <dd>A ordem certa escrita nas instruções. Funciona na maioria das vezes e não garante nada. <span class="avoid">Evite: "o prompt obriga".</span></dd>
+  <dt>Conformidade determinística</dt>
+  <dd>Cumprir a regra toda vez, sem exceção. Só o código entrega isso.</dd>
+  <dt>Hook</dt>
+  <dd>Função do seu programa que o SDK chama em pontos do loop, como antes ou depois de uma ferramenta.</dd>
+  <dt><code>PreToolUse</code></dt>
+  <dd>Hook que roda antes de a ferramenta executar e pode bloqueá-la.</dd>
+  <dt><code>PostToolUse</code></dt>
+  <dd>Hook que roda depois que a ferramenta devolve o resultado.</dd>
+  <dt><code>permissionDecision</code> / <code>permissionDecisionReason</code></dt>
+  <dd>Campos da resposta de um <code>PreToolUse</code>: a decisão (<code>"deny"</code> bloqueia) e o motivo, que o Claude lê.</dd>
+  <dt>Escalar</dt>
+  <dd>Passar o caso para um atendente humano. <span class="avoid">Evite: "transferir" sem dizer o que vai junto.</span></dd>
+  <dt>Handoff estruturado</dt>
+  <dd>Resumo com campos fixos (cliente, causa raiz, valor, ação recomendada) para quem recebe o caso sem ter lido a conversa.</dd>
+  <dt>Pedido com várias questões</dt>
+  <dd>Mensagem com mais de um assunto. Separe em itens, investigue cada um e responda tudo de uma vez.</dd>
+  <dt>Transcrição</dt>
+  <dd>O registro completo da conversa entre o cliente e o agente.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Um agente de banco deve confirmar a identidade com <code>verify_identity</code> antes de <code>transfer_funds</code>. O prompt já diz isso em letras maiúsculas, e mesmo assim os logs mostram 2% de transferências sem verificação. O que resolve?</p>
+  <button data-ok="0">Repetir a instrução no início e no fim do prompt.</button>
+  <button data-ok="0">Acrescentar exemplos de conversas em que o agente verifica antes.</button>
+  <button data-ok="1">Uma trava no código que bloqueia <code>transfer_funds</code> até <code>verify_identity</code> devolver uma identidade confirmada.</button>
+  <button data-ok="0">Um classificador que libera só algumas ferramentas por tipo de pedido.</button>
+  <div class="why">Instrução e exemplos são orientação por prompt: reduzem a falha, mas não a zeram. Quando há dinheiro em jogo, a regra precisa de garantia determinística. O classificador muda quais ferramentas existem, não a ordem entre elas.</div>
+</div>
+
+<div class="q">
+  <p>2. Um agente de loja tem duas regras: (a) "use linguagem cordial" e (b) "nunca cancele uma assinatura sem confirmar o e-mail do titular". Onde cada uma deve ficar?</p>
+  <button data-ok="0">As duas no prompt de sistema.</button>
+  <button data-ok="1">(a) no prompt; (b) numa trava no código que bloqueia o cancelamento até o e-mail ser confirmado.</button>
+  <button data-ok="0">(a) numa trava no código; (b) no prompt.</button>
+  <button data-ok="0">As duas em hooks.</button>
+  <div class="why">Tom é preferência: uma falha rara não causa dano, e o prompt dá conta. Cancelar a assinatura errada causa dano, e por isso essa regra precisa ser determinística.</div>
+</div>
+
+<div class="q">
+  <p>3. A equipe humana reclama: todo caso escalado chega como "cliente precisa de ajuda", e eles perguntam tudo de novo ao cliente. Eles não têm acesso à conversa com o agente. Qual é a melhor correção?</p>
+  <button data-ok="0">Dar à equipe humana uma senha para ler a transcrição.</button>
+  <button data-ok="1">Fazer o agente mandar um resumo com ID do cliente, causa raiz, valor envolvido e ação recomendada.</button>
+  <button data-ok="0">Escalar mais cedo, antes de o agente investigar.</button>
+  <div class="why">O handoff estruturado entrega ao humano o que ele precisa para agir, sem depender da transcrição. Escalar mais cedo só faz o humano começar com menos informação ainda.</div>
+</div>
+
+<div class="q">
+  <p>4. Um cliente escreve: "minha entrega atrasou, o cupom não funcionou e quero mudar o endereço da próxima compra". O agente responde só sobre o atraso. Qual é o melhor desenho?</p>
+  <button data-ok="0">Responder um assunto por mensagem e esperar o cliente lembrar dos outros.</button>
+  <button data-ok="0">Escalar para um humano toda mensagem com mais de um assunto.</button>
+  <button data-ok="1">Separar a mensagem em três itens, investigar cada um com o mesmo cliente verificado e responder tudo numa resposta só.</button>
+  <div class="why">Decompor em itens garante que nenhum assunto se perca. O contexto compartilhado (o mesmo cliente) evita verificar três vezes, e a resposta unificada fecha o atendimento de uma vez.</div>
+</div>
+
+<div class="q">
+  <p>5. Você quer que <code>process_refund</code> seja barrado <em>antes</em> de executar quando não houver cliente verificado. Qual hook do Agent SDK usar, e o que ele devolve?</p>
+  <button data-ok="1"><code>PreToolUse</code>, devolvendo <code>permissionDecision: "deny"</code> com um <code>permissionDecisionReason</code> que diz ao Claude o que fazer.</button>
+  <button data-ok="0"><code>PostToolUse</code>, apagando o resultado do reembolso.</button>
+  <button data-ok="0"><code>Stop</code>, encerrando o agente quando ele tentar reembolsar.</button>
+  <div class="why"><code>PreToolUse</code> roda antes da ferramenta e pode negar a chamada. O motivo volta para o Claude, que então chama <code>get_customer</code>. <code>PostToolUse</code> roda depois: o dinheiro já teria saído.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://code.claude.com/docs/en/agent-sdk/hooks">Intercept and control agent behavior with hooks</a>, Anthropic. Eventos <code>PreToolUse</code> e <code>PostToolUse</code>, filtro por nome da ferramenta, <code>permissionDecision: "deny"</code> com <code>permissionDecisionReason</code>, e "deny vence" quando vários hooks respondem. <span class="next">Leia a seguir</span></li>
+  <li><a href="https://code.claude.com/docs/en/hooks-guide">Automate actions with hooks</a>, Anthropic. Hooks dão controle determinístico: a ação acontece sempre, em vez de depender de o modelo escolher fazê-la.</li>
+  <li>Claude Certified Architect Foundations, Exam Guide v1.2, tarefa 1.4, cenário 1 e questão de exemplo 1. Taxa de falha não zero do prompt, pedido com várias questões e os campos do handoff vêm daqui.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>

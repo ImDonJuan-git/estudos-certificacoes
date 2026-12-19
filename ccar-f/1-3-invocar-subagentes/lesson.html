@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>1.3 Invocar subagentes e passar contexto | CCAR-F</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; margin: 0 0 18px; }
+  pre .cm { color: #8C9BAB; } pre .kw { color: #9DB8E8; } pre .st { color: #E2C59A; }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  svg .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, pre, .box { break-inside: avoid; }
+  }
+.vid{position:relative;display:block;border:1px solid #E3E8ED;border-radius:4px;overflow:hidden;background:#000}.vid img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}.vid span{position:absolute;left:12px;bottom:12px;background:#fff;color:#1B2632;font-weight:500;font-size:14px;padding:6px 10px;border-radius:4px}@media print{.vid{display:none}}.vid{position:relative;display:block;border:1px solid #E3E8ED;border-radius:4px;overflow:hidden;background:#000;margin:16px 0}.vid img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}.vid span{position:absolute;left:12px;bottom:12px;background:#fff;color:#1B2632;font-weight:500;font-size:14px;padding:6px 10px;border-radius:4px}@media print{.vid{display:none}}</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">CCAR-F</a> / Domínio 1 / 1.3</p>
+<h1>Invocar subagentes e passar contexto: o subagente só sabe o que está no pedido</h1>
+<p class="promise">Esta aula é sobre a mecânica de chamar um subagente: a ferramenta que cria o subagente, a ficha que define cada tipo, o que escrever no pedido para ele não trabalhar no escuro, como chamar vários ao mesmo tempo e como bifurcar uma sessão para testar dois caminhos.</p>
+
+<!-- MAPA -->
+<figure aria-label="Mapa: o coordenador chama subagentes pela ferramenta Task">
+<svg viewBox="0 0 720 270" role="img">
+  <defs>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#C9A96E"/></marker>
+  </defs>
+  <rect x="10" y="70" width="170" height="120" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="95" y="110" text-anchor="middle" font-size="14" fill="#263444">Coordenador</text>
+  <text x="95" y="136" text-anchor="middle" font-size="12" fill="#4A5D72" class="mono">allowedTools</text>
+  <text x="95" y="154" text-anchor="middle" font-size="12" fill="#4A5D72" class="mono">[..., "Task"]</text>
+  <rect x="250" y="95" width="170" height="70" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="1.5"/>
+  <text x="335" y="124" text-anchor="middle" font-size="14" fill="#5B4630" font-weight="600">Ferramenta Task</text>
+  <text x="335" y="146" text-anchor="middle" font-size="12" fill="#5B4630" class="mono">hoje: Agent</text>
+  <rect x="230" y="205" width="210" height="56" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/>
+  <text x="335" y="228" text-anchor="middle" font-size="12" fill="#263444" class="mono">AgentDefinition</text>
+  <text x="335" y="248" text-anchor="middle" font-size="11.5" fill="#4A5D72">description, prompt, tools</text>
+  <line x1="335" y1="165" x2="335" y2="203" stroke="#CBD3DB" stroke-width="1.4" stroke-dasharray="3 3"/>
+  <rect x="500" y="20" width="210" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="605" y="42" text-anchor="middle" font-size="13.5" fill="#263444">Subagente de busca</text>
+  <text x="605" y="60" text-anchor="middle" font-size="11.5" fill="#4A5D72">começa sem histórico</text>
+  <rect x="500" y="105" width="210" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="605" y="127" text-anchor="middle" font-size="13.5" fill="#263444">Subagente de análise</text>
+  <text x="605" y="145" text-anchor="middle" font-size="11.5" fill="#4A5D72">começa sem histórico</text>
+  <rect x="500" y="190" width="210" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="605" y="212" text-anchor="middle" font-size="13.5" fill="#263444">Subagente de síntese</text>
+  <text x="605" y="230" text-anchor="middle" font-size="11.5" fill="#4A5D72">começa sem histórico</text>
+  <line x1="180" y1="120" x2="248" y2="120" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="250" y1="142" x2="182" y2="142" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#ab)"/>
+  <line x1="420" y1="100" x2="498" y2="38" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="500" y1="58" x2="422" y2="112" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#ab)"/>
+  <line x1="420" y1="122" x2="498" y2="122" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="500" y1="140" x2="422" y2="140" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#ab)"/>
+  <line x1="420" y1="150" x2="498" y2="202" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="500" y1="222" x2="422" y2="160" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#ab)"/>
+</svg>
+</figure>
+<a class="vid" href="video.html"><img src="poster.jpg" alt=""><span>&#9654; Vídeo (3:07)</span></a>
+
+
+<div class="box">
+  <strong>Antes, 7 palavras</strong>
+  <dl>
+    <dt>Ferramenta Task</dt>
+    <dd>A ferramenta que o coordenador usa para criar um subagente. Na documentação atual do Agent SDK (Software Development Kit, kit de desenvolvimento) ela se chama <code>Agent</code>; o nome antigo, <code>Task</code>, é o que o guia da prova usa. É a mesma ferramenta.</dd>
+    <dt><code>allowedTools</code> (ferramentas permitidas)</dt>
+    <dd>A lista de ferramentas que o agente pode usar sem pedir aprovação. O guia da prova cobra: para o coordenador chamar subagentes, essa lista precisa ter <code>"Task"</code>.</dd>
+    <dt><code>AgentDefinition</code> (definição de agente)</dt>
+    <dd>A ficha de cada tipo de subagente: quando usar, que instruções segue e quais ferramentas pode usar.</dd>
+    <dt>Prompt de sistema</dt>
+    <dd>As instruções fixas de um agente, que valem para toda a conversa dele. Na ficha do subagente, é o campo <code>prompt</code>.</dd>
+    <dt>Metadado</dt>
+    <dd>Dado sobre o dado: de onde veio uma informação (endereço da página, nome do documento, número da página, data).</dd>
+    <dt>Turno</dt>
+    <dd>Uma resposta do Claude. Numa mesma resposta ele pode pedir várias ferramentas de uma vez.</dd>
+    <dt>Sessão</dt>
+    <dd>O histórico completo de uma conversa do agente (pedidos, ferramentas, resultados), salvo para retomar depois.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>A analogia</h2>
+<h3>O médico de plantão e o encaminhamento</h3>
+<p>Num hospital, o <strong>médico de plantão</strong> atende o paciente e decide chamar especialistas. Para isso ele preenche um <strong>formulário de encaminhamento</strong>, e só pode fazer isso se o crachá dele dá esse direito. Na parede tem a <strong>ficha de cada especialidade</strong>: o que ela atende, o protocolo que segue, os aparelhos que pode usar. O especialista <strong>não vê o prontuário</strong>: lê só o que está escrito no encaminhamento. Se o plantonista escreve "veja aquilo que conversamos", o especialista não tem como saber o que é "aquilo".</p>
+<table>
+  <tr><th>No hospital</th><th>No sistema</th></tr>
+  <tr><td>Médico de plantão</td><td>O coordenador</td></tr>
+  <tr><td>Formulário de encaminhamento</td><td>A ferramenta Task (hoje <code>Agent</code>)</td></tr>
+  <tr><td>Crachá que dá direito a encaminhar</td><td><code>"Task"</code> dentro de <code>allowedTools</code></td></tr>
+  <tr><td>Ficha da especialidade na parede</td><td><code>AgentDefinition</code>: <code>description</code>, <code>prompt</code>, <code>tools</code></td></tr>
+  <tr><td>O que está escrito no encaminhamento</td><td>O texto do pedido na chamada Task (o único contexto que passa)</td></tr>
+  <tr><td>Exame com laboratório, data e página do laudo</td><td>Achado com metadados: endereço, documento, página</td></tr>
+  <tr><td>Pedir 3 exames na mesma guia</td><td>Várias chamadas Task numa resposta só (em paralelo)</td></tr>
+  <tr><td>Tirar cópia do prontuário para testar dois tratamentos</td><td>Bifurcar a sessão (<code>fork_session</code>)</td></tr>
+</table>
+
+<!-- 1. CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>A pesquisa P-522: trabalho remoto aumenta a produtividade?</h3>
+<p>O mesmo sistema de pesquisa do cenário 3 da prova. O coordenador já rodou a busca na web e a análise de documentos, e tem em mãos três achados (os números e as fontes são inventados para o exemplo):</p>
+<table>
+  <tr><th>Id</th><th>Achado</th><th>De onde veio</th></tr>
+  <tr><td><code>A1</code></td><td>Equipes remotas entregaram 9% mais tarefas</td><td><code>exemplo.org/estudo-remoto</code>, março de 2025</td></tr>
+  <tr><td><code>A2</code></td><td>Horas de reunião subiram de 6 para 9 por semana</td><td><code>relatorio-rh.pdf</code>, página 14</td></tr>
+  <tr><td><code>A3</code></td><td>Pedidos de demissão caíram 35%</td><td><code>exemplo.com.br/pesquisa-rh</code>, novembro de 2024</td></tr>
+</table>
+<p>Agora ele precisa chamar o subagente de síntese para transformar isso num relatório com fontes.</p>
+
+<!-- 2. O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg></span>O que quebra</h2>
+<h3>O coordenador escreve o pedido como se o subagente tivesse lido tudo</h3>
+<p>O coordenador chama a síntese com o pedido "Junte os achados acima num relatório.". Veja o que cada um enxerga:</p>
+
+<figure aria-label="O coordenador sabe tudo, a síntese recebe uma frase">
+<svg viewBox="0 0 720 200" role="img">
+  <defs>
+    <marker id="ao2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+    <marker id="ae2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#B83A31"/></marker>
+  </defs>
+  <rect x="10" y="10" width="340" height="160" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="180" y="36" text-anchor="middle" font-size="13" fill="#263444" font-weight="600">Contexto do coordenador</text>
+  <text x="180" y="66" text-anchor="middle" font-size="11.5" fill="#263444">Pergunta: remoto aumenta a produtividade?</text>
+  <text x="180" y="92" text-anchor="middle" font-size="11.5" fill="#263444">A1: 9% mais entregas · exemplo.org · 03/2025</text>
+  <text x="180" y="118" text-anchor="middle" font-size="11.5" fill="#263444">A2: reunião de 6 h para 9 h · rh.pdf p. 14</text>
+  <text x="180" y="144" text-anchor="middle" font-size="11.5" fill="#263444">A3: 35% menos saídas · exemplo.com.br</text>
+  <line x1="350" y1="80" x2="408" y2="80" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao2)"/>
+  <text x="379" y="72" text-anchor="middle" font-size="12" fill="#3767A8">Task</text>
+  <rect x="410" y="40" width="300" height="80" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/>
+  <text x="560" y="64" text-anchor="middle" font-size="13" fill="#263444">O subagente de síntese recebe</text>
+  <text x="560" y="88" text-anchor="middle" font-size="12" fill="#263444" class="mono">Junte os achados acima</text>
+  <text x="560" y="106" text-anchor="middle" font-size="12" fill="#263444" class="mono">num relatório.</text>
+  <line x1="560" y1="120" x2="560" y2="138" stroke="#B83A31" stroke-width="1.6" marker-end="url(#ae2)"/>
+  <rect x="410" y="140" width="300" height="50" rx="4" fill="#FBE6E3" stroke="#B83A31"/>
+  <text x="560" y="162" text-anchor="middle" font-size="12.5" fill="#B83A31">"acima" de quê? A1, A2 e A3 não vieram</text>
+  <text x="560" y="181" text-anchor="middle" font-size="12" fill="#B83A31">relatório vazio ou com dados inventados</text>
+</svg>
+</figure>
+
+<p>O time corrige, e aparecem mais quatro problemas, um de cada vez:</p>
+<table>
+  <tr><th>O que o time fez</th><th>O que acontece na P-522</th></tr>
+  <tr><td>Configurou o coordenador com <code>allowedTools: ["WebSearch", "Read"]</code>, sem <code>"Task"</code></td><td>O coordenador tem as fichas dos subagentes, mas não consegue chamar nenhum. A delegação nunca acontece.</td></tr>
+  <tr><td>Passou um resumo em texto corrido: "estudos mostram mais entregas, mais reuniões e menos demissões"</td><td>O relatório sai sem fontes. Ninguém sabe que o "9%" veio de <code>exemplo.org</code> e o "6 para 9 horas" da página 14 do PDF.</td></tr>
+  <tr><td>Chamou a busca num turno, esperou, e só no turno seguinte chamou a análise</td><td>A busca leva 40 s, a análise 50 s. Uma depois da outra: 90 s. As duas não dependiam uma da outra.</td></tr>
+  <tr><td>Escreveu um passo a passo para a busca: "1. pesquise 'home office produtividade'; 2. abra os 3 primeiros links; 3. copie o primeiro parágrafo"</td><td>Os 3 primeiros links são anúncios e um texto de opinião de 2019. O subagente obedece e traz isso.</td></tr>
+</table>
+
+<!-- 3. POR QUÊ -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></span>Por que quebra</h2>
+<h3>O pedido é o único canal entre os dois</h3>
+<p>A documentação do Agent SDK diz o que o subagente recebe e o que não recebe:</p>
+<table>
+  <tr><th>O subagente recebe</th><th>O subagente não recebe</th></tr>
+  <tr><td>O próprio prompt de sistema (o campo <code>prompt</code> da ficha) e o texto do pedido da chamada</td><td>O histórico de conversa do coordenador e os resultados de ferramenta dele</td></tr>
+  <tr><td>As ferramentas da ficha (ou todas, se a ficha não listar)</td><td>O prompt de sistema do coordenador</td></tr>
+  <tr><td>O CLAUDE.md do projeto, se carregado</td><td>Nada de uma chamada anterior: cada chamada começa do zero</td></tr>
+</table>
+<p>A documentação resume: o único conteúdo que passa do coordenador para o subagente é o texto do pedido. E na volta, só a mensagem final do subagente chega ao coordenador.</p>
+<table>
+  <tr><th>Falha</th><th>Fato que ela ignorou</th></tr>
+  <tr><td>"Junte os achados acima"</td><td>O subagente não vê o histórico. "Acima" não existe para ele.</td></tr>
+  <tr><td>Sem <code>"Task"</code> em <code>allowedTools</code></td><td>Sem a ferramenta liberada, não existe o formulário de encaminhamento.</td></tr>
+  <tr><td>Resumo sem fontes</td><td>O que não estiver no pedido, a síntese não tem como citar.</td></tr>
+  <tr><td>Um subagente por turno</td><td>Tarefas independentes podem rodar juntas; em turnos separados, os tempos somam.</td></tr>
+  <tr><td>Passo a passo rígido</td><td>Quem vê os resultados da busca é o subagente. Um roteiro fixo tira dele o poder de escolher fontes melhores.</td></tr>
+</table>
+
+<!-- 4. NOME -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>O nome</h2>
+<h3>Invocar pela ferramenta Task e passar contexto explícito</h3>
+<p><strong>Invocar</strong> é chamar o subagente. <strong>Passar contexto explícito</strong> é escrever no pedido tudo que ele precisa saber, porque ele não herda nada. A prova junta isso com mais três peças: a ficha <code>AgentDefinition</code>, chamadas em paralelo e a sessão bifurcada.</p>
+<div class="key">
+  <strong>Ideia central</strong>
+  O subagente sabe só três coisas: a ficha dele, o texto do pedido e o que ele mesmo descobrir. Tudo que vem do coordenador (a pergunta, os achados completos e a origem de cada um) precisa estar escrito no pedido.
+</div>
+
+<!-- 5. COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<h3>1. Liberar a ferramenta e escrever as fichas</h3>
+<p>Em pseudo-código (código de mentira, em português). As linhas com <code>#</code> são comentários, e <code>[ ]</code> é uma lista:</p>
+<pre>coordenador:
+    allowedTools = [<span class="st">"Task"</span>, <span class="st">"Read"</span>]        <span class="cm"># sem "Task", não chama subagente</span>
+    agents:
+        busca_web    = AgentDefinition(description, prompt, tools = [<span class="st">"WebSearch"</span>, <span class="st">"WebFetch"</span>])
+        analise_docs = AgentDefinition(description, prompt, tools = [<span class="st">"Read"</span>, <span class="st">"Grep"</span>])
+        sintese      = AgentDefinition(description, prompt, tools = [<span class="st">"Read"</span>])</pre>
+<p>Nos exemplos atuais da documentação, a lista traz <code>"Agent"</code> no lugar de <code>"Task"</code>. A documentação avisa que a ferramenta aparece como <code>"Agent"</code> no pedido e como <code>"Task"</code> na lista de ferramentas do início da sessão. Na prova, a resposta é <code>"Task"</code>.</p>
+<p>Os três campos da ficha que a prova cobra:</p>
+<table>
+  <tr><th>Campo</th><th>O que é</th><th>Exemplo da síntese</th><th>Se errar</th></tr>
+  <tr><td><code>description</code> (obrigatório)</td><td>Quando usar este subagente. O Claude escolhe o subagente lendo isso.</td><td>"Junta achados com fonte num relatório. Use depois da busca e da análise."</td><td>Descrição vaga: o coordenador não chama, ou chama o errado.</td></tr>
+  <tr><td><code>prompt</code> (obrigatório)</td><td>O prompt de sistema do subagente: papel e regras.</td><td>"Cite a fonte de cada afirmação. Nunca afirme algo sem achado."</td><td>Subagente genérico, sem as regras da função.</td></tr>
+  <tr><td><code>tools</code> (opcional)</td><td>Quais ferramentas ele pode usar.</td><td><code>["Read"]</code></td><td>Se omitir, ele herda todas as ferramentas disponíveis a subagentes. A síntese pode sair buscando na web por conta própria.</td></tr>
+</table>
+
+<h3>2. Pôr os achados completos no pedido, com a fonte separada do conteúdo</h3>
+<p>O pedido para a síntese leva a pergunta e os três achados inteiros. Cada achado separa o <strong>conteúdo</strong> (o que foi descoberto) dos <strong>metadados</strong> (de onde veio):</p>
+<pre>pergunta: <span class="st">"Trabalho remoto aumenta a produtividade?"</span>
+achados:
+  - id: A1
+    afirmacao: <span class="st">"Equipes remotas entregaram 9% mais tarefas"</span>
+    fonte: <span class="st">"exemplo.org/estudo-remoto"</span>      data: <span class="st">"2025-03"</span>
+  - id: A2
+    afirmacao: <span class="st">"Horas de reunião subiram de 6 para 9 por semana"</span>
+    documento: <span class="st">"relatorio-rh.pdf"</span>   pagina: 14
+  - id: A3
+    afirmacao: <span class="st">"Pedidos de demissão caíram 35%"</span>
+    fonte: <span class="st">"exemplo.com.br/pesquisa-rh"</span>   data: <span class="st">"2024-11"</span>
+tarefa: <span class="st">"Escreva o relatório. Cada afirmação cita o id e a fonte do achado."</span></pre>
+<p>Com o texto e a fonte em campos separados, a síntese consegue escrever "9% mais tarefas (exemplo.org, mar/2025)" sem misturar os números de um estudo com a fonte de outro. Num texto corrido, essa ligação se perde.</p>
+
+<h3>3. Chamar em paralelo, numa resposta só</h3>
+<p>Busca e análise não dependem uma da outra. O coordenador pede as duas chamadas Task <strong>na mesma resposta</strong>, e não uma por turno. A documentação diz que subagentes independentes terminam no tempo do mais lento, e não na soma de todos.</p>
+
+<figure aria-label="Em turnos separados os tempos somam; numa resposta só, vale o mais lento">
+<svg viewBox="0 0 720 168" role="img">
+  <text x="10" y="41" font-size="13" fill="#263444">Turnos separados</text>
+  <rect x="180" y="22" width="160" height="28" rx="4" fill="#F5F7F9" stroke="#3767A8"/>
+  <text x="260" y="41" text-anchor="middle" font-size="12" fill="#263444" class="mono">busca · 40 s</text>
+  <rect x="340" y="22" width="200" height="28" rx="4" fill="#F5F7F9" stroke="#3767A8"/>
+  <text x="440" y="41" text-anchor="middle" font-size="12" fill="#263444" class="mono">análise · 50 s</text>
+  <text x="560" y="41" font-size="13" fill="#B83A31">total: 90 s</text>
+  <text x="10" y="117" font-size="13" fill="#263444">Numa resposta só</text>
+  <rect x="180" y="86" width="160" height="28" rx="4" fill="#F5F7F9" stroke="#3767A8"/>
+  <text x="260" y="105" text-anchor="middle" font-size="12" fill="#263444" class="mono">busca · 40 s</text>
+  <rect x="180" y="122" width="200" height="28" rx="4" fill="#F5F7F9" stroke="#3767A8"/>
+  <text x="280" y="141" text-anchor="middle" font-size="12" fill="#263444" class="mono">análise · 50 s</text>
+  <text x="400" y="122" font-size="13" fill="#2F8A5B">total: 50 s</text>
+  <line x1="180" y1="10" x2="180" y2="160" stroke="#E3E8ED" stroke-width="1.4"/>
+</svg>
+</figure>
+<p>A síntese, por outro lado, depende das duas. Ela só é chamada depois que os dois resultados voltam.</p>
+
+<h3>4. Pedir objetivo e critério, não passo a passo</h3>
+<table>
+  <tr><th>Pedido procedural (evite)</th><th>Pedido por objetivo e critério</th></tr>
+  <tr><td>"1. pesquise 'home office produtividade'; 2. abra os 3 primeiros links; 3. copie o primeiro parágrafo."</td><td>"Encontre estudos de 2023 a 2026 que <em>mediram</em> a produtividade no trabalho remoto. Prefira dados medidos a opinião. Traga pelo menos 3 fontes independentes, cada uma com endereço e data."</td></tr>
+  <tr><td>Se os 3 primeiros links forem ruins, o subagente traz lixo.</td><td>O subagente vê que os 3 primeiros são anúncios, pula e continua até cumprir o critério.</td></tr>
+</table>
+
+<h3>5. Bifurcar a sessão para comparar dois caminhos</h3>
+<p>Suponha que a análise da P-522 já rodou na sessão <code>S-77</code>, com 12 estudos lidos. O time quer comparar duas formas de escrever o relatório: por tema e por data. Em vez de repetir a análise duas vezes, ele <strong>bifurca</strong> a sessão: retoma a <code>S-77</code> com a opção <code>fork_session</code> ligada (<code>forkSession</code> em TypeScript). Cada bifurcação ganha um id novo e começa com uma cópia do histórico; a <code>S-77</code> continua igual.</p>
+
+<figure aria-label="Uma sessão base, duas bifurcações">
+<svg viewBox="0 0 720 166" role="img">
+  <defs>
+    <marker id="ao5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+  </defs>
+  <rect x="10" y="52" width="230" height="58" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="1.5"/>
+  <text x="125" y="76" text-anchor="middle" font-size="13" fill="#5B4630" font-weight="600">Sessão S-77</text>
+  <text x="125" y="97" text-anchor="middle" font-size="11.5" fill="#5B4630">12 estudos já analisados</text>
+  <rect x="450" y="14" width="260" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="580" y="36" text-anchor="middle" font-size="13" fill="#263444">Bifurcação A</text>
+  <text x="580" y="54" text-anchor="middle" font-size="11.5" fill="#4A5D72">relatório por tema</text>
+  <rect x="450" y="98" width="260" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="580" y="120" text-anchor="middle" font-size="13" fill="#263444">Bifurcação B</text>
+  <text x="580" y="138" text-anchor="middle" font-size="11.5" fill="#4A5D72">relatório por data</text>
+  <line x1="240" y1="70" x2="448" y2="40" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao5)"/>
+  <line x1="240" y1="92" x2="448" y2="122" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao5)"/>
+  <text x="125" y="140" text-anchor="middle" font-size="12" fill="#4A5D72">a S-77 fica intacta</text>
+</svg>
+</figure>
+<p>Um cuidado da documentação: a bifurcação copia o <strong>histórico da conversa</strong>, não os arquivos. Se a bifurcação A editar um arquivo, a mudança é real e aparece para quem trabalhar na mesma pasta.</p>
+
+<h3>Resumo: cada falha e o que a remove</h3>
+<table>
+  <tr><th>Falha</th><th>O que remove</th></tr>
+  <tr><td>Coordenador não consegue delegar</td><td><code>"Task"</code> em <code>allowedTools</code>.</td></tr>
+  <tr><td>"Achados acima" que o subagente não vê</td><td>Achados completos escritos no pedido da chamada.</td></tr>
+  <tr><td>Relatório sem fontes</td><td>Formato estruturado: conteúdo num campo, endereço, documento e página em outros.</td></tr>
+  <tr><td>90 s em vez de 50 s</td><td>Várias chamadas Task na mesma resposta do coordenador.</td></tr>
+  <tr><td>Subagente preso a um roteiro ruim</td><td>Pedido com objetivo e critério de qualidade.</td></tr>
+  <tr><td>Subagente com ferramentas demais</td><td>Campo <code>tools</code> da ficha com só o que a função precisa.</td></tr>
+  <tr><td>Refazer a análise para testar dois caminhos</td><td><code>fork_session</code> a partir da sessão já analisada.</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>Ferramenta Task (hoje <code>Agent</code>)</dt>
+  <dd>A ferramenta que cria um subagente. Recebe o tipo de subagente e o texto do pedido. <span class="avoid">Evite: achar que são duas ferramentas diferentes.</span></dd>
+  <dt><code>allowedTools</code></dt>
+  <dd>Lista de ferramentas que o agente usa sem pedir aprovação. Para o coordenador delegar, inclui <code>"Task"</code>.</dd>
+  <dt><code>AgentDefinition</code></dt>
+  <dd>A ficha de um tipo de subagente, passada no parâmetro <code>agents</code>. Campos obrigatórios: <code>description</code> e <code>prompt</code>.</dd>
+  <dt><code>description</code></dt>
+  <dd>Texto que diz quando usar o subagente. É por ele que o Claude decide quem chamar.</dd>
+  <dt><code>prompt</code> (da ficha)</dt>
+  <dd>O prompt de sistema do subagente. <span class="avoid">Evite: confundir com o texto do pedido, que muda a cada chamada.</span></dd>
+  <dt><code>tools</code></dt>
+  <dd>As ferramentas que o subagente pode usar. Se omitido, herda todas as disponíveis a subagentes.</dd>
+  <dt>Contexto explícito</dt>
+  <dd>Tudo que o subagente precisa, escrito no texto do pedido. <span class="avoid">Evite: "ele já sabe", "como conversamos".</span></dd>
+  <dt>Metadado</dt>
+  <dd>Informação sobre a origem de um dado: endereço, nome do documento, página, data.</dd>
+  <dt>Subagentes em paralelo</dt>
+  <dd>Várias chamadas Task na mesma resposta do coordenador, que rodam ao mesmo tempo.</dd>
+  <dt><code>fork_session</code> (<code>forkSession</code> em TypeScript)</dt>
+  <dd>Opção que, junto com a retomada de uma sessão, cria uma sessão nova com cópia do histórico e deixa a original intacta. <span class="avoid">Evite: achar que copia os arquivos.</span></dd>
+  <dt>Pedido por objetivo e critério</dt>
+  <dd>Pedido que diz o que buscar e como julgar a qualidade, deixando o caminho com o subagente. <span class="avoid">Evite: roteiro passo a passo.</span></dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Um coordenador tem três subagentes bem definidos em <code>agents</code>, com <code>allowedTools: ["Read", "Grep", "WebSearch"]</code>. Nos testes, ele nunca delega: faz tudo sozinho. Qual é a correção?</p>
+  <button data-ok="0">Escrever no prompt do coordenador "sempre use os subagentes".</button>
+  <button data-ok="1">Incluir <code>"Task"</code> em <code>allowedTools</code>.</button>
+  <button data-ok="0">Dar aos subagentes as mesmas ferramentas do coordenador.</button>
+  <button data-ok="0">Encurtar a <code>description</code> de cada subagente.</button>
+  <div class="why">Os subagentes são criados pela ferramenta Task (hoje chamada <code>Agent</code>). Sem ela na lista de ferramentas permitidas, o coordenador não consegue invocar nenhum.</div>
+</div>
+
+<div class="q">
+  <p>2. O subagente de síntese responde "não recebi nenhum achado para resumir". O pedido do coordenador foi: "Use os resultados da busca e da análise que fizemos." O que mudar?</p>
+  <button data-ok="1">Colocar os achados completos da busca e da análise dentro do texto do pedido.</button>
+  <button data-ok="0">Ligar uma memória compartilhada entre coordenador e subagentes.</button>
+  <button data-ok="0">Chamar a síntese no mesmo turno da busca.</button>
+  <div class="why">O subagente começa sem o histórico do coordenador. O único conteúdo que passa é o texto do pedido, então os achados precisam estar escritos nele.</div>
+</div>
+
+<div class="q">
+  <p>3. O relatório final tem boas afirmações, mas várias sem fonte, e duas com a fonte trocada. Os subagentes de busca devolvem parágrafos corridos. Qual é a melhor mudança?</p>
+  <button data-ok="0">Pedir à síntese que procure as fontes de novo no fim.</button>
+  <button data-ok="0">Aumentar o tamanho máximo da resposta da síntese.</button>
+  <button data-ok="1">Fazer a busca devolver cada achado num formato estruturado, com a afirmação num campo e o endereço, documento e página em outros, e passar isso assim para a síntese.</button>
+  <div class="why">Separar conteúdo de metadados preserva a ligação entre cada afirmação e a sua origem enquanto os dados passam de um agente para outro. Em texto corrido, essa ligação se perde ou se mistura.</div>
+</div>
+
+<div class="q">
+  <p>4. O coordenador chama a busca na web, espera o resultado, e no turno seguinte chama a análise de documentos. As duas tarefas não dependem uma da outra. Como reduzir o tempo total?</p>
+  <button data-ok="0">Juntar busca e análise num subagente só.</button>
+  <button data-ok="1">Emitir as duas chamadas Task na mesma resposta do coordenador.</button>
+  <button data-ok="0">Diminuir o limite de turnos do coordenador.</button>
+  <div class="why">Várias chamadas na mesma resposta rodam em paralelo, e o tempo passa a ser o do subagente mais lento, não a soma. Juntar os dois perde a especialização de cada um.</div>
+</div>
+
+<div class="q">
+  <p>5. Uma sessão já analisou o código de um sistema legado. O time quer comparar duas estratégias de teste partindo dessa mesma análise, sem uma interferir na outra. O que usar?</p>
+  <button data-ok="0">Retomar a mesma sessão duas vezes, uma estratégia depois da outra.</button>
+  <button data-ok="0">Começar duas sessões novas e analisar o código de novo em cada uma.</button>
+  <button data-ok="1">Retomar a sessão com <code>fork_session</code> ligado, uma vez para cada estratégia.</button>
+  <div class="why">A bifurcação cria sessões independentes a partir da mesma base de análise e deixa a original intacta. Retomar a mesma sessão duas vezes mistura as estratégias no mesmo histórico; começar do zero repete a análise.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://code.claude.com/docs/en/agent-sdk/subagents">Subagents in the SDK</a>, Anthropic. Ferramenta <code>Agent</code> (antes <code>Task</code>), campos do <code>AgentDefinition</code>, o que o subagente herda e o que não herda, paralelismo. <span class="next">Leia a seguir</span></li>
+  <li><a href="https://code.claude.com/docs/en/agent-sdk/sessions">Work with sessions</a>, Anthropic. Retomar e bifurcar sessões com <code>fork_session</code> / <code>forkSession</code>, e o aviso de que a bifurcação não copia arquivos.</li>
+  <li>Claude Certified Architect Foundations, Exam Guide v1.2, tarefa 1.3 e exercício 4. O requisito de <code>"Task"</code> em <code>allowedTools</code>, os metadados separados do conteúdo e o pedido por objetivo vêm daqui.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>

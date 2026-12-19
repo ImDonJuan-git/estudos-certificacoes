@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>2.2 Erros estruturados em ferramentas MCP | CCAR-F</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; margin: 0 0 18px; }
+  pre .cm { color: #8C9BAB; } pre .kw { color: #9DB8E8; } pre .st { color: #E2C59A; }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  svg .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, pre, .box { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">CCAR-F</a> / Domínio 2 / 2.2</p>
+<h1>Erros estruturados em ferramentas MCP: dizer ao agente que tipo de falha foi</h1>
+<p class="promise">Esta aula é sobre o que uma ferramenta deve devolver quando falha. "Deu erro" não basta: o agente precisa saber que tipo de erro foi e se vale tentar de novo, para decidir o que fazer e o que dizer ao cliente.</p>
+
+<!-- MAPA -->
+<figure aria-label="Mapa: onde o erro estruturado fica">
+<svg viewBox="0 0 720 270" role="img">
+  <defs>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#C9A96E"/></marker>
+  </defs>
+  <rect x="10" y="100" width="100" height="56" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="60" y="133" text-anchor="middle" font-size="14" fill="#263444">Cliente</text>
+  <rect x="150" y="90" width="170" height="76" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="235" y="124" text-anchor="middle" font-size="14" fill="#263444">Agente de suporte</text>
+  <text x="235" y="146" text-anchor="middle" font-size="12" fill="#4A5D72">Claude + loop</text>
+  <rect x="380" y="90" width="170" height="76" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="465" y="124" text-anchor="middle" font-size="14" fill="#263444">Servidor MCP</text>
+  <text x="465" y="146" text-anchor="middle" font-size="11.5" fill="#4A5D72" class="mono">process_refund</text>
+  <rect x="590" y="100" width="120" height="56" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="650" y="133" text-anchor="middle" font-size="13" fill="#263444">Sistema da loja</text>
+  <rect x="230" y="200" width="320" height="56" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="1.5"/>
+  <text x="390" y="224" text-anchor="middle" font-size="13" fill="#5B4630" font-weight="600">Resultado de erro estruturado</text>
+  <text x="390" y="244" text-anchor="middle" font-size="12" fill="#5B4630" class="mono">isError + categoria + isRetryable</text>
+  <line x1="110" y1="118" x2="148" y2="118" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="150" y1="138" x2="112" y2="138" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#ab)"/>
+  <line x1="320" y1="118" x2="378" y2="118" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="550" y1="118" x2="588" y2="118" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="590" y1="138" x2="552" y2="138" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#ab)"/>
+  <line x1="480" y1="166" x2="480" y2="198" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#ab)"/>
+  <line x1="290" y1="200" x2="262" y2="168" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#ab)"/>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 5 palavras</strong>
+  <dl>
+    <dt>MCP (Model Context Protocol, protocolo de contexto de modelo)</dt>
+    <dd>Um padrão aberto para ligar ferramentas a um agente. Quem oferece as ferramentas é um <em>servidor MCP</em>; o programa do agente é o <em>cliente MCP</em>.</dd>
+    <dt>Resultado da ferramenta</dt>
+    <dd>O que a ferramenta devolve ao agente depois de rodar. No MCP, o texto vai num campo chamado <code>content</code> (conteúdo).</dd>
+    <dt><code>isError</code></dt>
+    <dd>Uma marca de sim ou não no resultado de uma ferramenta MCP. <code>true</code> (sim) quer dizer "a ferramenta falhou". Na API (Application Programming Interface, a porta pela qual o seu programa fala com o Claude) do Claude, a mesma marca se chama <code>is_error</code> (aula 1.1).</dd>
+    <dt>Retry (nova tentativa)</dt>
+    <dd>Chamar a mesma ferramenta de novo depois de uma falha.</dd>
+    <dt>Timeout (tempo esgotado)</dt>
+    <dd>Quando um sistema não responde dentro do prazo máximo e a chamada desiste.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>A analogia</h2>
+<h3>O garçom e a comanda que volta da cozinha</h3>
+<p>Num restaurante, o <strong>garçom</strong> leva o pedido para a <strong>cozinha</strong> e a comanda volta. Se ela volta só com "NÃO DEU", o garçom fica perdido: espera e pede de novo? Pede outro prato? Pede desculpas? Uma cozinha bem organizada carimba a comanda e escreve o motivo: "forno ocupado, 10 min" (é só esperar), "faltou o ponto da carne" (pergunte ao cliente e mande de novo), "não servimos cerveja para menor" (não adianta insistir; explique), "essa conta é do gerente" (não é com você). E "acabou a sobremesa sem glúten" é uma resposta normal, não um problema da cozinha.</p>
+<table>
+  <tr><th>No restaurante</th><th>No sistema</th></tr>
+  <tr><td>Garçom que decide o que fazer e o que dizer</td><td>O agente (o Claude dentro do loop)</td></tr>
+  <tr><td>Cozinha</td><td>A ferramenta no servidor MCP</td></tr>
+  <tr><td>Comanda que volta</td><td>O resultado da ferramenta (<code>content</code>)</td></tr>
+  <tr><td>Carimbo "PROBLEMA"</td><td><code>isError: true</code></td></tr>
+  <tr><td>"Forno ocupado", "faltou o ponto", "proibido", "é do gerente"</td><td>A categoria do erro: transitório, validação, negócio, permissão</td></tr>
+  <tr><td>"Pode pedir de novo daqui a pouco?"</td><td><code>isRetryable</code> (dá para tentar de novo?)</td></tr>
+  <tr><td>Frase pronta para ler ao cliente</td><td>A mensagem amigável para o cliente</td></tr>
+  <tr><td>"Acabou a sobremesa sem glúten"</td><td>Resultado vazio válido: a busca funcionou e não achou nada</td></tr>
+</table>
+
+<!-- 1. CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>Marina quer devolver um fone de R$ 780</h3>
+<p>É o cenário 1 da prova: um agente de suporte que acessa o sistema da loja por ferramentas MCP. Três delas importam aqui:</p>
+<ul class="clean">
+  <li><code>get_customer</code>: busca o cadastro do cliente.</li>
+  <li><code>lookup_order</code>: busca os pedidos do cliente.</li>
+  <li><code>process_refund</code>: faz o reembolso de um pedido.</li>
+</ul>
+<p>Marina pede o reembolso do pedido 5530, um fone de R$ 780 comprado em 01/11/2026. Hoje é 16/12/2026, ou seja, 45 dias depois. A política da loja aceita devolução em <strong>até</strong> 30 dias (prazo máximo). Num mesmo dia, o agente esbarra em cinco situações:</p>
+<table>
+  <tr><th>#</th><th>Situação</th><th>Ferramenta</th></tr>
+  <tr><td>1</td><td>O banco de pedidos não respondeu dentro do prazo máximo de 5 s</td><td><code>lookup_order</code></td></tr>
+  <tr><td>2</td><td>O agente mandou o valor como texto, "R$ 780", e a ferramenta espera o número 780.00</td><td><code>process_refund</code></td></tr>
+  <tr><td>3</td><td>O pedido tem 45 dias e a política aceita até 30</td><td><code>process_refund</code></td></tr>
+  <tr><td>4</td><td>Outro cliente, de conta empresarial, que o agente de suporte não tem permissão para ver</td><td><code>get_customer</code></td></tr>
+  <tr><td>5</td><td>Um cliente novo (id 2291) sem nenhum pedido nos últimos 90 dias</td><td><code>lookup_order</code></td></tr>
+</table>
+
+<!-- 2. O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg></span>O que quebra</h2>
+<h3>Toda falha volta como "Operation failed"</h3>
+<p>Na primeira versão, as ferramentas marcam <code>isError: true</code> em qualquer falha, mas o texto é sempre o mesmo: "Operation failed" (a operação falhou).</p>
+
+<figure aria-label="Quatro falhas diferentes viram a mesma mensagem">
+<svg viewBox="0 0 720 210" role="img">
+  <defs>
+    <marker id="ae2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#B83A31"/></marker>
+  </defs>
+  <rect x="10" y="10" width="265" height="40" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="142" y="35" text-anchor="middle" font-size="12" fill="#263444">1. Banco não respondeu em 5 s</text>
+  <rect x="10" y="60" width="265" height="40" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="142" y="85" text-anchor="middle" font-size="12" fill="#263444">2. Valor veio como texto "R$ 780"</text>
+  <rect x="10" y="110" width="265" height="40" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="142" y="135" text-anchor="middle" font-size="12" fill="#263444">3. Pedido de 45 dias, política de 30</text>
+  <rect x="10" y="160" width="265" height="40" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="142" y="185" text-anchor="middle" font-size="12" fill="#263444">4. Conta empresarial, sem permissão</text>
+  <rect x="320" y="60" width="170" height="90" rx="4" fill="#FBE6E3" stroke="#B83A31"/>
+  <text x="405" y="98" text-anchor="middle" font-size="12.5" fill="#B83A31" class="mono">isError: true</text>
+  <text x="405" y="120" text-anchor="middle" font-size="12.5" fill="#B83A31">"Operation failed"</text>
+  <rect x="550" y="60" width="160" height="90" rx="4" fill="#FBE6E3" stroke="#B83A31"/>
+  <text x="630" y="98" text-anchor="middle" font-size="12.5" fill="#B83A31">O agente só sabe</text>
+  <text x="630" y="118" text-anchor="middle" font-size="12.5" fill="#B83A31">que falhou</text>
+  <line x1="275" y1="30" x2="318" y2="78" stroke="#B83A31" stroke-width="1.6" marker-end="url(#ae2)"/>
+  <line x1="275" y1="80" x2="318" y2="96" stroke="#B83A31" stroke-width="1.6" marker-end="url(#ae2)"/>
+  <line x1="275" y1="130" x2="318" y2="114" stroke="#B83A31" stroke-width="1.6" marker-end="url(#ae2)"/>
+  <line x1="275" y1="180" x2="318" y2="132" stroke="#B83A31" stroke-width="1.6" marker-end="url(#ae2)"/>
+  <line x1="490" y1="105" x2="548" y2="105" stroke="#B83A31" stroke-width="1.6" marker-end="url(#ae2)"/>
+</svg>
+</figure>
+
+<p>Com a mesma mensagem para tudo, o agente reage igual a problemas que pedem reações opostas:</p>
+<table>
+  <tr><th>#</th><th>O que o agente faz</th><th>O prejuízo</th></tr>
+  <tr><td>1</td><td>Desiste e diz "não consegui consultar seus pedidos".</td><td>Uma segunda tentativa, 2 s depois, teria funcionado. Atendimento perdido à toa.</td></tr>
+  <tr><td>2</td><td>Manda "R$ 780" de novo, 3 vezes.</td><td>Ninguém disse a ele qual formato a ferramenta queria. 3 chamadas gastas.</td></tr>
+  <tr><td>3</td><td>Tenta o reembolso 3 vezes e diz a Marina "tente mais tarde".</td><td>Vai falhar sempre: é regra da loja. Marina volta amanhã e ouve a mesma coisa.</td></tr>
+  <tr><td>4</td><td>Tenta de novo e depois inventa uma explicação.</td><td>Insistir não muda a permissão. O caso devia ir para quem tem acesso.</td></tr>
+</table>
+
+<p>E a situação 5 quebra de um jeito mais escondido. Um programador, para "não assustar o agente", fez <code>lookup_order</code> devolver uma lista vazia, como sucesso, quando o banco cai. Compare:</p>
+<table>
+  <tr><th></th><th>Cliente 2291, banco funcionando</th><th>Marina, banco fora do ar</th></tr>
+  <tr><td>O que de fato aconteceu</td><td>A busca rodou e não há pedidos</td><td>A busca nem rodou</td></tr>
+  <tr><td>O que a ferramenta devolveu</td><td>lista vazia, sem erro</td><td>lista vazia, sem erro</td></tr>
+  <tr><td>O que o agente diz</td><td>"Não encontrei pedidos nos últimos 90 dias." (certo)</td><td>"Você não tem pedidos." (falso)</td></tr>
+</table>
+<p>Na cozinha, é responder "acabou a sobremesa" quando, na verdade, ninguém atendeu o interfone.</p>
+
+<!-- 3. POR QUÊ -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></span>Por que quebra</h2>
+<h3>O agente decide com o que a ferramenta conta, e ela contou pouco</h3>
+<table>
+  <tr><th>Fato</th><th>No restaurante</th><th>Consequência se ignorar</th></tr>
+  <tr><td>Cada tipo de erro pede uma reação diferente: esperar, corrigir, explicar ou encaminhar.</td><td>"Forno ocupado" e "proibido para menor" pedem atitudes opostas.</td><td>Com uma mensagem única, o agente acerta só por sorte.</td></tr>
+  <tr><td>Só quem roda a ferramenta sabe se repetir adianta.</td><td>Só a cozinha sabe se o forno vai liberar.</td><td>Sem essa informação, o agente repete o que nunca vai funcionar, ou desiste do que funcionaria.</td></tr>
+  <tr><td>"Vazio" e "falhou" são fatos diferentes.</td><td>"Acabou" não é "não atenderam".</td><td>Esconder a falha como vazio faz o agente afirmar algo falso ao cliente, sem chance de recuperar.</td></tr>
+  <tr><td>O agente fala com o cliente; a ferramenta fala com o agente.</td><td>O garçom precisa de uma frase que possa repetir.</td><td>Sem explicação amigável, o cliente ouve "tente mais tarde" para algo que nunca vai dar.</td></tr>
+</table>
+
+<!-- 4. NOME -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>O nome</h2>
+<h3>Resposta de erro estruturada</h3>
+<p>O guia chama de <strong>resposta de erro estruturada</strong>: quando falha, a ferramenta devolve <code>isError: true</code> e, junto, dados organizados sobre a falha: a categoria, se dá para tentar de novo e uma descrição legível. A documentação da Anthropic diz o mesmo com outras palavras: em vez de um erro genérico como "failed", diga o que deu errado e o que o Claude deve tentar em seguida, por exemplo "Rate limit exceeded. Retry after 60 seconds." (limite de chamadas atingido; tente de novo em 60 s).</p>
+<div class="key">
+  <strong>Ideia central</strong>
+  A ferramenta sabe por que falhou; o agente não. Uma falha só é útil se a ferramenta contar o tipo, se repetir adianta e o que dizer ao cliente. E um resultado vazio de uma busca que funcionou não é erro: ele volta sem <code>isError</code>.
+</div>
+
+<p>O que vem do MCP e o que vem do guia:</p>
+<table>
+  <tr><th>Peça</th><th>De onde vem</th></tr>
+  <tr><td><code>isError</code> e <code>content</code> no resultado</td><td>Especificação oficial do MCP.</td></tr>
+  <tr><td><code>errorCategory</code>, <code>isRetryable</code> e as 4 categorias</td><td>Padrão do guia da prova. Não são campos do MCP: você os escreve dentro do <code>content</code>. O guia usa as duas grafias, <code>isRetryable</code> e <code>retriable</code>; escolha uma e use sempre a mesma.</td></tr>
+</table>
+
+<p>As 4 categorias, no caso da Marina. "Repetir igual" quer dizer chamar de novo com os mesmos dados:</p>
+<table>
+  <tr><th>Categoria</th><th>Exemplo no caso</th><th>Repetir igual adianta?</th><th>O que o agente faz</th></tr>
+  <tr><td>Transitório (<code>transient</code>)</td><td>1. Timeout de 5 s no banco</td><td>Sim</td><td>Tenta de novo, com um limite (ex.: no máximo 2 vezes), e só depois avisa.</td></tr>
+  <tr><td>Validação (<code>validation</code>)</td><td>2. "R$ 780" em vez de 780.00</td><td>Não</td><td>Corrige a entrada como a mensagem indica e chama de novo.</td></tr>
+  <tr><td>Negócio (<code>business</code>)</td><td>3. 45 dias, política de 30</td><td>Não</td><td>Explica a Marina com a frase pronta e oferece outro caminho (ex.: atendimento humano).</td></tr>
+  <tr><td>Permissão (<code>permission</code>)</td><td>4. Conta empresarial</td><td>Não</td><td>Não insiste; encaminha para quem tem acesso.</td></tr>
+</table>
+
+<!-- 5. COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<h3>Cada falha volta com tipo, "dá para repetir?" e frase para o cliente</h3>
+<p>Em pseudo-código (texto de mentira, em português, só para mostrar a forma). <code>#</code> abre um comentário, que não faz parte do resultado. "sim" e "não" valem <code>true</code> e <code>false</code>.</p>
+<pre><span class="cm"># situação 3: process_refund do pedido 5530</span>
+resultado:
+  isError: <span class="kw">sim</span>                         <span class="cm"># campo do MCP: "falhou"</span>
+  content (texto em JSON):            <span class="cm"># daqui para baixo, padrão do guia</span>
+    errorCategory: <span class="st">"business"</span>
+    isRetryable: <span class="kw">não</span>                   <span class="cm"># repetir nunca vai funcionar</span>
+    message: <span class="st">"Pedido 5530 comprado em 01/11/2026, há 45 dias.
+              A política aceita devolução em até 30 dias."</span>
+    customerMessage: <span class="st">"O prazo de devolução deste pedido
+                      terminou em 01/12/2026."</span>
+
+<span class="cm"># situação 1: lookup_order</span>
+resultado:
+  isError: <span class="kw">sim</span>
+  content: errorCategory <span class="st">"transient"</span>, isRetryable <span class="kw">sim</span>,
+           message <span class="st">"O banco de pedidos não respondeu em 5 s. Tente de novo."</span>
+
+<span class="cm"># situação 2: process_refund</span>
+resultado:
+  isError: <span class="kw">sim</span>
+  content: errorCategory <span class="st">"validation"</span>, isRetryable <span class="kw">não</span>,
+           message <span class="st">"amount deve ser número, ex.: 780.00. Recebido: 'R$ 780'."</span>
+
+<span class="cm"># situação 4: get_customer</span>
+resultado:
+  isError: <span class="kw">sim</span>
+  content: errorCategory <span class="st">"permission"</span>, isRetryable <span class="kw">não</span>,
+           message <span class="st">"Contas empresariais são do time de contas PJ. Encaminhe."</span>
+
+<span class="cm"># situação 5: lookup_order do cliente 2291 (busca funcionou)</span>
+resultado:
+  isError: <span class="kw">não</span>                         <span class="cm"># não é erro</span>
+  content: pedidos <span class="st">[]</span>, periodo <span class="st">"últimos 90 dias"</span>   <span class="cm"># [] = lista vazia</span></pre>
+<p>Duas palavras aí: JSON (JavaScript Object Notation) é um formato de texto para dados com nome e valor; <code>customerMessage</code> é um nome que escolhemos para a frase amigável, o guia só pede que ela exista. PJ é pessoa jurídica (empresa).</p>
+
+<h3>Agora, a mesma Marina</h3>
+<p>Com a situação 3 estruturada, o agente lê <code>business</code> e <code>isRetryable: não</code>, não tenta de novo e responde: "O prazo de devolução deste pedido terminou em 01/12/2026. Posso encaminhar você a um atendente para avaliar uma exceção." Zero chamadas desperdiçadas, e Marina sabe o motivo real.</p>
+
+<h3>Erro de protocolo não é erro de ferramenta</h3>
+<p>A especificação do MCP separa dois mecanismos:</p>
+<table>
+  <tr><th></th><th>Erro de protocolo</th><th>Erro de execução da ferramenta</th></tr>
+  <tr><td>Exemplos</td><td>Ferramenta que não existe; pedido mal formado</td><td>API fora do ar; entrada inválida (data no formato errado); regra de negócio</td></tr>
+  <tr><td>Como volta</td><td>Erro padrão JSON-RPC (o formato de mensagens que o MCP usa), sem resultado</td><td>Dentro do resultado, com <code>isError: true</code></td></tr>
+  <tr><td>O modelo consegue corrigir?</td><td>Menos provável</td><td>Sim: a especificação diz que esses erros trazem retorno acionável para o modelo se corrigir e tentar de novo</td></tr>
+  <tr><td>O cliente MCP repassa ao modelo?</td><td>Pode repassar</td><td>Deveria repassar (a especificação usa SHOULD)</td></tr>
+</table>
+<p>As 5 situações desta aula são todas erros de execução (ou sucesso, na 5). Por isso vão no resultado, onde o Claude lê.</p>
+
+<h3>Com coordenador e subagentes: resolva perto, suba só o que sobrou</h3>
+<p>Quando a ferramenta é chamada por um subagente (por exemplo, um "subagente de pedidos" a serviço de um coordenador), o guia pede recuperação local: o subagente trata sozinho as falhas transitórias e só leva ao coordenador o que não conseguiu resolver, junto com os resultados parciais e o que já tentou. Exemplo: Marina tem 3 pedidos.</p>
+<table>
+  <tr><th>Pedido</th><th>O que o subagente fez</th><th>O que sobe ao coordenador</th></tr>
+  <tr><td>5530</td><td>Timeout na 1ª tentativa, sucesso na 2ª</td><td>Só o resultado. A falha foi resolvida ali.</td></tr>
+  <tr><td>5531</td><td>Sucesso de primeira</td><td>O resultado</td></tr>
+  <tr><td>5532</td><td>Timeout nas 3 tentativas</td><td>"5532: transitório, 3 tentativas, sem resposta" junto com os resultados de 5530 e 5531</td></tr>
+</table>
+<p>Se o subagente subisse toda falha, o coordenador se afogaria em timeouts que se resolvem sozinhos. Se escondesse a do 5532, o coordenador acharia que Marina só tem 2 pedidos. E nunca é preciso parar o atendimento inteiro por uma falha só.</p>
+<p>Um cuidado da documentação da Anthropic: depois de um erro, o Claude pode chamar a ferramenta de novo, então limite quantas novas tentativas o seu loop permite.</p>
+
+<h3>Resumo: cada falha e o que a remove</h3>
+<table>
+  <tr><th>Falha</th><th>O que remove</th></tr>
+  <tr><td>Desistir de um timeout que passaria na 2ª tentativa</td><td><code>errorCategory: "transient"</code> com <code>isRetryable: true</code>, mais um limite de tentativas.</td></tr>
+  <tr><td>Repetir 3 vezes a mesma entrada errada</td><td><code>validation</code> com mensagem que diz o formato certo.</td></tr>
+  <tr><td>Repetir o reembolso proibido e dizer "tente mais tarde"</td><td><code>business</code> com <code>isRetryable: false</code> e a frase amigável para o cliente.</td></tr>
+  <tr><td>Insistir sem ter acesso</td><td><code>permission</code> com <code>isRetryable: false</code> e a indicação de para quem encaminhar.</td></tr>
+  <tr><td>"Você não tem pedidos" quando o banco caiu</td><td>Falha volta com <code>isError: true</code>; lista vazia só quando a busca de fato rodou.</td></tr>
+  <tr><td>Coordenador inundado de falhas, ou sem saber de uma</td><td>Recuperação local no subagente; sobe só o que não resolveu, com parciais e tentativas.</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>MCP (Model Context Protocol)</dt>
+  <dd>Padrão aberto para um servidor oferecer ferramentas a um agente.</dd>
+  <dt><code>isError</code></dt>
+  <dd>Marca no resultado de uma ferramenta MCP que diz "falhou". Na API do Claude, o equivalente é <code>is_error</code>.</dd>
+  <dt><code>content</code></dt>
+  <dd>Campo do resultado MCP com o que a ferramenta devolve, inclusive a descrição do erro.</dd>
+  <dt>Resposta de erro estruturada</dt>
+  <dd>Falha devolvida com dados organizados: categoria, se dá para repetir e descrição. <span class="avoid">Evite: "mensagem de erro bonita"; o ponto é o agente poder decidir.</span></dd>
+  <dt><code>errorCategory</code></dt>
+  <dd>Campo do padrão do guia com o tipo da falha: transitório, validação, negócio ou permissão.</dd>
+  <dt><code>isRetryable</code> (o guia também escreve <code>retriable</code>)</dt>
+  <dd>Campo do padrão do guia: repetir a mesma chamada pode dar certo?</dd>
+  <dt>Erro transitório</dt>
+  <dd>Falha passageira, como timeout ou serviço fora do ar por instantes. Repetir pode resolver.</dd>
+  <dt>Erro de validação</dt>
+  <dd>Entrada inválida, como valor no formato errado. Corrigir a entrada resolve; repetir igual, não.</dd>
+  <dt>Erro de negócio</dt>
+  <dd>Uma regra da empresa proíbe a ação, como prazo de devolução vencido. Repetir nunca resolve.</dd>
+  <dt>Erro de permissão</dt>
+  <dd>Quem chamou não tem acesso. Repetir não resolve; encaminhar, sim.</dd>
+  <dt>Resultado vazio válido</dt>
+  <dd>A busca funcionou e não achou nada. Volta sem <code>isError</code>. <span class="avoid">Evite: tratar como falha, ou disfarçar falha como vazio.</span></dd>
+  <dt>Falha de acesso</dt>
+  <dd>A busca nem conseguiu rodar (timeout, sistema fora). Volta com <code>isError: true</code>.</dd>
+  <dt>Erro de protocolo</dt>
+  <dd>Erro JSON-RPC para ferramenta inexistente ou pedido mal formado, fora do resultado da ferramenta.</dd>
+  <dt>Recuperação local</dt>
+  <dd>O subagente resolve sozinho as falhas transitórias e só sobe ao coordenador o que não resolveu, com resultados parciais e o que tentou.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Uma ferramenta de cobrança devolve <code>isError: true</code> e "Operation failed" para tudo. Os logs mostram o agente tentando 3 vezes um estorno que a política proíbe (cliente já recebeu 2 estornos no mês, o limite é 2). Qual mudança resolve?</p>
+  <button data-ok="0">Aumentar o limite de tentativas para 5.</button>
+  <button data-ok="1">Devolver a categoria <code>business</code>, <code>isRetryable: false</code> e uma explicação que o agente possa repassar ao cliente.</button>
+  <button data-ok="0">Tirar o <code>isError</code> para o agente não se preocupar.</button>
+  <button data-ok="0">Escrever no prompt de sistema: "nunca tente nada mais de uma vez".</button>
+  <div class="why">É um erro de negócio: repetir nunca vai funcionar. Com a categoria e <code>isRetryable: false</code>, o agente para de tentar e explica. Proibir toda nova tentativa no prompt quebraria os erros transitórios, que melhoram com uma segunda tentativa.</div>
+</div>
+
+<div class="q">
+  <p>2. Uma ferramenta de busca de chamados, quando o banco cai, devolve lista vazia como sucesso. O agente responde ao cliente "você não tem chamados abertos", mas ele tem 4. Qual é o problema?</p>
+  <button data-ok="1">A falha de acesso foi disfarçada de resultado vazio válido. A queda deveria voltar com <code>isError: true</code> e categoria transitória.</button>
+  <button data-ok="0">O agente deveria sempre desconfiar de listas vazias e chamar a busca 3 vezes.</button>
+  <button data-ok="0">Lista vazia nunca deveria existir; toda busca sem resultado deve ser erro.</button>
+  <div class="why">Vazio válido (busca rodou, nada encontrado) e falha de acesso (busca nem rodou) são fatos diferentes. Esconder a falha impede qualquer recuperação. E transformar todo vazio em erro faria o agente tentar de novo buscas que já deram a resposta certa.</div>
+</div>
+
+<div class="q">
+  <p>3. <code>agendar_entrega</code> recebe o CEP "1234-567" (7 dígitos). Como a ferramenta deve classificar essa falha?</p>
+  <button data-ok="0">Transitório, <code>isRetryable: true</code>: tentar de novo em 5 s.</button>
+  <button data-ok="1">Validação, <code>isRetryable: false</code>, com mensagem "CEP deve ter 8 dígitos, ex.: 01310-100".</button>
+  <button data-ok="0">Permissão: o agente não pode agendar entregas.</button>
+  <div class="why">A entrada está errada. Repetir igual falha sempre; a mensagem com o formato certo deixa o agente pedir o CEP correto ao cliente e chamar de novo.</div>
+</div>
+
+<div class="q">
+  <p>4. No sistema de pesquisa, o subagente de busca web dá timeout numa consulta. Qual desenho ajuda mais o coordenador?</p>
+  <button data-ok="0">Devolver lista vazia como sucesso para não atrasar o relatório.</button>
+  <button data-ok="0">Encerrar a pesquisa inteira na primeira falha.</button>
+  <button data-ok="0">Subir cada timeout na hora, mesmo os que passariam na 2ª tentativa.</button>
+  <button data-ok="1">Tentar de novo localmente; se ainda falhar, subir ao coordenador o tipo da falha, a consulta tentada, os resultados parciais e as tentativas feitas.</button>
+  <div class="why">Recuperação local para o transitório; o que não se resolve sobe com contexto, para o coordenador decidir (outra consulta, seguir com parciais, anotar a lacuna). Esconder a falha e parar tudo são os dois anti-padrões que o guia cita.</div>
+</div>
+
+<div class="q">
+  <p>5. Uma ferramenta MCP de passagens recebe uma data de partida que já passou. Onde e como essa falha deve aparecer para o Claude poder se corrigir?</p>
+  <button data-ok="0">Como erro de protocolo JSON-RPC, igual a uma ferramenta que não existe.</button>
+  <button data-ok="1">No resultado da ferramenta, com <code>isError: true</code> e uma mensagem como "Data de partida deve ser no futuro. Hoje é 16/12/2026."</button>
+  <button data-ok="0">Em lugar nenhum: a ferramenta troca sozinha a data para amanhã.</button>
+  <div class="why">Pela especificação do MCP, erro de entrada é erro de execução: vai no resultado com <code>isError: true</code>, com retorno acionável para o modelo corrigir. Erro de protocolo é para ferramenta inexistente ou pedido mal formado. Trocar a data em silêncio decide pelo cliente sem avisar.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://modelcontextprotocol.io/specification/2025-11-25/server/tools">MCP Specification: Tools</a> (versão 2025-11-25), Model Context Protocol. Seção Error Handling: erro de protocolo e erro de execução, <code>isError</code>, exemplo de data inválida. <span class="next">Leia a seguir</span></li>
+  <li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls">Handle tool calls</a>, Anthropic. <code>is_error</code> na API do Claude, mensagens de erro instrutivas e o cuidado de limitar novas tentativas.</li>
+  <li>Claude Certified Architect Foundations, Exam Guide v1.2, tarefa 2.2 (e 5.3). As 4 categorias, <code>errorCategory</code>, <code>isRetryable</code>/<code>retriable</code>, vazio versus falha e recuperação local vêm daqui; são padrões do guia, não campos do MCP.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>

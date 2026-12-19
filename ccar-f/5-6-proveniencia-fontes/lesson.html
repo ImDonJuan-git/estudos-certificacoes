@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>5.6 Proveniência em síntese de várias fontes | CCAR-F</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; margin: 0 0 18px; }
+  pre .cm { color: #8C9BAB; } pre .kw { color: #9DB8E8; } pre .st { color: #E2C59A; }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  svg .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, pre, .box { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">CCAR-F</a> / Domínio 5 / 5.6</p>
+<h1>Proveniência em síntese de várias fontes: cada número carrega de onde veio</h1>
+<p class="promise">Esta aula é sobre não perder a origem das informações num sistema de pesquisa com vários agentes: cada afirmação viaja junto com a fonte, o trecho e a data, os conflitos aparecem com nome e sobrenome, e o relatório separa o que é certo do que está em disputa.</p>
+
+<!-- MAPA -->
+<figure aria-label="Mapa: o mapa afirmação-fonte viaja por todos os agentes">
+<svg viewBox="0 0 720 276" role="img">
+  <defs>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#C9A96E"/></marker>
+  </defs>
+  <rect x="250" y="10" width="220" height="52" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="360" y="32" text-anchor="middle" font-size="13.5" fill="#263444">Coordenador</text>
+  <text x="360" y="51" text-anchor="middle" font-size="12" fill="#4A5D72">decide como reconciliar</text>
+  <rect x="10" y="120" width="170" height="56" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="95" y="143" text-anchor="middle" font-size="13" fill="#263444">Subagente de busca</text>
+  <text x="95" y="162" text-anchor="middle" font-size="12" fill="#4A5D72">acha as fontes</text>
+  <rect x="205" y="120" width="170" height="56" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="290" y="143" text-anchor="middle" font-size="13" fill="#263444">Subagente de análise</text>
+  <text x="290" y="162" text-anchor="middle" font-size="12" fill="#4A5D72">lê e extrai</text>
+  <rect x="400" y="120" width="170" height="56" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="485" y="143" text-anchor="middle" font-size="13" fill="#263444">Subagente de síntese</text>
+  <text x="485" y="162" text-anchor="middle" font-size="12" fill="#4A5D72">junta e escreve</text>
+  <rect x="600" y="120" width="110" height="56" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="655" y="143" text-anchor="middle" font-size="13" fill="#263444">Relatório</text>
+  <text x="655" y="162" text-anchor="middle" font-size="12" fill="#4A5D72">com citações</text>
+  <rect x="10" y="212" width="560" height="54" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="1.5"/>
+  <text x="290" y="234" text-anchor="middle" font-size="13.5" fill="#5B4630" font-weight="600">Mapa afirmação-fonte</text>
+  <text x="290" y="254" text-anchor="middle" font-size="12" fill="#5B4630" class="mono">afirmação, trecho, URL, data, método</text>
+  <line x1="262" y1="62" x2="87" y2="118" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="107" y1="118" x2="282" y2="62" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#ab)"/>
+  <line x1="335" y1="62" x2="280" y2="118" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="300" y1="118" x2="355" y2="62" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#ab)"/>
+  <line x1="420" y1="62" x2="475" y2="118" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="495" y1="118" x2="440" y2="62" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#ab)"/>
+  <line x1="570" y1="148" x2="598" y2="148" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="95" y1="176" x2="95" y2="210" stroke="#C9A96E" stroke-width="1.4" stroke-dasharray="3 3"/>
+  <line x1="290" y1="176" x2="290" y2="210" stroke="#C9A96E" stroke-width="1.4" stroke-dasharray="3 3"/>
+  <line x1="485" y1="176" x2="485" y2="210" stroke="#C9A96E" stroke-width="1.4" stroke-dasharray="3 3"/>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 7 palavras</strong>
+  <dl>
+    <dt>Síntese</dt>
+    <dd>Juntar o que várias fontes dizem num texto só, como um relatório.</dd>
+    <dt>Proveniência</dt>
+    <dd>O rastro de origem de uma informação: quem disse, em que documento, em que trecho, quando.</dd>
+    <dt>Atribuição</dt>
+    <dd>Dizer, no próprio texto, de quem é a informação: "segundo o IML, 4,1%".</dd>
+    <dt>Afirmação (claim)</dt>
+    <dd>Uma frase que diz um fato verificável: "os elétricos foram 4,1% das vendas de carros novos em 2024".</dd>
+    <dt>Mapa afirmação-fonte (claim-source mapping)</dt>
+    <dd>Uma ficha por afirmação, com a fonte presa a ela: URL, nome do documento, trecho, data. Em vez de texto corrido, os agentes trocam essas fichas.</dd>
+    <dt>Metadado</dt>
+    <dd>Informação <em>sobre</em> o dado, não o dado em si: URL, página, data de publicação, metodologia.</dd>
+    <dt>Metodologia</dt>
+    <dd>Como a fonte mediu: o que contou, o que deixou de fora. Duas fontes honestas podem dar números diferentes por medirem coisas diferentes.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>A analogia</h2>
+<h3>A redação de um jornal</h3>
+<p>Numa redação, os <strong>repórteres</strong> saem para apurar e voltam com uma <strong>ficha de apuração</strong>: cada dado com quem disse, onde e quando. O <strong>editor</strong> lê as fichas, decide o que fazer quando duas fontes discordam e passa o material ao <strong>redator</strong>, que escreve a matéria. Se o repórter voltar só com "ouvi dizer que é uns 4%", o redator não tem como citar ninguém, e o leitor não tem como conferir.</p>
+<p>Um bom jornal faz três coisas. Quando duas fontes discordam, escreve "segundo A, X; já B aponta Y" em vez de escolher uma. Põe a data em cada número, porque "1,6% em 2023" e "4,1% em 2024" não brigam: contam uma história. E separa o que já é consenso do que ainda é disputa. A tabela de cotações vai no caderno de economia, a notícia vai em texto corrido.</p>
+<table>
+  <tr><th>Na redação</th><th>No sistema de pesquisa</th></tr>
+  <tr><td>Repórteres</td><td>Subagentes de busca e de análise de documentos</td></tr>
+  <tr><td>Ficha de apuração</td><td>O mapa afirmação-fonte</td></tr>
+  <tr><td>Editor</td><td>O coordenador, que decide como reconciliar conflitos</td></tr>
+  <tr><td>Redator</td><td>O subagente de síntese</td></tr>
+  <tr><td>"Segundo A, X; já B aponta Y"</td><td>Conflito anotado com atribuição</td></tr>
+  <tr><td>A data em cada número</td><td>Data de publicação e período dos dados nas saídas</td></tr>
+  <tr><td>"O que se sabe" e "o que está em disputa"</td><td>Seções de achados bem estabelecidos e de achados contestados</td></tr>
+  <tr><td>Tabela no caderno de economia, texto corrido na notícia</td><td>Cada tipo de conteúdo no formato que lhe serve</td></tr>
+</table>
+
+<!-- 1. CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>Um relatório sobre carros elétricos no Brasil</h3>
+<p>Um sistema de pesquisa com vários agentes recebe o tema "participação dos carros elétricos nas vendas de carros novos no Brasil". O coordenador delega a um subagente de busca, a um de análise de documentos e a um de síntese, que escreve o relatório final com citações. A busca acha estas fontes (todas inventadas para o exemplo):</p>
+<table>
+  <tr><th>Fonte</th><th>Publicada em</th><th>Período dos dados</th><th>Número</th><th>O que conta como "elétrico"</th></tr>
+  <tr><td>Relatório anual do Instituto Mobilidade Limpa (IML)</td><td>10/03/2025</td><td>jan a dez de 2024</td><td>4,1%</td><td>100% elétricos, híbridos plug-in e híbridos comuns</td></tr>
+  <tr><td>Boletim da Federação Nacional das Revendas (FNR)</td><td>15/02/2025</td><td>jan a dez de 2024</td><td>2,9%</td><td>100% elétricos e híbridos plug-in</td></tr>
+  <tr><td>Notícia do portal AutoDados</td><td>20/08/2023</td><td>1º semestre de 2023</td><td>1,6%</td><td>100% elétricos e híbridos plug-in</td></tr>
+</table>
+<p>Além disso, uma notícia de 05/11/2025 conta que três montadoras anunciaram linhas de montagem de elétricos no país, e um relatório técnico do IML lista os tipos de carregador público.</p>
+
+<!-- 2. O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg></span>O que quebra</h2>
+<h3>Cada resumo arranca um pedaço da origem</h3>
+<p>Na primeira versão, cada subagente devolve um resumo em texto corrido para o próximo.</p>
+
+<figure aria-label="A origem se perde a cada resumo">
+<svg viewBox="0 0 720 140" role="img">
+  <defs>
+    <marker id="ae2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#B83A31"/></marker>
+  </defs>
+  <rect x="10" y="14" width="215" height="112" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="117" y="38" text-anchor="middle" font-size="13" fill="#263444" font-weight="600">1. Busca acha</text>
+  <text x="117" y="62" text-anchor="middle" font-size="12" fill="#263444">IML, 2024: 4,1%</text>
+  <text x="117" y="82" text-anchor="middle" font-size="12" fill="#263444">FNR, 2024: 2,9%</text>
+  <text x="117" y="102" text-anchor="middle" font-size="12" fill="#263444">AutoDados, 1º sem 2023: 1,6%</text>
+  <rect x="252" y="14" width="215" height="112" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="359" y="38" text-anchor="middle" font-size="13" fill="#263444" font-weight="600">2. Análise resume</text>
+  <text x="359" y="62" text-anchor="middle" font-size="12" fill="#263444">"entre 1,6% e 4,1%,</text>
+  <text x="359" y="82" text-anchor="middle" font-size="12" fill="#263444">em crescimento"</text>
+  <text x="359" y="104" text-anchor="middle" font-size="12" fill="#B83A31">sem URL, sem data</text>
+  <rect x="495" y="14" width="215" height="112" rx="4" fill="#FBE6E3" stroke="#B83A31"/>
+  <text x="602" y="38" text-anchor="middle" font-size="13" fill="#B83A31" font-weight="600">3. Síntese escreve</text>
+  <text x="602" y="62" text-anchor="middle" font-size="12" fill="#B83A31">"4,1% (algumas fontes</text>
+  <text x="602" y="82" text-anchor="middle" font-size="12" fill="#B83A31">divergem: 1,6%)"</text>
+  <text x="602" y="104" text-anchor="middle" font-size="12" fill="#B83A31">o 2,9% sumiu</text>
+  <line x1="225" y1="70" x2="250" y2="70" stroke="#B83A31" stroke-width="1.6" marker-end="url(#ae2)"/>
+  <line x1="467" y1="70" x2="493" y2="70" stroke="#B83A31" stroke-width="1.6" marker-end="url(#ae2)"/>
+</svg>
+</figure>
+
+<p>O que deu errado no relatório, passo a passo:</p>
+<ol class="clean">
+  <li><strong>Afirmação sem dono.</strong> O revisor pergunta "de onde veio o 4,1%?". O relatório não diz, e a ficha que diria já foi resumida duas vezes.</li>
+  <li><strong>Escolha arbitrária.</strong> Entre 4,1% (IML) e 2,9% (FNR), do mesmo ano, a síntese ficou com um e jogou o outro fora, sem explicar que eles medem coisas diferentes.</li>
+  <li><strong>Diferença de tempo lida como briga.</strong> O 1,6% é de 2023. Sem a data, ele aparece como "fontes divergem", quando na verdade mostra crescimento.</li>
+  <li><strong>Tudo no mesmo molde.</strong> Os números viraram frases no meio de parágrafos, a notícia das montadoras virou tópico solto, e a lista técnica virou texto corrido.</li>
+</ol>
+<p>Na redação, é o repórter voltar com "ouvi que é uns 4%" e o redator publicar "4%, embora alguns digam 1,6%", sem nome, sem data.</p>
+
+<!-- 3. POR QUÊ -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></span>Por que quebra</h2>
+<h3>Quatro fatos sobre resumos em cadeia</h3>
+<table>
+  <tr><th>Fato</th><th>Na redação</th><th>Consequência se ignorar</th></tr>
+  <tr><td>Resumir comprime: a afirmação sobrevive, o elo com a fonte não. O guia da prova diz que a atribuição se perde quando os achados são comprimidos sem guardar o mapa afirmação-fonte.</td><td>Repórter que conta de cabeça em vez de entregar a ficha.</td><td>O relatório tem números que ninguém consegue conferir.</td></tr>
+  <tr><td>Quem recebe dois números e nenhuma regra tende a escolher um.</td><td>Redator sem editor, decidindo sozinho.</td><td>O 2,9% some, e o leitor acha que só existe um número.</td></tr>
+  <tr><td>Número sem data não tem tempo.</td><td>Matéria sem a data da entrevista.</td><td>Mudança ao longo do tempo vira "contradição".</td></tr>
+  <tr><td>Número sem metodologia não tem definição.</td><td>"4%" sem dizer de quê.</td><td>Ninguém percebe que 4,1% e 2,9% contam carros diferentes.</td></tr>
+</table>
+
+<!-- 4. NOME -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>O nome</h2>
+<h3>Preservar a proveniência e tratar a incerteza</h3>
+<p>O guia chama a tarefa de <strong>preservar a proveniência da informação e lidar com a incerteza na síntese de várias fontes</strong>. A peça central é o <strong>mapa afirmação-fonte estruturado</strong>: em vez de texto corrido, cada agente devolve fichas, e quem vem depois tem a obrigação de preservá-las e juntá-las, nunca de apagá-las.</p>
+<div class="key">
+  <strong>Ideia central</strong>
+  A fonte é uma parte da afirmação, não um enfeite no fim do relatório. Se ela não viaja grudada na afirmação desde o primeiro agente, nenhum agente depois consegue recuperá-la.
+</div>
+<p>Duas datas que parecem a mesma coisa:</p>
+<table>
+  <tr><th></th><th>Data de publicação</th><th>Período (ou data) de coleta dos dados</th></tr>
+  <tr><td>O que é</td><td>Quando a fonte saiu</td><td>A que época o número se refere</td></tr>
+  <tr><td>AutoDados</td><td>20/08/2023</td><td>1º semestre de 2023</td></tr>
+  <tr><td>IML</td><td>10/03/2025</td><td>ano de 2024</td></tr>
+  <tr><td>Para que serve</td><td>Saber se a fonte é recente e se há versão mais nova</td><td>Comparar números da mesma época e ver tendência</td></tr>
+</table>
+<p>E dois tipos de diferença entre números:</p>
+<table>
+  <tr><th></th><th>Diferença de tempo</th><th>Conflito de verdade</th></tr>
+  <tr><td>Exemplo</td><td>1,6% (1º sem 2023) e 2,9% (2024), mesma definição</td><td>4,1% (IML) e 2,9% (FNR), mesmo ano de 2024</td></tr>
+  <tr><td>O que fazer</td><td>Apresentar como série no tempo</td><td>Mostrar os dois, com fonte e metodologia, e anotar o conflito</td></tr>
+  <tr><td>Erro comum</td><td>Chamar de "fontes divergem"</td><td>Escolher um valor sem dizer por quê</td></tr>
+</table>
+
+<!-- 5. COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<h3>1. Subagentes devolvem fichas, não texto corrido</h3>
+<p>O prompt dos subagentes de busca e de análise exige uma ficha por afirmação, com o conteúdo separado dos metadados. A ficha do IML, em pseudo-código (os nomes dos campos são deste exemplo, não de uma API; <code>{ }</code> é uma ficha com campos e o texto entre aspas é o valor):</p>
+<pre>{
+  afirmacao:          <span class="st">"Elétricos foram 4,1% das vendas de carros novos em 2024"</span>,
+  trecho:             <span class="st">"os eletrificados responderam por 4,1% dos emplacamentos"</span>,
+  fonte_url:          <span class="st">"https://iml.exemplo.org/relatorio-2024"</span>,
+  documento:          <span class="st">"Relatório Anual IML 2024"</span>,  pagina: 12,
+  data_publicacao:    <span class="st">"2025-03-10"</span>,
+  periodo_dos_dados:  <span class="st">"jan a dez de 2024"</span>,
+  metodologia:        <span class="st">"inclui híbridos comuns"</span>,
+  como_a_fonte_chama: <span class="st">"dado consolidado"</span>
+}</pre>
+<p>O <strong>trecho</strong> (as palavras exatas da fonte) é o que permite conferir depois. A documentação da Anthropic sobre alucinações recomenda o mesmo: pedir uma citação literal para cada afirmação e, se não houver trecho que a sustente, retirar a afirmação.</p>
+<p>Na API, o recurso <strong>citations</strong> faz parte disso sozinho. Você liga <code>"citations": {"enabled": true}</code> em cada documento enviado, e a resposta traz, junto de cada afirmação, o <code>cited_text</code> (o trecho citado), o <code>document_index</code> (qual documento), o <code>document_title</code> e a posição exata (caracteres num texto, páginas num PDF). A documentação diz que essas citações sempre apontam para trechos válidos dos documentos enviados, e que o campo <code>context</code> do documento serve para guardar metadados, como URL e data, em texto ou JSON (JavaScript Object Notation, formato de texto para dados). Um cuidado: segundo a mesma página, citations e saída estruturada (structured outputs) não podem ser ligados na mesma requisição; isso dá erro 400.</p>
+
+<h3>2. A síntese preserva e junta as fichas</h3>
+<p>O subagente de síntese recebe as fichas inteiras no prompt e tem uma regra: toda frase do relatório aponta para pelo menos uma ficha. Quando duas fontes sustentam a mesma afirmação, ele junta as duas na lista de fontes, sem apagar nenhuma. O sistema de pesquisa da própria Anthropic, descrito no post de engenharia, tem até um agente só para isso, o CitationAgent, que lê os documentos e o relatório e acha o ponto exato de cada citação.</p>
+
+<h3>3. Conflito vai anotado ao coordenador, que decide antes da síntese</h3>
+<p>Ao ver 4,1% e 2,9% para o mesmo ano, o subagente de análise <strong>não para e não escolhe</strong>. Ele termina o trabalho com os dois valores e uma nota: "conflito: IML 4,1% contra FNR 2,9%, mesmo período; o IML inclui híbridos comuns". O coordenador decide como reconciliar (aqui: mostrar os dois e explicar a diferença de definição) e só então manda à síntese.</p>
+
+<h3>4. Toda ficha tem data</h3>
+<p>Com <code>data_publicacao</code> e <code>periodo_dos_dados</code> nas fichas, o 1,6% da AutoDados (1º semestre de 2023) e o 2,9% da FNR (2024), que usam a mesma definição, viram uma série: crescimento. Não um conflito.</p>
+
+<h3>5. O relatório separa o certo do disputado, e cada conteúdo ganha o seu formato</h3>
+<table>
+  <tr><th>Seção do relatório</th><th>O que vai nela, no exemplo</th><th>Formato</th></tr>
+  <tr><td>Bem estabelecido</td><td>A participação cresceu entre 2023 e 2024 (AutoDados e FNR, mesma definição; o IML vai na mesma direção).</td><td>Frase curta com as fontes</td></tr>
+  <tr><td>Contestado</td><td>O tamanho exato em 2024: 4,1% (IML, com híbridos comuns) ou 2,9% (FNR, sem eles). Mantém como cada fonte chama o próprio número ("dado consolidado").</td><td>Os dois valores lado a lado, com metodologia</td></tr>
+  <tr><td>Dados numéricos</td><td>As três medições, com fonte, período, definição e data de publicação.</td><td>Tabela</td></tr>
+  <tr><td>Notícias</td><td>O anúncio das três montadoras (05/11/2025).</td><td>Texto corrido</td></tr>
+  <tr><td>Achados técnicos</td><td>Os tipos de carregador público do relatório técnico do IML.</td><td>Lista estruturada</td></tr>
+</table>
+
+<h3>Resumo: cada falha e o que a remove</h3>
+<table>
+  <tr><th>Falha</th><th>O que remove</th></tr>
+  <tr><td>"De onde veio o 4,1%?" sem resposta</td><td>Subagentes devolvem fichas afirmação-fonte (URL, documento, trecho); a síntese as preserva até o relatório.</td></tr>
+  <tr><td>O 2,9% sumiu por escolha arbitrária</td><td>Conflito anotado com os dois valores e as fontes; o coordenador decide antes da síntese.</td></tr>
+  <tr><td>1,6% de 2023 lido como contradição</td><td>Data de publicação e período dos dados obrigatórios em cada ficha.</td></tr>
+  <tr><td>4,1% e 2,9% sem explicação</td><td>Metodologia e caracterização original preservadas; seção "Contestado" no relatório.</td></tr>
+  <tr><td>Tudo virou o mesmo tipo de texto</td><td>Números em tabela, notícias em texto corrido, achados técnicos em lista.</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>Proveniência</dt>
+  <dd>O rastro de origem de uma informação: fonte, trecho, data. <span class="avoid">Evite: "referência", que costuma ser só o link no fim.</span></dd>
+  <dt>Atribuição</dt>
+  <dd>Dizer no texto de quem é a informação.</dd>
+  <dt>Afirmação (claim)</dt>
+  <dd>Frase que diz um fato verificável.</dd>
+  <dt>Mapa afirmação-fonte</dt>
+  <dd>Ficha estruturada que prende cada afirmação à sua fonte, trecho e metadados. <span class="avoid">Evite: "lista de fontes no fim do relatório", que não diz qual fonte sustenta qual frase.</span></dd>
+  <dt>Trecho (excerpt)</dt>
+  <dd>As palavras exatas da fonte que sustentam a afirmação.</dd>
+  <dt>Metadado</dt>
+  <dd>Informação sobre o dado: URL, nome do documento, página, datas, metodologia.</dd>
+  <dt>Síntese</dt>
+  <dd>Juntar o que várias fontes dizem num texto só.</dd>
+  <dt>Conflito anotado</dt>
+  <dd>Dois valores divergentes mantidos lado a lado, cada um com a sua fonte, e marcados como conflito. <span class="avoid">Evite: "média das fontes", que inventa um terceiro número.</span></dd>
+  <dt>Data de publicação</dt>
+  <dd>Quando a fonte saiu.</dd>
+  <dt>Período de coleta dos dados</dt>
+  <dd>A que época o número se refere.</dd>
+  <dt>Achado bem estabelecido</dt>
+  <dd>Afirmação que as fontes sustentam sem disputa.</dd>
+  <dt>Achado contestado</dt>
+  <dd>Afirmação em que fontes confiáveis discordam.</dd>
+  <dt>Contexto metodológico</dt>
+  <dd>Como a fonte mediu o número, necessário para comparar fontes.</dd>
+  <dt>Citations (recurso da API)</dt>
+  <dd>Opção ligada por documento que faz a resposta trazer, para cada afirmação, o trecho citado e a posição dele no documento.</dd>
+  <dt><code>cited_text</code></dt>
+  <dd>Campo da citação com o trecho exato do documento.</dd>
+  <dt>CitationAgent</dt>
+  <dd>O agente do sistema de pesquisa da Anthropic que localiza no documento o ponto exato de cada citação do relatório.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Um sistema de pesquisa gera relatórios sobre energia solar. Os revisores reclamam que metade das afirmações não tem fonte, embora a busca tenha encontrado bons documentos. Os subagentes devolvem resumos em texto corrido. Qual é a correção mais eficaz?</p>
+  <button data-ok="0">Pedir ao subagente de síntese que "sempre cite as fontes" no relatório.</button>
+  <button data-ok="1">Exigir que os subagentes devolvam mapas afirmação-fonte estruturados (URL, documento, trecho) e que a síntese os preserve até o relatório.</button>
+  <button data-ok="0">Acrescentar ao fim do relatório a lista de todas as URLs que a busca visitou.</button>
+  <button data-ok="0">Trocar o modelo da síntese por um maior, que lembra mais coisas.</button>
+  <div class="why">A atribuição se perdeu nos resumos intermediários. Quando a síntese recebe só texto corrido, não há fonte para citar, por mais que se peça. Uma lista de URLs no fim não diz qual fonte sustenta qual frase; um modelo maior não recupera o que já foi apagado.</div>
+</div>
+
+<div class="q">
+  <p>2. Duas fontes confiáveis dão números diferentes para o mesmo ano: 18% de desemprego entre jovens segundo um instituto, 23% segundo outro, que usa outra faixa de idade. O que o relatório deve fazer?</p>
+  <button data-ok="0">Usar a média, 20,5%, para não confundir o leitor.</button>
+  <button data-ok="0">Usar o número da fonte com mais prestígio e omitir o outro.</button>
+  <button data-ok="1">Mostrar os dois valores com as fontes e a diferença de metodologia, marcando o ponto como contestado.</button>
+  <button data-ok="0">Omitir o dado, já que as fontes não concordam.</button>
+  <div class="why">Conflito entre fontes confiáveis se anota com atribuição, em vez de escolher um valor arbitrariamente. A média inventa um número que nenhuma fonte disse; omitir esconde informação útil.</div>
+</div>
+
+<div class="q">
+  <p>3. O relatório diz "as fontes se contradizem: uma aponta 30% de adoção, outra 45%". A primeira é de um estudo com dados de 2021, a segunda de 2024. O que teria evitado o erro?</p>
+  <button data-ok="1">Exigir que os subagentes incluam a data de publicação e o período dos dados em cada ficha.</button>
+  <button data-ok="0">Pedir à síntese que desconfie de números muito diferentes.</button>
+  <button data-ok="0">Buscar só fontes publicadas no último ano.</button>
+  <div class="why">Com as datas na ficha, 30% (2021) e 45% (2024) viram uma tendência, não uma contradição. Desconfiar de números diferentes não diz o motivo da diferença; cortar fontes antigas joga fora a série no tempo.</div>
+</div>
+
+<div class="q">
+  <p>4. O subagente de análise lê um relatório que diz "receita de R$ 12 milhões" no resumo e "R$ 14 milhões" na tabela da página 30. O que ele deve fazer?</p>
+  <button data-ok="0">Parar a análise e devolver erro ao coordenador.</button>
+  <button data-ok="0">Ficar com o número da tabela, que costuma ser o mais preciso.</button>
+  <button data-ok="1">Terminar a análise com os dois valores, cada um com a sua localização, anotar o conflito e deixar o coordenador decidir antes da síntese.</button>
+  <button data-ok="0">Mandar os dois para a síntese e deixar que ela escolha ao escrever.</button>
+  <div class="why">O guia pede que a análise seja concluída com os valores conflitantes incluídos e anotados, e que o coordenador decida como reconciliar antes de passar à síntese. Parar desperdiça o resto da análise; escolher sozinho, ou deixar a síntese escolher em silêncio, é a escolha arbitrária que se quer evitar.</div>
+</div>
+
+<div class="q">
+  <p>5. Um relatório de mercado junta cotações de 6 empresas em 4 trimestres, três notícias sobre fusões e os resultados de um teste técnico de desempenho. Hoje, tudo sai como uma lista única de tópicos. Qual é o melhor formato?</p>
+  <button data-ok="0">Manter tudo em tópicos, para o relatório ficar uniforme.</button>
+  <button data-ok="1">Cotações em tabela, notícias em texto corrido, resultados técnicos em lista estruturada.</button>
+  <button data-ok="0">Tudo em texto corrido, que é mais fácil de ler.</button>
+  <div class="why">O guia pede que cada tipo de conteúdo apareça no formato que lhe serve: dados financeiros em tabela, notícias em prosa, achados técnicos em lista. Forçar um formato único esconde números e quebra narrativas.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://platform.claude.com/docs/en/build-with-claude/citations">Citations</a>, Anthropic. Como ligar citações por documento, os campos <code>cited_text</code>, <code>document_index</code> e <code>document_title</code>, o campo <code>context</code> para metadados e a incompatibilidade com structured outputs. <span class="next">Leia a seguir</span></li>
+  <li><a href="https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations">Reduce hallucinations</a>, Anthropic. Citação literal para cada afirmação e retirada da afirmação sem trecho que a sustente.</li>
+  <li><a href="https://www.anthropic.com/engineering/multi-agent-research-system">How we built our multi-agent research system</a>, Anthropic. O sistema de pesquisa com vários agentes e o CitationAgent.</li>
+  <li>Claude Certified Architect Foundations, Exam Guide v1.2, tarefa 5.6 e exercício 4. O mapa afirmação-fonte, o conflito anotado, as datas nas saídas, as seções estabelecido e contestado e o formato por tipo de conteúdo vêm daqui.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>CCAR-F | Aulas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#FFFFFF; --subtle:#F5F7F9; --ink:#1B2632; --body:#263444; --muted:#4A5D72; --faint:#677A8E; --line:#E3E8ED; --line2:#CBD3DB; color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--body); font:16px/1.6 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width:760px; margin:0 auto; padding:48px 16px 80px; }
+  h1 { font-weight:700; font-size:clamp(24px,3.4vw,30px); letter-spacing:-0.03em; color:var(--ink); margin:0 0 8px; text-wrap:balance; }
+  .promise { color:var(--muted); margin:0 0 20px; }
+  .facts { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:8px; margin:0 0 8px; }
+  .fact { border:1px solid var(--line); border-radius:4px; padding:10px 12px; background:var(--subtle); }
+  .fact b { display:block; font-family:"JetBrains Mono", ui-monospace, Consolas, monospace; font-weight:500; color:var(--ink); font-variant-numeric:tabular-nums; }
+  .fact span { font-size:13.5px; color:var(--muted); }
+  h2 { font-family:Oxanium, Onest, sans-serif; font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.08em; margin:44px 0 10px; display:flex; justify-content:space-between; gap:12px; }
+  h2 .w { font-family:"JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .c1 { color:#3767A8; } .c2 { color:#B87A12; } .c3 { color:#5A4BD1; } .c4 { color:#2F8A5B; } .c5 { color:#0E7C86; }
+  ol { list-style:none; padding:0; margin:0; border:1px solid var(--line); border-radius:4px; }
+  li { border-top:1px solid var(--line); }
+  li:first-child { border-top:0; }
+  li a { display:grid; grid-template-columns:44px 1fr; gap:10px; padding:10px 14px; color:var(--body); text-decoration:none; }
+  li a:hover { background:var(--subtle); }
+  li a:focus-visible { outline:2px solid #3767A8; outline-offset:-2px; }
+  .n { font-family:"JetBrains Mono", ui-monospace, Consolas, monospace; color:var(--faint); font-variant-numeric:tabular-nums; }
+  .t { color:var(--ink); font-weight:500; }
+  .d { display:block; font-size:14px; color:var(--muted); }
+  .missing { opacity:.55; }
+  .note { margin-top:36px; font-size:14px; color:var(--muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Claude Certified Architect, Foundations</h1>
+<p class="promise">30 aulas, uma para cada tarefa do guia oficial da prova (versão 1.2). Faça na ordem: cada domínio usa o que veio antes.</p>
+<div class="facts">
+  <div class="fact"><b>60</b><span>questões de múltipla escolha</span></div>
+  <div class="fact"><b>120 min</b><span>de prova, no máximo</span></div>
+  <div class="fact"><b>4 de 6</b><span>cenários sorteados</span></div>
+  <div class="fact"><b>720</b><span>nota mínima, de 100 a 1000</span></div>
+</div>
+
+<h2 class="c1"><span>Domínio 1: Arquitetura agêntica e orquestração</span><span class="w">27%</span></h2>
+<ol>
+  <li><a href="1-1-loop-agentico/lesson.html"><span class="n">1.1</span><span><span class="t">O loop agêntico</span><span class="d">stop_reason, tool_use e end_turn, jeitos errados de parar</span></span></a></li>
+  <li><a href="1-2-coordenador-subagentes/lesson.html"><span class="n">1.2</span><span><span class="t">Coordenador e subagentes</span><span class="d">hub-and-spoke, contexto isolado, decomposição</span></span></a></li>
+  <li><a href="1-3-invocar-subagentes/lesson.html"><span class="n">1.3</span><span><span class="t">Invocar subagentes e passar contexto</span><span class="d">ferramenta Task, AgentDefinition, subagentes em paralelo</span></span></a></li>
+  <li><a href="1-4-regras-obrigatorias-handoff/lesson.html"><span class="n">1.4</span><span><span class="t">Regras obrigatórias e passagem para humano</span><span class="d">trava no código vs instrução no prompt, handoff estruturado</span></span></a></li>
+  <li><a href="1-5-hooks-agent-sdk/lesson.html"><span class="n">1.5</span><span><span class="t">Hooks do Agent SDK</span><span class="d">normalizar dados, bloquear chamada que fere regra de negócio</span></span></a></li>
+  <li><a href="1-6-decomposicao-tarefas/lesson.html"><span class="n">1.6</span><span><span class="t">Decomposição de tarefas</span><span class="d">encadeamento fixo vs decomposição adaptativa</span></span></a></li>
+  <li><a href="1-7-sessoes-retomar-bifurcar/lesson.html"><span class="n">1.7</span><span><span class="t">Sessões: retomar e bifurcar</span><span class="d">--resume, fork_session, recomeçar com resumo</span></span></a></li>
+</ol>
+
+<h2 class="c2"><span>Domínio 2: Ferramentas e integração MCP</span><span class="w">18%</span></h2>
+<ol>
+  <li><a href="2-1-descricao-ferramentas/lesson.html"><span class="n">2.1</span><span><span class="t">Descrição de ferramenta</span><span class="d">como o Claude escolhe, sobreposição, dividir ferramentas genéricas</span></span></a></li>
+  <li><a href="2-2-erros-estruturados-mcp/lesson.html"><span class="n">2.2</span><span><span class="t">Erros estruturados em ferramentas MCP</span><span class="d">isError, categorias de erro, vazio vs falha</span></span></a></li>
+  <li><a href="2-3-distribuir-ferramentas-tool-choice/lesson.html"><span class="n">2.3</span><span><span class="t">Distribuir ferramentas e tool_choice</span><span class="d">poucas ferramentas por agente, auto, any, forçado</span></span></a></li>
+  <li><a href="2-4-servidores-mcp-claude-code/lesson.html"><span class="n">2.4</span><span><span class="t">Servidores MCP no Claude Code</span><span class="d">.mcp.json vs ~/.claude.json, segredos em variável, resources</span></span></a></li>
+  <li><a href="2-5-ferramentas-nativas/lesson.html"><span class="n">2.5</span><span><span class="t">Ferramentas nativas</span><span class="d">Grep vs Glob, Read, Write e Edit</span></span></a></li>
+</ol>
+
+<h2 class="c3"><span>Domínio 3: Configuração e fluxos do Claude Code</span><span class="w">20%</span></h2>
+<ol>
+  <li><a href="3-1-hierarquia-claude-md/lesson.html"><span class="n">3.1</span><span><span class="t">Hierarquia do CLAUDE.md</span><span class="d">níveis, @import, regras, CLAUDE.md vs permissão vs hook</span></span></a></li>
+  <li><a href="3-2-slash-commands-skills/lesson.html"><span class="n">3.2</span><span><span class="t">Slash commands e skills</span><span class="d">onde ficam, frontmatter, context: fork, allowed-tools</span></span></a></li>
+  <li><a href="3-3-regras-por-caminho/lesson.html"><span class="n">3.3</span><span><span class="t">Regras por caminho</span><span class="d">paths com glob no frontmatter</span></span></a></li>
+  <li><a href="3-4-plan-mode/lesson.html"><span class="n">3.4</span><span><span class="t">Plan mode vs execução direta</span><span class="d">quando planejar, subagente Explore</span></span></a></li>
+  <li><a href="3-5-refinamento-iterativo/lesson.html"><span class="n">3.5</span><span><span class="t">Refinamento iterativo</span><span class="d">exemplos, testes primeiro, padrão entrevista</span></span></a></li>
+  <li><a href="3-6-claude-code-ci-cd/lesson.html"><span class="n">3.6</span><span><span class="t">Claude Code no CI/CD</span><span class="d">-p, saída em JSON, limites de turnos e gasto, REVIEW.md</span></span></a></li>
+</ol>
+
+<h2 class="c4"><span>Domínio 4: Engenharia de prompt e saída estruturada</span><span class="w">20%</span></h2>
+<ol>
+  <li><a href="4-1-criterios-explicitos/lesson.html"><span class="n">4.1</span><span><span class="t">Critérios explícitos contra falso positivo</span><span class="d">critério concreto vence "seja conservador"</span></span></a></li>
+  <li><a href="4-2-few-shot/lesson.html"><span class="n">4.2</span><span><span class="t">Few-shot</span><span class="d">exemplos para casos ambíguos e formato</span></span></a></li>
+  <li><a href="4-3-saida-estruturada-tool-use/lesson.html"><span class="n">4.3</span><span><span class="t">Saída estruturada com tool use</span><span class="d">JSON schema, campos nulos, enum com "other"</span></span></a></li>
+  <li><a href="4-4-validacao-retry/lesson.html"><span class="n">4.4</span><span><span class="t">Validação, nova tentativa e feedback</span><span class="d">retry com o erro anexado, quando não adianta</span></span></a></li>
+  <li><a href="4-5-processamento-em-lote/lesson.html"><span class="n">4.5</span><span><span class="t">Processamento em lote</span><span class="d">Message Batches API, custom_id, quando não usar</span></span></a></li>
+  <li><a href="4-6-revisao-multi-instancia/lesson.html"><span class="n">4.6</span><span><span class="t">Revisão em várias instâncias</span><span class="d">limite da autorrevisão, revisor independente</span></span></a></li>
+</ol>
+
+<h2 class="c5"><span>Domínio 5: Contexto e confiabilidade</span><span class="w">15%</span></h2>
+<ol>
+  <li><a href="5-1-contexto-conversas-longas/lesson.html"><span class="n">5.1</span><span><span class="t">Conversas longas</span><span class="d">fatos do caso, "lost in the middle", janela deslizante</span></span></a></li>
+  <li><a href="5-2-escalonamento-ambiguidade/lesson.html"><span class="n">5.2</span><span><span class="t">Escalonamento e ambiguidade</span><span class="d">quando chamar um humano, várias correspondências</span></span></a></li>
+  <li><a href="5-3-propagar-erros/lesson.html"><span class="n">5.3</span><span><span class="t">Propagar erro entre agentes</span><span class="d">erro estruturado, sem engolir nem derrubar tudo</span></span></a></li>
+  <li><a href="5-4-contexto-codigo-grande/lesson.html"><span class="n">5.4</span><span><span class="t">Contexto em código grande</span><span class="d">scratchpad, subagente explorador, /compact</span></span></a></li>
+  <li><a href="5-5-revisao-humana-confianca/lesson.html"><span class="n">5.5</span><span><span class="t">Revisão humana e confiança</span><span class="d">amostragem estratificada, confiança por campo</span></span></a></li>
+  <li><a href="5-6-proveniencia-fontes/lesson.html"><span class="n">5.6</span><span><span class="t">Proveniência em várias fontes</span><span class="d">afirmação ligada à fonte, conflitos, datas</span></span></a></li>
+</ol>
+
+<p class="note">Fonte do conteúdo: guia oficial da prova (Exam Guide v1.2) e a documentação da Anthropic. Os pesos são a parte da nota que cada domínio vale.</p>
+</main>
+</body>
+</html>

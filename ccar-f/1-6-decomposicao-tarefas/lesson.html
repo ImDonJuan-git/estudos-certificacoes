@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>1.6 Estratégias de decomposição de tarefa | CCAR-F</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; margin: 0 0 18px; }
+  pre .cm { color: #8C9BAB; } pre .kw { color: #9DB8E8; } pre .st { color: #E2C59A; }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  svg .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, pre, .box { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">CCAR-F</a> / Domínio 1 / 1.6</p>
+<h1>Decomposição de tarefa: roteiro fixo ou plano que muda</h1>
+<p class="promise">Esta aula é sobre como quebrar uma tarefa grande em partes: em passos fixos quando dá para prever o caminho, e em passos que nascem do que se descobre quando não dá.</p>
+
+<!-- MAPA -->
+<figure aria-label="Mapa: as duas formas de decompor uma tarefa">
+<svg viewBox="0 0 720 260" role="img">
+  <defs>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+  </defs>
+  <rect x="10" y="102" width="140" height="56" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="80" y="135" text-anchor="middle" font-size="14" fill="#263444">Tarefa grande</text>
+  <rect x="200" y="94" width="200" height="72" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="1.5"/>
+  <text x="300" y="124" text-anchor="middle" font-size="14" fill="#5B4630" font-weight="600">Dá para prever</text>
+  <text x="300" y="145" text-anchor="middle" font-size="14" fill="#5B4630" font-weight="600">os passos antes?</text>
+  <rect x="470" y="20" width="240" height="70" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="590" y="49" text-anchor="middle" font-size="14" fill="#263444">Prompt chaining</text>
+  <text x="590" y="70" text-anchor="middle" font-size="12" fill="#4A5D72">mesmos passos, em sequência</text>
+  <rect x="470" y="170" width="240" height="70" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="590" y="199" text-anchor="middle" font-size="14" fill="#263444">Decomposição adaptativa</text>
+  <text x="590" y="220" text-anchor="middle" font-size="12" fill="#4A5D72">plano muda com as descobertas</text>
+  <line x1="150" y1="130" x2="198" y2="130" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="400" y1="110" x2="468" y2="62" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <text x="420" y="74" text-anchor="middle" font-size="12.5" fill="#3767A8">sim</text>
+  <line x1="400" y1="150" x2="468" y2="198" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <text x="420" y="196" text-anchor="middle" font-size="12.5" fill="#3767A8">não</text>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 6 palavras</strong>
+  <dl>
+    <dt>Decompor uma tarefa</dt>
+    <dd>Quebrar um trabalho grande em pedaços menores, cada um feito numa chamada (um envio) ao Claude.</dd>
+    <dt>PR (Pull Request, pedido para juntar código)</dt>
+    <dd>O pacote de mudanças que um desenvolvedor pede para entrar no projeto. Antes de entrar, alguém (ou o Claude) revisa.</dd>
+    <dt>CI (Continuous Integration, integração contínua)</dt>
+    <dd>A esteira automática que roda testes e revisões a cada PR, sem ninguém apertar botão.</dd>
+    <dt>Passe</dt>
+    <dd>Uma rodada de análise com um foco só. "Passe por arquivo" olha um arquivo; "passe de integração" olha como os arquivos conversam.</dd>
+    <dt>Código legado</dt>
+    <dd>Sistema antigo, que já roda em produção, quase sempre sem testes e sem quem lembre como tudo funciona.</dd>
+    <dt>Dependência</dt>
+    <dd>Algo de que um pedaço de código precisa para funcionar, como outro módulo, o relógio do sistema ou uma API (interface de programação) externa.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>A analogia</h2>
+<h3>A oficina mecânica: revisão programada e diagnóstico de barulho</h3>
+<p>Uma oficina recebe dois tipos de carro. O primeiro vem para a <strong>revisão dos 10.000 km</strong>: a lista de itens é sempre a mesma. O mecânico confere uma peça de cada vez (freio, suspensão, óleo) e, no fim, faz o <strong>teste de rua</strong> com o carro inteiro, porque peças boas sozinhas podem não funcionar bem juntas. O segundo carro chega com um <strong>barulho estranho</strong>. Não existe lista pronta: o mecânico levanta o carro e olha tudo, escolhe o que pode causar acidente primeiro e, ao abrir a roda, descobre que o rolamento depende de trocar o cubo antes. O plano muda no meio do serviço.</p>
+<table>
+  <tr><th>Na oficina</th><th>No agente</th></tr>
+  <tr><td>Revisão dos 10.000 km, lista fixa</td><td><strong>Prompt chaining</strong>: passos definidos antes, em sequência</td></tr>
+  <tr><td>Conferir uma peça de cada vez</td><td>Passe local por arquivo</td></tr>
+  <tr><td>Teste de rua com o carro inteiro</td><td>Passe de integração entre arquivos</td></tr>
+  <tr><td>Um mecânico olhando 12 peças ao mesmo tempo, com pressa</td><td>Uma chamada só com 12 arquivos: diluição da atenção</td></tr>
+  <tr><td>Carro com barulho, sem lista pronta</td><td>Tarefa aberta (investigação)</td></tr>
+  <tr><td>Levantar o carro e olhar tudo primeiro</td><td>Mapear a estrutura do código</td></tr>
+  <tr><td>Começar pelo que pode causar acidente</td><td>Priorizar as áreas de alto impacto</td></tr>
+  <tr><td>"O rolamento precisa do cubo trocado antes"</td><td>Dependência descoberta: o plano ganha uma subtarefa nova</td></tr>
+</table>
+
+<!-- 1. CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>Um time com duas tarefas grandes para o Claude</h3>
+<p>Um time de e-commerce usa o Claude em duas frentes, que são os cenários 5 (Claude Code no CI) e 4 (produtividade do desenvolvedor) da prova:</p>
+<table>
+  <tr><th></th><th>Tarefa A: revisar o PR #731</th><th>Tarefa B: testar o <code>estoque-api</code></th></tr>
+  <tr><td>O pedido</td><td>"Revise este PR: bugs e segurança"</td><td>"Adicione testes abrangentes a este sistema legado"</td></tr>
+  <tr><td>Tamanho</td><td>12 arquivos mudados na pasta <code>pagamentos/</code></td><td>240 arquivos, 0 testes</td></tr>
+  <tr><td>Dá para prever os passos?</td><td>Sim: revisar cada arquivo, depois o conjunto</td><td>Não: os passos dependem do que o código esconde</td></tr>
+</table>
+
+<!-- 2. O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg></span>O que quebra</h2>
+<h3>Tarefa A: os 12 arquivos numa chamada só</h3>
+<p>A primeira versão manda os 12 arquivos juntos numa única chamada. O gráfico mostra quantos comentários cada arquivo recebeu (números inventados para o exemplo):</p>
+<figure aria-label="Comentários por arquivo numa revisão de passe único">
+<svg viewBox="0 0 720 210" role="img">
+  <text x="10" y="16" font-size="12" fill="#4A5D72">comentários por arquivo</text>
+  <line x1="40" y1="170" x2="700" y2="170" stroke="#CBD3DB" stroke-width="1.2"/>
+  <rect x="60" y="30" width="32" height="140" fill="#3767A8"/>
+  <rect x="112" y="50" width="32" height="120" fill="#3767A8"/>
+  <rect x="164" y="60" width="32" height="110" fill="#3767A8"/>
+  <rect x="216" y="80" width="32" height="90" fill="#3767A8"/>
+  <rect x="268" y="110" width="32" height="60" fill="#3767A8"/>
+  <rect x="320" y="130" width="32" height="40" fill="#3767A8"/>
+  <rect x="372" y="140" width="32" height="30" fill="#3767A8"/>
+  <rect x="424" y="150" width="32" height="20" fill="#3767A8"/>
+  <rect x="476" y="160" width="32" height="10" fill="#B83A31"/>
+  <rect x="528" y="160" width="32" height="10" fill="#3767A8"/>
+  <rect x="580" y="160" width="32" height="10" fill="#3767A8"/>
+  <rect x="632" y="160" width="32" height="10" fill="#3767A8"/>
+  <text x="76" y="24" text-anchor="middle" font-size="11" fill="#263444" class="mono">14</text>
+  <text x="492" y="150" text-anchor="middle" font-size="11" fill="#B83A31" class="mono">1</text>
+  <text x="76" y="186" text-anchor="middle" font-size="11" fill="#4A5D72" class="mono">1</text>
+  <text x="128" y="186" text-anchor="middle" font-size="11" fill="#4A5D72" class="mono">2</text>
+  <text x="180" y="186" text-anchor="middle" font-size="11" fill="#4A5D72" class="mono">3</text>
+  <text x="232" y="186" text-anchor="middle" font-size="11" fill="#4A5D72" class="mono">4</text>
+  <text x="284" y="186" text-anchor="middle" font-size="11" fill="#4A5D72" class="mono">5</text>
+  <text x="336" y="186" text-anchor="middle" font-size="11" fill="#4A5D72" class="mono">6</text>
+  <text x="388" y="186" text-anchor="middle" font-size="11" fill="#4A5D72" class="mono">7</text>
+  <text x="440" y="186" text-anchor="middle" font-size="11" fill="#4A5D72" class="mono">8</text>
+  <text x="492" y="186" text-anchor="middle" font-size="11" fill="#B83A31" class="mono">9</text>
+  <text x="544" y="186" text-anchor="middle" font-size="11" fill="#4A5D72" class="mono">10</text>
+  <text x="596" y="186" text-anchor="middle" font-size="11" fill="#4A5D72" class="mono">11</text>
+  <text x="648" y="186" text-anchor="middle" font-size="11" fill="#4A5D72" class="mono">12</text>
+  <text x="370" y="204" text-anchor="middle" font-size="12" fill="#4A5D72">arquivo do PR, na ordem em que foi lido</text>
+  <text x="560" y="110" text-anchor="middle" font-size="12" fill="#B83A31">9 = estorno.py: bug não visto</text>
+</svg>
+</figure>
+<p>Três sintomas aparecem juntos:</p>
+<ol class="clean">
+  <li><strong>Profundidade desigual:</strong> os 4 primeiros arquivos recebem análise detalhada; os 5 últimos, uma linha cada.</li>
+  <li><strong>Bug óbvio perdido:</strong> <code>estorno.py</code> (arquivo 9) devolve o dinheiro duas vezes quando o cliente clica duas vezes, e ninguém comenta.</li>
+  <li><strong>Contradição:</strong> a revisão reclama de guardar dinheiro como número quebrado (<code>float</code>) em <code>fatura.py</code> e aprova o mesmo código em <code>recibo.py</code>.</li>
+</ol>
+<p>E um quarto problema que nenhuma leitura arquivo a arquivo pega: <code>calcular_total()</code>, em <code>fatura.py</code>, passou a devolver centavos (<code>4990</code>) em vez de reais (<code>49.90</code>). O <code>recibo.py</code> continua imprimindo o número direto. Os dois arquivos estão certos sozinhos; juntos, o recibo diz "R$ 4990".</p>
+
+<h3>Tarefa B: um roteiro fixo numa tarefa aberta</h3>
+<p>Para o <code>estoque-api</code>, o time escreve um roteiro fixo: "para cada arquivo, em ordem alfabética, gere testes". O que acontece:</p>
+<ol class="clean">
+  <li>O Claude começa por <code>admin/</code> e <code>utils/</code>, pastas pouco usadas. O orçamento do dia acaba no arquivo 90.</li>
+  <li><code>cobranca/faturar.py</code>, usado por 38 outros arquivos, ficaria para depois do arquivo 200.</li>
+  <li>Quando um teste chega a <code>cobranca/</code>, falha: o código lê a hora atual do sistema, e cada execução dá um resultado diferente. O roteiro não tem passo para isso, então gera 15 testes que falham e segue para o próximo arquivo.</li>
+</ol>
+
+<!-- 3. POR QUÊ -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></span>Por que quebra</h2>
+<h3>Atenção espalhada demais, e passos que ninguém conhecia antes</h3>
+<table>
+  <tr><th>Tarefa</th><th>Causa</th><th>Na oficina</th><th>Consequência</th></tr>
+  <tr><td>A</td><td><strong>Diluição da atenção:</strong> 12 arquivos numa chamada dividem a atenção do modelo. O mesmo padrão é julgado em momentos diferentes da leitura, com critérios diferentes.</td><td>Um mecânico olhando 12 peças de uma vez.</td><td>Bug perdido, comentário raso no fim, contradição que tira a confiança do time em toda a revisão.</td></tr>
+  <tr><td>A</td><td>Ninguém foi encarregado de olhar <em>entre</em> os arquivos.</td><td>Sem teste de rua.</td><td>O recibo de R$ 4990 vai para o cliente.</td></tr>
+  <tr><td>B</td><td>O roteiro fixo supõe que os passos são conhecidos antes. Numa investigação, os passos dependem do que se descobre.</td><td>Usar a lista da revisão no carro com barulho.</td><td>Esforço gasto no que importa menos; dependência (o relógio) sem tratamento; testes que falham.</td></tr>
+</table>
+<p>Uma tentação comum na tarefa A é trocar por um modelo com janela de contexto maior. O guia da prova responde isso numa questão de exemplo: janela maior não resolve a qualidade da atenção. Cabe mais texto; a atenção continua espalhada.</p>
+
+<!-- 4. NOME -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>O nome</h2>
+<h3>Prompt chaining e decomposição dinâmica (adaptativa)</h3>
+<p>O artigo "Building effective agents", da Anthropic, separa dois desenhos. <strong>Prompt chaining</strong> (encadeamento de prompts) quebra a tarefa numa sequência de passos definidos no código; cada chamada faz uma tarefa mais fácil, e você troca um pouco de tempo por mais precisão. No outro desenho, um modelo central quebra a tarefa <em>na hora</em>: as subtarefas não são definidas antes, nascem do que aparece no caso. O artigo indica esse segundo desenho para tarefas em que não dá para prever as subtarefas necessárias.</p>
+<table>
+  <tr><th></th><th>Prompt chaining</th><th>Decomposição dinâmica</th></tr>
+  <tr><td>Quem define os passos</td><td>O programador, antes</td><td>O Claude, durante, a partir do que descobre</td></tr>
+  <tr><td>Serve para</td><td>Trabalho previsível com vários aspectos: revisão de PR, checklist de contrato</td><td>Investigação aberta: testar sistema legado, achar a causa de um bug</td></tr>
+  <tr><td>Vantagem</td><td>Cada saída intermediária pode ser conferida; o caminho é sempre o mesmo</td><td>Se adapta ao que o código esconde</td></tr>
+  <tr><td>Erro de usar no lugar errado</td><td>Numa investigação, segue um caminho que o caso não pede</td><td>Numa revisão previsível, gasta chamadas reinventando o mesmo plano toda vez</td></tr>
+  <tr><td>Na oficina</td><td>Revisão dos 10.000 km</td><td>Diagnóstico do barulho</td></tr>
+</table>
+<div class="key">
+  <strong>Ideia central</strong>
+  Escolha pelo tipo de tarefa. Se os passos são conhecidos antes, fixe-os numa sequência (e quebre a revisão grande em passes por arquivo mais um passe de integração). Se só dá para saber o próximo passo depois de ver o resultado do anterior, deixe o plano nascer e mudar com as descobertas.
+</div>
+
+<!-- 5. COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<h3>Tarefa A: 12 passes locais e 1 passe de integração</h3>
+<figure aria-label="Doze passes por arquivo alimentam um passe de integração">
+<svg viewBox="0 0 720 200" role="img">
+  <defs>
+    <marker id="ab3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#C9A96E"/></marker>
+  </defs>
+  <text x="360" y="16" text-anchor="middle" font-size="12.5" fill="#4A5D72">chamadas 1 a 12: um arquivo por chamada, foco em bugs e segurança locais</text>
+  <rect x="28" y="28" width="48" height="36" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="52" y="51" text-anchor="middle" font-size="12" fill="#263444" class="mono">1</text>
+  <rect x="84" y="28" width="48" height="36" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="108" y="51" text-anchor="middle" font-size="12" fill="#263444" class="mono">2</text>
+  <rect x="140" y="28" width="48" height="36" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="164" y="51" text-anchor="middle" font-size="12" fill="#263444" class="mono">3</text>
+  <rect x="196" y="28" width="48" height="36" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="220" y="51" text-anchor="middle" font-size="12" fill="#263444" class="mono">4</text>
+  <rect x="252" y="28" width="48" height="36" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="276" y="51" text-anchor="middle" font-size="12" fill="#263444" class="mono">5</text>
+  <rect x="308" y="28" width="48" height="36" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="332" y="51" text-anchor="middle" font-size="12" fill="#263444" class="mono">6</text>
+  <rect x="364" y="28" width="48" height="36" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="388" y="51" text-anchor="middle" font-size="12" fill="#263444" class="mono">7</text>
+  <rect x="420" y="28" width="48" height="36" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="444" y="51" text-anchor="middle" font-size="12" fill="#263444" class="mono">8</text>
+  <rect x="476" y="28" width="48" height="36" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/><text x="500" y="51" text-anchor="middle" font-size="12" fill="#2F8A5B" class="mono">9</text>
+  <rect x="532" y="28" width="48" height="36" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="556" y="51" text-anchor="middle" font-size="12" fill="#263444" class="mono">10</text>
+  <rect x="588" y="28" width="48" height="36" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="612" y="51" text-anchor="middle" font-size="12" fill="#263444" class="mono">11</text>
+  <rect x="644" y="28" width="48" height="36" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/><text x="668" y="51" text-anchor="middle" font-size="12" fill="#263444" class="mono">12</text>
+  <line x1="52" y1="64" x2="52" y2="80" stroke="#C9A96E" stroke-width="1.4"/>
+  <line x1="668" y1="64" x2="668" y2="80" stroke="#C9A96E" stroke-width="1.4"/>
+  <line x1="52" y1="80" x2="668" y2="80" stroke="#C9A96E" stroke-width="1.4"/>
+  <line x1="360" y1="80" x2="360" y2="116" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#ab3)"/>
+  <text x="372" y="102" font-size="12" fill="#5B4630">achados + o que cada arquivo exporta</text>
+  <rect x="150" y="118" width="420" height="60" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="1.5"/>
+  <text x="360" y="142" text-anchor="middle" font-size="13.5" fill="#5B4630" font-weight="600">Chamada 13: passe de integração</text>
+  <text x="360" y="164" text-anchor="middle" font-size="12" fill="#5B4630">calcular_total() agora em centavos; recibo.py não sabe</text>
+</svg>
+</figure>
+<p>Em pseudo-código (código de mentira, em português; <code>#</code> abre um comentário):</p>
+<pre>achados = []
+<span class="kw">para cada</span> arquivo <span class="kw">em</span> PR_731.arquivos:                     <span class="cm"># 12 voltas, uma chamada por arquivo</span>
+    achados.adicionar( chamar_claude(<span class="st">"revise só este arquivo: bugs e segurança"</span>,
+                                     arquivo, critérios) )
+
+integracao = chamar_claude(<span class="st">"siga os dados entre os arquivos: quem chama quem,</span>
+<span class="st">                           que formato sai de um e entra no outro"</span>,
+                           achados, interfaces_de_cada_arquivo)  <span class="cm"># chamada 13</span></pre>
+<p>Cada passe local olha um arquivo com atenção inteira e os mesmos critérios: o <code>estorno.py</code> recebe a mesma profundidade que o primeiro, e o <code>float</code> é julgado igual em <code>fatura.py</code> e <code>recibo.py</code>. O passe de integração recebe os achados e o que cada arquivo exporta, e procura só o que cruza arquivos: acha o total em centavos que o recibo imprime como reais. Como as saídas intermediárias ficam separadas, dá para conferir cada passo. A documentação de prompts da Anthropic diz que o encadeamento explícito vale justamente quando você precisa inspecionar saídas intermediárias ou impor uma estrutura fixa de etapas.</p>
+
+<h3>Tarefa B: mapear, priorizar e deixar o plano mudar</h3>
+<figure aria-label="Plano adaptativo: uma descoberta cria uma subtarefa nova">
+<svg viewBox="0 0 720 230" role="img">
+  <defs>
+    <marker id="ao4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+    <marker id="ab4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#C9A96E"/></marker>
+  </defs>
+  <rect x="10" y="30" width="150" height="56" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="85" y="54" text-anchor="middle" font-size="13.5" fill="#263444">1. Mapear</text>
+  <text x="85" y="73" text-anchor="middle" font-size="12" fill="#4A5D72">quem importa quem</text>
+  <rect x="200" y="30" width="150" height="56" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="275" y="54" text-anchor="middle" font-size="13.5" fill="#263444">2. Priorizar</text>
+  <text x="275" y="73" text-anchor="middle" font-size="12" fill="#4A5D72">alto impacto antes</text>
+  <rect x="390" y="30" width="150" height="56" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="465" y="54" text-anchor="middle" font-size="13.5" fill="#263444">3. Testar</text>
+  <text x="465" y="73" text-anchor="middle" font-size="11.5" fill="#4A5D72" class="mono">cobranca/</text>
+  <rect x="390" y="150" width="150" height="56" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="1.5"/>
+  <text x="465" y="174" text-anchor="middle" font-size="13.5" fill="#5B4630" font-weight="600">Subtarefa nova</text>
+  <text x="465" y="193" text-anchor="middle" font-size="12" fill="#5B4630">criar relógio falso</text>
+  <rect x="580" y="150" width="130" height="56" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="645" y="174" text-anchor="middle" font-size="13.5" fill="#263444">4. Retomar</text>
+  <text x="645" y="193" text-anchor="middle" font-size="12" fill="#4A5D72">e seguir o plano</text>
+  <line x1="160" y1="58" x2="198" y2="58" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao4)"/>
+  <line x1="350" y1="58" x2="388" y2="58" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao4)"/>
+  <line x1="465" y1="86" x2="465" y2="148" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#ab4)"/>
+  <text x="475" y="122" font-size="12" fill="#5B4630">descobre: lê a hora do sistema</text>
+  <line x1="540" y1="178" x2="578" y2="178" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao4)"/>
+  <text x="85" y="120" text-anchor="middle" font-size="11.5" fill="#4A5D72" class="mono">cobranca/ 38</text>
+  <text x="85" y="138" text-anchor="middle" font-size="11.5" fill="#4A5D72" class="mono">reserva.py 21</text>
+  <text x="85" y="156" text-anchor="middle" font-size="11.5" fill="#4A5D72" class="mono">pedidos/ 17</text>
+  <text x="85" y="176" text-anchor="middle" font-size="11.5" fill="#4A5D72">(arquivos que importam)</text>
+</svg>
+</figure>
+<ol class="clean">
+  <li><strong>Mapear a estrutura.</strong> Antes de escrever qualquer teste, o Claude lista as pastas e procura quem importa quem. Resultado: <code>cobranca/</code> é usado por 38 arquivos, <code>estoque/reserva.py</code> por 21, <code>pedidos/</code> por 17.</li>
+  <li><strong>Identificar as áreas de alto impacto.</strong> Um bug em <code>cobranca/</code> afeta 38 lugares e mexe com dinheiro; em <code>utils/strings.py</code>, quase nada. A ordem vira por impacto, não por alfabeto.</li>
+  <li><strong>Plano priorizado.</strong> <code>cobranca/</code>, depois <code>reserva.py</code>, depois <code>pedidos/</code>.</li>
+  <li><strong>Adaptar quando aparece uma dependência.</strong> Ao testar <code>cobranca/</code>, o Claude vê que o código lê a hora do sistema. Em vez de gerar 15 testes que falham, ele insere uma subtarefa antes: "criar um relógio falso que sempre diz 16/12/2026 10:00". Ao chegar em <code>reserva.py</code>, descobre que ela chama uma API de transportadora, e insere outra: "criar um dublê dessa API".</li>
+</ol>
+<pre>mapa  = chamar_claude(<span class="st">"mapeie pastas e quem importa quem"</span>)
+plano = chamar_claude(<span class="st">"liste as áreas de maior impacto, em ordem"</span>, mapa)
+
+<span class="kw">enquanto</span> plano <span class="kw">tiver</span> itens:
+    item = plano.proximo()
+    resultado = executar(item)
+    <span class="kw">se</span> resultado.descobriu_dependencia:
+        plano.inserir_antes(item, nova_subtarefa)   <span class="cm"># o plano muda no meio</span></pre>
+
+<h3>Resumo: cada falha e o que a remove</h3>
+<table>
+  <tr><th>Falha</th><th>O que remove</th></tr>
+  <tr><td>Arquivos do fim com comentário raso; bug do <code>estorno.py</code> perdido</td><td>Um passe local por arquivo: cada um recebe atenção inteira.</td></tr>
+  <tr><td>O mesmo <code>float</code> criticado num arquivo e aprovado em outro</td><td>Passes por arquivo com os mesmos critérios em toda chamada.</td></tr>
+  <tr><td>Recibo de R$ 4990</td><td>O passe de integração separado, que segue os dados entre arquivos.</td></tr>
+  <tr><td>Esforço gasto em <code>utils/</code> e <code>admin/</code></td><td>Mapear antes e priorizar por impacto.</td></tr>
+  <tr><td>15 testes que falham por causa da hora do sistema</td><td>Plano adaptativo: a dependência descoberta vira uma subtarefa nova antes de continuar.</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>Decomposição de tarefa</dt>
+  <dd>Quebrar um trabalho grande em subtarefas menores, cada uma resolvida numa chamada.</dd>
+  <dt>Prompt chaining (encadeamento de prompts)</dt>
+  <dd>Sequência fixa de chamadas definida no código, em que cada uma faz uma parte e passa o resultado adiante. <span class="avoid">Evite: "pipeline do agente" (aqui quem decide os passos é o programador).</span></dd>
+  <dt>Pipeline sequencial fixo</dt>
+  <dd>Outro nome para a cadeia de passos sempre iguais, na mesma ordem.</dd>
+  <dt>Decomposição dinâmica (adaptativa)</dt>
+  <dd>As subtarefas são criadas durante o trabalho, a partir do que cada passo descobre.</dd>
+  <dt>Plano de investigação adaptativo</dt>
+  <dd>Lista priorizada de subtarefas que ganha, perde ou reordena itens conforme aparecem dependências.</dd>
+  <dt>Passe local por arquivo</dt>
+  <dd>Chamada que revisa um arquivo só, procurando problemas dentro dele.</dd>
+  <dt>Passe de integração</dt>
+  <dd>Chamada separada que olha só o que cruza arquivos: quem chama quem e que formato de dado passa entre eles. <span class="avoid">Evite: "revisão geral" (não é reler tudo).</span></dd>
+  <dt>Diluição da atenção</dt>
+  <dd>Queda de qualidade quando muitos itens dividem uma só chamada: análise rasa no fim, bugs perdidos, julgamentos contraditórios. Não some com janela de contexto maior.</dd>
+  <dt>Áreas de alto impacto</dt>
+  <dd>Partes do código que muitas outras usam ou que mexem com algo crítico, como dinheiro.</dd>
+  <dt>Dependência</dt>
+  <dd>Algo de que o código precisa para funcionar (outro módulo, a hora do sistema, uma API externa).</dd>
+  <dt>Orquestrador e trabalhadores</dt>
+  <dd>Desenho do artigo da Anthropic em que um modelo central quebra a tarefa na hora, delega as partes e junta os resultados.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. A revisão automática de um PR com 18 arquivos, feita numa chamada só, comenta muito os primeiros arquivos, quase nada os últimos, e aprova num arquivo um padrão que reprovou em outro. Como reestruturar?</p>
+  <button data-ok="0">Trocar por um modelo com janela de contexto maior, para caber tudo com folga.</button>
+  <button data-ok="1">Um passe local por arquivo e depois um passe de integração separado para o fluxo de dados entre arquivos.</button>
+  <button data-ok="0">Rodar a mesma revisão 3 vezes e só manter os problemas que aparecerem em pelo menos 2.</button>
+  <button data-ok="0">Exigir que os desenvolvedores quebrem o PR em partes de no máximo 4 arquivos.</button>
+  <div class="why">A causa é diluição da atenção. Passes por arquivo dão profundidade igual e critérios iguais; o passe de integração pega o que cruza arquivos. Janela maior não melhora a atenção, votação esconde bugs achados só às vezes, e exigir PRs menores joga o problema no time.</div>
+</div>
+
+<div class="q">
+  <p>2. Um agente recebe: "descubra por que alguns pedidos aparecem duplicados desde a migração do banco". Qual estratégia de decomposição combina com essa tarefa?</p>
+  <button data-ok="0">Uma cadeia fixa: ler o log, depois o esquema, depois escrever a correção, sempre nessa ordem.</button>
+  <button data-ok="1">Decomposição dinâmica: investigar, e gerar a próxima subtarefa a partir do que cada passo encontrar.</button>
+  <button data-ok="0">Um passe por arquivo do sistema inteiro, em ordem alfabética.</button>
+  <div class="why">É uma investigação aberta: não dá para saber o segundo passo antes de ver o resultado do primeiro. Esse é o caso da decomposição adaptativa. A cadeia fixa e a varredura alfabética seguem caminhos que o caso pode não pedir.</div>
+</div>
+
+<div class="q">
+  <p>3. Todo mês, um time confere 300 contratos sempre nos mesmos 4 pontos: multa, prazo, foro e assinatura. Qual desenho é o mais adequado?</p>
+  <button data-ok="1">Prompt chaining: uma sequência fixa de passos, um foco por passo.</button>
+  <button data-ok="0">Decomposição dinâmica, deixando o Claude inventar um plano novo para cada contrato.</button>
+  <button data-ok="0">Uma chamada única com os 300 contratos juntos.</button>
+  <div class="why">Os passos são conhecidos e iguais toda vez: é trabalho previsível com vários aspectos, o caso do prompt chaining. Um plano dinâmico gastaria chamadas reinventando o mesmo plano; 300 contratos numa chamada diluem a atenção.</div>
+</div>
+
+<div class="q">
+  <p>4. Um PR muda <code>api/precos.py</code> (agora devolve o preço com 3 casas decimais) e <code>web/carrinho.js</code> (que arredonda para 2). Os dois passes por arquivo aprovam. Em produção, o total do carrinho sai errado. O que faltou?</p>
+  <button data-ok="0">Mais exemplos no prompt de cada passe por arquivo.</button>
+  <button data-ok="1">O passe de integração, que segue o formato do dado de um arquivo para o outro.</button>
+  <button data-ok="0">Um modelo maior nos passes por arquivo.</button>
+  <div class="why">Cada arquivo está certo sozinho; o erro está na conversa entre eles. Só um passe focado no fluxo de dados entre arquivos enxerga isso.</div>
+</div>
+
+<div class="q">
+  <p>5. Pedem a um agente: "adicione testes abrangentes a este sistema legado de 500 arquivos". Qual deve ser o primeiro passo?</p>
+  <button data-ok="0">Gerar testes para cada arquivo em ordem alfabética, começando agora.</button>
+  <button data-ok="0">Escrever um plano de 50 itens e segui-lo sem mudanças até o fim.</button>
+  <button data-ok="1">Mapear a estrutura e achar as áreas de alto impacto, para montar um plano priorizado que muda quando surgem dependências.</button>
+  <div class="why">O guia descreve essa ordem para tarefas abertas: mapear, identificar o que tem mais impacto e criar um plano priorizado que se adapta. Ordem alfabética gasta esforço no que importa menos; um plano rígido quebra na primeira dependência inesperada.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://www.anthropic.com/engineering/building-effective-agents">Building effective agents</a>, Anthropic. Prompt chaining (passos em sequência, menos tempo por mais precisão), orquestrador e trabalhadores (subtarefas decididas na hora), e o conselho de começar pelo mais simples. <span class="next">Leia a seguir</span></li>
+  <li><a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices">Prompting best practices</a>, Anthropic, seção "Chain complex prompts". Encadear chamadas quando é preciso inspecionar saídas intermediárias ou impor uma estrutura fixa.</li>
+  <li>Claude Certified Architect Foundations, Exam Guide v1.2, tarefa 1.6 e questão de exemplo 12. Os passes por arquivo com passe de integração, a diluição da atenção, a janela maior que não resolve e o exemplo dos testes no código legado vêm daqui.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>

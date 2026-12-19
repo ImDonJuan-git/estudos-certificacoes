@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>4.6 Revisão em várias instâncias e passes | CCAR-F</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; margin: 0 0 18px; }
+  pre .cm { color: #8C9BAB; } pre .kw { color: #9DB8E8; } pre .st { color: #E2C59A; }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  svg .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, pre, .box { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">CCAR-F</a> / Domínio 4 / 4.6</p>
+<h1>Revisão em várias instâncias e passes: quem escreveu não revisa</h1>
+<p class="promise">Esta aula é sobre montar a revisão automática de código: por que o Claude que escreveu o código é um mau revisor dele, e por que um PR grande deve ser revisado arquivo por arquivo e depois como um todo.</p>
+
+<!-- MAPA -->
+<figure aria-label="Mapa: onde ficam a instância independente e os passes">
+<svg viewBox="0 0 720 245" role="img">
+  <defs>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#C9A96E"/></marker>
+  </defs>
+  <rect x="10" y="95" width="140" height="56" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="80" y="119" text-anchor="middle" font-size="14" fill="#263444">Sessão geradora</text>
+  <text x="80" y="138" text-anchor="middle" font-size="12" fill="#4A5D72">escreveu o código</text>
+  <text x="80" y="172" text-anchor="middle" font-size="11.5" fill="#677A8E">o raciocínio fica aqui</text>
+  <rect x="200" y="95" width="110" height="56" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="255" y="119" text-anchor="middle" font-size="14" fill="#263444">PR #318</text>
+  <text x="255" y="138" text-anchor="middle" font-size="12" fill="#4A5D72">12 arquivos</text>
+  <rect x="360" y="14" width="200" height="216" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="1.5"/>
+  <text x="460" y="40" text-anchor="middle" font-size="14" fill="#5B4630" font-weight="600">Revisor independente</text>
+  <rect x="375" y="56" width="170" height="44" rx="4" fill="#FFFFFF" stroke="#C9A96E"/>
+  <text x="460" y="83" text-anchor="middle" font-size="12.5" fill="#5B4630">12 passes por arquivo</text>
+  <rect x="375" y="114" width="170" height="44" rx="4" fill="#FFFFFF" stroke="#C9A96E"/>
+  <text x="460" y="141" text-anchor="middle" font-size="12.5" fill="#5B4630">1 passe de integração</text>
+  <rect x="375" y="172" width="170" height="44" rx="4" fill="#FFFFFF" stroke="#C9A96E"/>
+  <text x="460" y="199" text-anchor="middle" font-size="12.5" fill="#5B4630">Verificação + confiança</text>
+  <rect x="590" y="40" width="120" height="56" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="650" y="64" text-anchor="middle" font-size="12.5" fill="#263444">Comentário no PR</text>
+  <text x="650" y="82" text-anchor="middle" font-size="12" fill="#4A5D72">confiança alta</text>
+  <rect x="590" y="166" width="120" height="56" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="650" y="190" text-anchor="middle" font-size="12.5" fill="#263444">Fila humana</text>
+  <text x="650" y="208" text-anchor="middle" font-size="12" fill="#4A5D72">confiança baixa</text>
+  <line x1="150" y1="123" x2="198" y2="123" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="310" y1="123" x2="358" y2="123" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="460" y1="100" x2="460" y2="112" stroke="#CBD3DB" stroke-width="1.4"/>
+  <line x1="460" y1="158" x2="460" y2="170" stroke="#CBD3DB" stroke-width="1.4"/>
+  <line x1="560" y1="150" x2="588" y2="80" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#ab)"/>
+  <line x1="560" y1="200" x2="588" y2="196" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#ab)"/>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 7 palavras</strong>
+  <dl>
+    <dt>PR (Pull Request, pedido para juntar código)</dt>
+    <dd>O conjunto de mudanças que alguém propõe juntar ao código principal. Antes de juntar, alguém (ou algo) revisa.</dd>
+    <dt>Instância</dt>
+    <dd>Uma execução separada do Claude, com a sua própria conversa. Duas instâncias não enxergam o histórico uma da outra.</dd>
+    <dt>Contexto de raciocínio</dt>
+    <dd>Tudo o que a sessão já pensou e decidiu enquanto gerava o código: "vou arredondar para baixo porque...". Fica no histórico daquela sessão.</dd>
+    <dt>Autorrevisão</dt>
+    <dd>Pedir à mesma sessão que escreveu o código que revise o próprio código.</dd>
+    <dt>Passe (pass)</dt>
+    <dd>Uma leitura completa com um foco só. "Passe por arquivo" lê um arquivo; "passe de integração" lê como os arquivos conversam entre si.</dd>
+    <dt>Diluição de atenção</dt>
+    <dd>Quando há coisa demais para olhar de uma vez, cada parte recebe menos cuidado: uns arquivos são lidos a fundo, outros por cima.</dd>
+    <dt>Extended thinking (pensamento estendido)</dt>
+    <dd>Um recurso que deixa o Claude raciocinar mais, por escrito, antes de responder.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>A analogia</h2>
+<h3>A segunda opinião no hospital</h3>
+<p>No hospital, o <strong>médico que fez o diagnóstico</strong> já tem uma história na cabeça. Se ele relê o próprio laudo, tende a confirmar o que pensou, mesmo que pense "com mais calma". Por isso existe a <strong>segunda opinião</strong>: outro médico recebe só os exames, sem as anotações do primeiro, e chega à própria conclusão.</p>
+<p>E quando o paciente fez muitos exames, cada <strong>especialista lê o seu exame</strong> com atenção total (o cardiologista o eletro, o nefrologista o exame de rim). Depois vem a <strong>reunião clínica</strong>, que olha tudo junto e pega o que nenhum especialista via sozinho: o remédio do coração que prejudica o rim. Cada achado sai com uma marca de "certeza alta" ou "pedir confirmação".</p>
+<table>
+  <tr><th>No hospital</th><th>Na revisão de código</th></tr>
+  <tr><td>O médico que fez o diagnóstico</td><td>A sessão do Claude que gerou o código</td></tr>
+  <tr><td>Ele relendo o próprio laudo</td><td>Autorrevisão na mesma sessão</td></tr>
+  <tr><td>Mandar ele "pensar com mais calma"</td><td>Instrução "revise com rigor" ou extended thinking na mesma sessão</td></tr>
+  <tr><td>Segundo médico, só com os exames</td><td><strong>Instância independente</strong>, sem o contexto de raciocínio do gerador</td></tr>
+  <tr><td>Cada especialista lendo o seu exame</td><td><strong>Passe por arquivo</strong>: problemas locais</td></tr>
+  <tr><td>A reunião clínica com tudo junto</td><td><strong>Passe de integração</strong>: o fluxo de dados entre arquivos</td></tr>
+  <tr><td>"Certeza alta" ou "pedir confirmação"</td><td>Confiança em cada achado, para decidir quem olha o quê</td></tr>
+</table>
+
+<!-- 1. CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>O PR #318 do módulo de pagamentos</h3>
+<p>Este é o cenário 5 da prova: Claude Code no CI (Continuous Integration, integração contínua, o processo que roda checagens a cada mudança de código). Na fintech (empresa de tecnologia financeira) Banco Cerrado, uma sessão do Claude Code escreveu o PR #318: parcelamento de compras, <strong>12 arquivos</strong> alterados. Dois deles importam aqui:</p>
+<ul class="clean">
+  <li><code>checkout.ts</code>: recebe a compra e chama <code>calcularParcelas(valor, 3)</code>, passando o valor em <strong>centavos</strong> (R$ 100,00 vira <code>10000</code>).</li>
+  <li><code>parcelas.ts</code>: a função <code>calcularParcelas</code> espera o valor em <strong>reais</strong> (<code>100.00</code>) e arredonda cada parcela para baixo.</li>
+</ul>
+<p>O pipeline (a sequência automática de passos do CI) pede uma revisão antes de juntar o PR.</p>
+
+<!-- 2. O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg></span>O que quebra</h2>
+<h3>Três bugs passam pela revisão</h3>
+<ol class="clean">
+  <li><strong>A mesma sessão revisa.</strong> O time manda, na sessão que escreveu o código: "agora revise o que você fez". Enquanto gerava, ela tinha decidido "arredondar para baixo para nunca cobrar a mais". Na revisão ela relembra a decisão e aprova. Só que R$ 100,00 em 3 parcelas vira 3 de R$ 33,33 = R$ 99,99. Perde R$ 0,01 por venda.</li>
+  <li><strong>O time tenta "revise com rigor" e liga o extended thinking.</strong> Mesma sessão, mais texto de raciocínio. O arredondamento continua aprovado, agora com uma justificativa mais longa.</li>
+  <li><strong>Um passe único com os 12 arquivos.</strong> Os 3 primeiros arquivos ganham 9 comentários detalhados; os 9 seguintes, 4 comentários genéricos. E há contradição: o revisor aponta <code>if (valor == null)</code> como problema em <code>reembolso.ts</code> e aprova a mesma linha em <code>estorno.ts</code>.</li>
+  <li><strong>O bug entre arquivos.</strong> Ninguém percebe que <code>checkout.ts</code> manda centavos e <code>parcelas.ts</code> espera reais. Uma compra de R$ 100,00 vira 3 parcelas de R$ 3.333,33. Lido sozinho, cada arquivo parece certo.</li>
+</ol>
+
+<!-- 3. POR QUÊ -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></span>Por que quebra</h2>
+<h3>O revisor carregava a história errada e olhava coisa demais</h3>
+<table>
+  <tr><th>Fato (do guia da prova)</th><th>No hospital</th><th>O que quebrou</th></tr>
+  <tr><td>O modelo guarda o contexto de raciocínio da geração e fica menos propenso a questionar as próprias decisões na mesma sessão.</td><td>O médico relendo o próprio laudo.</td><td>Passo 1.</td></tr>
+  <tr><td>Instruções de autorrevisão e extended thinking não tiram esse contexto. Uma instância independente pega problemas sutis melhor que os dois.</td><td>"Pense com mais calma" não vira segunda opinião.</td><td>Passo 2.</td></tr>
+  <tr><td>Muitos arquivos num passe só diluem a atenção e geram achados contraditórios.</td><td>Um médico lendo 12 exames de uma vez.</td><td>Passo 3.</td></tr>
+  <tr><td>Bug de fluxo de dados entre arquivos só aparece olhando os arquivos <em>juntos</em>, com esse foco.</td><td>A interação entre remédios só aparece na reunião clínica.</td><td>Passo 4.</td></tr>
+</table>
+
+<!-- 4. NOME -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>O nome</h2>
+<h3>Revisão multi-instância e multi-passe</h3>
+<p>São duas ideias que se completam:</p>
+<table>
+  <tr><th></th><th>Multi-instância</th><th>Multi-passe</th></tr>
+  <tr><td>O que separa</td><td><em>Quem</em> revisa: outra instância, sem o raciocínio do gerador</td><td><em>Como</em> revisa: um foco por vez</td></tr>
+  <tr><td>Contra o quê</td><td>O viés de confirmar as próprias decisões</td><td>A diluição de atenção e os achados contraditórios</td></tr>
+  <tr><td>No PR #318</td><td>Pega o arredondamento (passos 1 e 2)</td><td>Pega a profundidade desigual, a contradição e o centavos x reais (passos 3 e 4)</td></tr>
+</table>
+<div class="key">
+  <strong>Ideia central</strong>
+  Um bom revisor é alguém que não sabe por que o código ficou assim e que olha uma coisa de cada vez. Na prática: uma instância nova do Claude, só com o código e os critérios, fazendo um passe por arquivo e depois um passe de integração.
+</div>
+
+<!-- 5. COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<h3>1. Uma segunda instância, sem o raciocínio do gerador</h3>
+<p>A revisão passa a rodar numa execução nova do Claude: por exemplo, uma chamada separada do Claude Code no CI, ou um subagente revisor. A documentação de subagentes do Claude Code diz que cada subagente começa com uma janela de contexto nova e isolada, sem ver o histórico da conversa principal. O revisor recebe só o diff (a lista do que mudou) e os critérios de revisão. Sem saber da decisão "para nunca cobrar a mais", ele lê <code>33,33 x 3 = 99,99</code> e aponta: "a soma das parcelas não fecha o total".</p>
+<table>
+  <tr><th></th><th>Autorrevisão (mesma sessão)</th><th>Instância independente</th></tr>
+  <tr><td>O que o revisor sabe</td><td>O código e todas as razões que levaram a ele</td><td>Só o código e os critérios</td></tr>
+  <tr><td>Arredondamento do PR #318</td><td>Aprovado ("foi de propósito")</td><td>Apontado (soma de R$ 99,99)</td></tr>
+  <tr><td>Adianta pedir "rigor" ou ligar extended thinking?</td><td>Não muda o que ele já carrega</td><td>Não precisa</td></tr>
+</table>
+
+<h3>2. Um passe por arquivo e um passe de integração</h3>
+<p>A revisão vira 13 leituras com foco: 12 passes, um por arquivo, procurando problemas locais (cada um com atenção total, então a profundidade fica igual e a mesma linha recebe a mesma avaliação), e 1 passe de integração, que lê o que cada arquivo manda e recebe dos outros.</p>
+
+<figure aria-label="O bug que só o passe de integração vê">
+<svg viewBox="0 0 720 190" role="img">
+  <defs>
+    <marker id="ao2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+  </defs>
+  <text x="135" y="22" text-anchor="middle" font-size="12" fill="#2F8A5B">passe do checkout.ts: ok</text>
+  <text x="585" y="22" text-anchor="middle" font-size="12" fill="#2F8A5B">passe do parcelas.ts: ok</text>
+  <rect x="20" y="34" width="230" height="56" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="135" y="58" text-anchor="middle" font-size="13" fill="#263444" class="mono">checkout.ts</text>
+  <text x="135" y="77" text-anchor="middle" font-size="12" fill="#4A5D72">envia 10000 (centavos)</text>
+  <rect x="470" y="34" width="230" height="56" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="585" y="58" text-anchor="middle" font-size="13" fill="#263444" class="mono">parcelas.ts</text>
+  <text x="585" y="77" text-anchor="middle" font-size="12" fill="#4A5D72">espera o valor em reais</text>
+  <line x1="250" y1="62" x2="468" y2="62" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao2)"/>
+  <text x="359" y="54" text-anchor="middle" font-size="11.5" fill="#3767A8" class="mono">calcularParcelas(10000, 3)</text>
+  <rect x="120" y="116" width="480" height="56" rx="4" fill="#FBE6E3" stroke="#B83A31"/>
+  <text x="360" y="139" text-anchor="middle" font-size="13" fill="#B83A31">R$ 100,00 vira 3 parcelas de R$ 3.333,33</text>
+  <text x="360" y="158" text-anchor="middle" font-size="12" fill="#B83A31">só o passe de integração lê os dois lados juntos</text>
+</svg>
+</figure>
+
+<p>Em pseudo-código (código de mentira, em português). As linhas com <code>#</code> são comentários.</p>
+<pre>achados = []
+
+<span class="kw">para cada</span> arquivo <span class="kw">em</span> pr_318.arquivos:            <span class="cm"># 12 vezes</span>
+    achados += revisor_novo(arquivo, criterios,
+                            foco = <span class="st">"problemas locais"</span>)
+
+achados += revisor_novo(resumo_de_cada_arquivo,      <span class="cm"># o que cada um envia e recebe</span>
+                        foco = <span class="st">"fluxo de dados entre arquivos"</span>)
+
+<span class="cm"># revisor_novo = uma instância sem o histórico da sessão geradora</span></pre>
+<p>A documentação do recurso Code Review do Claude Code descreve um desenho parecido: vários agentes examinam a mudança em paralelo, e depois uma etapa de verificação confere os achados contra o código e filtra os falsos positivos.</p>
+
+<h3>3. Um passe de verificação com confiança em cada achado</h3>
+<p>Por fim, um passe de verificação relê cada achado e o devolve com a confiança do próprio modelo (alta, média, baixa). Isso serve para <em>rotear</em>, ou seja, decidir para onde cada achado vai:</p>
+<table>
+  <tr><th>Achado</th><th>Confiança</th><th>Vai para</th></tr>
+  <tr><td>Centavos x reais entre <code>checkout.ts</code> e <code>parcelas.ts</code></td><td>Alta</td><td>Comentário direto no PR</td></tr>
+  <tr><td>Soma das parcelas dá R$ 99,99</td><td>Alta</td><td>Comentário direto no PR</td></tr>
+  <tr><td>"Talvez falte um índice nesta consulta"</td><td>Baixa</td><td>Fila de um revisor humano</td></tr>
+</table>
+<p>Um cuidado: a confiança que o modelo declara só vira regra de roteamento depois de <strong>calibrada</strong>, isto é, comparada com achados já conferidos por pessoas para ver onde pôr o limite. O guia da prova trata essa calibração na tarefa 5.5 (a aula 5.5 deste roteiro) e avisa, na tarefa 5.2, que confiança autodeclarada sozinha é um mau sinal para decidir escalonamento.</p>
+
+<h3>Resumo: cada falha e o que a remove</h3>
+<table>
+  <tr><th>Falha</th><th>O que remove</th></tr>
+  <tr><td>Arredondamento aprovado pela própria sessão</td><td>Segunda instância, sem o contexto de raciocínio do gerador.</td></tr>
+  <tr><td>"Revise com rigor" e extended thinking sem efeito</td><td>Trocar de instância, não de instrução.</td></tr>
+  <tr><td>Profundidade desigual e achados contraditórios</td><td>Um passe por arquivo, com o mesmo foco em todos.</td></tr>
+  <tr><td>Centavos x reais entre dois arquivos</td><td>Passe de integração focado no fluxo de dados.</td></tr>
+  <tr><td>Achado duvidoso indo direto para o PR</td><td>Passe de verificação com confiança calibrada para rotear.</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>Autorrevisão</dt>
+  <dd>A mesma sessão que gerou o código revisando o próprio trabalho. <span class="avoid">Evite: "o Claude confere sozinho" como se fosse uma revisão independente.</span></dd>
+  <dt>Contexto de raciocínio</dt>
+  <dd>As decisões e justificativas que ficaram no histórico da sessão geradora.</dd>
+  <dt>Instância independente</dt>
+  <dd>Outra execução do Claude, sem o histórico do gerador: só o código e os critérios. <span class="avoid">Evite: "outro prompt na mesma conversa".</span></dd>
+  <dt>Subagente</dt>
+  <dd>No Claude Code, um assistente que roda na sua própria janela de contexto, nova e isolada.</dd>
+  <dt>Extended thinking (pensamento estendido)</dt>
+  <dd>Raciocínio mais longo antes de responder. Não substitui a instância independente.</dd>
+  <dt>Revisão multi-passe</dt>
+  <dd>Dividir uma revisão grande em leituras com foco: por arquivo e de integração.</dd>
+  <dt>Passe por arquivo</dt>
+  <dd>Leitura de um arquivo só, atrás de problemas locais.</dd>
+  <dt>Passe de integração</dt>
+  <dd>Leitura de como os arquivos trocam dados entre si (fluxo de dados entre arquivos).</dd>
+  <dt>Diluição de atenção</dt>
+  <dd>Perda de profundidade quando há muito material num passe só. <span class="avoid">Evite: "falta de contexto" (uma janela maior não resolve).</span></dd>
+  <dt>Achados contraditórios</dt>
+  <dd>O mesmo código apontado num arquivo e aprovado em outro, na mesma revisão.</dd>
+  <dt>Passe de verificação</dt>
+  <dd>Releitura dos achados, que confere cada um e devolve a confiança dele.</dd>
+  <dt>Roteamento calibrado</dt>
+  <dd>Mandar cada achado para o PR ou para um humano conforme a confiança, com limites ajustados contra casos já conferidos.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Uma sessão do Claude Code gera uma função de cálculo de frete e, na mesma sessão, revisa e aprova. Em produção, a função ignora o CEP (código postal) de áreas remotas, uma decisão tomada durante a geração. Qual mudança pega esse tipo de problema?</p>
+  <button data-ok="0">Acrescentar ao prompt de revisão "questione todas as suas decisões".</button>
+  <button data-ok="1">Revisar com uma segunda instância do Claude, que recebe só o código e os critérios, sem o raciocínio da geração.</button>
+  <button data-ok="0">Pedir à mesma sessão que revise duas vezes seguidas.</button>
+  <button data-ok="0">Aumentar o <code>max_tokens</code> (tamanho máximo da resposta) da revisão.</button>
+  <div class="why">A sessão que gerou carrega as razões da decisão e tende a confirmá-la. A instância independente não sabe "por que ficou assim" e avalia só o que está escrito.</div>
+</div>
+
+<div class="q">
+  <p>2. Para evitar uma segunda instância, alguém propõe ligar o extended thinking na sessão geradora antes da revisão. Como avaliar?</p>
+  <button data-ok="0">Resolve: com mais raciocínio, o modelo encontra os próprios erros.</button>
+  <button data-ok="0">Resolve, desde que a revisão aconteça numa mensagem separada.</button>
+  <button data-ok="1">Não resolve bem: o problema é o contexto que a sessão já carrega. Uma instância independente pega problemas sutis melhor que extended thinking.</button>
+  <button data-ok="0">Não resolve porque extended thinking não existe no Claude Code.</button>
+  <div class="why">O guia diz que instâncias independentes, sem o contexto de raciocínio anterior, são mais eficazes que instruções de autorrevisão ou extended thinking.</div>
+</div>
+
+<div class="q">
+  <p>3. Um PR altera 20 arquivos. A revisão num passe só comenta a fundo os primeiros arquivos, passa por cima dos últimos e aponta como erro num arquivo um trecho que aprova em outro. O que fazer?</p>
+  <button data-ok="0">Usar um modelo com janela de contexto maior, para caber tudo com folga.</button>
+  <button data-ok="1">Um passe por arquivo para problemas locais e um passe separado de integração para o fluxo entre arquivos.</button>
+  <button data-ok="0">Rodar 3 revisões completas e só publicar o que aparecer em pelo menos 2.</button>
+  <button data-ok="0">Exigir que os devs façam PRs de no máximo 4 arquivos.</button>
+  <div class="why">É diluição de atenção. Janela maior não muda a atenção por arquivo; votação entre passes iguais esconde bugs que só aparecem às vezes; limitar o tamanho do PR joga o problema no time.</div>
+</div>
+
+<div class="q">
+  <p>4. Depois de adotar passes por arquivo, um bug escapa: <code>pedido.ts</code> grava a data em UTC (o horário universal) e <code>relatorio.ts</code> lê achando que é horário de Brasília. Cada passe aprovou o seu arquivo. O que faltou?</p>
+  <button data-ok="1">O passe de integração, que analisa o fluxo de dados entre os arquivos.</button>
+  <button data-ok="0">Mais um passe por arquivo em <code>relatorio.ts</code>.</button>
+  <button data-ok="0">Ligar o extended thinking nos passes por arquivo.</button>
+  <button data-ok="0">Juntar os dois arquivos num só.</button>
+  <div class="why">Os dois arquivos estão certos sozinhos. O erro está no que um entrega ao outro, e isso é o foco do passe de integração.</div>
+</div>
+
+<div class="q">
+  <p>5. Numa revisão, o passe de verificação devolve cada achado com a confiança do modelo. Para que isso serve no desenho?</p>
+  <button data-ok="0">Para dispensar a instância independente, já que o modelo diz quando tem dúvida.</button>
+  <button data-ok="0">Para substituir o passe de integração.</button>
+  <button data-ok="1">Para rotear: achados de confiança alta vão direto ao PR e os de baixa vão a um revisor humano, com os limites calibrados em casos já conferidos.</button>
+  <button data-ok="0">Para publicar só os achados de confiança máxima e apagar o resto sem ninguém ver.</button>
+  <div class="why">A confiança por achado direciona a atenção de quem revisa. Ela não substitui as outras peças, e só vira regra depois de calibrada contra exemplos rotulados.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://code.claude.com/docs/en/code-review">Code Review</a>, Claude Code. Vários agentes examinam a mudança em paralelo, uma etapa de verificação filtra falsos positivos, os achados são deduplicados e ordenados por severidade. <span class="next">Leia a seguir</span></li>
+  <li><a href="https://code.claude.com/docs/en/sub-agents">Subagents</a>, Claude Code. Cada subagente começa com uma janela de contexto nova e isolada, sem o histórico da conversa principal.</li>
+  <li>Claude Certified Architect Foundations, Exam Guide v1.2, tarefa 4.6. Limite da autorrevisão, instância independente vs instrução de autorrevisão e extended thinking, passes por arquivo e de integração, verificação com confiança para roteamento.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>

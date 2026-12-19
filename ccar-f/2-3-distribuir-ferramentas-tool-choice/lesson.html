@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>2.3 Distribuir ferramentas e tool_choice | CCAR-F</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; margin: 0 0 18px; }
+  pre .cm { color: #8C9BAB; } pre .kw { color: #9DB8E8; } pre .st { color: #E2C59A; }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  svg .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, pre, .box { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">CCAR-F</a> / Domínio 2 / 2.3</p>
+<h1>Distribuir ferramentas e <code>tool_choice</code>: cada agente com a sua caixa</h1>
+<p class="promise">Esta aula é sobre duas decisões: quais ferramentas cada agente recebe (poucas, as do papel dele) e, em cada chamada, se o Claude pode responder em texto, tem que usar alguma ferramenta ou tem que usar uma ferramenta específica.</p>
+
+<!-- MAPA -->
+<figure aria-label="Mapa: coordenador e subagentes, cada um com a sua caixa de ferramentas">
+<svg viewBox="0 0 720 290" role="img">
+  <defs>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+  </defs>
+  <text x="10" y="40" font-size="11" fill="#4A5D72" class="mono">em cada chamada: tool_choice</text>
+  <text x="710" y="40" text-anchor="end" font-size="12" fill="#5B4630">ferramentas por papel</text>
+  <rect x="260" y="10" width="200" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="360" y="40" text-anchor="middle" font-size="14" fill="#263444">Coordenador</text>
+
+  <rect x="10" y="110" width="165" height="170" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="92" y="135" text-anchor="middle" font-size="14" fill="#263444">Busca web</text>
+  <rect x="20" y="150" width="145" height="118" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="1.5"/>
+  <text x="30" y="172" font-size="11" fill="#5B4630" class="mono">web_search</text>
+  <text x="30" y="190" font-size="11" fill="#5B4630" class="mono">load_document</text>
+
+  <rect x="190" y="110" width="165" height="170" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="272" y="135" text-anchor="middle" font-size="14" fill="#263444">Análise de docs</text>
+  <rect x="200" y="150" width="145" height="118" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="1.5"/>
+  <text x="210" y="172" font-size="11" fill="#5B4630" class="mono">load_document</text>
+  <text x="210" y="190" font-size="11" fill="#5B4630" class="mono">extract_metadata</text>
+  <text x="210" y="208" font-size="11" fill="#5B4630" class="mono">extract_paper</text>
+  <text x="210" y="226" font-size="11" fill="#5B4630" class="mono">extract_news</text>
+  <text x="210" y="244" font-size="11" fill="#5B4630" class="mono">extract_gov_report</text>
+
+  <rect x="370" y="110" width="165" height="170" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="452" y="135" text-anchor="middle" font-size="14" fill="#263444">Síntese</text>
+  <rect x="380" y="150" width="145" height="118" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="1.5"/>
+  <text x="390" y="172" font-size="11" fill="#5B4630" class="mono">verify_fact</text>
+
+  <rect x="550" y="110" width="160" height="170" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="630" y="135" text-anchor="middle" font-size="14" fill="#263444">Relatório</text>
+  <rect x="560" y="150" width="140" height="118" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="1.5"/>
+  <text x="570" y="172" font-size="11" fill="#5B4630" class="mono">write_section</text>
+  <text x="570" y="190" font-size="11" fill="#5B4630" class="mono">format_table</text>
+
+  <line x1="290" y1="60" x2="96" y2="108" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="340" y1="60" x2="274" y2="108" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="380" y1="60" x2="450" y2="108" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="430" y1="60" x2="626" y2="108" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 5 palavras</strong>
+  <dl>
+    <dt>Coordenador e subagente</dt>
+    <dd>O coordenador é o agente que divide o trabalho e chama os subagentes; cada subagente faz uma parte (aula 1.2).</dd>
+    <dt>Papel</dt>
+    <dd>A especialidade de um agente: buscar, analisar, juntar achados, escrever.</dd>
+    <dt>Conjunto de ferramentas do agente</dt>
+    <dd>A lista de ferramentas que um agente pode pedir. No Agent SDK (Software Development Kit, o kit da Anthropic para montar agentes), cada subagente é descrito por um <code>AgentDefinition</code>, que tem o campo <code>tools</code> com essa lista.</dd>
+    <dt><code>tool_choice</code> (escolha de ferramenta)</dt>
+    <dd>Um parâmetro de cada chamada à API (Application Programming Interface, a porta pela qual o seu programa fala com o Claude) que diz se o Claude pode responder em texto ou tem que chamar uma ferramenta.</dd>
+    <dt>Forçar uma ferramenta</dt>
+    <dd>Obrigar o Claude, naquela chamada, a usar uma ferramenta que você nomeia.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>A analogia</h2>
+<h3>O canteiro de obras e as caixas de ferramentas</h3>
+<p>Numa obra, o <strong>mestre de obras</strong> distribui o serviço entre pedreiro, eletricista e pintor. Se todo mundo recebe o mesmo caminhão com 18 ferramentas, o pintor demora para achar o rolo e, cedo ou tarde, pega a furadeira e fura a parede, porque estava ali à mão. Cada um com a sua caixa funciona melhor. O pintor ainda ganha um nível de bolso, porque confere prumo o tempo todo; para mexer na estrutura, ele chama o mestre. E às vezes o mestre dá uma ordem: "primeiro meça com a trena, depois faça o resto".</p>
+<table>
+  <tr><th>Na obra</th><th>No sistema</th></tr>
+  <tr><td>Mestre de obras</td><td>O coordenador</td></tr>
+  <tr><td>Pedreiro, eletricista, pintor</td><td>Os subagentes de busca, análise, síntese e relatório</td></tr>
+  <tr><td>A caixa de cada um</td><td>O campo <code>tools</code> de cada subagente</td></tr>
+  <tr><td>O caminhão com 18 ferramentas para todos</td><td>Todas as ferramentas entregues a todos os agentes</td></tr>
+  <tr><td>O pintor furando a parede</td><td>A síntese fazendo buscas na web</td></tr>
+  <tr><td>Serra que corta qualquer coisa / serra só de madeira</td><td><code>fetch_url</code> / <code>load_document</code></td></tr>
+  <tr><td>O nível de bolso do pintor</td><td><code>verify_fact</code>, a ferramenta extra limitada</td></tr>
+  <tr><td>"Use o que precisar ou só me responda" / "pegue alguma ferramenta" / "primeiro a trena"</td><td><code>tool_choice</code>: <code>auto</code> / <code>any</code> / forçado</td></tr>
+</table>
+
+<!-- 1. CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>Um relatório sobre carros elétricos no Brasil</h3>
+<p>É o cenário 3 da prova: um sistema de pesquisa com um coordenador e quatro subagentes (busca web, análise de documentos, síntese dos achados e relatório). O pedido: "relatório sobre carros elétricos no Brasil em 2026, com fontes".</p>
+<p>Para "não faltar nada", o time deu aos quatro subagentes a mesma lista de 18 ferramentas.</p>
+
+<!-- 2. O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg></span>O que quebra</h2>
+<h3>Caixa única, ferramenta genérica e o Claude livre demais</h3>
+
+<figure aria-label="As mesmas 18 ferramentas para os 4 subagentes">
+<svg viewBox="0 0 720 222" role="img">
+  <rect x="10" y="10" width="700" height="150" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="360" y="34" text-anchor="middle" font-size="13" fill="#263444">Caixa única: as mesmas 18 ferramentas para os 4 subagentes</text>
+  <g font-size="10" class="mono" text-anchor="middle" fill="#263444">
+    <rect x="21" y="48" width="108" height="26" rx="4" fill="#FBE6E3" stroke="#B83A31"/><text x="75" y="65" fill="#B83A31">web_search</text>
+    <rect x="135" y="48" width="108" height="26" rx="4" fill="#FBE6E3" stroke="#B83A31"/><text x="189" y="65" fill="#B83A31">fetch_url</text>
+    <rect x="249" y="48" width="108" height="26" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/><text x="303" y="65">load_pdf</text>
+    <rect x="363" y="48" width="108" height="26" rx="4" fill="#FBE6E3" stroke="#B83A31"/><text x="417" y="65" fill="#B83A31">extract_metadata</text>
+    <rect x="477" y="48" width="108" height="26" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/><text x="531" y="65">extract_paper</text>
+    <rect x="591" y="48" width="108" height="26" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/><text x="645" y="65">extract_news</text>
+    <rect x="21" y="84" width="108" height="26" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/><text x="75" y="101">extract_gov</text>
+    <rect x="135" y="84" width="108" height="26" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/><text x="189" y="101">summarize_doc</text>
+    <rect x="249" y="84" width="108" height="26" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/><text x="303" y="101">verify_claim</text>
+    <rect x="363" y="84" width="108" height="26" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/><text x="417" y="101">translate</text>
+    <rect x="477" y="84" width="108" height="26" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/><text x="531" y="101">compare_docs</text>
+    <rect x="591" y="84" width="108" height="26" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/><text x="645" y="101">write_section</text>
+    <rect x="21" y="120" width="108" height="26" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/><text x="75" y="137">format_table</text>
+    <rect x="135" y="120" width="108" height="26" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/><text x="189" y="137">make_chart</text>
+    <rect x="249" y="120" width="108" height="26" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/><text x="303" y="137">cite_source</text>
+    <rect x="363" y="120" width="108" height="26" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/><text x="417" y="137">send_email</text>
+    <rect x="477" y="120" width="108" height="26" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/><text x="531" y="137">save_draft</text>
+    <rect x="591" y="120" width="108" height="26" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/><text x="645" y="137">run_sql</text>
+  </g>
+  <rect x="10" y="174" width="700" height="40" rx="4" fill="#FBE6E3" stroke="#B83A31"/>
+  <text x="360" y="199" text-anchor="middle" font-size="12.5" fill="#B83A31">Em vermelho, as três que aparecem nas falhas abaixo</text>
+</svg>
+</figure>
+
+<p>No relatório dos carros elétricos, cinco coisas dão errado (números do exemplo, inventados):</p>
+<table>
+  <tr><th>#</th><th>O que aconteceu</th><th>O prejuízo</th></tr>
+  <tr><td>1</td><td>A síntese, que só devia juntar os achados, chamou <code>web_search</code> 6 vezes por conta própria.</td><td>Entraram no relatório 3 fontes que a análise nunca leu, e o coordenador nem ficou sabendo.</td></tr>
+  <tr><td>2</td><td>A análise, com 18 opções na mesa, chamou <code>extract_news</code> para um artigo científico.</td><td>Campos errados (sem método, sem amostra). Quanto mais opções, mais escolhas erradas.</td></tr>
+  <tr><td>3</td><td><code>fetch_url</code> baixa qualquer endereço: trouxe uma página de login e um vídeo de 300 MB achando que eram documentos.</td><td>Lixo no contexto do agente e minutos perdidos.</td></tr>
+  <tr><td>4</td><td>Na análise, com <code>tool_choice</code> no padrão, o Claude às vezes pulou <code>extract_metadata</code> e foi direto extrair o conteúdo.</td><td>1 em cada 10 documentos sem autor e sem data. O relatório não consegue dizer de quando é cada número.</td></tr>
+  <tr><td>5</td><td>Na etapa de extração, o programa espera dados de uma ferramenta, mas às vezes o Claude respondeu em texto: "Parece um artigo de jornal sobre vendas...".</td><td>O programa não acha os dados e quebra.</td></tr>
+</table>
+
+<!-- 3. POR QUÊ -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></span>Por que quebra</h2>
+<h3>Mais opções, mais chances de errar; liberdade onde precisava de ordem</h3>
+<table>
+  <tr><th>Fato</th><th>Na obra</th><th>Consequência se ignorar</th></tr>
+  <tr><td>Cada ferramenta a mais é mais uma opção a pesar em toda decisão. O guia compara 18 ferramentas com 4 ou 5: com 18, a escolha fica menos confiável.</td><td>Achar o rolo no caminhão de 18 ferramentas.</td><td>Falha 2: a análise escolhe a extração errada.</td></tr>
+  <tr><td>Agente com ferramenta fora da sua especialidade tende a usá-la mal.</td><td>O pintor com a furadeira na mão.</td><td>Falha 1: a síntese vira buscadora, sem ninguém conferir o que ela trouxe.</td></tr>
+  <tr><td>Ferramenta genérica aceita qualquer entrada, inclusive a errada.</td><td>A serra que corta até cano.</td><td>Falha 3: a página de login entra como "documento".</td></tr>
+  <tr><td>O padrão de <code>tool_choice</code> (<code>auto</code>) deixa o Claude decidir se chama ferramenta, qual e se só responde em texto.</td><td>"Use o que achar melhor" quando a obra exigia "primeiro a trena".</td><td>Falhas 4 e 5: passo obrigatório pulado e texto onde o programa esperava dados.</td></tr>
+</table>
+
+<!-- 4. NOME -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>O nome</h2>
+<h3>Acesso limitado por papel e configuração de <code>tool_choice</code></h3>
+<p>O guia chama a primeira decisão de <strong>acesso limitado</strong> (scoped tool access): cada agente recebe só as ferramentas do seu papel, mais uma ou outra de outro papel, limitada, quando a necessidade é muito frequente. A segunda decisão é o <code>tool_choice</code>, que a documentação da Anthropic define com quatro valores:</p>
+<table>
+  <tr><th>Valor</th><th>O que o Claude pode fazer</th><th>Quando usar</th></tr>
+  <tr><td><code>{"type": "auto"}</code></td><td>Escolher uma ferramenta <strong>ou</strong> responder só em texto. É o padrão quando há ferramentas.</td><td>Conversa e loop normal, em que o Claude decide o próximo passo e quando terminar.</td></tr>
+  <tr><td><code>{"type": "any"}</code></td><td>Tem que chamar <strong>alguma</strong> ferramenta; ele escolhe qual.</td><td>Quando texto solto não serve e qualquer uma das ferramentas dá uma resposta válida.</td></tr>
+  <tr><td><code>{"type": "tool", "name": "..."}</code></td><td>Tem que chamar <strong>esta</strong> ferramenta.</td><td>Quando um passo específico tem que acontecer naquela chamada (ex.: o primeiro).</td></tr>
+  <tr><td><code>{"type": "none"}</code></td><td>Não pode usar ferramentas. É o padrão quando não há ferramentas.</td><td>Quando você quer só texto.</td></tr>
+</table>
+<p>Como ler: as chaves <code>{ }</code> agrupam os campos; <code>"type"</code> é o tipo de escolha e <code>"name"</code> é o nome da ferramenta, só no forçado.</p>
+<div class="key">
+  <strong>Ideia central</strong>
+  Dê a cada agente só a caixa do seu papel (4 a 5 ferramentas, não 18), troque ferramentas genéricas por versões que validam a entrada, e use o <code>tool_choice</code> para mandar quando o Claude não pode decidir sozinho: <code>any</code> quando tem que sair uma ferramenta, forçado quando tem que sair aquela.
+</div>
+
+<!-- 5. COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<h3>Passo 1: uma caixa por papel</h3>
+<table>
+  <tr><th>Subagente</th><th>Ferramentas</th><th>Quantas</th></tr>
+  <tr><td>Busca web</td><td><code>web_search</code>, <code>load_document</code></td><td>2</td></tr>
+  <tr><td>Análise de documentos</td><td><code>load_document</code>, <code>extract_metadata</code>, <code>extract_paper</code>, <code>extract_news</code>, <code>extract_gov_report</code></td><td>5</td></tr>
+  <tr><td>Síntese</td><td><code>verify_fact</code></td><td>1</td></tr>
+  <tr><td>Relatório</td><td><code>write_section</code>, <code>format_table</code></td><td>2</td></tr>
+</table>
+<p>No Agent SDK, isso é o campo <code>tools</code> de cada <code>AgentDefinition</code>. Em pseudo-código (texto de mentira, em português):</p>
+<pre>subagente <span class="st">"sintese"</span>:
+    descrição: <span class="st">"Junta os achados da busca e da análise num texto único."</span>
+    prompt:    <span class="st">"Você combina achados. Não busca fontes novas."</span>
+    tools:     [ <span class="st">"verify_fact"</span> ]     <span class="cm"># só a ferramenta do papel</span></pre>
+<p>Os colchetes <code>[ ]</code> são uma lista. Um cuidado da documentação: se você <strong>omitir</strong> o campo <code>tools</code>, o subagente herda todas as ferramentas disponíveis. Esquecer o campo é voltar ao caminhão de 18.</p>
+
+<h3>Passo 2: trocar a ferramenta genérica por uma limitada</h3>
+<table>
+  <tr><th></th><th><code>fetch_url</code> (genérica)</th><th><code>load_document</code> (limitada)</th></tr>
+  <tr><td>Aceita</td><td>Qualquer endereço</td><td>Só endereços de documento: PDF ou página de texto</td></tr>
+  <tr><td>Página de login</td><td>Baixa e entrega como se fosse documento</td><td>Recusa e explica o motivo</td></tr>
+  <tr><td>Vídeo de 300 MB</td><td>Baixa</td><td>Recusa: não é documento</td></tr>
+</table>
+
+<h3>Passo 3: uma ferramenta de outro papel, limitada, para o caso frequente</h3>
+<p>Tirar <code>web_search</code> da síntese cria um custo: ela precisa conferir fatos. Num relatório, são 40 conferências. Sem ferramenta, cada uma vira uma ida e volta: a síntese para, o coordenador aciona a busca, depois chama a síntese de novo. Mas 34 das 40 (85%) são simples: uma data, um nome, um número.</p>
+<table>
+  <tr><th></th><th>Síntese sem ferramenta</th><th>Síntese com <code>web_search</code></th><th>Síntese com <code>verify_fact</code></th></tr>
+  <tr><td>34 conferências simples</td><td>34 idas e voltas pelo coordenador</td><td>Faz sozinha</td><td>Faz sozinha</td></tr>
+  <tr><td>6 conferências complexas</td><td>6 idas e voltas</td><td>Faz sozinha, sem ninguém revisar</td><td>Devolve ao coordenador: 6 idas e voltas</td></tr>
+  <tr><td>Risco de virar buscadora (falha 1)</td><td>Nenhum</td><td>Alto</td><td>Nenhum: <code>verify_fact</code> só confere uma afirmação, não traz fonte nova</td></tr>
+</table>
+<p>É o princípio do menor privilégio: dar só o necessário para o caso comum e deixar o caso complexo seguir pelo coordenador.</p>
+
+<h3>Passo 4: <code>tool_choice</code> onde o Claude não pode escolher sozinho</h3>
+<figure aria-label="Três chamadas da análise: forçado, depois auto">
+<svg viewBox="0 0 720 200" role="img">
+  <defs>
+    <marker id="ao4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+  </defs>
+  <rect x="10" y="20" width="210" height="110" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="1.5"/>
+  <text x="115" y="46" text-anchor="middle" font-size="13" fill="#5B4630" font-weight="600">Chamada 1</text>
+  <text x="115" y="70" text-anchor="middle" font-size="11" fill="#5B4630" class="mono">type: "tool"</text>
+  <text x="115" y="88" text-anchor="middle" font-size="11" fill="#5B4630" class="mono">extract_metadata</text>
+  <text x="115" y="114" text-anchor="middle" font-size="12" fill="#5B4630">tem que ser esta</text>
+  <rect x="255" y="20" width="210" height="110" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="360" y="46" text-anchor="middle" font-size="13" fill="#263444" font-weight="600">Chamada 2</text>
+  <text x="360" y="70" text-anchor="middle" font-size="11" fill="#263444" class="mono">type: "auto"</text>
+  <text x="360" y="88" text-anchor="middle" font-size="11" fill="#263444" class="mono">extract_paper</text>
+  <text x="360" y="114" text-anchor="middle" font-size="12" fill="#4A5D72">o Claude escolhe</text>
+  <rect x="500" y="20" width="210" height="110" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="605" y="46" text-anchor="middle" font-size="13" fill="#263444" font-weight="600">Chamada 3</text>
+  <text x="605" y="70" text-anchor="middle" font-size="11" fill="#263444" class="mono">type: "auto"</text>
+  <text x="605" y="88" text-anchor="middle" font-size="11" fill="#263444" class="mono">end_turn</text>
+  <text x="605" y="114" text-anchor="middle" font-size="12" fill="#4A5D72">o Claude termina</text>
+  <line x1="220" y1="75" x2="253" y2="75" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao4)"/>
+  <line x1="465" y1="75" x2="498" y2="75" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao4)"/>
+  <rect x="10" y="150" width="700" height="40" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="360" y="175" text-anchor="middle" font-size="12.5" fill="#263444">Forçar só na primeira chamada; nas seguintes, volta o auto</text>
+</svg>
+</figure>
+<p><strong>Falha 4 (pulou os metadados):</strong> force <code>extract_metadata</code> só na primeira chamada, com <code>{"type": "tool", "name": "extract_metadata"}</code>. Nas chamadas seguintes, volte para <code>auto</code>, e o Claude decide o enriquecimento. Se você deixasse forçado em todas, ele seria obrigado a chamar <code>extract_metadata</code> de novo a cada chamada e nunca chegaria ao <code>end_turn</code> (o "terminei" da aula 1.1).</p>
+<p><strong>Falha 5 (texto em vez de dados):</strong> na etapa de extração, o tipo do documento é desconhecido e existem três ferramentas de extração (<code>extract_paper</code>, <code>extract_news</code>, <code>extract_gov_report</code>). Use <code>{"type": "any"}</code>: o Claude tem que chamar uma delas, escolhe qual pelo tipo do documento, e o programa lê os dados direto do pedido de ferramenta, sem esperar texto. Forçar uma só aqui seria errado, porque você não sabe o tipo antes.</p>
+
+<div class="box">
+  <strong>Detalhes da documentação que valem saber</strong>
+  <ul class="clean">
+    <li>Com <code>any</code> ou forçado, a resposta começa direto pelo pedido de ferramenta: o Claude não escreve nenhum texto antes, mesmo que você peça.</li>
+    <li>Forçar também pula o raciocínio estendido (thinking) naquela chamada. Com thinking manual ligado, <code>any</code> e forçado nem são aceitos.</li>
+    <li>Alguns modelos mais novos não aceitam <code>any</code> nem forçado (a API devolve erro 400, o código de pedido recusado). Neles, a documentação indica <code>auto</code> com strict tool use (entrada sempre no formato do schema). A prova cobra as opções como o guia descreve.</li>
+  </ul>
+</div>
+
+<h3>Resumo: cada falha e o que a remove</h3>
+<table>
+  <tr><th>Falha</th><th>O que remove</th></tr>
+  <tr><td>1. Síntese fazendo buscas por conta própria</td><td>Caixa por papel: a síntese não recebe <code>web_search</code>.</td></tr>
+  <tr><td>2. Extração errada entre 18 opções</td><td>Caixa por papel: a análise fica com 5 ferramentas.</td></tr>
+  <tr><td>3. Página de login e vídeo como "documento"</td><td>Trocar <code>fetch_url</code> por <code>load_document</code>, que valida o endereço.</td></tr>
+  <tr><td>Custo de 40 idas e voltas para conferir fatos</td><td><code>verify_fact</code> limitado para os 34 casos simples; os 6 complexos seguem pelo coordenador.</td></tr>
+  <tr><td>4. Metadados pulados</td><td>Forçar <code>extract_metadata</code> na primeira chamada e voltar ao <code>auto</code> depois.</td></tr>
+  <tr><td>5. Texto onde o programa esperava dados</td><td><code>tool_choice: any</code> na etapa de extração.</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>Acesso limitado por papel (scoped tool access)</dt>
+  <dd>Cada agente recebe só as ferramentas do seu papel. <span class="avoid">Evite: "dar tudo para garantir".</span></dd>
+  <dt>Ferramenta de outro papel, limitada (cross-role tool)</dt>
+  <dd>Uma ferramenta estreita de outra especialidade, dada para uma necessidade muito frequente, como <code>verify_fact</code> na síntese.</dd>
+  <dt>Uso fora da especialidade</dt>
+  <dd>Agente usando uma ferramenta que não é do seu papel, como a síntese buscando na web.</dd>
+  <dt>Ferramenta genérica</dt>
+  <dd>Aceita qualquer entrada, como <code>fetch_url</code>. A versão limitada (<code>load_document</code>) valida a entrada.</dd>
+  <dt><code>AgentDefinition</code></dt>
+  <dd>A definição de um subagente no Agent SDK: descrição, prompt, <code>tools</code> e outros campos.</dd>
+  <dt><code>tools</code> (no <code>AgentDefinition</code>)</dt>
+  <dd>Lista de ferramentas do subagente. Se omitido, ele herda todas as disponíveis.</dd>
+  <dt><code>tool_choice</code></dt>
+  <dd>Parâmetro de cada chamada que diz se o Claude pode, deve ou não pode usar ferramentas.</dd>
+  <dt><code>auto</code></dt>
+  <dd>O Claude escolhe uma ferramenta ou responde em texto. Padrão quando há ferramentas.</dd>
+  <dt><code>any</code></dt>
+  <dd>O Claude tem que chamar alguma ferramenta e escolhe qual. <span class="avoid">Evite: confundir com "qualquer resposta serve".</span></dd>
+  <dt>Forçado (<code>{"type": "tool", "name": "..."}</code>)</dt>
+  <dd>O Claude tem que chamar a ferramenta nomeada naquela chamada.</dd>
+  <dt><code>none</code></dt>
+  <dd>O Claude não pode usar ferramentas. Padrão quando não há ferramentas.</dd>
+  <dt>Menor privilégio</dt>
+  <dd>Dar a cada parte só o acesso de que ela precisa para o seu trabalho.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Um agente de suporte tem 22 ferramentas (pedidos, cobrança, estoque, marketing, RH). Os logs mostram escolhas erradas frequentes entre ferramentas parecidas. Qual mudança ataca a causa?</p>
+  <button data-ok="0">Aumentar o tamanho máximo da resposta.</button>
+  <button data-ok="1">Separar por papel: cada agente fica com as 4 ou 5 ferramentas do seu trabalho.</button>
+  <button data-ok="0">Mudar o <code>tool_choice</code> para <code>any</code>.</button>
+  <button data-ok="0">Escrever no prompt: "pense bem antes de escolher".</button>
+  <div class="why">Muitas ferramentas aumentam a complexidade de cada decisão e derrubam a confiabilidade da escolha. <code>any</code> só obriga a chamar alguma ferramenta; não ajuda a escolher a certa.</div>
+</div>
+
+<div class="q">
+  <p>2. No sistema de pesquisa, a síntese precisa conferir datas e números com frequência (cerca de 80% das conferências são simples). Hoje cada conferência volta ao coordenador. Qual é a melhor saída?</p>
+  <button data-ok="0">Dar à síntese todas as ferramentas de busca web.</button>
+  <button data-ok="1">Dar à síntese uma <code>verify_fact</code> limitada para os casos simples e manter os complexos passando pelo coordenador.</button>
+  <button data-ok="0">Fazer a síntese guardar todas as dúvidas e mandar de uma vez no fim.</button>
+  <button data-ok="0">Pedir para a busca web baixar mais páginas "por precaução".</button>
+  <div class="why">É o acesso limitado com uma ferramenta de outro papel para a necessidade frequente. Dar tudo cria uso fora da especialidade; juntar as dúvidas no fim trava passos que dependem dos fatos já conferidos; baixar a mais é chute.</div>
+</div>
+
+<div class="q">
+  <p>3. Um sistema de extração recebe faturas, contratos e recibos, sem saber o tipo antes. Há uma ferramenta de extração para cada tipo. Às vezes o Claude responde em texto e o programa quebra. Qual <code>tool_choice</code> usar?</p>
+  <button data-ok="0"><code>auto</code></button>
+  <button data-ok="1"><code>any</code></button>
+  <button data-ok="0">Forçar <code>extrair_fatura</code></button>
+  <button data-ok="0"><code>none</code></button>
+  <div class="why"><code>any</code> garante que sai uma chamada de ferramenta e deixa o Claude escolher qual, pelo tipo do documento. <code>auto</code> permite texto; forçar uma só erra contratos e recibos; <code>none</code> proíbe ferramentas.</div>
+</div>
+
+<div class="q">
+  <p>4. Um agente de cadastro precisa sempre rodar <code>validar_documento</code> antes das outras ferramentas, e depois seguir livre. Como configurar?</p>
+  <button data-ok="1">Forçar <code>{"type": "tool", "name": "validar_documento"}</code> na primeira chamada e usar <code>auto</code> nas seguintes.</button>
+  <button data-ok="0">Forçar <code>validar_documento</code> em todas as chamadas.</button>
+  <button data-ok="0">Usar <code>any</code> em todas as chamadas.</button>
+  <div class="why">Forçar garante o primeiro passo; voltar ao <code>auto</code> deixa o Claude decidir o resto e terminar. Forçado em todas repete a mesma ferramenta para sempre; <code>any</code> não garante que a primeira seja a validação.</div>
+</div>
+
+<div class="q">
+  <p>5. O subagente de análise tem <code>fetch_url</code>, e às vezes carrega páginas de login, vídeos e planilhas enormes como se fossem documentos. O que resolve melhor?</p>
+  <button data-ok="0">Escrever no prompt: "só baixe documentos".</button>
+  <button data-ok="1">Trocar <code>fetch_url</code> por <code>load_document</code>, que valida se o endereço é de um documento e recusa o resto.</button>
+  <button data-ok="0">Dar também a <code>fetch_url</code> para os outros três subagentes.</button>
+  <div class="why">Trocar a ferramenta genérica por uma limitada põe a regra no código da ferramenta, onde ela vale sempre. O prompt é só um pedido, que pode ser ignorado.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools">Define tools</a>, Anthropic. Seção "Forcing tool use": os quatro valores de <code>tool_choice</code>, os padrões, nenhum texto antes do pedido de ferramenta com <code>any</code> ou forçado, e quais modelos e configurações não aceitam forçar. <span class="next">Leia a seguir</span></li>
+  <li><a href="https://code.claude.com/docs/en/agent-sdk/subagents">Subagents in the SDK</a>, Anthropic. <code>AgentDefinition</code>, o campo <code>tools</code> (omitido herda tudo) e exemplos de subagentes só de leitura.</li>
+  <li>Claude Certified Architect Foundations, Exam Guide v1.2, tarefa 2.3 (e 4.3). 18 contra 4 a 5 ferramentas, síntese fazendo buscas, <code>verify_fact</code>, <code>fetch_url</code> trocada por <code>load_document</code> e <code>extract_metadata</code> forçada vêm daqui.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>

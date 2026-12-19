@@ -1,0 +1,10 @@
+# ferramentas e arquivos de produção dos vídeos (ficam só no computador)
+_video-tools/
+review/
+*.wav
+script.json
+scenes.tsx
+page.json
+words.json
+anchors.json
+audio.mp3

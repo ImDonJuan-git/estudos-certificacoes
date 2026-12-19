@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>4.5 Processamento em lote | CCAR-F</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; margin: 0 0 18px; }
+  pre .cm { color: #8C9BAB; } pre .kw { color: #9DB8E8; } pre .st { color: #E2C59A; }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  svg .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, pre, .box { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">CCAR-F</a> / Domínio 4 / 4.5</p>
+<h1>Processamento em lote: metade do preço para o que pode esperar</h1>
+<p class="promise">Esta aula é sobre a Message Batches API: mandar muitos pedidos de uma vez, pagar metade e receber até 24 horas depois. E sobre quando isso é uma ótima ideia e quando trava o time inteiro.</p>
+
+<!-- MAPA -->
+<figure aria-label="Mapa: os dois caminhos até o Claude">
+<svg viewBox="0 0 720 240" role="img">
+  <defs>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#C9A96E"/></marker>
+  </defs>
+  <rect x="10" y="20" width="170" height="56" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="95" y="44" text-anchor="middle" font-size="14" fill="#263444">Pre-merge check</text>
+  <text x="95" y="63" text-anchor="middle" font-size="12" fill="#4A5D72">o dev está esperando</text>
+  <rect x="250" y="20" width="230" height="56" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="365" y="44" text-anchor="middle" font-size="14" fill="#263444">Messages API (síncrona)</text>
+  <text x="365" y="63" text-anchor="middle" font-size="12" fill="#4A5D72">responde na hora, preço cheio</text>
+  <rect x="10" y="150" width="170" height="56" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="95" y="174" text-anchor="middle" font-size="14" fill="#263444">Auditoria noturna</text>
+  <text x="95" y="193" text-anchor="middle" font-size="12" fill="#4A5D72">1.200 arquivos</text>
+  <rect x="250" y="134" width="230" height="88" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="1.5"/>
+  <text x="365" y="166" text-anchor="middle" font-size="14" fill="#5B4630" font-weight="600">Message Batches API</text>
+  <text x="365" y="188" text-anchor="middle" font-size="12" fill="#5B4630">até 24 h, metade do preço</text>
+  <text x="365" y="207" text-anchor="middle" font-size="12" fill="#5B4630">sem prazo garantido</text>
+  <rect x="540" y="150" width="170" height="56" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="625" y="174" text-anchor="middle" font-size="14" fill="#263444">Resultados</text>
+  <text x="625" y="193" text-anchor="middle" font-size="12" fill="#4A5D72" class="mono">casados por custom_id</text>
+  <line x1="180" y1="38" x2="248" y2="38" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="250" y1="60" x2="182" y2="60" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#ab)"/>
+  <line x1="180" y1="178" x2="248" y2="178" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="480" y1="178" x2="538" y2="178" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#ab)"/>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 7 palavras</strong>
+  <dl>
+    <dt>Messages API (a API síncrona)</dt>
+    <dd>O jeito normal de chamar o Claude: você manda um pedido e espera a resposta na mesma conexão. Síncrono quer dizer "na hora, esperando".</dd>
+    <dt>Message Batches API (API de lotes de mensagens)</dt>
+    <dd>Você manda muitos pedidos juntos num <em>lote</em> (batch) e vai embora. Eles são processados <em>assíncronos</em> (sem você esperando) e você busca os resultados depois.</dd>
+    <dt>Latência</dt>
+    <dd>Quanto tempo passa entre pedir e receber a resposta.</dd>
+    <dt>SLA (Service Level Agreement, acordo de nível de serviço)</dt>
+    <dd>O prazo máximo prometido a alguém. "A análise sai em até 30 h" é um SLA.</dd>
+    <dt>PR (Pull Request, pedido para juntar código) e pre-merge check</dt>
+    <dd>O pre-merge check é a verificação que roda <em>antes</em> de o PR ser juntado (merge). Enquanto ela não termina, o desenvolvedor não pode juntar o código: é um fluxo <em>bloqueante</em>.</dd>
+    <dt><code>custom_id</code></dt>
+    <dd>Uma etiqueta que você inventa para cada pedido do lote, como <code>arq-0457</code>. O resultado volta com a mesma etiqueta.</dd>
+    <dt>Polling (consulta periódica)</dt>
+    <dd>Perguntar de tempos em tempos "o lote já terminou?" até a resposta ser sim.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>A analogia</h2>
+<h3>A lavanderia: balcão expresso ou saco da noite</h3>
+<p>Uma lavanderia tem dois serviços. No <strong>balcão expresso</strong> você espera, a peça sai na hora e paga o preço cheio. No <strong>saco da noite</strong> você deixa um saco com 40 peças, paga metade, e a lavanderia promete devolver em até 24 horas, sem hora marcada. Cada peça leva uma <strong>etiqueta com número</strong>, porque as peças voltam penduradas na ordem em que ficaram prontas, não na ordem em que você entregou.</p>
+<p>Se 2 peças voltam manchadas, você manda só essas 2 de novo, não o saco inteiro. Se uma peça é grande demais para a máquina, você separa em partes. E a lavanderia não te liga no meio da lavagem para perguntar "pode usar alvejante?": tudo o que ela precisa saber vai escrito no saco.</p>
+<table>
+  <tr><th>Na lavanderia</th><th>No sistema</th></tr>
+  <tr><td>Balcão expresso</td><td>Messages API (síncrona)</td></tr>
+  <tr><td>Saco da noite</td><td>Message Batches API</td></tr>
+  <tr><td>Metade do preço</td><td>Desconto de 50% em todo o uso</td></tr>
+  <tr><td>"Até 24 h, sem hora marcada"</td><td>Janela de até 24 h, sem prazo de latência garantido</td></tr>
+  <tr><td>Etiqueta com número em cada peça</td><td><code>custom_id</code></td></tr>
+  <tr><td>Peças voltando fora de ordem</td><td>Resultados em qualquer ordem</td></tr>
+  <tr><td>Mandar de novo só as 2 manchadas</td><td>Reenviar só os pedidos que falharam, pelo <code>custom_id</code></td></tr>
+  <tr><td>Peça grande demais: separar em partes</td><td>Dividir o documento que passou do limite de contexto</td></tr>
+  <tr><td>Ninguém liga no meio da lavagem</td><td>Sem chamada de ferramenta sua no meio do pedido</td></tr>
+  <tr><td>Lavar uma peça de teste antes do saco</td><td>Testar o prompt numa amostra antes do lote grande</td></tr>
+</table>
+
+<!-- 1. CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>A conta de API da Loja Pinha</h3>
+<p>A Loja Pinha usa o Claude em três fluxos (o cenário 5 da prova, Claude no CI, a integração contínua que roda a cada mudança de código, mais um de extração):</p>
+<table>
+  <tr><th>Fluxo</th><th>Volume</th><th>Quem espera e quanto</th></tr>
+  <tr><td>A. Pre-merge check: revisão de cada PR</td><td>Cerca de 40 PRs por dia</td><td>O dev, parado, até a revisão terminar</td></tr>
+  <tr><td>B. Auditoria noturna de dívida técnica</td><td>1.200 arquivos por noite</td><td>O time lê o relatório às 9h do dia seguinte</td></tr>
+  <tr><td>C. Análise de contratos de fornecedor</td><td>Chegam ao longo do dia</td><td>O jurídico tem SLA de no máximo 30 h após a chegada</td></tr>
+</table>
+<p>Hoje tudo roda pela API síncrona. A auditoria B custa, em média, R$ 400 por noite (valor inventado para o exemplo). A gerente propõe: "a API de lotes custa metade. Vamos passar os três para lote."</p>
+
+<!-- 2. O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg></span>O que quebra</h2>
+<h3>Uma semana com tudo em lote</h3>
+<ol class="clean">
+  <li><strong>Segunda, fluxo A.</strong> O PR #2231 vai num lote às 10h05. A maioria dos lotes termina em menos de 1 h, mas este levou 6 h. A dev Marina fica o dia sem poder juntar o código. Nada estava quebrado: o lote só não tem prazo garantido.</li>
+  <li><strong>Terça, fluxo B.</strong> O script que monta o relatório supõe que o 1º resultado é do 1º arquivo enviado. Os resultados voltam em outra ordem, e os achados de <code>pagamento.ts</code> aparecem no relatório como se fossem de <code>carrinho.ts</code>.</li>
+  <li><strong>Quarta, fluxo B.</strong> Alguém dá ao Claude a ferramenta <code>ler_arquivo</code>, para ele abrir os arquivos importados. Os resultados voltam parados com <code>stop_reason: "tool_use"</code>: o Claude pediu a ferramenta e não tinha ninguém para rodá-la e devolver o resultado no meio do pedido.</li>
+  <li><strong>Quinta, fluxo B.</strong> 3 dos 1.200 pedidos falham porque o arquivo era grande demais para o contexto. O time reenvia o lote inteiro e paga de novo por 1.197 arquivos que já estavam prontos.</li>
+  <li><strong>Sexta, fluxo B.</strong> O prompt pedia o achado num formato que o relatório não lê. O erro só aparece depois de os 1.200 resultados chegarem. Lote inteiro jogado fora, de novo.</li>
+  <li><strong>Fluxo C, a semana toda.</strong> O time manda um lote por dia, às 18h. O contrato CT-77 chega às 18h05: espera 24 h pelo próximo envio e mais até 24 h de processamento. Pode levar 48 h, e o SLA é 30 h.</li>
+</ol>
+
+<!-- 3. POR QUÊ -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></span>Por que quebra</h2>
+<h3>Cinco fatos sobre o lote que o time ignorou</h3>
+<table>
+  <tr><th>Fato (da documentação ou do guia)</th><th>Na lavanderia</th><th>O que quebrou</th></tr>
+  <tr><td>Lote não tem prazo de latência garantido. A maioria termina em menos de 1 h, mas pode levar até 24 h, e o pedido que não termina em 24 h expira.</td><td>"Até 24 h, sem hora marcada."</td><td>Segunda (1): fluxo bloqueante esperando um serviço sem prazo.</td></tr>
+  <tr><td>Os resultados podem voltar em qualquer ordem. A documentação manda casar sempre pelo <code>custom_id</code>.</td><td>Peças penduradas na ordem em que ficaram prontas.</td><td>Terça (2).</td></tr>
+  <tr><td>O lote não faz chamada de ferramenta em várias voltas dentro de um pedido: o seu programa não está lá no meio para rodar a ferramenta e devolver o resultado.</td><td>Ninguém liga no meio da lavagem.</td><td>Quarta (3).</td></tr>
+  <tr><td>Cada pedido é processado de forma independente: a falha de um não afeta os outros, e pedido com erro não é cobrado.</td><td>Peça manchada não estraga o saco.</td><td>Quinta (4): não havia motivo para reenviar os 1.197.</td></tr>
+  <tr><td>O lote só devolve o resultado depois. Um erro de prompt aparece quando o lote todo já rodou.</td><td>Ninguém lavou uma peça de teste.</td><td>Sexta (5).</td></tr>
+</table>
+<p>E o fluxo C (6) quebra por conta: o tempo até o resultado é o tempo esperando o próximo envio <em>mais</em> o tempo de processamento.</p>
+
+<!-- 4. NOME -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>O nome</h2>
+<h3>Message Batches API: processamento em lote assíncrono</h3>
+<table>
+  <tr><th></th><th>Messages API (síncrona)</th><th>Message Batches API</th></tr>
+  <tr><td>Preço</td><td>Cheio</td><td>50% do preço normal, em todo o uso (entrada e saída)</td></tr>
+  <tr><td>Quando a resposta chega</td><td>Na hora, na mesma conexão</td><td>A maioria em menos de 1 h. No máximo 24 h, sem garantia</td></tr>
+  <tr><td>Tamanho</td><td>1 pedido por chamada</td><td>No máximo 100.000 pedidos ou 256 MB (megabytes) por lote, o que vier primeiro</td></tr>
+  <tr><td>Ferramenta sua no meio do trabalho</td><td>Sim, com o loop agêntico (aula 1.1)</td><td>Não, dentro de um mesmo pedido</td></tr>
+  <tr><td>Ordem das respostas</td><td>A resposta é da sua chamada</td><td>Qualquer ordem: case pelo <code>custom_id</code></td></tr>
+  <tr><td>Serve para</td><td>Fluxos bloqueantes: pre-merge check, chat com cliente</td><td>Fluxos que toleram espera: relatório noturno, auditoria semanal, geração de testes de madrugada</td></tr>
+</table>
+<div class="key">
+  <strong>Ideia central</strong>
+  A pergunta que escolhe a API é "alguém está parado esperando esta resposta?". Se sim, síncrona, mesmo custando o dobro. Se não, lote, e aí o trabalho passa a ser etiquetar bem, reenviar só o que falhou e calcular de quanto em quanto tempo enviar.
+</div>
+
+<!-- 5. COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<h3>1. Cada fluxo na API certa</h3>
+<table>
+  <tr><th>Fluxo</th><th>Alguém parado esperando?</th><th>API</th></tr>
+  <tr><td>A. Pre-merge check</td><td>Sim, a dev</td><td>Síncrona. Continua preço cheio.</td></tr>
+  <tr><td>B. Auditoria noturna</td><td>Não, o relatório é lido às 9h</td><td>Lote. De R$ 400 para cerca de R$ 200 por noite.</td></tr>
+  <tr><td>C. Contratos</td><td>Não, mas existe SLA de 30 h</td><td>Lote, com envios a cada 4 h (item 6)</td></tr>
+</table>
+
+<h3>2. Etiquetar cada pedido com <code>custom_id</code></h3>
+<p>Regras da documentação: cada <code>custom_id</code> tem de ser único no lote, ter de 1 a 64 caracteres e usar só letras, números, hífen e sublinhado. Ponto não pode, então <code>pagamento.ts</code> não serve como etiqueta. O time usa <code>arq-0001</code> até <code>arq-1200</code> e guarda uma tabela "etiqueta, arquivo".</p>
+<p>Depois do envio, o lote fica com <code>processing_status</code> (estado do processamento) igual a <code>in_progress</code> (em andamento). O programa faz polling até ele virar <code>ended</code> (terminado) e baixa os resultados: um arquivo <code>.jsonl</code> (JSON Lines, um JSON por linha; JSON é o formato de texto com campos que os sistemas trocam), com uma linha por pedido. Cada linha diz o <code>custom_id</code> e um destes quatro tipos de resultado:</p>
+<table>
+  <tr><th>Tipo</th><th>Quer dizer</th><th>É cobrado?</th></tr>
+  <tr><td><code>succeeded</code></td><td>Deu certo. Traz a resposta.</td><td>Sim</td></tr>
+  <tr><td><code>errored</code></td><td>Deu erro: pedido inválido ou erro do servidor.</td><td>Não</td></tr>
+  <tr><td><code>canceled</code></td><td>Você cancelou o lote antes de este pedido rodar.</td><td>Não</td></tr>
+  <tr><td><code>expired</code></td><td>O lote chegou às 24 h antes de este pedido rodar.</td><td>Não</td></tr>
+</table>
+<p>Os resultados ficam disponíveis por 29 dias depois que o lote foi criado.</p>
+
+<h3>3. Reenviar só o que falhou</h3>
+<p>Em pseudo-código (código de mentira, em português). As linhas com <code>#</code> são comentários.</p>
+<pre>resultados = baixar_resultados(lote)
+para_reenviar = []
+
+<span class="kw">para cada</span> r <span class="kw">em</span> resultados:
+    <span class="kw">se</span> r.tipo = <span class="st">"succeeded"</span>:
+        guardar(r.custom_id, r.resposta)       <span class="cm"># casa pela etiqueta, nunca pela posição</span>
+    <span class="kw">senão se</span> o arquivo de r.custom_id passou do limite de contexto:
+        <span class="cm"># arq-0457 vira arq-0457-p1 e arq-0457-p2, cada um com metade</span>
+        para_reenviar.adicionar( dividir(r.custom_id) )
+    <span class="kw">senão</span>:
+        para_reenviar.adicionar( pedido_original(r.custom_id) )
+
+enviar_lote(para_reenviar)                     <span class="cm"># 3 arquivos (6 pedidos), não 1.200</span></pre>
+<p>O guia chama isso de tratar falha de lote: reenviar só os documentos que falharam, identificados pelo <code>custom_id</code>, com a mudança que a falha pede (aqui, dividir o documento grande em pedaços).</p>
+
+<h3>4. Sem ferramenta sua no meio: mandar tudo no pedido</h3>
+<p>Em vez de dar <code>ler_arquivo</code> ao Claude, o programa lê antes o arquivo e os arquivos que ele importa e coloca o conteúdo direto no prompt. Cada pedido do lote fica completo sozinho. Se uma tarefa precisa mesmo de idas e vindas com ferramentas suas, ela fica na API síncrona, com o loop agêntico.</p>
+<p>Detalhe: a documentação lista tool use como algo que pode ir num lote, e as ferramentas de servidor (que rodam do lado da Anthropic, como busca na web) funcionam lá dentro. O que não funciona é uma ferramenta que só o <em>seu</em> programa roda e devolveria no meio do pedido.</p>
+
+<h3>5. Testar o prompt numa amostra antes</h3>
+<p>Antes do lote de 1.200, o time roda 20 arquivos pela API síncrona, confere se o relatório lê a saída e ajusta o prompt. Só então envia o lote. A documentação recomenda testar o formato do pedido na Messages API antes, porque os erros de validação do lote só aparecem quando o lote inteiro termina. O guia vai além: refinar o prompt numa amostra aumenta o acerto na primeira passada e evita pagar reenvios.</p>
+
+<h3>6. Calcular de quanto em quanto tempo enviar</h3>
+<p>Pior caso de um contrato = o tempo <strong>máximo</strong> esperando o próximo envio + o tempo <strong>máximo</strong> de processamento (24 h). Com envio a cada 4 h:</p>
+
+<figure aria-label="Linha do tempo do contrato CT-77 com envios a cada 4 horas">
+<svg viewBox="0 0 720 160" role="img">
+  <text x="60" y="22" font-size="13" fill="#263444" font-weight="600">Contrato CT-77, pior caso</text>
+  <line x1="60" y1="90" x2="660" y2="90" stroke="#CBD3DB" stroke-width="2"/>
+  <rect x="60" y="80" width="80" height="20" rx="3" fill="#FBF3E4" stroke="#B87A12"/>
+  <rect x="140" y="80" width="480" height="20" rx="3" fill="#E8EEF7" stroke="#3767A8"/>
+  <rect x="620" y="80" width="40" height="20" rx="3" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="100" y="70" text-anchor="middle" font-size="12" fill="#B87A12">espera: até 4 h</text>
+  <text x="380" y="70" text-anchor="middle" font-size="12" fill="#3767A8">lote processando: até 24 h</text>
+  <text x="640" y="56" text-anchor="middle" font-size="12" fill="#2F8A5B">folga 2 h</text>
+  <line x1="60" y1="100" x2="60" y2="108" stroke="#4A5D72" stroke-width="1.4"/>
+  <line x1="140" y1="100" x2="140" y2="128" stroke="#4A5D72" stroke-width="1.4"/>
+  <line x1="620" y1="100" x2="620" y2="108" stroke="#4A5D72" stroke-width="1.4"/>
+  <line x1="660" y1="100" x2="660" y2="128" stroke="#4A5D72" stroke-width="1.4"/>
+  <text x="60" y="122" text-anchor="middle" font-size="12" fill="#263444">chega: 0 h</text>
+  <text x="140" y="142" text-anchor="middle" font-size="12" fill="#263444">envio: 4 h</text>
+  <text x="620" y="122" text-anchor="middle" font-size="12" fill="#263444">resultado: 28 h</text>
+  <text x="660" y="142" text-anchor="middle" font-size="12" fill="#B83A31">SLA: 30 h</text>
+</svg>
+</figure>
+
+<table>
+  <tr><th>Envia a cada</th><th>Pior caso (espera + 24 h)</th><th>Cabe no SLA de 30 h?</th></tr>
+  <tr><td>24 h (uma vez por dia)</td><td>48 h</td><td>Não</td></tr>
+  <tr><td>6 h</td><td>30 h</td><td>No limite, sem folga nenhuma</td></tr>
+  <tr><td>4 h</td><td>28 h</td><td>Sim, com 2 h de folga</td></tr>
+</table>
+<p>A regra geral: intervalo entre envios no <strong>máximo</strong> = SLA menos 24 h. Para 30 h, 6 h é o teto; 4 h deixa margem. É o exemplo do próprio guia: janelas de 4 h para garantir um SLA de 30 h com processamento de até 24 h.</p>
+
+<h3>Resumo: cada falha e o que a remove</h3>
+<table>
+  <tr><th>Falha</th><th>O que remove</th></tr>
+  <tr><td>Dev parada 6 h esperando o PR</td><td>Pre-merge check fica na API síncrona.</td></tr>
+  <tr><td>Achados atribuídos ao arquivo errado</td><td>Casar cada resultado pelo <code>custom_id</code>, nunca pela posição.</td></tr>
+  <tr><td>Pedido parado em <code>tool_use</code></td><td>Conteúdo colocado no prompt antes; tarefa com ferramenta sua vai para a API síncrona.</td></tr>
+  <tr><td>1.197 arquivos pagos duas vezes</td><td>Reenviar só os que falharam, pelo <code>custom_id</code>, divididos se passaram do contexto.</td></tr>
+  <tr><td>Lote inteiro com prompt errado</td><td>Refinar o prompt numa amostra antes do lote grande.</td></tr>
+  <tr><td>Contrato fora do SLA de 30 h</td><td>Enviar a cada 4 h: pior caso de 28 h.</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>Message Batches API</dt>
+  <dd>API que processa muitos pedidos juntos, de forma assíncrona, com 50% de desconto e até 24 h de processamento. <span class="avoid">Evite: "modo batch do Claude Code" (não existe).</span></dd>
+  <dt>Messages API (síncrona)</dt>
+  <dd>A chamada normal: um pedido, resposta na hora.</dd>
+  <dt>Assíncrono</dt>
+  <dd>Você pede, vai embora e busca o resultado depois.</dd>
+  <dt>Fluxo bloqueante</dt>
+  <dd>Fluxo em que alguém ou algo fica parado até a resposta chegar, como o pre-merge check.</dd>
+  <dt>Latência</dt>
+  <dd>Tempo entre o pedido e a resposta.</dd>
+  <dt>SLA (Service Level Agreement)</dt>
+  <dd>Prazo máximo prometido. O lote não tem SLA de latência; o seu sistema pode ter um, e você calcula os envios para cumpri-lo.</dd>
+  <dt><code>custom_id</code></dt>
+  <dd>Etiqueta única de cada pedido no lote (1 a 64 caracteres: letras, números, hífen, sublinhado). Casa o pedido com o resultado.</dd>
+  <dt><code>processing_status</code></dt>
+  <dd>Estado do lote: <code>in_progress</code> enquanto processa, <code>ended</code> quando todos os pedidos terminaram.</dd>
+  <dt>Tipos de resultado</dt>
+  <dd><code>succeeded</code>, <code>errored</code>, <code>canceled</code>, <code>expired</code>. Só o primeiro é cobrado.</dd>
+  <dt>Polling</dt>
+  <dd>Consultar o estado de tempos em tempos até terminar.</dd>
+  <dt>Chamada de ferramenta em várias voltas (<em>multi-turn tool calling</em>)</dt>
+  <dd>Rodar uma ferramenta sua e devolver o resultado no meio do trabalho. Não acontece dentro de um pedido de lote.</dd>
+  <dt>Chunking (dividir em pedaços)</dt>
+  <dd>Partir um documento grande demais em partes menores antes de reenviar.</dd>
+  <dt>Refinamento numa amostra</dt>
+  <dd>Ajustar o prompt com poucos casos na API síncrona antes de mandar o volume grande em lote.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Um time usa o Claude em dois fluxos: geração de testes que roda de madrugada e é lida de manhã, e uma checagem de segurança que precisa terminar antes de cada deploy (publicação) ser liberado. Para cortar custos, o que fazer?</p>
+  <button data-ok="0">Passar os dois para lote e fazer polling a cada minuto.</button>
+  <button data-ok="1">Lote só para a geração de testes; a checagem antes do deploy continua síncrona.</button>
+  <button data-ok="0">Passar os dois para lote com um timeout que cai para a API síncrona se demorar.</button>
+  <button data-ok="0">Manter os dois síncronos, porque o lote embaralha a ordem dos resultados.</button>
+  <div class="why">O lote não tem prazo garantido (até 24 h), então não serve para fluxo bloqueante. A ordem não é problema: o <code>custom_id</code> casa cada resultado. O fallback por timeout só complica o que a escolha certa resolve.</div>
+</div>
+
+<div class="q">
+  <p>2. Um lote de 800 resumos de chamados volta e o 1º resultado do arquivo não é do 1º chamado enviado. Como associar cada resumo ao chamado certo?</p>
+  <button data-ok="0">Ordenar os resultados pela hora de chegada.</button>
+  <button data-ok="0">Reenviar o lote pedindo resultados em ordem.</button>
+  <button data-ok="1">Dar a cada pedido um <code>custom_id</code> como <code>chamado-10442</code> e casar pelo <code>custom_id</code>.</button>
+  <button data-ok="0">Pedir ao Claude para repetir o texto do chamado no começo do resumo.</button>
+  <div class="why">A documentação diz que os resultados podem vir em qualquer ordem e manda usar sempre o <code>custom_id</code> para casar.</div>
+</div>
+
+<div class="q">
+  <p>3. Documentos chegam o dia inteiro e precisam de análise em até 36 h após a chegada. O lote leva no máximo 24 h. Qual é o <strong>maior</strong> intervalo entre envios que ainda garante o prazo?</p>
+  <button data-ok="0">24 h</button>
+  <button data-ok="1">12 h</button>
+  <button data-ok="0">36 h</button>
+  <button data-ok="0">6 h</button>
+  <div class="why">Pior caso = espera até o próximo envio + 24 h. 12 h + 24 h = 36 h. Com 6 h também cumpre, mas não é o maior intervalo.</div>
+</div>
+
+<div class="q">
+  <p>4. De um lote de 5.000 contratos, 37 voltam como <code>errored</code> porque eram longos demais para o contexto. O que fazer?</p>
+  <button data-ok="0">Reenviar o lote inteiro com um modelo maior.</button>
+  <button data-ok="0">Reenviar os 37 exatamente iguais e esperar que passem.</button>
+  <button data-ok="1">Reenviar só os 37, pelo <code>custom_id</code>, cada um dividido em partes menores.</button>
+  <button data-ok="0">Descartar os 37, porque pedido com erro já foi cobrado.</button>
+  <div class="why">Cada pedido é independente e os com erro não são cobrados. Reenvie só os que falharam, com a mudança que a falha pede: aqui, dividir o documento.</div>
+</div>
+
+<div class="q">
+  <p>5. Uma análise noturna precisa que o Claude chame a ferramenta interna <code>consultar_estoque</code> várias vezes, conforme o que encontra. O time quer rodar em lote. O que acontece?</p>
+  <button data-ok="0">Funciona: o lote roda o loop agêntico com as ferramentas do seu servidor.</button>
+  <button data-ok="1">Não funciona dentro de um pedido de lote: ninguém roda a sua ferramenta no meio. Ou se busca o estoque antes e põe no prompt, ou a tarefa fica na API síncrona.</button>
+  <button data-ok="0">Funciona, desde que o <code>custom_id</code> tenha o nome da ferramenta.</button>
+  <button data-ok="0">Funciona, mas custa o preço cheio.</button>
+  <div class="why">O lote não suporta chamada de ferramenta em várias voltas dentro de um pedido: não há como executar a sua ferramenta e devolver o resultado no meio. Mande os dados prontos ou use a API síncrona.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://platform.claude.com/docs/en/build-with-claude/batch-processing">Batch processing</a>, Anthropic. Desconto de 50%, janela de 24 h, maioria em menos de 1 h, limites de 100.000 pedidos ou 256 MB, regras do <code>custom_id</code>, resultados em qualquer ordem, quatro tipos de resultado, 29 dias de disponibilidade, testar o pedido na Messages API antes. <span class="next">Leia a seguir</span></li>
+  <li>Claude Certified Architect Foundations, Exam Guide v1.2, tarefa 4.5. Fluxo bloqueante vs tolerante a espera, sem chamada de ferramenta em várias voltas, reenviar por <code>custom_id</code> com divisão, refinar numa amostra e o cálculo das janelas de 4 h para SLA de 30 h vêm daqui.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>

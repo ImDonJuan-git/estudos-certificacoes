@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>5.3 Propagar erros entre agentes | CCAR-F</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; margin: 0 0 18px; }
+  pre .cm { color: #8C9BAB; } pre .kw { color: #9DB8E8; } pre .st { color: #E2C59A; }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  svg .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, pre, .box { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">CCAR-F</a> / Domínio 5 / 5.3</p>
+<h1>Propagar erros entre agentes: nem esconder, nem derrubar tudo</h1>
+<p class="promise">Esta aula é sobre o que um subagente deve devolver ao coordenador quando algo dá errado, para que o coordenador consiga decidir entre tentar de novo, mudar de caminho ou seguir com o que já tem.</p>
+
+<!-- MAPA -->
+<figure aria-label="Mapa: o erro estruturado volta da busca para o coordenador">
+<svg viewBox="0 0 720 262" role="img">
+  <defs>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#C9A96E"/></marker>
+    <marker id="ae" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#B83A31"/></marker>
+  </defs>
+  <rect x="10" y="20" width="170" height="56" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="95" y="44" text-anchor="middle" font-size="14" fill="#263444">Busca na web</text>
+  <text x="95" y="64" text-anchor="middle" font-size="11.5" fill="#4A5D72">subagente</text>
+  <rect x="10" y="186" width="170" height="56" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="95" y="210" text-anchor="middle" font-size="14" fill="#263444">Análise de PDFs</text>
+  <text x="95" y="230" text-anchor="middle" font-size="11.5" fill="#4A5D72">subagente</text>
+  <rect x="270" y="100" width="180" height="62" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="1.5"/>
+  <text x="360" y="126" text-anchor="middle" font-size="14" fill="#5B4630" font-weight="600">Coordenador</text>
+  <text x="360" y="147" text-anchor="middle" font-size="11.5" fill="#5B4630">decide a recuperação</text>
+  <rect x="540" y="20" width="170" height="56" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="625" y="44" text-anchor="middle" font-size="14" fill="#263444">Síntese</text>
+  <text x="625" y="64" text-anchor="middle" font-size="11.5" fill="#4A5D72">subagente</text>
+  <rect x="540" y="186" width="170" height="56" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="625" y="210" text-anchor="middle" font-size="14" fill="#263444">Relatório</text>
+  <text x="625" y="230" text-anchor="middle" font-size="11.5" fill="#4A5D72">com lacunas anotadas</text>
+  <line x1="270" y1="108" x2="182" y2="50" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="182" y1="70" x2="268" y2="126" stroke="#B83A31" stroke-width="1.8" marker-end="url(#ae)"/>
+  <text x="95" y="112" text-anchor="middle" font-size="12" fill="#B83A31" font-weight="600">erro estruturado</text>
+  <text x="95" y="130" text-anchor="middle" font-size="11" fill="#B83A31" class="mono">tipo, tentado, parcial</text>
+  <line x1="270" y1="148" x2="182" y2="198" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="182" y1="218" x2="268" y2="160" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#ab)"/>
+  <line x1="450" y1="108" x2="538" y2="50" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="538" y1="70" x2="452" y2="126" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#ab)"/>
+  <line x1="625" y1="76" x2="625" y2="184" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#ab)"/>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 7 palavras</strong>
+  <dl>
+    <dt>Coordenador</dt>
+    <dd>O agente que divide a tarefa, chama os outros agentes e junta os resultados. Todo recado entre eles passa por ele.</dd>
+    <dt>Subagente</dt>
+    <dd>Um agente auxiliar com uma tarefa só (buscar na web, analisar documentos, sintetizar). Ele só sabe o que o coordenador mandou.</dd>
+    <dt>Timeout (tempo esgotado)</dt>
+    <dd>Quando uma chamada demora mais que o prazo <strong>máximo</strong> combinado (aqui, 30 s) e é abandonada.</dd>
+    <dt>Erro transitório</dt>
+    <dd>Falha passageira, que pode sumir se você tentar de novo: timeout, serviço fora do ar por um momento.</dd>
+    <dt>Retry (nova tentativa)</dt>
+    <dd>Repetir a mesma chamada depois de uma falha.</dd>
+    <dt>Resultado parcial</dt>
+    <dd>A parte do trabalho que deu certo antes da falha.</dd>
+    <dt>Propagar</dt>
+    <dd>Passar o erro adiante, de quem falhou para quem decide.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>A analogia</h2>
+<h3>A redação de um jornal</h3>
+<p>Numa redação, a <strong>editora-chefe</strong> divide a pauta e manda <strong>repórteres</strong> atrás de cada parte. Uma repórter vai ao arquivo da prefeitura e encontra a porta fechada. O que ela liga para dizer muda tudo. Se diz "não achei nada", a matéria sai afirmando que o documento não existe. Se diz só "deu problema", a editora não sabe se manda voltar mais tarde. Se a editora cancela a edição inteira, perde as outras matérias prontas. A repórter boa primeiro espera 10 minutos e tenta de novo; se continuar fechado, liga e diz: "Arquivo fechado até as 14h. Fui atrás do contrato de 2024. Consegui 2 dos 3 documentos. Dá para pedir pelo Diário Oficial."</p>
+<table>
+  <tr><th>Na redação</th><th>No sistema</th></tr>
+  <tr><td>Editora-chefe</td><td>O coordenador</td></tr>
+  <tr><td>Repórteres</td><td>Os subagentes (busca, análise, síntese)</td></tr>
+  <tr><td>Arquivo fechado</td><td>Falha de acesso (timeout)</td></tr>
+  <tr><td>Arquivo aberto, mas o documento não existe</td><td>Resultado vazio válido</td></tr>
+  <tr><td>Esperar 10 minutos e tentar de novo, sem ligar</td><td>Recuperação local no subagente</td></tr>
+  <tr><td>"Não achei nada" quando a porta estava fechada</td><td>Esconder o erro (vazio marcado como sucesso)</td></tr>
+  <tr><td>"Deu problema"</td><td>Erro genérico</td></tr>
+  <tr><td>Cancelar a edição inteira</td><td>Encerrar todo o fluxo por uma falha</td></tr>
+  <tr><td>"Fechado até 14h, fui atrás de X, tenho 2 de 3, dá para tentar Y"</td><td><strong>Contexto de erro estruturado</strong></td></tr>
+  <tr><td>Nota no rodapé: "a prefeitura não respondeu até o fechamento"</td><td>Anotação de cobertura no relatório</td></tr>
+</table>
+
+<!-- 1. CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>Uma pesquisa sobre energia solar para pequenas empresas</h3>
+<p>É o cenário de sistema de pesquisa multiagente da prova: um coordenador delega para subagentes de busca na web, análise de documentos e síntese, e entrega um relatório com citações. O tema: "Quanto custa instalar energia solar numa pequena empresa no Brasil em 2024?"</p>
+<p>O coordenador manda o subagente de busca fazer 4 consultas e o de análise ler 3 relatórios em PDF. O que acontece na busca:</p>
+<table>
+  <tr><th>Consulta</th><th>Texto</th><th>O que voltou</th></tr>
+  <tr><td>1</td><td>"preço kit solar 5 kWp 2024"</td><td>4 resultados</td></tr>
+  <tr><td>2</td><td>"financiamento solar pequenas empresas"</td><td>3 resultados</td></tr>
+  <tr><td>3</td><td>"tarifa de energia comercial 2024 por estado"</td><td>Timeout: passou de 30 s, sem resposta</td></tr>
+  <tr><td>4</td><td>"estudo energia solar empresas Acre 2024"</td><td>A busca funcionou e achou 0 resultados</td></tr>
+</table>
+<p>Repare na diferença entre a 3 e a 4. Na 3, <em>não sabemos</em> o que existe: a busca não respondeu. Na 4, <em>sabemos</em>: a busca respondeu que não há nada. Até aqui o sistema rodou 11 minutos e a análise dos 3 PDFs já está pronta.</p>
+
+<!-- 2. O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg></span>O que quebra</h2>
+<h3>Quatro jeitos de tratar o timeout da consulta 3</h3>
+<table>
+  <tr><th>Jeito</th><th>O que o subagente devolve</th><th>O que acontece no relatório</th></tr>
+  <tr><td>A. Esconder</td><td>Pega o timeout e devolve "sucesso, 0 resultados".</td><td>O coordenador acredita que não há dado de tarifa. O relatório afirma: "Não há dados públicos de tarifa comercial em 2024." É falso, e ninguém tenta de novo.</td></tr>
+  <tr><td>B. Genérico</td><td>Tenta de novo várias vezes e devolve só "busca indisponível".</td><td>O coordenador não sabe qual consulta falhou nem que 7 resultados existem. Refaz as 4 consultas, inclusive as que deram certo, ou desiste da busca toda.</td></tr>
+  <tr><td>C. Derrubar tudo</td><td>Deixa a exceção subir até o topo, que encerra o fluxo.</td><td>Nenhum relatório. Perdem-se os 11 minutos, os 7 resultados e a análise dos 3 PDFs.</td></tr>
+  <tr><td>D. Confundir vazio com falha</td><td>Marca a consulta 4 (0 resultados) como erro.</td><td>O coordenador manda repetir uma busca que sempre vai voltar vazia, 3 vezes, à toa.</td></tr>
+</table>
+
+<figure aria-label="Os três caminhos errados e o certo">
+<svg viewBox="0 0 720 210" role="img">
+  <defs>
+    <marker id="ae2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#B83A31"/></marker>
+    <marker id="ab2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#C9A96E"/></marker>
+  </defs>
+  <rect x="10" y="80" width="150" height="50" rx="4" fill="#FBE6E3" stroke="#B83A31"/>
+  <text x="85" y="102" text-anchor="middle" font-size="13" fill="#B83A31">Timeout na</text>
+  <text x="85" y="120" text-anchor="middle" font-size="13" fill="#B83A31">consulta 3</text>
+  <line x1="160" y1="92" x2="258" y2="32" stroke="#B83A31" stroke-width="1.6" marker-end="url(#ae2)"/>
+  <line x1="160" y1="100" x2="258" y2="80" stroke="#B83A31" stroke-width="1.6" marker-end="url(#ae2)"/>
+  <line x1="160" y1="110" x2="258" y2="128" stroke="#B83A31" stroke-width="1.6" marker-end="url(#ae2)"/>
+  <line x1="160" y1="120" x2="258" y2="178" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#ab2)"/>
+  <rect x="260" y="12" width="450" height="38" rx="4" fill="#FBE6E3" stroke="#B83A31"/>
+  <text x="275" y="36" font-size="12.5" fill="#B83A31">A. "sucesso, 0 resultados": relatório afirma algo falso</text>
+  <rect x="260" y="60" width="450" height="38" rx="4" fill="#FBE6E3" stroke="#B83A31"/>
+  <text x="275" y="84" font-size="12.5" fill="#B83A31">B. "busca indisponível": coordenador decide no escuro</text>
+  <rect x="260" y="108" width="450" height="38" rx="4" fill="#FBE6E3" stroke="#B83A31"/>
+  <text x="275" y="132" font-size="12.5" fill="#B83A31">C. encerra tudo: perde 11 min, 7 resultados e 3 PDFs</text>
+  <rect x="260" y="158" width="450" height="38" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="275" y="182" font-size="12.5" fill="#2F8A5B">Certo: tipo + o que tentou + parcial + alternativas</text>
+</svg>
+</figure>
+
+<!-- 3. POR QUÊ -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></span>Por que quebra</h2>
+<h3>Quem decide a recuperação é o coordenador, e ele só sabe o que recebe</h3>
+<table>
+  <tr><th>Fato</th><th>Na redação</th><th>Consequência se ignorar</th></tr>
+  <tr><td>Num sistema com coordenador, é ele quem escolhe: repetir, mudar a consulta, usar outra fonte ou seguir com o parcial.</td><td>A editora decide o que fazer com a pauta.</td><td>Sem detalhe do erro, a escolha vira chute.</td></tr>
+  <tr><td>Vazio e falha são coisas diferentes. Vazio é uma resposta ("não há nada"). Falha é falta de resposta ("não sei").</td><td>Documento inexistente não é porta fechada.</td><td>Esconder falha como vazio vira afirmação falsa. Tratar vazio como falha gasta tentativas à toa.</td></tr>
+  <tr><td>Em agentes, erro se acumula. A Anthropic escreve, sobre seu sistema de pesquisa, que agentes guardam estado e erros se somam, e que avisar o agente de que uma ferramenta está falhando e deixá-lo se adaptar funciona "surpreendentemente bem".</td><td>Uma informação errada na apuração contamina a matéria inteira.</td><td>O "não há dados de tarifa" entra na síntese e vira conclusão.</td></tr>
+  <tr><td>Mensagem genérica não ajuda a recuperar. A documentação de ferramentas pede erros instrutivos: o que deu errado e o que tentar a seguir, em vez de só "failed".</td><td>"Deu problema" não diz se volta mais tarde.</td><td>O coordenador repete tudo ou desiste.</td></tr>
+  <tr><td>Uma falha não invalida o resto. No mesmo texto, a Anthropic conta que construiu o sistema para retomar do ponto em que o erro aconteceu, em vez de recomeçar.</td><td>Uma matéria atrasada não cancela o jornal.</td><td>Encerrar o fluxo joga fora trabalho que estava certo.</td></tr>
+</table>
+
+<!-- 4. NOME -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>O nome</h2>
+<h3>Propagação de erro com contexto estruturado</h3>
+<p>O guia da prova chama de <strong>estratégia de propagação de erros</strong> em sistemas multiagente. Ela tem quatro peças: o subagente resolve sozinho o que é passageiro (<strong>recuperação local</strong>); o que não resolver, ele propaga com <strong>contexto de erro estruturado</strong>; ele separa <strong>falha de acesso</strong> de <strong>resultado vazio válido</strong>; e a síntese final traz <strong>anotações de cobertura</strong>.</p>
+<table>
+  <tr><th></th><th>Falha de acesso</th><th>Resultado vazio válido</th></tr>
+  <tr><td>No exemplo</td><td>Consulta 3: timeout</td><td>Consulta 4: 0 resultados</td></tr>
+  <tr><td>A busca respondeu?</td><td>Não</td><td>Sim</td></tr>
+  <tr><td>O que sabemos</td><td>Nada sobre o tema</td><td>Que não há resultado para essa consulta</td></tr>
+  <tr><td>Status certo</td><td>Erro, com detalhes</td><td>Sucesso, com lista vazia</td></tr>
+  <tr><td>O que o coordenador faz</td><td>Decide se repete, muda ou segue com o parcial</td><td>Não repete; pode reformular a pergunta, se quiser</td></tr>
+</table>
+<div class="key">
+  <strong>Ideia central</strong>
+  O subagente não decide o destino da pesquisa e também não esconde nada de quem decide. Ele tenta resolver o que é passageiro e, se não conseguir, entrega ao coordenador o tipo da falha, o que tentou, o que já conseguiu e que caminhos sobram. O coordenador escolhe; o relatório diz onde ficou buraco.
+</div>
+
+<!-- 5. COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<h3>A consulta 3 tratada do jeito certo</h3>
+
+<p><strong>1. Recuperação local.</strong> Timeout é transitório. O subagente de busca tenta a consulta 3 de novo, <strong>no máximo</strong> 2 vezes, esperando um pouco entre elas. Se a segunda tentativa funcionar, o coordenador nem fica sabendo: não havia o que decidir. Só sobe o erro que o subagente não conseguiu resolver.</p>
+
+<p><strong>2. Contexto de erro estruturado.</strong> As 3 tentativas falharam. O subagente devolve isto. Em pseudo-código: <code>#</code> abre um comentário, o que está entre <code>{ }</code> é uma ficha com campos e o que está entre <code>[ ]</code> é uma lista. Os nomes dos campos são de exemplo: o guia define o conteúdo (tipo da falha, o que foi tentado, resultados parciais, alternativas), não os nomes.</p>
+<pre>{
+  status:          <span class="st">"falhou"</span>,
+  tipo_falha:      <span class="st">"timeout"</span>,                 <span class="cm"># transitório</span>
+  consulta:        <span class="st">"tarifa de energia comercial 2024 por estado"</span>,
+  tentativas:      3,                         <span class="cm"># a original + 2 locais</span>
+  pode_repetir:    sim,
+  parciais:        [ 4 resultados da consulta 1,
+                     3 resultados da consulta 2 ],
+  alternativas:    [ <span class="st">"dividir por região: Sudeste, Nordeste..."</span>,
+                     <span class="st">"extrair tarifas do PDF 2 que a análise já leu"</span> ]
+}</pre>
+<p>E a consulta 4, que funcionou mas veio vazia, volta como sucesso:</p>
+<pre>{ status: <span class="st">"ok"</span>, consulta: <span class="st">"estudo energia solar empresas Acre 2024"</span>, resultados: [] }</pre>
+
+<p><strong>3. O coordenador decide.</strong> Com o erro estruturado em mãos, ele aproveita os 7 resultados, pede à análise as tarifas do PDF 2 e manda a busca tentar uma consulta mais estreita, só do Sudeste. A consulta 4 ele não repete.</p>
+
+<p><strong>4. Anotação de cobertura na síntese.</strong> O subagente de síntese separa o que está bem sustentado do que tem buraco:</p>
+<table>
+  <tr><th>Tópico</th><th>Cobertura</th></tr>
+  <tr><td>Preço do kit de 5 kWp</td><td>Bem sustentado: 4 fontes</td></tr>
+  <tr><td>Financiamento</td><td>Bem sustentado: 3 fontes</td></tr>
+  <tr><td>Tarifa comercial 2024</td><td>Parcial: só Sudeste e o PDF 2; demais regiões sem fonte (busca indisponível)</td></tr>
+  <tr><td>Estudos sobre o Acre</td><td>Nenhum estudo encontrado (busca funcionou, 0 resultados)</td></tr>
+</table>
+<p>Repare que as duas últimas linhas dizem coisas diferentes: "não conseguimos olhar" e "olhamos e não há". Quem lê o relatório sabe em qual confiar.</p>
+
+<p><strong>5. No nível da ferramenta, o mesmo princípio.</strong> O erro tem que chegar ao modelo, não sumir no caminho:</p>
+<table>
+  <tr><th>Onde</th><th>Como o erro aparece</th></tr>
+  <tr><td>API do Claude</td><td>O <code>tool_result</code> volta com <code>is_error: true</code> e uma mensagem que diz o que deu errado. Depois o Claude pode tentar de novo ou explicar, então limite quantas tentativas o seu loop aceita.</td></tr>
+  <tr><td>MCP (Model Context Protocol, protocolo para ligar ferramentas a agentes)</td><td>Falha da ferramenta (API fora, dado inválido, regra de negócio) vai no resultado com <code>isError: true</code>, para o modelo ver. Erros de protocolo (ferramenta desconhecida, argumentos inválidos) usam o erro padrão do JSON-RPC, o formato de mensagens do protocolo.</td></tr>
+</table>
+<p>As categorias de erro (transitório, validação, regra de negócio, permissão) e o campo de "pode repetir" são o assunto da aula 2.2.</p>
+
+<h3>Resumo: cada falha e o que a remove</h3>
+<table>
+  <tr><th>Falha</th><th>O que remove</th></tr>
+  <tr><td>A. Relatório afirma que não há dado de tarifa</td><td>Falha de acesso nunca volta como sucesso vazio; volta como erro com detalhes</td></tr>
+  <tr><td>B. Coordenador decide no escuro</td><td>Contexto estruturado: tipo, consulta tentada, tentativas, parciais, alternativas</td></tr>
+  <tr><td>C. Fluxo inteiro encerrado</td><td>Propagar ao coordenador em vez de derrubar; seguir com o parcial</td></tr>
+  <tr><td>D. Busca vazia repetida à toa</td><td>Vazio válido volta como sucesso com lista vazia</td></tr>
+  <tr><td>Coordenador ocupado com timeouts que passariam sozinhos</td><td>Recuperação local no subagente; só sobe o que não resolveu</td></tr>
+  <tr><td>Leitor não sabe onde o relatório é fraco</td><td>Anotações de cobertura na síntese</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>Coordenador</dt>
+  <dd>Agente que divide a tarefa, chama os subagentes, recebe os resultados e os erros, e decide o próximo passo.</dd>
+  <dt>Subagente</dt>
+  <dd>Agente com uma tarefa só, chamado pelo coordenador.</dd>
+  <dt>Propagação de erro</dt>
+  <dd>Como o erro de um agente chega a quem decide. <span class="avoid">Evite: "repassar a exceção" (sobe o erro cru, sem contexto).</span></dd>
+  <dt>Contexto de erro estruturado</dt>
+  <dd>Erro devolvido com tipo da falha, o que foi tentado, resultados parciais e alternativas possíveis.</dd>
+  <dt>Erro genérico</dt>
+  <dd>Mensagem como "busca indisponível" ou "failed", que esconde o que o coordenador precisa para decidir.</dd>
+  <dt>Esconder o erro (supressão silenciosa)</dt>
+  <dd>Devolver vazio marcado como sucesso quando, na verdade, houve falha. Anti-padrão.</dd>
+  <dt>Encerrar todo o fluxo</dt>
+  <dd>Deixar uma única falha parar o sistema inteiro. Anti-padrão.</dd>
+  <dt>Falha de acesso</dt>
+  <dd>A fonte não respondeu (timeout, fora do ar). Pede uma decisão sobre repetir ou mudar.</dd>
+  <dt>Resultado vazio válido</dt>
+  <dd>A consulta funcionou e não achou nada. É informação, não erro. <span class="avoid">Evite: "a busca falhou" para esse caso.</span></dd>
+  <dt>Erro transitório</dt>
+  <dd>Falha passageira, que pode sumir numa nova tentativa.</dd>
+  <dt>Recuperação local</dt>
+  <dd>O subagente tenta resolver sozinho o erro transitório e só propaga o que não conseguiu.</dd>
+  <dt>Resultado parcial</dt>
+  <dd>O que deu certo antes da falha. Vai junto com o erro, para não ser perdido.</dd>
+  <dt>Anotação de cobertura</dt>
+  <dd>Marca no relatório dizendo quais tópicos estão bem sustentados e quais têm lacuna por fonte indisponível.</dd>
+  <dt><code>is_error</code> / <code>isError</code></dt>
+  <dd>Marca de falha no resultado da ferramenta: <code>is_error</code> na API do Claude, <code>isError</code> no MCP.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. O subagente de análise não consegue abrir um PDF (o servidor devolve erro 503, "fora do ar") e, para "não travar o fluxo", devolve uma lista de achados vazia com status de sucesso. Qual é a consequência mais provável?</p>
+  <button data-ok="0">Nenhuma: o coordenador percebe sozinho que faltou um PDF.</button>
+  <button data-ok="1">O coordenador trata o PDF como "sem achados", não tenta recuperar, e o relatório sai incompleto sem aviso.</button>
+  <button data-ok="0">O fluxo inteiro para no próximo passo.</button>
+  <div class="why">Vazio marcado como sucesso é supressão silenciosa: para o coordenador, aquilo é uma resposta válida. Ninguém tenta de novo e a lacuna some do relatório.</div>
+</div>
+
+<div class="q">
+  <p>2. A busca por "ensaios clínicos fase 3 do remédio X em 2025" funciona e volta com 0 resultados. Como o subagente deve reportar isso?</p>
+  <button data-ok="1">Como sucesso, com lista vazia e a consulta feita.</button>
+  <button data-ok="0">Como erro transitório, para o coordenador repetir.</button>
+  <button data-ok="0">Como erro de permissão.</button>
+  <button data-ok="0">Não reportar nada, já que não há o que mostrar.</button>
+  <div class="why">É um resultado vazio válido: a consulta respondeu. Marcar como erro faria o coordenador gastar tentativas numa busca que vai voltar vazia de novo.</div>
+</div>
+
+<div class="q">
+  <p>3. Depois de esgotar as tentativas, o subagente de busca devolve só: <code>"erro: busca indisponível"</code>. O que mais ajudaria o coordenador?</p>
+  <button data-ok="0">Mandar o mesmo texto, mas em maiúsculas, para chamar atenção.</button>
+  <button data-ok="0">Encerrar a pesquisa e avisar o usuário.</button>
+  <button data-ok="1">Devolver o tipo da falha, a consulta tentada, quantas tentativas, os resultados parciais e alternativas possíveis.</button>
+  <div class="why">Mensagem genérica esconde o contexto que o coordenador precisa para escolher entre repetir com outra consulta, usar outra fonte ou seguir com o parcial.</div>
+</div>
+
+<div class="q">
+  <p>4. Um coordenador chama 5 subagentes em paralelo. Um deles, o de estatísticas oficiais, falha de vez; os outros 4 terminam bem. O que o coordenador deve fazer?</p>
+  <button data-ok="0">Encerrar o fluxo, porque um relatório sem estatísticas oficiais não serve.</button>
+  <button data-ok="1">Seguir com os 4 resultados (tentando outra fonte, se houver) e anotar no relatório que as estatísticas oficiais ficaram sem cobertura.</button>
+  <button data-ok="0">Seguir com os 4 e não mencionar a falha, para o relatório parecer completo.</button>
+  <div class="why">Derrubar tudo por uma falha joga fora trabalho certo; esconder a falha engana o leitor. O caminho é seguir com o parcial e marcar a lacuna.</div>
+</div>
+
+<div class="q">
+  <p>5. A busca sofre um timeout na primeira tentativa de uma consulta. A segunda tentativa, feita pelo próprio subagente 5 segundos depois, funciona. O que o subagente devolve ao coordenador?</p>
+  <button data-ok="1">Os resultados normalmente. O erro foi resolvido localmente; não há decisão para o coordenador tomar.</button>
+  <button data-ok="0">Um erro estruturado do timeout e, separado, os resultados.</button>
+  <button data-ok="0">Nada, e espera o coordenador perguntar.</button>
+  <div class="why">Recuperação local serve para isso: o subagente resolve o transitório e só propaga o que não conseguiu resolver, com o que tentou e o parcial.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://www.anthropic.com/engineering/multi-agent-research-system">How we built our multi-agent research system</a>, Anthropic Engineering. Coordenador e subagentes, erros que se acumulam, avisar o agente da falha e deixá-lo se adaptar, retomar do ponto do erro. <span class="next">Leia a seguir</span></li>
+  <li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls">Handle tool calls</a>, Anthropic. <code>is_error</code>, mensagens de erro instrutivas em vez de "failed", limitar tentativas.</li>
+  <li><a href="https://modelcontextprotocol.io/specification/2025-06-18/server/tools">MCP specification: Tools</a>, seção "Error Handling". Erros de protocolo e erros de execução com <code>isError: true</code>.</li>
+  <li>Claude Certified Architect Foundations, Exam Guide v1.2, tarefa 5.3 e questão de exemplo 8. Os campos do erro estruturado, vazio versus falha, os dois anti-padrões e as anotações de cobertura vêm daqui.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>

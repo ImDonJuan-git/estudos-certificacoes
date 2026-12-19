@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>4.2 Few-shot: ensinar com exemplos | CCAR-F</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; margin: 0 0 18px; }
+  pre .cm { color: #8C9BAB; } pre .kw { color: #9DB8E8; } pre .st { color: #E2C59A; }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  svg .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, pre, .box { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">CCAR-F</a> / Domínio 4 / 4.2</p>
+<h1>Few-shot: quando explicar não basta, mostre exemplos</h1>
+<p class="promise">Esta aula é sobre pôr no prompt poucos exemplos resolvidos, escolhidos nos casos difíceis, para o Claude responder sempre no mesmo formato e acertar os casos ambíguos que a instrução em texto não cobre.</p>
+
+<!-- MAPA -->
+<figure aria-label="Mapa: onde os exemplos few-shot ficam">
+<svg viewBox="0 0 720 250" role="img">
+  <defs>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#C9A96E"/></marker>
+  </defs>
+  <rect x="10" y="95" width="120" height="60" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="70" y="121" text-anchor="middle" font-size="13" fill="#263444">Artigo A-0173</text>
+  <text x="70" y="141" text-anchor="middle" font-size="11.5" fill="#4A5D72">texto livre</text>
+  <rect x="180" y="20" width="260" height="220" rx="4" fill="#FCFAF7" stroke="#E6D5C1" stroke-width="1.5"/>
+  <text x="310" y="44" text-anchor="middle" font-size="14" fill="#5B4630" font-weight="600">O prompt</text>
+  <rect x="200" y="58" width="220" height="44" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/>
+  <text x="310" y="85" text-anchor="middle" font-size="12.5" fill="#263444">Instruções detalhadas</text>
+  <rect x="200" y="114" width="220" height="72" rx="4" fill="#FFFFFF" stroke="#C9A96E" stroke-width="1.5"/>
+  <text x="310" y="143" text-anchor="middle" font-size="14" fill="#5B4630" font-weight="600">Exemplos (few-shot)</text>
+  <text x="310" y="166" text-anchor="middle" font-size="12" fill="#5B4630" class="mono">3 casos ambíguos</text>
+  <rect x="200" y="198" width="220" height="30" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/>
+  <text x="310" y="218" text-anchor="middle" font-size="12.5" fill="#263444">o artigo novo</text>
+  <rect x="490" y="95" width="100" height="60" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="540" y="130" text-anchor="middle" font-size="14" fill="#263444">Claude</text>
+  <rect x="620" y="95" width="90" height="60" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="665" y="121" text-anchor="middle" font-size="14" fill="#263444">Planilha</text>
+  <text x="665" y="141" text-anchor="middle" font-size="11.5" fill="#4A5D72" class="mono">JSON</text>
+  <line x1="130" y1="125" x2="178" y2="125" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="440" y1="125" x2="488" y2="125" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="590" y1="125" x2="618" y2="125" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#ab)"/>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 6 palavras</strong>
+  <dl>
+    <dt>Extração</dt>
+    <dd>Ler um documento em texto livre e tirar dele valores certos para campos fixos: título, ano, número de participantes.</dd>
+    <dt>JSON (JavaScript Object Notation, notação de objetos do JavaScript)</dt>
+    <dd>Um formato de texto com pares "campo: valor", fácil de um programa ler. Ex.: <code>{"n_participantes": 24}</code>.</dd>
+    <dt>Campo obrigatório</dt>
+    <dd>Um campo que precisa vir preenchido em toda extração, como <code>n_participantes</code> nesta aula.</dd>
+    <dt><code>null</code></dt>
+    <dd>O valor "vazio, não tem". Certo quando o documento realmente não traz a informação; errado quando traz e o modelo não achou.</dd>
+    <dt>Alucinação</dt>
+    <dd>Quando o modelo escreve um valor que não está no documento, como um número inventado ou copiado de outro lugar.</dd>
+    <dt>Caso ambíguo</dt>
+    <dd>Um caso em que duas respostas parecem razoáveis e a instrução em texto não diz qual escolher.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>A analogia</h2>
+<h3>O cozinheiro novo e os pratos de referência</h3>
+<p>Num restaurante, o <strong>chef</strong> contrata um <strong>cozinheiro novo</strong>, ótimo de técnica, mas que não conhece a casa. Ele recebe a <strong>ficha técnica</strong> escrita: "porção média, guarnição ao lado, molho por cima". Cada um entende "porção média" de um jeito, e os pratos saem diferentes. Num pedido estranho ("sem glúten, meia porção"), ele improvisa e às vezes inventa um prato que não está no cardápio.</p>
+<p>O chef então monta <strong>3 pratos de referência</strong> no balcão, cada um com um bilhete: "meia porção é assim; o molho vai ao lado porque o cliente pediu sem glúten, e não por cima". O cozinheiro olha, entende o critério e passa a acertar até pedidos que nenhum dos três mostrava.</p>
+<table>
+  <tr><th>No restaurante</th><th>Na extração</th></tr>
+  <tr><td>O chef</td><td>Você, escrevendo o prompt</td></tr>
+  <tr><td>O cozinheiro novo</td><td>O Claude</td></tr>
+  <tr><td>A ficha técnica escrita</td><td>As instruções detalhadas em texto</td></tr>
+  <tr><td>Os 3 pratos de referência no balcão</td><td>Os <strong>exemplos few-shot</strong> no prompt</td></tr>
+  <tr><td>O bilhete "por que assim, e não assado"</td><td>O raciocínio escrito em cada exemplo</td></tr>
+  <tr><td>Pedido estranho</td><td>Documento com estrutura diferente (caso ambíguo)</td></tr>
+  <tr><td>Prato inventado fora do cardápio</td><td>Valor alucinado</td></tr>
+  <tr><td>Acertar um pedido que nenhum prato mostrava</td><td>Generalizar para um caso novo</td></tr>
+</table>
+
+<!-- 1. CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>Extrair dados de 1.200 artigos de pesquisa clínica</h3>
+<p>É o cenário 6 da prova (extração de dados estruturados). Um grupo de pesquisa quer uma planilha com 1.200 artigos de estudos clínicos. Para cada artigo, o Claude devolve um JSON com estes campos:</p>
+<table>
+  <tr><th>Campo</th><th>O que é</th><th>Exemplo</th></tr>
+  <tr><td><code>n_participantes</code></td><td>Quantas pessoas o estudo teve (obrigatório)</td><td><code>24</code></td></tr>
+  <tr><td><code>duracao_semanas</code></td><td>Por quanto tempo os pacientes foram acompanhados, em semanas</td><td><code>6</code></td></tr>
+  <tr><td><code>referencias</code></td><td>Lista das obras que o artigo cita</td><td><code>["Souza et al., 2019"]</code></td></tr>
+</table>
+<p>O prompt tem instruções detalhadas: "extraia o número de participantes da seção Métodos; liste as referências da seção Referências; informe a duração em semanas". O time testa em 50 artigos antes de rodar os 1.200.</p>
+
+<!-- 2. O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg></span>O que quebra</h2>
+<h3>Os artigos não seguem a forma que a instrução imaginou</h3>
+
+<figure aria-label="Três artigos e o que o modelo devolveu">
+<svg viewBox="0 0 720 220" role="img">
+  <defs>
+    <marker id="ae2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#B83A31"/></marker>
+  </defs>
+  <rect x="10" y="10" width="380" height="58" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="22" y="32" font-size="12" fill="#4A5D72">A-0173, sem seção Métodos</text>
+  <text x="22" y="54" font-size="12.5" fill="#263444">"recrutamos cerca de duas dúzias de voluntários"</text>
+  <line x1="390" y1="39" x2="438" y2="39" stroke="#B83A31" stroke-width="1.6" marker-end="url(#ae2)"/>
+  <rect x="440" y="10" width="270" height="58" rx="4" fill="#FBE6E3" stroke="#B83A31"/>
+  <text x="575" y="34" text-anchor="middle" font-size="12" fill="#B83A31" class="mono">n_participantes: null</text>
+  <text x="575" y="54" text-anchor="middle" font-size="11.5" fill="#B83A31">o número estava no texto</text>
+  <rect x="10" y="80" width="380" height="58" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="22" y="102" font-size="12" fill="#4A5D72">A-0410, cita no meio do texto, sem lista no fim</text>
+  <text x="22" y="124" font-size="12.5" fill="#263444">"...como mostrou (Souza et al., 2019)..."</text>
+  <line x1="390" y1="109" x2="438" y2="109" stroke="#B83A31" stroke-width="1.6" marker-end="url(#ae2)"/>
+  <rect x="440" y="80" width="270" height="58" rx="4" fill="#FBE6E3" stroke="#B83A31"/>
+  <text x="575" y="104" text-anchor="middle" font-size="12" fill="#B83A31" class="mono">referencias: []</text>
+  <text x="575" y="124" text-anchor="middle" font-size="11.5" fill="#B83A31">"não achei a seção Referências"</text>
+  <rect x="10" y="150" width="380" height="58" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="22" y="172" font-size="12" fill="#4A5D72">A-0588</text>
+  <text x="22" y="194" font-size="12.5" fill="#263444">"acompanhamos os pacientes por um mês e meio"</text>
+  <line x1="390" y1="179" x2="438" y2="179" stroke="#B83A31" stroke-width="1.6" marker-end="url(#ae2)"/>
+  <rect x="440" y="150" width="270" height="58" rx="4" fill="#FBE6E3" stroke="#B83A31"/>
+  <text x="575" y="174" text-anchor="middle" font-size="12" fill="#B83A31" class="mono">duracao_semanas: 12</text>
+  <text x="575" y="194" text-anchor="middle" font-size="11.5" fill="#B83A31">inventado: 12 é de outro estudo</text>
+</svg>
+</figure>
+
+<p>No teste com 50 artigos:</p>
+<table>
+  <tr><th>Falha</th><th>Artigos</th><th>O que aconteceu</th></tr>
+  <tr><td><code>n_participantes</code> vazio, mas o número estava no texto</td><td>14</td><td>O número estava nos Resultados ou escrito por extenso, não na seção Métodos.</td></tr>
+  <tr><td><code>referencias</code> vazia, mas o artigo citava obras</td><td>9</td><td>As citações estavam no meio do texto, e não havia lista no fim.</td></tr>
+  <tr><td>Valor inventado</td><td>4</td><td>Como no A-0588: o "12 semanas" era de outro estudo citado no artigo.</td></tr>
+  <tr><td>Formato diferente a cada vez</td><td>vários</td><td>O mesmo campo saiu como <code>24</code>, <code>"24"</code>, <code>"cerca de 24"</code> e <code>"duas dúzias"</code>.</td></tr>
+</table>
+<p>O time tenta o óbvio: mais instruções. Escreve 3 parágrafos novos de regras ("o número pode estar em outras seções", "converta números por extenso"...). No mesmo teste, os vazios caem de 14 para 11. A planilha ainda não serve: um pesquisador que usar a média de participantes vai calcular sobre 11 buracos e 4 números inventados.</p>
+
+<!-- 3. POR QUÊ -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></span>Por que quebra</h2>
+<h3>A instrução descreve a regra; os erros estão nos casos</h3>
+<table>
+  <tr><th>Fato</th><th>No restaurante</th><th>Consequência se ignorar</th></tr>
+  <tr><td>Texto em prosa é lido de jeitos diferentes. "Informe o número" não diz se <code>24</code>, <code>"24"</code> ou <code>"cerca de 24"</code>.</td><td>"Porção média" muda de cozinheiro para cozinheiro.</td><td>O programa que monta a planilha recebe 4 formatos para o mesmo campo.</td></tr>
+  <tr><td>A instrução imagina um documento típico (seção Métodos, lista de Referências). Os reais variam.</td><td>A ficha técnica não previu "sem glúten, meia porção".</td><td>Quando a seção esperada não existe, o modelo devolve vazio.</td></tr>
+  <tr><td>Num caso ambíguo, o modelo não sabe qual das respostas razoáveis você quer, e sem ver um caso resolvido ele preenche a lacuna sozinho.</td><td>O cozinheiro improvisa um prato.</td><td>Valor inventado, que parece certo e ninguém percebe.</td></tr>
+</table>
+<p>Mais regras em texto ajudam pouco porque continuam sendo regras. O que falta é <em>ver</em> o caso difícil resolvido.</p>
+
+<!-- 4. NOME -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>O nome</h2>
+<h3>Few-shot prompting (prompt com poucos exemplos)</h3>
+<p><strong>Few-shot</strong> quer dizer "poucas tentativas": você põe no prompt alguns exemplos já resolvidos (entrada e saída certa) antes do documento novo. A documentação da Anthropic também chama de <em>multishot</em> e diz que exemplos são um dos jeitos mais confiáveis de controlar formato, tom e estrutura da resposta, melhorando precisão e consistência.</p>
+<div class="key">
+  <strong>Ideia central</strong>
+  Quando instruções detalhadas ainda dão resultados inconsistentes, mostre 2 a 4 exemplos escolhidos nos casos ambíguos, cada um com o porquê da escolha. O modelo aprende o critério e o aplica a casos que nenhum exemplo mostrava.
+</div>
+<table>
+  <tr><th></th><th>Só instruções</th><th>Instruções + exemplos</th></tr>
+  <tr><td>O que o modelo recebe</td><td>A regra, em prosa</td><td>A regra e casos difíceis já resolvidos</td></tr>
+  <tr><td>Formato da saída</td><td>Varia de artigo para artigo</td><td>Copia o formato dos exemplos</td></tr>
+  <tr><td>Documento fora do padrão</td><td>Vazio ou chute</td><td>Segue o critério que o exemplo mostrou</td></tr>
+  <tr><td>Caso que nenhum exemplo mostra</td><td>Imprevisível</td><td>Generaliza a partir do porquê</td></tr>
+</table>
+<p>Quantos exemplos? As duas fontes dão números um pouco diferentes:</p>
+<table>
+  <tr><th>Fonte</th><th>Quantidade</th><th>Para quê</th></tr>
+  <tr><td>Guia da prova</td><td>2 a 4 exemplos direcionados</td><td>Casos ambíguos, mostrando por que uma ação venceu as alternativas</td></tr>
+  <tr><td>Documentação da Anthropic</td><td>3 a 5 exemplos</td><td>Melhores resultados em geral</td></tr>
+</table>
+<p>Na prova, a ideia é a mesma: um punhado de exemplos escolhidos a dedo, não dezenas.</p>
+
+<!-- 5. COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<h3>Três exemplos, um para cada falha</h3>
+<p>Em pseudo-código (texto de mentira, só para mostrar a forma). As etiquetas <code>&lt;example&gt;</code> separam cada exemplo das instruções, como a documentação recomenda; <code>&lt;examples&gt;</code> agrupa todos.</p>
+<pre><span class="kw">&lt;examples&gt;</span>
+<span class="kw">&lt;example&gt;</span>
+Trecho: <span class="st">"Recrutamos cerca de duas dúzias de voluntários."</span>
+Saída:  n_participantes = 24
+Por quê: número por extenso vira algarismo. "Cerca de" não apaga
+o número. Não é null: o número está no texto, só não está em Métodos.
+<span class="kw">&lt;/example&gt;</span>
+<span class="kw">&lt;example&gt;</span>
+Trecho: <span class="st">"...como mostrou (Souza et al., 2019) e depois (Lima, 2021)..."</span>
+        (o artigo não tem lista de referências no fim)
+Saída:  referencias = [<span class="st">"Souza et al., 2019"</span>, <span class="st">"Lima, 2021"</span>]
+Por quê: referência é toda obra citada, onde quer que apareça.
+Não é lista vazia só porque falta a seção Referências.
+<span class="kw">&lt;/example&gt;</span>
+<span class="kw">&lt;example&gt;</span>
+Trecho: Resultados: <span class="st">"Dos 31 pacientes, 4 desistiram."</span>
+        "12 semanas" aparece só ao falar do estudo de Lima.
+Saída:  n_participantes = 31, duracao_semanas = null
+Por quê: o 12 é de outro estudo, não deste. Sem duração deste
+estudo no texto, o certo é null, e não um número emprestado.
+<span class="kw">&lt;/example&gt;</span>
+<span class="kw">&lt;/examples&gt;</span></pre>
+<p>Os símbolos: <code>=</code> aqui quer dizer "o campo recebe"; <code>[ ]</code> é uma lista; <code>null</code> é vazio de propósito. A linha "Por quê" é a parte mais importante: ela diz por que essa saída venceu a alternativa que também parecia razoável.</p>
+
+<figure aria-label="Três exemplos ensinam o critério e o modelo acerta um caso novo">
+<svg viewBox="0 0 720 230" role="img">
+  <defs>
+    <marker id="ao3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+  </defs>
+  <rect x="10" y="10" width="220" height="100" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="120" y="36" text-anchor="middle" font-size="13" fill="#5B4630" font-weight="600">Exemplo 1</text>
+  <text x="120" y="60" text-anchor="middle" font-size="12" fill="#263444">medida informal</text>
+  <text x="120" y="86" text-anchor="middle" font-size="11.5" fill="#263444" class="mono">duas dúzias → 24</text>
+  <rect x="250" y="10" width="220" height="100" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="360" y="36" text-anchor="middle" font-size="13" fill="#5B4630" font-weight="600">Exemplo 2</text>
+  <text x="360" y="60" text-anchor="middle" font-size="12" fill="#263444">citação no meio do texto</text>
+  <text x="360" y="86" text-anchor="middle" font-size="11.5" fill="#263444" class="mono">(Souza, 2019) → lista</text>
+  <rect x="490" y="10" width="220" height="100" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="600" y="36" text-anchor="middle" font-size="13" fill="#5B4630" font-weight="600">Exemplo 3</text>
+  <text x="600" y="60" text-anchor="middle" font-size="12" fill="#263444">número fora de Métodos</text>
+  <text x="600" y="86" text-anchor="middle" font-size="11.5" fill="#263444" class="mono">ausente → null</text>
+  <line x1="120" y1="110" x2="296" y2="158" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao3)"/>
+  <line x1="360" y1="110" x2="360" y2="158" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao3)"/>
+  <line x1="600" y1="110" x2="424" y2="158" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao3)"/>
+  <rect x="160" y="160" width="400" height="60" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="360" y="184" text-anchor="middle" font-size="13" fill="#2F8A5B">Artigo novo A-0901: "uma dezena e meia"</text>
+  <text x="360" y="206" text-anchor="middle" font-size="12" fill="#2F8A5B" class="mono">n_participantes: 15</text>
+</svg>
+</figure>
+<p>Nenhum exemplo mostra "uma dezena e meia". O modelo acerta 15 porque aprendeu o critério ("número por extenso vira algarismo"), não a frase exata. É isso que o guia chama de <strong>generalizar</strong>: aplicar o julgamento a casos novos, em vez de só reconhecer os casos listados.</p>
+
+<p>Resultado no mesmo teste de 50 artigos:</p>
+<table>
+  <tr><th>Falha</th><th>Antes</th><th>Com 3 exemplos</th><th>Qual exemplo removeu</th></tr>
+  <tr><td><code>n_participantes</code> vazio sem motivo</td><td>14</td><td>0 (sobrou 1 vazio, de um artigo que realmente não diz)</td><td>Exemplos 1 e 3: o número pode estar fora de Métodos ou por extenso</td></tr>
+  <tr><td><code>referencias</code> vazia sem motivo</td><td>9</td><td>0</td><td>Exemplo 2: citação no meio do texto também conta</td></tr>
+  <tr><td>Valor inventado</td><td>4</td><td>0</td><td>Exemplo 3: valor de outro estudo não vale; ausente é <code>null</code></td></tr>
+  <tr><td>Formatos diferentes</td><td>4 formatos</td><td>1 formato</td><td>Todos: a saída dos exemplos vira o modelo de formato</td></tr>
+</table>
+
+<h3>Como escolher os exemplos</h3>
+<p>A documentação da Anthropic pede três qualidades:</p>
+<table>
+  <tr><th>Qualidade</th><th>O que é</th><th>Se ignorar</th></tr>
+  <tr><td>Relevante</td><td>Parecido com os documentos reais</td><td>Um exemplo de receita de bolo não ensina nada sobre artigo clínico.</td></tr>
+  <tr><td>Diverso</td><td>Cobre casos de borda e varia entre si</td><td>Se os 3 exemplos tiverem 24 participantes, o modelo pode passar a responder 24 demais: ele pega um padrão que você não quis ensinar.</td></tr>
+  <tr><td>Estruturado</td><td>Dentro de <code>&lt;example&gt;</code>, separado das instruções</td><td>O modelo confunde o texto do exemplo com o documento a extrair.</td></tr>
+</table>
+
+<h3>O mesmo truque em outros cenários da prova</h3>
+<table>
+  <tr><th>Onde</th><th>O exemplo mostra</th><th>O que melhora</th></tr>
+  <tr><td>Revisão de código (cenário 5)</td><td>Um achado completo: local, problema, severidade, correção sugerida</td><td>Todo achado sai no mesmo formato</td></tr>
+  <tr><td>Revisão de código</td><td><code>except Exception</code> no adaptador antigo: aceitável, porque é padrão do time. O mesmo num pagamento novo, escondendo o erro: problema. Com o porquê dos dois.</td><td>Menos falso positivo, e o modelo reconhece padrões parecidos que não estavam no exemplo</td></tr>
+  <tr><td>Atendimento (cenário 1)</td><td>"Quero trocar, ou então o dinheiro de volta": qual ferramenta chamar primeiro e por que não a outra</td><td>Escolha de ferramenta em pedido ambíguo</td></tr>
+  <tr><td>Geração de testes</td><td>Uma função com <code>se</code> e <code>senão</code> em que só o <code>se</code> tem teste: o achado aponta o ramo <code>senão</code></td><td>Acha lacunas de cobertura por ramo</td></tr>
+  <tr><td>Artigos com estruturas diferentes</td><td>Citação no texto x bibliografia no fim; seção de métodos x detalhe espalhado no texto</td><td>Extração certa nos dois formatos</td></tr>
+</table>
+
+<h3>Quando few-shot não é a primeira resposta</h3>
+<table>
+  <tr><th>Problema</th><th>Por que exemplos não bastam</th><th>Primeiro passo</th></tr>
+  <tr><td>O agente escolhe a ferramenta errada e as descrições das ferramentas têm uma linha só</td><td>A causa é a descrição pobre; exemplos gastam espaço sem corrigir a causa</td><td>Melhorar a descrição de cada ferramenta (aula 2.1)</td></tr>
+  <tr><td>Uma ordem tem que ser garantida (conferir o cliente antes de reembolsar)</td><td>Exemplo é orientação: funciona quase sempre, não sempre</td><td>Trava no código que bloqueia o reembolso (aula 1.4)</td></tr>
+</table>
+
+<h3>Resumo: cada falha e o que a remove</h3>
+<table>
+  <tr><th>Falha</th><th>O que remove</th></tr>
+  <tr><td>Saída em formatos diferentes</td><td>Exemplos que mostram o formato exato da saída.</td></tr>
+  <tr><td>Campo obrigatório vazio quando o documento foge do padrão</td><td>Exemplos de documentos com estrutura diferente, mostrando onde achar o valor.</td></tr>
+  <tr><td>Valor inventado</td><td>Exemplo em que o certo é <code>null</code>, com o porquê.</td></tr>
+  <tr><td>Erro em caso novo, que ninguém previu</td><td>O "por quê" em cada exemplo, que ensina o critério e permite generalizar.</td></tr>
+  <tr><td>Modelo copiando um detalhe dos exemplos</td><td>Exemplos diversos entre si.</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>Few-shot prompting</dt>
+  <dd>Pôr no prompt alguns exemplos resolvidos (entrada e saída) para guiar a resposta. <span class="avoid">Evite: "treinar o modelo" (nada muda no modelo; os exemplos só vão no prompt).</span></dd>
+  <dt>Multishot</dt>
+  <dd>Outro nome que a documentação da Anthropic usa para few-shot.</dd>
+  <dt>Exemplo direcionado</dt>
+  <dd>Exemplo escolhido para um caso ambíguo específico, com o porquê da escolha.</dd>
+  <dt>Caso ambíguo</dt>
+  <dd>Caso em que mais de uma resposta parece razoável e a instrução não decide.</dd>
+  <dt>Generalizar</dt>
+  <dd>Aplicar o critério aprendido nos exemplos a um caso que nenhum exemplo mostrava. <span class="avoid">Evite: "decorar os exemplos" (é o contrário).</span></dd>
+  <dt>Alucinação</dt>
+  <dd>Valor escrito pelo modelo que não está no documento.</dd>
+  <dt>Extração</dt>
+  <dd>Tirar valores de um texto livre para campos fixos.</dd>
+  <dt><code>&lt;example&gt;</code> e <code>&lt;examples&gt;</code></dt>
+  <dd>Etiquetas no prompt que separam cada exemplo, e o grupo de exemplos, das instruções.</dd>
+  <dt>Padrão não intencional</dt>
+  <dd>Detalhe repetido em todos os exemplos que o modelo copia sem você querer.</dd>
+  <dt>Lacuna de cobertura por ramo</dt>
+  <dd>Um caminho do código (o <code>senão</code> de um <code>se</code>) que nenhum teste executa.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Um extrator de contratos tem instruções detalhadas sobre datas, mas a data de assinatura sai como "12/03/2026", "março de 2026" e "2026-03-12" em contratos diferentes. O que mais deixa a saída consistente?</p>
+  <button data-ok="0">Repetir a instrução de formato em letras maiúsculas.</button>
+  <button data-ok="1">Acrescentar alguns exemplos com contratos de formatos variados e a data já no formato exato esperado.</button>
+  <button data-ok="0">Aumentar o tamanho máximo da resposta.</button>
+  <button data-ok="0">Acrescentar mais dois parágrafos explicando o formato de data.</button>
+  <div class="why">Quando instruções detalhadas já falham, exemplos são a técnica mais eficaz para formato consistente. Mais texto ou maiúsculas continuam sendo instrução em prosa, lida de jeitos diferentes.</div>
+</div>
+
+<div class="q">
+  <p>2. Um agente de atendimento tem descrições de ferramentas já detalhadas. Mesmo assim, em pedidos como "quero trocar, mas se não tiver, quero o dinheiro de volta", ele chama a ferramenta errada. Qual é a melhor melhoria?</p>
+  <button data-ok="0">Escrever 30 exemplos, um para cada jeito de pedir troca.</button>
+  <button data-ok="0">Criar um filtro de palavras-chave que escolhe a ferramenta antes do Claude.</button>
+  <button data-ok="1">Acrescentar 2 a 4 exemplos de pedidos ambíguos mostrando a ferramenta escolhida e por que não a alternativa.</button>
+  <button data-ok="0">Juntar as ferramentas de troca e de reembolso numa só.</button>
+  <div class="why">Exemplos direcionados para casos ambíguos, com o porquê, ensinam o critério e generalizam. Dezenas de exemplos gastam espaço sem ensinar mais; filtro de palavras-chave ignora o entendimento do modelo; juntar ferramentas muda o desenho sem resolver a ambiguidade.</div>
+</div>
+
+<div class="q">
+  <p>3. O extrator devolve <code>null</code> no campo obrigatório <code>valor_total</code> em notas em que o total aparece no rodapé, e não na tabela de itens. Qual é a correção mais direta?</p>
+  <button data-ok="1">Acrescentar exemplos de notas com o total em lugares diferentes, mostrando de onde tirar o valor.</button>
+  <button data-ok="0">Repetir a mesma chamada até o campo vir preenchido.</button>
+  <button data-ok="0">Tirar <code>valor_total</code> da lista de campos.</button>
+  <button data-ok="0">Escrever no prompt que o campo nunca pode vir vazio.</button>
+  <div class="why">É o caso de campo obrigatório vazio por estrutura variada. Exemplos com formatos diferentes mostram onde o valor está. Proibir o vazio sem mostrar onde achar empurra o modelo a inventar um número.</div>
+</div>
+
+<div class="q">
+  <p>4. Um time pôs 3 exemplos no prompt de extração, e os três têm exatamente 24 participantes. Depois disso, o valor 24 aparece com frequência estranha nas extrações. O que está errado?</p>
+  <button data-ok="0">Exemplos sempre causam esse problema; é melhor não usar.</button>
+  <button data-ok="1">Os exemplos não são diversos: o modelo pegou um padrão que ninguém quis ensinar. Varie os valores e os casos.</button>
+  <button data-ok="0">Faltam exemplos; o certo seria pôr 20.</button>
+  <button data-ok="0">Os exemplos precisam ficar depois do documento a extrair.</button>
+  <div class="why">A documentação pede exemplos diversos justamente para o Claude não pegar padrões não intencionais. O problema é a repetição, não a quantidade.</div>
+</div>
+
+<div class="q">
+  <p>5. O revisor de código aponta como problema o <code>except Exception</code> do adaptador antigo, que o time usa de propósito. O time também quer que ele não aponte usos parecidos e intencionais em outros módulos que ninguém listou. O que funciona melhor?</p>
+  <button data-ok="0">Uma regra "nunca aponte <code>except Exception</code>".</button>
+  <button data-ok="0">Uma lista com todos os arquivos que o revisor deve ignorar.</button>
+  <button data-ok="1">Exemplos que contrastam o uso aceitável com um uso que é problema de verdade, com o porquê de cada um.</button>
+  <button data-ok="0">Baixar a severidade de todos os achados de tratamento de erro.</button>
+  <div class="why">Exemplos que distinguem padrão aceitável de problema real reduzem falso positivo e permitem generalizar para módulos não listados. A regra "nunca aponte" perderia o caso em que o <code>except</code> esconde um erro de verdade; a lista de arquivos não cobre o que não foi listado.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices">Prompting best practices</a>, Anthropic. Seção "Use examples effectively": exemplos relevantes, diversos e em <code>&lt;example&gt;</code>, 3 a 5 exemplos, few-shot e multishot. <span class="next">Leia a seguir</span></li>
+  <li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools">Define tools</a>, Anthropic. O estilo das respostas com ferramentas pode ser guiado com <code>&lt;examples&gt;</code> no prompt.</li>
+  <li>Claude Certified Architect Foundations, Exam Guide v1.2, tarefa 4.2 e cenário 6. Os 2 a 4 exemplos direcionados, generalização, alucinação na extração, estruturas variadas de documento; e as questões de exemplo 1 e 2 (quando few-shot não é o primeiro passo).</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>

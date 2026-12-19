@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>3.3 Regras por caminho | CCAR-F</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; margin: 0 0 18px; }
+  pre .cm { color: #8C9BAB; } pre .kw { color: #9DB8E8; } pre .st { color: #E2C59A; }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  svg .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, pre, .box { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">CCAR-F</a> / Domínio 3 / 3.3</p>
+<h1>Regras por caminho: a convenção que acompanha o tipo de arquivo</h1>
+<p class="promise">Esta aula é sobre os arquivos de <code>.claude/rules/</code> com o campo <code>paths</code>: regras que só entram no contexto quando o Claude mexe em arquivos de um certo padrão, estejam eles em qualquer pasta.</p>
+
+<!-- MAPA -->
+<figure aria-label="Mapa: uma regra por caminho carrega só para os arquivos que casam com o padrão">
+<svg viewBox="0 0 720 246" role="img">
+  <defs>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#C9A96E"/></marker>
+  </defs>
+  <rect x="10" y="40" width="230" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="125" y="61" text-anchor="middle" font-size="11" fill="#263444" class="mono">src/carrinho/Carrinho.test.tsx</text>
+  <text x="125" y="79" text-anchor="middle" font-size="11" fill="#4A5D72">o Claude edita</text>
+  <rect x="10" y="110" width="230" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="125" y="131" text-anchor="middle" font-size="11" fill="#263444" class="mono">pacotes/catalogo/Busca.test.tsx</text>
+  <text x="125" y="149" text-anchor="middle" font-size="11" fill="#4A5D72">o Claude lê</text>
+  <rect x="10" y="186" width="230" height="50" rx="4" fill="#FFFFFF" stroke="#CBD3DB" stroke-dasharray="4 3"/>
+  <text x="125" y="207" text-anchor="middle" font-size="11" fill="#263444" class="mono">terraform/rede.tf</text>
+  <text x="125" y="225" text-anchor="middle" font-size="11" fill="#677A8E">não casa com o padrão</text>
+  <rect x="300" y="40" width="190" height="120" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="1.5"/>
+  <text x="395" y="68" text-anchor="middle" font-size="13" fill="#5B4630" font-weight="600">Regra por caminho</text>
+  <text x="395" y="98" text-anchor="middle" font-size="11" fill="#5B4630" class="mono">.claude/rules/testes.md</text>
+  <text x="395" y="124" text-anchor="middle" font-size="11" fill="#5B4630" class="mono">paths: **/*.test.tsx</text>
+  <rect x="550" y="66" width="160" height="68" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="630" y="94" text-anchor="middle" font-size="13" fill="#263444">Contexto do Claude</text>
+  <text x="630" y="114" text-anchor="middle" font-size="12" fill="#4A5D72">só quando casa</text>
+  <line x1="240" y1="65" x2="298" y2="80" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="240" y1="135" x2="298" y2="120" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="490" y1="100" x2="548" y2="100" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#ab)"/>
+  <text x="519" y="92" text-anchor="middle" font-size="11" fill="#5B4630">carrega</text>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 6 palavras</strong>
+  <dl>
+    <dt>Convenção</dt>
+    <dd>Um combinado do time sobre como escrever código, como "todo teste usa os dados de exemplo de <code>test/fixtures/cliente.ts</code>".</dd>
+    <dt>CLAUDE.md de pasta</dt>
+    <dd>Um CLAUDE.md dentro de uma subpasta. Vale para quem mexe em arquivos daquela pasta (aula 3.1).</dd>
+    <dt><code>.claude/rules/</code></dt>
+    <dd>Pasta do projeto com arquivos de regra, um por tema (aula 3.1).</dd>
+    <dt>YAML (YAML Ain't Markup Language, formato de texto para configuração)</dt>
+    <dd>O formato do cabeçalho no topo do arquivo de regra, entre duas linhas <code>---</code>. Esse cabeçalho se chama <em>frontmatter</em>.</dd>
+    <dt>Glob (padrão com curingas)</dt>
+    <dd>Um jeito de descrever vários caminhos de arquivo de uma vez. <code>*</code> quer dizer "qualquer nome"; <code>**</code> quer dizer "qualquer quantidade de pastas".</dd>
+    <dt>Token</dt>
+    <dd>O pedaço de texto que o modelo usa para medir tamanho. Mais texto no contexto, mais tokens gastos em toda mensagem.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>A analogia</h2>
+<h3>A pulseira amarela do hospital</h3>
+<p>Num hospital, o <strong>mural da entrada</strong> vale para todo funcionário. O <strong>aviso na porta de uma ala</strong> vale para quem entra nela. Mas alguns cuidados não dependem da ala: o paciente com <strong>pulseira amarela</strong> (risco de queda) pode estar na cardiologia ou na pediatria. A enfermeira abre o <strong>protocolo da pulseira amarela</strong> quando vai atender aquele paciente, onde ele estiver. Ninguém cola uma cópia do protocolo na porta de cada ala.</p>
+<table>
+  <tr><th>No hospital</th><th>No Claude Code</th></tr>
+  <tr><td>Alas (cardiologia, pediatria)</td><td>Pastas do projeto (<code>src/carrinho/</code>, <code>pacotes/catalogo/</code>)</td></tr>
+  <tr><td>Mural da entrada</td><td>CLAUDE.md da raiz: carrega em toda sessão</td></tr>
+  <tr><td>Aviso na porta de uma ala</td><td>CLAUDE.md de uma pasta</td></tr>
+  <tr><td>Pulseira amarela no paciente</td><td>O padrão no nome do arquivo (<code>.test.tsx</code>)</td></tr>
+  <tr><td>Protocolo da pulseira amarela</td><td>Arquivo em <code>.claude/rules/</code> com <code>paths</code></td></tr>
+  <tr><td>A enfermeira abre o protocolo ao atender aquele paciente</td><td>A regra carrega quando o Claude lê, escreve ou edita um arquivo que casa</td></tr>
+  <tr><td>Cópia do protocolo na porta de cada ala</td><td>Um CLAUDE.md por pasta, todos com a mesma convenção</td></tr>
+</table>
+
+<!-- 1. CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>38 arquivos de teste espalhados em 14 pastas</h3>
+<p>É o cenário 2 da prova. No repositório <code>pomar-app</code>, cada teste fica ao lado do código que testa: <code>Carrinho.test.tsx</code> ao lado de <code>Carrinho.tsx</code>. São <strong>38 arquivos de teste em 14 pastas</strong>. Há também a pasta <code>terraform/</code>, com os arquivos que descrevem a infraestrutura (servidores, rede). O time tem duas convenções:</p>
+<table>
+  <tr><th>Convenção</th><th>Tamanho</th><th>Vale para</th></tr>
+  <tr><td>Testes: usar <code>describe</code> e <code>it</code> do vitest, dados de cliente de <code>test/fixtures/cliente.ts</code>, um teste por regra de negócio</td><td>120 linhas</td><td>Todo arquivo <code>.test.tsx</code>, em qualquer pasta</td></tr>
+  <tr><td>Terraform: toda variável com descrição, nomes em minúsculas com <code>_</code></td><td>80 linhas</td><td>Tudo dentro de <code>terraform/</code></td></tr>
+</table>
+
+<!-- 2. O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg></span>O que quebra</h2>
+<h3>Duas tentativas, duas falhas</h3>
+<p><strong>Tentativa A: tudo no CLAUDE.md da raiz.</strong> As 200 linhas (120 de teste + 80 de terraform) entram em toda sessão. A Bia passa a tarde ajustando o CSS (visual) do catálogo e carrega, em toda mensagem, regras de teste e de terraform que não servem para nada ali. É contexto irrelevante e tokens gastos à toa.</p>
+<p><strong>Tentativa B: um CLAUDE.md em cada pasta com teste.</strong> O time cola as 120 linhas em 14 arquivos. Três semanas depois, o Rafael muda o arquivo de dados de exemplo para <code>test/fixtures/clientes.ts</code> e atualiza 11 das 14 cópias. Depois alguém cria a pasta <code>src/cupom/</code> e não copia nada.</p>
+
+<figure aria-label="Quatorze cópias da convenção: onze atualizadas, três antigas e uma pasta sem cópia">
+<svg viewBox="0 0 720 164" role="img">
+  <rect x="10" y="10" width="90" height="40" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/><text x="55" y="34" text-anchor="middle" font-size="11" fill="#2F8A5B">carrinho: v2</text>
+  <rect x="108" y="10" width="90" height="40" rx="4" fill="#FBE6E3" stroke="#B83A31"/><text x="153" y="34" text-anchor="middle" font-size="11" fill="#B83A31">checkout: v1</text>
+  <rect x="206" y="10" width="90" height="40" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/><text x="251" y="34" text-anchor="middle" font-size="11" fill="#2F8A5B">busca: v2</text>
+  <rect x="304" y="10" width="90" height="40" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/><text x="349" y="34" text-anchor="middle" font-size="11" fill="#2F8A5B">conta: v2</text>
+  <rect x="402" y="10" width="90" height="40" rx="4" fill="#FBE6E3" stroke="#B83A31"/><text x="447" y="34" text-anchor="middle" font-size="11" fill="#B83A31">frete: v1</text>
+  <rect x="500" y="10" width="90" height="40" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/><text x="545" y="34" text-anchor="middle" font-size="11" fill="#2F8A5B">estoque: v2</text>
+  <rect x="598" y="10" width="90" height="40" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/><text x="643" y="34" text-anchor="middle" font-size="11" fill="#2F8A5B">pedidos: v2</text>
+  <rect x="10" y="58" width="90" height="40" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/><text x="55" y="82" text-anchor="middle" font-size="11" fill="#2F8A5B">login: v2</text>
+  <rect x="108" y="58" width="90" height="40" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/><text x="153" y="82" text-anchor="middle" font-size="11" fill="#2F8A5B">perfil: v2</text>
+  <rect x="206" y="58" width="90" height="40" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/><text x="251" y="82" text-anchor="middle" font-size="11" fill="#2F8A5B">avisos: v2</text>
+  <rect x="304" y="58" width="90" height="40" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/><text x="349" y="82" text-anchor="middle" font-size="11" fill="#2F8A5B">banner: v2</text>
+  <rect x="402" y="58" width="90" height="40" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/><text x="447" y="82" text-anchor="middle" font-size="11" fill="#2F8A5B">filtros: v2</text>
+  <rect x="500" y="58" width="90" height="40" rx="4" fill="#FBE6E3" stroke="#B83A31"/><text x="545" y="82" text-anchor="middle" font-size="11" fill="#B83A31">pagamento: v1</text>
+  <rect x="598" y="58" width="90" height="40" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/><text x="643" y="82" text-anchor="middle" font-size="11" fill="#2F8A5B">catalogo: v2</text>
+  <rect x="10" y="114" width="240" height="40" rx="4" fill="#FFFFFF" stroke="#B83A31" stroke-dasharray="4 3"/><text x="130" y="138" text-anchor="middle" font-size="11.5" fill="#B83A31">src/cupom/: nenhuma cópia</text>
+  <text x="270" y="131" font-size="11.5" fill="#4A5D72">v2 = cita clientes.ts (novo)</text>
+  <text x="270" y="148" font-size="11.5" fill="#4A5D72">v1 = cita cliente.ts (apagado)</text>
+</svg>
+</figure>
+<p>Resultado: em 3 pastas, o Claude escreve testes que importam um arquivo que não existe mais, e os testes quebram. Na pasta nova, escreve testes sem convenção nenhuma.</p>
+
+<!-- 3. POR QUÊ -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></span>Por que quebra</h2>
+<h3>A convenção segue o tipo de arquivo, e as ferramentas seguiam a pasta</h3>
+<table>
+  <tr><th>Tentativa</th><th>O que ela amarra a convenção</th><th>Consequência</th></tr>
+  <tr><td>A: CLAUDE.md da raiz</td><td>A nada: carrega sempre, para qualquer arquivo.</td><td>Contexto e tokens gastos em sessões que não tocam em teste nem em terraform.</td></tr>
+  <tr><td>B: CLAUDE.md por pasta</td><td>A uma pasta. O guia da prova descreve esses arquivos como presos ao diretório.</td><td>Convenção espalhada vira 14 cópias que divergem, e pasta nova nasce sem regra.</td></tr>
+</table>
+<p>No hospital: o mural da entrada faz todo mundo ler o protocolo de queda até para atender quem não tem pulseira; a cópia na porta de cada ala desatualiza, e a ala nova abre sem ela. Falta uma regra presa ao <em>tipo</em> de arquivo, e não à pasta.</p>
+
+<!-- 4. NOME -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>O nome</h2>
+<h3>Regras por caminho: <code>paths</code> no frontmatter de <code>.claude/rules/</code></h3>
+<p>Uma <strong>regra por caminho</strong> (no guia: <em>path-specific rule</em>) é um arquivo em <code>.claude/rules/</code> com um frontmatter que tem o campo <code>paths</code>: uma lista de globs. A regra só entra no contexto quando o Claude usa as ferramentas Read (ler), Write (escrever) ou Edit (editar) num arquivo que casa com algum glob. A documentação inclui também ver o arquivo com um comando de leitura como <code>cat</code>.</p>
+<pre>---
+<span class="kw">paths</span>:
+  - <span class="st">"**/*.test.tsx"</span>
+---
+<span class="cm"># Convenções de teste</span>
+- Use describe e it do vitest.
+- Dados de cliente vêm de test/fixtures/clientes.ts.
+- Um teste por regra de negócio.</pre>
+<p>Como ler: entre os <code>---</code> está o frontmatter. <code>paths:</code> abre a lista; cada linha com <code>-</code> é um padrão, entre aspas. Abaixo do segundo <code>---</code> vem o texto da regra, que é o que o Claude lê.</p>
+<p>Como ler os globs mais cobrados:</p>
+<table>
+  <tr><th>Glob</th><th>Casa com</th><th>Não casa com</th></tr>
+  <tr><td><code>**/*.test.tsx</code></td><td>Qualquer <code>.test.tsx</code>, em qualquer pasta: <code>src/carrinho/Carrinho.test.tsx</code></td><td><code>src/carrinho/Carrinho.tsx</code></td></tr>
+  <tr><td><code>terraform/**/*</code></td><td>Tudo dentro de <code>terraform/</code>, em qualquer subpasta</td><td><code>src/api/pedidos.ts</code></td></tr>
+  <tr><td><code>src/components/*.tsx</code></td><td><code>.tsx</code> direto em <code>src/components/</code></td><td><code>.tsx</code> numa subpasta de <code>src/components/</code></td></tr>
+  <tr><td><code>src/**/*.{ts,tsx}</code></td><td><code>.ts</code> e <code>.tsx</code> em <code>src/</code> (as chaves querem dizer "um ou outro")</td><td><code>.css</code></td></tr>
+</table>
+<p>Os padrões contam a partir da pasta que contém o <code>.claude</code>, ou seja, a raiz do projeto. O guia escreve a lista numa linha só, <code>paths: ["terraform/**/*"]</code>, e a documentação aceita os dois formatos (lista em linhas ou na mesma linha).</p>
+<div class="key">
+  <strong>Ideia central</strong>
+  Uma convenção que acompanha um tipo de arquivo, onde quer que ele esteja, vira um único arquivo em <code>.claude/rules/</code> com <code>paths</code>. Ele só ocupa o contexto quando o Claude mexe num arquivo que casa.
+</div>
+
+<!-- 5. COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<h3>Dois arquivos de regra no lugar de 14 cópias</h3>
+<pre>pomar-app/
+  CLAUDE.md                  <span class="cm"># só o que vale sempre (sem testes, sem terraform)</span>
+  .claude/rules/
+    testes.md                <span class="cm"># paths: ["**/*.test.tsx"]   (120 linhas)</span>
+    terraform.md             <span class="cm"># paths: ["terraform/**/*"]  (80 linhas)</span>
+  src/carrinho/Carrinho.test.tsx
+  src/cupom/Cupom.test.tsx   <span class="cm"># pasta nova: já coberta pelo padrão</span>
+  terraform/rede.tf</pre>
+<p>O que acontece em três sessões do dia:</p>
+<table>
+  <tr><th>Sessão</th><th>Arquivos tocados</th><th><code>testes.md</code></th><th><code>terraform.md</code></th></tr>
+  <tr><td>Bia ajusta o CSS do catálogo</td><td><code>pacotes/catalogo/busca.css</code></td><td>Não carrega</td><td>Não carrega</td></tr>
+  <tr><td>Rafael escreve teste do cupom</td><td><code>src/cupom/Cupom.test.tsx</code></td><td>Carrega ao editar o arquivo</td><td>Não carrega</td></tr>
+  <tr><td>Marina muda a rede</td><td><code>terraform/rede.tf</code></td><td>Não carrega</td><td>Carrega ao ler o arquivo</td></tr>
+</table>
+<p>Quando o arquivo de dados de exemplo mudar de nome de novo, o Rafael edita <strong>um</strong> arquivo, e as 15 pastas com teste recebem a versão nova.</p>
+
+<h3>Regra por caminho ou CLAUDE.md de pasta?</h3>
+<table>
+  <tr><th></th><th>CLAUDE.md de pasta</th><th>Regra com <code>paths</code></th></tr>
+  <tr><td>O que ativa</td><td>Mexer num arquivo daquela pasta</td><td>Mexer num arquivo que casa com o glob, em qualquer pasta</td></tr>
+  <tr><td>Convenção espalhada (testes em 14 pastas)</td><td>Uma cópia por pasta, que diverge</td><td>Um arquivo só</td></tr>
+  <tr><td>Pasta nova</td><td>Nasce sem a regra</td><td>Já coberta, se o nome casar</td></tr>
+  <tr><td>Quando é a escolha</td><td>Convenção que mora toda numa pasta</td><td>Convenção que segue o tipo de arquivo</td></tr>
+</table>
+
+<h3>Quatro detalhes que caem em pergunta</h3>
+<ol class="clean">
+  <li><strong>Sem <code>paths</code>, carrega sempre.</strong> Um arquivo de <code>.claude/rules/</code> sem o campo entra no início da sessão, como o CLAUDE.md.</li>
+  <li><strong>Frontmatter quebrado também carrega sempre.</strong> Se o YAML entre os <code>---</code> tiver erro (uma indentação errada, por exemplo), o Claude Code ignora o frontmatter e trata a regra como se não tivesse <code>paths</code>. O comando <code>claude --debug</code> mostra o erro.</li>
+  <li><strong><code>paths</code> é o único campo lido.</strong> Qualquer outro campo no frontmatter de uma regra é ignorado sem aviso.</li>
+  <li><strong><code>@import</code> não economiza contexto.</strong> Dividir o CLAUDE.md da raiz em 4 arquivos importados com <code>@</code> organiza, mas os 4 carregam junto com ele. O que corta contexto irrelevante é o <code>paths</code>.</li>
+</ol>
+
+<h3>Resumo: cada falha e o que a remove</h3>
+<table>
+  <tr><th>Falha</th><th>O que remove</th></tr>
+  <tr><td>200 linhas de teste e terraform em toda sessão (tentativa A)</td><td><code>paths</code>: cada regra só carrega quando um arquivo casa.</td></tr>
+  <tr><td>14 cópias divergindo (tentativa B)</td><td>Um único <code>.claude/rules/testes.md</code>.</td></tr>
+  <tr><td>Pasta nova sem regra</td><td>Glob por tipo (<code>**/*.test.tsx</code>), que não depende da pasta.</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>Regra por caminho (path-specific rule)</dt>
+  <dd>Arquivo em <code>.claude/rules/</code> com <code>paths</code> no frontmatter; carrega só para arquivos que casam. <span class="avoid">Evite: "regra condicional do CLAUDE.md".</span></dd>
+  <dt><code>paths</code></dt>
+  <dd>Único campo lido no frontmatter de uma regra: a lista de globs que ativam a regra.</dd>
+  <dt>Frontmatter</dt>
+  <dd>Bloco em YAML entre duas linhas <code>---</code> no topo do arquivo.</dd>
+  <dt>YAML</dt>
+  <dd>Formato de texto para configuração, usado no frontmatter.</dd>
+  <dt>Glob</dt>
+  <dd>Padrão com curingas que descreve vários caminhos de arquivo. <span class="avoid">Evite: "expressão regular" (é outra sintaxe).</span></dd>
+  <dt><code>*</code></dt>
+  <dd>No glob, qualquer sequência de caracteres dentro de um nome.</dd>
+  <dt><code>**</code></dt>
+  <dd>No glob, qualquer quantidade de pastas, inclusive nenhuma.</dd>
+  <dt><code>{ts,tsx}</code></dt>
+  <dd>No glob, "um ou outro": vira dois padrões.</dd>
+  <dt>CLAUDE.md de pasta</dt>
+  <dd>CLAUDE.md numa subpasta; carrega quando o Claude mexe num arquivo daquela pasta. Preso ao diretório.</dd>
+  <dt>Carregar sob demanda</dt>
+  <dd>Entrar no contexto só quando um arquivo que casa é lido, escrito ou editado, e não no início da sessão.</dd>
+  <dt>Token</dt>
+  <dd>Unidade de tamanho de texto para o modelo; contexto irrelevante gasta tokens em toda mensagem.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Um projeto tem 26 arquivos <code>*.stories.tsx</code> (vitrines de componentes) espalhados em 19 pastas, todos com a mesma convenção. Qual é o jeito mais fácil de manter para o Claude aplicar a convenção sozinho?</p>
+  <button data-ok="0">Colocar um CLAUDE.md com a convenção em cada uma das 19 pastas.</button>
+  <button data-ok="0">Colocar a convenção no CLAUDE.md da raiz, sob um título "Stories".</button>
+  <button data-ok="1">Criar <code>.claude/rules/stories.md</code> com <code>paths: ["**/*.stories.tsx"]</code>.</button>
+  <button data-ok="0">Criar uma skill <code>/stories</code> e pedir que o time a chame.</button>
+  <div class="why">A convenção segue o tipo de arquivo, não a pasta. Um glob por tipo cobre as 19 pastas e as futuras, e só carrega quando um arquivo casa. 19 cópias divergem; a raiz carrega sempre; a skill depende de alguém lembrar de chamar.</div>
+</div>
+
+<div class="q">
+  <p>2. Uma regra deve valer para todos os arquivos dentro de <code>infra/</code>, inclusive em <code>infra/rede/</code> e <code>infra/banco/backups/</code>. Qual glob usar em <code>paths</code>?</p>
+  <button data-ok="0"><code>infra/*</code></button>
+  <button data-ok="1"><code>infra/**/*</code></button>
+  <button data-ok="0"><code>**/*.tf</code></button>
+  <button data-ok="0"><code>/*.tf</code></button>
+  <div class="why"><code>**</code> cobre qualquer quantidade de subpastas. <code>infra/*</code> pega só o que está direto em <code>infra/</code>. <code>**/*.tf</code> pega arquivos <code>.tf</code> de qualquer lugar, inclusive fora de <code>infra/</code>, e ignora os outros tipos dentro dela.</div>
+</div>
+
+<div class="q">
+  <p>3. O projeto tem <code>.claude/rules/terraform.md</code> com <code>paths: ["terraform/**/*"]</code>. O Claude passou a sessão inteira editando <code>src/api/pedidos.ts</code>. A regra de terraform está no contexto?</p>
+  <button data-ok="0">Sim, toda regra em <code>.claude/rules/</code> carrega no início da sessão.</button>
+  <button data-ok="1">Não. Ela só carrega quando o Claude lê, escreve ou edita um arquivo que casa com <code>terraform/**/*</code>.</button>
+  <button data-ok="0">Sim, porque <code>pedidos.ts</code> está no mesmo repositório.</button>
+  <div class="why">Com <code>paths</code>, a regra é carregada sob demanda. Sem tocar num arquivo de <code>terraform/</code>, ela não ocupa contexto. Só regras sem <code>paths</code> carregam no início.</div>
+</div>
+
+<div class="q">
+  <p>4. A regra <code>.claude/rules/migracoes.md</code> deveria valer só para <code>db/migracoes/**/*</code>, mas aparece no contexto até quando o Claude só mexe em CSS. O frontmatter dela tem um erro de indentação. Por quê?</p>
+  <button data-ok="1">Com o YAML inválido, o Claude Code ignora o frontmatter e carrega a regra como se ela não tivesse <code>paths</code>, ou seja, sempre.</button>
+  <button data-ok="0">O erro faz o glob casar com todos os arquivos do projeto.</button>
+  <button data-ok="0">Regras com erro são movidas para o CLAUDE.md da raiz.</button>
+  <div class="why">A documentação diz que, se o YAML entre os <code>---</code> não for lido, a regra carrega como se não tivesse <code>paths</code>. Regra sem <code>paths</code> entra no início da sessão. <code>claude --debug</code> mostra o erro.</div>
+</div>
+
+<div class="q">
+  <p>5. O CLAUDE.md da raiz tem 300 linhas: convenções de API, de testes, de banco e de interface. Para reduzir o contexto irrelevante, alguém propõe dividir em 4 arquivos e importá-los no CLAUDE.md com <code>@</code>. O que é melhor?</p>
+  <button data-ok="0">A proposta: com <code>@import</code>, cada arquivo só carrega quando é necessário.</button>
+  <button data-ok="1">Mover cada tema para <code>.claude/rules/</code> com <code>paths</code> apontando para os arquivos daquele tema.</button>
+  <button data-ok="0">Mover os 4 temas para o <code>~/.claude/CLAUDE.md</code> de cada desenvolvedor.</button>
+  <button data-ok="0">Manter as 300 linhas e pedir ao Claude que ignore o que não for relevante.</button>
+  <div class="why">Arquivos importados com <code>@</code> carregam junto com o CLAUDE.md que os importa, então o contexto continua com as 300 linhas. O <code>paths</code> é o que faz cada tema entrar só quando um arquivo daquele tema é tocado.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://code.claude.com/docs/en/memory#path-specific-rules">How Claude remembers your project: path-specific rules</a>, Anthropic. O campo <code>paths</code>, a tabela de globs, as chaves <code>{ts,tsx}</code>, quando a regra carrega, o YAML inválido e o <code>@import</code> que não reduz contexto. <span class="next">Leia a seguir</span></li>
+  <li><a href="https://code.claude.com/docs/en/claude-directory">Explore the .claude directory</a>, Anthropic. Quando cada arquivo de <code>.claude/rules/</code> carrega, com e sem <code>paths</code>.</li>
+  <li>Claude Certified Architect Foundations, Exam Guide v1.2, tarefa 3.3 e a questão de exemplo 6 (testes espalhados pelo projeto).</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>

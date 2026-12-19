@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>5.4 Contexto em exploração de código grande | CCAR-F</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; margin: 0 0 18px; }
+  pre .cm { color: #8C9BAB; } pre .kw { color: #9DB8E8; } pre .st { color: #E2C59A; }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  svg .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, pre, .box { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">CCAR-F</a> / Domínio 5 / 5.4</p>
+<h1>Contexto em exploração de código grande: como o agente não esquece o que já achou</h1>
+<p class="promise">Esta aula é sobre explorar um repositório enorme sem que o Claude comece a "chutar": anotar os achados num arquivo, mandar a busca pesada para subagentes, guardar o estado para retomar depois de uma queda e enxugar a conversa com <code>/compact</code>.</p>
+
+<!-- MAPA -->
+<figure aria-label="Mapa: onde ficam as peças da gestão de contexto">
+<svg viewBox="0 0 720 280" role="img">
+  <defs>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#C9A96E"/></marker>
+  </defs>
+  <rect x="10" y="78" width="140" height="64" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="80" y="105" text-anchor="middle" font-size="13" fill="#263444" class="mono">loja-legada</text>
+  <text x="80" y="126" text-anchor="middle" font-size="12" fill="#4A5D72">1.840 arquivos</text>
+  <rect x="200" y="20" width="270" height="170" rx="4" fill="#FCFAF7" stroke="#E6D5C1" stroke-width="1.5"/>
+  <text x="335" y="46" text-anchor="middle" font-size="14" fill="#5B4630" font-weight="600">Sessão principal</text>
+  <rect x="222" y="62" width="226" height="56" rx="4" fill="#FFFFFF" stroke="#C9A96E" stroke-width="1.5"/>
+  <text x="335" y="85" text-anchor="middle" font-size="13.5" fill="#5B4630" font-weight="600">Janela de contexto</text>
+  <text x="335" y="105" text-anchor="middle" font-size="12" fill="#5B4630" class="mono">/compact quando lota</text>
+  <rect x="222" y="132" width="226" height="40" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/>
+  <text x="335" y="157" text-anchor="middle" font-size="12.5" fill="#263444">coordena e responde a Joana</text>
+  <rect x="200" y="222" width="130" height="48" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="1.5"/>
+  <text x="265" y="242" text-anchor="middle" font-size="12.5" fill="#5B4630" class="mono">NOTAS.md</text>
+  <text x="265" y="259" text-anchor="middle" font-size="11.5" fill="#5B4630">achados</text>
+  <rect x="340" y="222" width="130" height="48" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="1.5"/>
+  <text x="405" y="242" text-anchor="middle" font-size="12" fill="#5B4630" class="mono">manifesto.json</text>
+  <text x="405" y="259" text-anchor="middle" font-size="11.5" fill="#5B4630">estado p/ retomar</text>
+  <line x1="265" y1="190" x2="265" y2="220" stroke="#CBD3DB" stroke-width="1.4" stroke-dasharray="3 3"/>
+  <line x1="405" y1="190" x2="405" y2="220" stroke="#CBD3DB" stroke-width="1.4" stroke-dasharray="3 3"/>
+  <rect x="530" y="26" width="180" height="58" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="620" y="50" text-anchor="middle" font-size="13" fill="#263444">Subagente Explore</text>
+  <text x="620" y="70" text-anchor="middle" font-size="12" fill="#4A5D72">achar os testes</text>
+  <rect x="530" y="122" width="180" height="58" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="620" y="146" text-anchor="middle" font-size="13" fill="#263444">Subagente Explore</text>
+  <text x="620" y="166" text-anchor="middle" font-size="12" fill="#4A5D72">rastrear o reembolso</text>
+  <line x1="200" y1="96" x2="152" y2="96" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="152" y1="124" x2="198" y2="124" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#ab)"/>
+  <line x1="470" y1="44" x2="528" y2="44" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="530" y1="68" x2="472" y2="68" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#ab)"/>
+  <line x1="470" y1="140" x2="528" y2="140" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="530" y1="164" x2="472" y2="164" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#ab)"/>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 7 palavras</strong>
+  <dl>
+    <dt>Token</dt>
+    <dd>O pedaço de texto que o modelo usa para medir tamanho. Uma palavra costuma virar um ou alguns tokens.</dd>
+    <dt>Janela de contexto</dt>
+    <dd>Tudo o que o Claude enxerga numa sessão: suas mensagens, os arquivos que ele leu, as saídas dos comandos, o CLAUDE.md. Tem um tamanho máximo, medido em tokens. Quando enche, algo tem de sair.</dd>
+    <dt>Sessão</dt>
+    <dd>Uma conversa do Claude Code, do começo ao fim. Cada sessão nova começa com a janela vazia.</dd>
+    <dt>Subagente</dt>
+    <dd>Um ajudante que o Claude cria para uma tarefa lateral. Roda com a <em>própria</em> janela de contexto e devolve só um resumo.</dd>
+    <dt>Explore</dt>
+    <dd>O subagente pronto do Claude Code para buscar e ler código. Ele não tem as ferramentas de editar arquivo (Edit e Write): só lê e procura.</dd>
+    <dt>Scratchpad (arquivo de rascunho)</dt>
+    <dd>Um arquivo comum, como <code>NOTAS.md</code>, onde o agente escreve o que descobriu para reler depois. Fica no disco, fora da janela.</dd>
+    <dt>Manifesto</dt>
+    <dd>Um arquivo-índice que diz, para cada agente, em que pé está o trabalho e onde está o estado salvo dele. Serve para retomar depois de uma queda.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>A analogia</h2>
+<h3>A engenheira que vistoria um prédio antigo</h3>
+<p>Uma engenheira precisa entender a parte elétrica de um prédio antigo de 30 andares antes de uma reforma. Ela trabalha numa <strong>mesa pequena</strong>: cada planta que abre ocupa espaço, e quando a mesa lota, papéis antigos caem no chão. Se ela mesma subir em cada andar e espalhar todas as plantas na mesa, em pouco tempo não acha mais o que viu de manhã e começa a responder "nesses prédios o quadro de luz costuma ficar no térreo", em vez de "o quadro fica no 3º subsolo, sala 12".</p>
+<p>A engenheira experiente faz diferente. Manda <strong>vistoriadores</strong> aos andares, e cada um volta com <strong>um relatório de uma página</strong>. Anota o que importa num <strong>caderno de obra</strong>. Mantém na parede um <strong>quadro de controle</strong> dizendo que equipe já terminou e onde está o relatório dela, para que, se faltar luz e todo mundo for embora, o trabalho recomece do ponto certo no dia seguinte. E, de tempos em tempos, <strong>arruma a mesa</strong>: troca a pilha de plantas por um resumo.</p>
+<table>
+  <tr><th>No prédio</th><th>No Claude Code</th></tr>
+  <tr><td>O prédio de 30 andares</td><td>O repositório <code>loja-legada</code>, com 1.840 arquivos</td></tr>
+  <tr><td>A engenheira</td><td>A sessão principal (o agente que coordena)</td></tr>
+  <tr><td>A mesa pequena</td><td>A janela de contexto</td></tr>
+  <tr><td>Papéis caindo no chão</td><td>Degradação de contexto: detalhes antigos se perdem</td></tr>
+  <tr><td>Vistoriadores com relatório de uma página</td><td>Subagentes (como o Explore) que devolvem só um resumo</td></tr>
+  <tr><td>O caderno de obra</td><td>O scratchpad (<code>NOTAS.md</code>)</td></tr>
+  <tr><td>O quadro de controle na parede</td><td>O manifesto (<code>manifesto.json</code>)</td></tr>
+  <tr><td>Arrumar a mesa trocando a pilha por um resumo</td><td>O comando <code>/compact</code></td></tr>
+</table>
+
+<!-- 1. CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>Joana precisa testar o fluxo de reembolso de um sistema legado</h3>
+<p>Joana entrou num time que cuida da <code>loja-legada</code>, um sistema antigo com 1.840 arquivos e quase nenhum teste. A tarefa: escrever testes para o fluxo de reembolso. Ela abre o Claude Code e planeja três fases:</p>
+<ol class="clean">
+  <li><strong>Mapear</strong>: onde estão os testes que já existem e como as pastas se organizam.</li>
+  <li><strong>Rastrear</strong>: seguir o reembolso de ponta a ponta, de quem pede até quem devolve o dinheiro.</li>
+  <li><strong>Testar</strong>: escrever os testes nos pontos mais arriscados.</li>
+</ol>
+<p>Logo no minuto 10, o Claude acha a peça central: a classe <code>CalculadoraEstorno</code>, no arquivo <code>src/pagamentos/estorno.py</code>, com o método <code>arredondar_centavos()</code> na linha 88. É lá que o valor devolvido é arredondado.</p>
+
+<!-- 2. O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg></span>O que quebra</h2>
+<h3>Tudo numa sessão só, e a mesa lota</h3>
+<p>Joana faz tudo na mesma sessão, sem subagente e sem anotar nada. Os números abaixo são inventados para o exemplo e medem quanto da janela de contexto já está ocupado.</p>
+
+<figure aria-label="A janela enche e a resposta piora">
+<svg viewBox="0 0 720 190" role="img">
+  <text x="10" y="40" font-size="13" fill="#263444">Minuto 10</text>
+  <rect x="110" y="20" width="300" height="32" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <rect x="110" y="20" width="36" height="32" rx="4" fill="#CBD3DB"/>
+  <text x="400" y="41" text-anchor="end" font-size="12" fill="#4A5D72" class="mono">12%</text>
+  <text x="425" y="41" font-size="12" fill="#263444">acha CalculadoraEstorno (estorno.py)</text>
+  <text x="10" y="100" font-size="13" fill="#263444">Minuto 70</text>
+  <rect x="110" y="80" width="300" height="32" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <rect x="110" y="80" width="192" height="32" rx="4" fill="#CBD3DB"/>
+  <text x="400" y="101" text-anchor="end" font-size="12" fill="#4A5D72" class="mono">64%</text>
+  <text x="425" y="101" font-size="12" fill="#263444">62 arquivos lidos, 15 buscas longas</text>
+  <text x="10" y="160" font-size="13" fill="#B83A31">Minuto 140</text>
+  <rect x="110" y="140" width="300" height="32" rx="4" fill="#FBE6E3" stroke="#B83A31"/>
+  <rect x="110" y="140" width="279" height="32" rx="4" fill="#B83A31" fill-opacity="0.35"/>
+  <text x="400" y="161" text-anchor="end" font-size="12" fill="#B83A31" class="mono">93%</text>
+  <text x="425" y="161" font-size="12" fill="#B83A31">responde com um "padrão típico"</text>
+</svg>
+</figure>
+
+<p>No minuto 140, Joana pergunta: "onde o valor do estorno é arredondado?". O que acontece, passo a passo:</p>
+<ol class="clean">
+  <li><strong>Resposta genérica.</strong> O Claude diz: "Em sistemas assim, o arredondamento costuma ficar num utilitário de moeda, algo como <code>utils/money.py</code>". Esse arquivo não existe. A classe certa, achada no minuto 10, sumiu da resposta.</li>
+  <li><strong>Resposta inconsistente.</strong> Joana repete a pergunta com outras palavras. Agora o Claude cita um terceiro lugar. Duas perguntas iguais, duas respostas diferentes.</li>
+  <li><strong>Compactação automática.</strong> A janela passa do limite e o Claude Code resume a conversa sozinho. O resumo guarda os pedidos de Joana, mas o detalhe "linha 88 de <code>estorno.py</code>" não sobrevive.</li>
+  <li><strong>A queda.</strong> Para a fase 3, o time transforma a exploração num job noturno (uma tarefa que roda sozinha de madrugada) com um coordenador e 3 subagentes. Às 3h, o processo cai na metade do 2º subagente. De manhã, o coordenador recomeça do zero: 2 horas de trabalho perdidas.</li>
+</ol>
+<p>Na obra, é a engenheira com a mesa tão cheia que não acha mais a planta do subsolo, respondendo "costuma ser no térreo". E, quando falta luz, ninguém sabe que andares já foram vistoriados.</p>
+
+<!-- 3. POR QUÊ -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></span>Por que quebra</h2>
+<h3>Quatro fatos sobre a janela de contexto</h3>
+<table>
+  <tr><th>Fato</th><th>Na obra</th><th>Consequência se ignorar</th></tr>
+  <tr><td>Quanto mais tokens na janela, pior o modelo se lembra do que está lá. A Anthropic chama isso de <em>context rot</em> (apodrecimento do contexto).</td><td>Mesa lotada: a planta certa está lá, mas embaixo de outras 60.</td><td>O Claude troca a classe específica por um "padrão típico" e responde diferente a cada vez.</td></tr>
+  <tr><td>Saída de busca e de leitura é volumosa e quase nunca é relida.</td><td>Plantas de andares que não interessam ocupando a mesa.</td><td>As 15 buscas longas empurram o achado do minuto 10 para longe.</td></tr>
+  <tr><td>A compactação é um resumo, e resumo perde detalhe. A documentação avisa que instruções detalhadas do começo da conversa podem se perder.</td><td>Trocar a pilha por um resumo sem copiar antes o número da sala.</td><td>"Linha 88 de <code>estorno.py</code>" vira "há uma classe de cálculo de estorno".</td></tr>
+  <tr><td>O que só existe na janela morre com a sessão ou com o processo.</td><td>Sem quadro na parede, a falta de luz apaga o andamento.</td><td>O job noturno recomeça do zero depois da queda.</td></tr>
+</table>
+
+<!-- 4. NOME -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>O nome</h2>
+<h3>Degradação de contexto, e a gestão de contexto que a evita</h3>
+<p>O guia da prova chama o sintoma de <strong>degradação de contexto em sessões longas</strong> (context degradation): o modelo passa a dar respostas inconsistentes e a citar "padrões típicos" em vez das classes específicas que achou antes. A cura não é um truque de prompt. É decidir <strong>onde cada informação mora</strong>: na janela só o que está em uso, no disco o que precisa durar.</p>
+<div class="key">
+  <strong>Ideia central</strong>
+  A janela de contexto é a mesa, não o arquivo do escritório. Achado importante vai para o disco (<code>NOTAS.md</code>), busca volumosa vai para um subagente que devolve só o resumo, e estado de trabalho longo vai para um manifesto que sobrevive a uma queda.
+</div>
+<p>Três peças parecem iguais porque todas são "um arquivo com resumo". Não são:</p>
+<table>
+  <tr><th></th><th>Scratchpad (<code>NOTAS.md</code>)</th><th>Manifesto (<code>manifesto.json</code>)</th><th><code>/compact</code></th></tr>
+  <tr><td>O que guarda</td><td>Achados: classe, arquivo, linha, decisão</td><td>Andamento: que agente terminou, o que falta, onde está o estado de cada um</td><td>Nada no disco: resume a própria conversa</td></tr>
+  <tr><td>Quem lê</td><td>O agente, antes de responder uma pergunta nova</td><td>O coordenador, ao retomar depois de uma queda</td><td>O próprio Claude, na janela já enxuta</td></tr>
+  <tr><td>Perde detalhe?</td><td>Não: é texto exato que você mandou escrever</td><td>Não: é o estado salvo</td><td>Sim: é um resumo</td></tr>
+</table>
+
+<!-- 5. COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<h3>1. Perguntas específicas vão para subagentes</h3>
+<p>Em vez de a sessão principal ler 62 arquivos, ela manda subagentes com perguntas fechadas: "ache todos os arquivos de teste" e "rastreie as dependências do fluxo de reembolso". Cada subagente roda na própria janela de contexto: as buscas e leituras dele ficam lá, e só o resumo volta. A sessão principal fica com o papel de coordenar e responder a Joana.</p>
+<ul class="clean">
+  <li>O <strong>Explore</strong> é o subagente pronto para isso. Ele não tem Edit nem Write, e o Claude escolhe a profundidade da busca: <code>quick</code> (rápida), <code>medium</code> (média) ou <code>very thorough</code> (completa).</li>
+  <li>Segundo o post de engenharia da Anthropic sobre contexto, um subagente pode gastar <strong>dezenas de milhares</strong> de tokens explorando e devolver um resumo que <strong>muitas vezes</strong> fica entre 1.000 e 2.000 tokens.</li>
+  <li>Cuidado: o resumo de cada subagente entra na janela principal. A documentação avisa que muitos subagentes devolvendo resultados detalhados também enchem o contexto. Peça resumos curtos.</li>
+</ul>
+
+<h3>2. Resumo de uma fase entra no prompt da próxima</h3>
+<p>Um subagente começa com a janela vazia: não vê a conversa da Joana nem os arquivos que o Claude já leu. Se a fase 2 começar sem saber o que a fase 1 achou, ela refaz o mapeamento. Por isso, ao fechar uma fase, o Claude escreve um resumo curto e o coloca no prompt inicial dos subagentes da fase seguinte.</p>
+
+<figure aria-label="Resumo entre fases e consulta ao NOTAS.md">
+<svg viewBox="0 0 720 200" role="img">
+  <defs>
+    <marker id="ao3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+    <marker id="ab3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#C9A96E"/></marker>
+  </defs>
+  <rect x="10" y="20" width="160" height="58" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="90" y="44" text-anchor="middle" font-size="13" fill="#263444">Fase 1: mapear</text>
+  <text x="90" y="64" text-anchor="middle" font-size="12" fill="#4A5D72">Explore acha os testes</text>
+  <rect x="210" y="20" width="150" height="58" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="1.5"/>
+  <text x="285" y="44" text-anchor="middle" font-size="13" fill="#5B4630">Resumo da fase 1</text>
+  <text x="285" y="64" text-anchor="middle" font-size="12" fill="#5B4630">10 linhas</text>
+  <rect x="400" y="20" width="310" height="58" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="555" y="44" text-anchor="middle" font-size="13" fill="#263444">Fase 2: subagentes recebem o resumo</text>
+  <text x="555" y="64" text-anchor="middle" font-size="12" fill="#4A5D72">no prompt inicial (não herdam a conversa)</text>
+  <rect x="400" y="122" width="310" height="58" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="1.5"/>
+  <text x="555" y="146" text-anchor="middle" font-size="13" fill="#5B4630" class="mono">NOTAS.md</text>
+  <text x="555" y="166" text-anchor="middle" font-size="12" fill="#5B4630">cada achado: classe, arquivo, linha</text>
+  <rect x="10" y="122" width="350" height="58" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="185" y="146" text-anchor="middle" font-size="13" fill="#2F8A5B">Pergunta nova da Joana</text>
+  <text x="185" y="166" text-anchor="middle" font-size="12" fill="#2F8A5B">Claude relê NOTAS.md antes de responder</text>
+  <line x1="170" y1="49" x2="208" y2="49" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#ab3)"/>
+  <line x1="360" y1="49" x2="398" y2="49" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao3)"/>
+  <line x1="555" y1="78" x2="555" y2="120" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#ab3)"/>
+  <line x1="400" y1="151" x2="362" y2="151" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#ab3)"/>
+</svg>
+</figure>
+
+<h3>3. Achados vão para um scratchpad, e o agente consulta antes de responder</h3>
+<p>O post da Anthropic chama isso de <em>structured note-taking</em> (anotação estruturada): o agente escreve notas num arquivo fora da janela, como um <code>NOTAS.md</code>, e as traz de volta quando precisa. Na prática, você pede no início da sessão: "a cada achado importante, anote em <code>NOTAS.md</code>; antes de responder uma pergunta sobre o código, leia <code>NOTAS.md</code>". Uma linha do arquivo da Joana:</p>
+<pre>- Arredondamento do estorno: CalculadoraEstorno.arredondar_centavos()
+  em src/pagamentos/estorno.py, linha 88. Arredonda para baixo.</pre>
+<p>No minuto 140, a pergunta "onde o estorno é arredondado?" é respondida a partir dessa linha, não da memória de uma mesa lotada. Mesmo que a conversa seja compactada, a linha continua no disco.</p>
+
+<h3>4. Estado salvo e manifesto para retomar depois de uma queda</h3>
+<p>No job noturno, cada agente grava o próprio estado num lugar combinado, e o coordenador mantém um manifesto, um índice desses estados. Ao reiniciar, o coordenador lê o manifesto e coloca o estado de cada agente no prompt dele. Em pseudo-código (código de mentira, em português). As linhas com <code>#</code> são comentários; <code>{ }</code> é uma ficha com campos; <code>[ ]</code> é uma lista; <code>+</code> junta textos.</p>
+<pre><span class="cm"># cada agente, ao fechar um passo, grava o próprio estado</span>
+salvar(<span class="st">"estado/rastreador.json"</span>, {
+    feito: [<span class="st">"reembolso_service.py"</span>, <span class="st">"estorno.py"</span>],
+    falta: [<span class="st">"gateway_pagamento.py"</span>],
+    achados: <span class="st">"NOTAS.md, seção reembolso"</span> })
+
+<span class="cm"># o coordenador mantém o índice: o manifesto</span>
+salvar(<span class="st">"estado/manifesto.json"</span>, { agentes: [
+    { nome: <span class="st">"mapeador"</span>,   status: <span class="st">"concluído"</span>,    estado: <span class="st">"estado/mapeador.json"</span> },
+    { nome: <span class="st">"rastreador"</span>, status: <span class="st">"em andamento"</span>, estado: <span class="st">"estado/rastreador.json"</span> },
+    { nome: <span class="st">"testador"</span>,   status: <span class="st">"não começou"</span> } ] })
+
+<span class="cm"># ao retomar, depois da queda das 3h</span>
+manifesto = ler(<span class="st">"estado/manifesto.json"</span>)
+<span class="kw">para cada</span> agente <span class="kw">em</span> manifesto.agentes:
+    <span class="kw">se</span> agente.status = <span class="st">"concluído"</span>: <span class="kw">pule</span>
+    estado = ler(agente.estado)
+    iniciar_subagente(agente.nome,
+        prompt = tarefa + <span class="st">" Já feito: "</span> + estado.feito + <span class="st">" Falta: "</span> + estado.falta)</pre>
+<p>Resultado: o mapeador não roda de novo, o rastreador recomeça em <code>gateway_pagamento.py</code> e o testador começa do zero, como devia. O trabalho perdido cai de 2 horas para o último passo que não foi salvo.</p>
+
+<h3>5. <code>/compact</code> quando a janela enche de saída de exploração</h3>
+<p>O comando <code>/compact</code> troca a conversa por um resumo e libera espaço. Você pode dar um foco, como no exemplo da documentação <code>/compact focus on the API changes</code>; no caso da Joana, <code>/compact foque no fluxo de reembolso</code>. Para ver o que está ocupando a janela, use <code>/context</code>. Duas regras de uso:</p>
+<ul class="clean">
+  <li><strong>Antes de compactar, anote.</strong> O resumo perde detalhe. O que não pode se perder já deve estar no <code>NOTAS.md</code>.</li>
+  <li><strong>Regras que valem sempre vão no CLAUDE.md</strong>, não na conversa. O CLAUDE.md é carregado de novo; a instrução dada no minuto 5 pode não sobreviver ao resumo. Também dá para pôr uma seção "Compact Instructions" no CLAUDE.md dizendo o que preservar.</li>
+</ul>
+
+<h3>Resumo: cada falha e o que a remove</h3>
+<table>
+  <tr><th>Falha</th><th>O que remove</th></tr>
+  <tr><td>Janela lotada de buscas e arquivos lidos</td><td>Subagentes (como o Explore) para perguntas específicas, devolvendo só o resumo.</td></tr>
+  <tr><td>Resposta com "padrão típico" e respostas que mudam</td><td>Achados anotados no <code>NOTAS.md</code> e relidos antes de responder.</td></tr>
+  <tr><td>Fase 2 refazendo o que a fase 1 já achou</td><td>Resumo da fase anterior no prompt inicial dos novos subagentes.</td></tr>
+  <tr><td>"Linha 88" perdida na compactação</td><td>Anotar antes, e usar <code>/compact</code> com foco.</td></tr>
+  <tr><td>Job noturno recomeçando do zero</td><td>Estado de cada agente salvo em lugar conhecido e manifesto lido na retomada.</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>Janela de contexto</dt>
+  <dd>Tudo o que o Claude enxerga numa sessão, com tamanho máximo em tokens. <span class="avoid">Evite: "memória do Claude".</span></dd>
+  <dt>Token</dt>
+  <dd>Pedaço de texto que o modelo usa para medir tamanho.</dd>
+  <dt>Degradação de contexto</dt>
+  <dd>Em sessões longas, o modelo passa a responder de forma inconsistente e a citar padrões genéricos em vez do que achou. <span class="avoid">Evite: "o modelo ficou cansado".</span></dd>
+  <dt>Context rot</dt>
+  <dd>Nome usado pela Anthropic para a queda na capacidade de lembrar o que está na janela conforme ela enche.</dd>
+  <dt>Subagente</dt>
+  <dd>Ajudante com janela de contexto própria, que começa sem a conversa principal e devolve um resumo.</dd>
+  <dt>Explore</dt>
+  <dd>Subagente pronto do Claude Code para buscar e ler código, sem Edit nem Write.</dd>
+  <dt>Scratchpad</dt>
+  <dd>Arquivo de rascunho no disco (como <code>NOTAS.md</code>) onde o agente grava achados para reler. <span class="avoid">Evite: confundir com o CLAUDE.md, que guarda regras do projeto.</span></dd>
+  <dt>Anotação estruturada (structured note-taking)</dt>
+  <dd>A técnica de o agente escrever notas fora da janela e trazê-las de volta quando precisa.</dd>
+  <dt>Manifesto</dt>
+  <dd>Índice salvo pelo coordenador com o status de cada agente e onde está o estado dele.</dd>
+  <dt>Recuperação de queda (crash recovery)</dt>
+  <dd>Retomar o trabalho do último ponto salvo, lendo o manifesto e os estados, em vez de recomeçar.</dd>
+  <dt><code>/compact</code></dt>
+  <dd>Comando que resume a conversa para liberar a janela. Aceita um foco. Perde detalhe. <span class="avoid">Evite: "salvar a conversa".</span></dd>
+  <dt>Compactação automática</dt>
+  <dd>O mesmo resumo, feito pelo Claude Code sozinho quando a janela chega perto do limite.</dd>
+  <dt><code>/context</code></dt>
+  <dd>Comando que mostra o que está ocupando a janela.</dd>
+  <dt>CLAUDE.md</dt>
+  <dd>Arquivo de instruções do projeto, carregado em toda sessão. Lugar das regras que precisam durar.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Depois de 3 horas explorando um sistema de estoque, o Claude responde "isso normalmente fica num repositório genérico" quando, no começo da sessão, ele mesmo tinha achado a classe <code>EstoqueRepositorio</code>. Perguntas repetidas trazem respostas diferentes. Qual é a melhor correção?</p>
+  <button data-ok="0">Escrever no prompt "seja específico e não cite padrões genéricos".</button>
+  <button data-ok="1">Fazer o agente anotar cada achado num arquivo de rascunho (classe, arquivo, linha) e consultar esse arquivo antes de responder.</button>
+  <button data-ok="0">Pedir para o Claude reler os arquivos todos sempre que houver uma pergunta.</button>
+  <button data-ok="0">Abrir uma sessão nova sem nada e continuar de onde parou.</button>
+  <div class="why">É o sintoma clássico de degradação de contexto. O scratchpad guarda o achado fora da janela, com o texto exato, e o agente o relê. Pedir "seja específico" não traz de volta o que a janela lotada já soterrou; reler tudo enche a janela de novo; sessão nova sem notas perde tudo.</div>
+</div>
+
+<div class="q">
+  <p>2. Num repositório de 3.000 arquivos, você precisa saber "onde estão todos os arquivos de teste" antes de planejar. A lista completa tem centenas de linhas. Como fazer sem lotar a sessão principal?</p>
+  <button data-ok="0">Rodar a busca na sessão principal e pedir ao Claude para ignorar a saída depois.</button>
+  <button data-ok="0">Colar a lista no CLAUDE.md para ela ficar sempre carregada.</button>
+  <button data-ok="1">Delegar a pergunta a um subagente (como o Explore), que faz a busca na própria janela e devolve só um resumo.</button>
+  <button data-ok="0">Usar <code>/compact</code> antes de começar a busca.</button>
+  <div class="why">O subagente isola a saída volumosa: as buscas ficam na janela dele e só o resumo volta. "Ignorar depois" não tira a saída da janela; o CLAUDE.md carregaria a lista em toda sessão; compactar antes da busca não impede que ela encha a janela.</div>
+</div>
+
+<div class="q">
+  <p>3. Um job noturno tem um coordenador e 4 subagentes que mapeiam um sistema legado. Ele cai no meio do 3º subagente e, de manhã, recomeça do zero. Qual desenho evita isso?</p>
+  <button data-ok="1">Cada agente grava o próprio estado num local conhecido; o coordenador mantém um manifesto e, ao retomar, lê o manifesto e coloca o estado de cada agente no prompt dele.</button>
+  <button data-ok="0">Guardar todo o andamento na conversa do coordenador, que vê tudo.</button>
+  <button data-ok="0">Diminuir o trabalho de cada subagente para que a queda perca menos.</button>
+  <button data-ok="0">Rodar os 4 subagentes de novo, em paralelo, para terminar mais rápido.</button>
+  <div class="why">É o padrão do guia: estado estruturado exportado por cada agente e um manifesto que o coordenador carrega na retomada e injeta nos prompts. A conversa do coordenador morre com o processo; tarefas menores e paralelismo só reduzem o prejuízo, não recuperam o que foi feito.</div>
+</div>
+
+<div class="q">
+  <p>4. Na fase 2 de uma exploração, os novos subagentes gastam tempo descobrindo de novo a estrutura de pastas que a fase 1 já tinha mapeado. Por quê, e o que fazer?</p>
+  <button data-ok="0">Os subagentes herdam a conversa, mas ela está grande demais; é preciso compactar.</button>
+  <button data-ok="1">Subagentes começam sem a conversa principal; resuma os achados da fase 1 e coloque o resumo no prompt inicial dos subagentes da fase 2.</button>
+  <button data-ok="0">É um defeito do Explore; troque por um subagente que possa editar arquivos.</button>
+  <div class="why">Cada subagente começa com a janela vazia e só sabe o que vai na mensagem de delegação. O resumo da fase anterior, colocado no prompt inicial, evita o retrabalho. Poder editar arquivos não tem relação com o problema.</div>
+</div>
+
+<div class="q">
+  <p>5. A janela está em 90%, quase toda ocupada por saídas de busca. Você ainda está no meio da exploração do fluxo de pagamento e quer continuar sem perder o que importa. Qual é a sequência certa?</p>
+  <button data-ok="0">Continuar: a compactação automática guarda todos os detalhes.</button>
+  <button data-ok="0">Fechar a sessão e abrir outra, sem nada, para ter a janela vazia.</button>
+  <button data-ok="1">Anotar os achados-chave no arquivo de rascunho e depois rodar <code>/compact</code> com foco no fluxo de pagamento.</button>
+  <button data-ok="0">Rodar <code>/context</code>, que apaga as saídas de busca da janela.</button>
+  <div class="why"><code>/compact</code> libera a janela, e o foco diz o que priorizar no resumo. Como o resumo perde detalhe, o que importa vai antes para o disco. A compactação automática também resume (não guarda tudo); <code>/context</code> só mostra o uso, não apaga nada.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">Effective context engineering for AI agents</a>, Anthropic. Context rot, compactação, anotação estruturada (<code>NOTES.md</code>) e subagentes que devolvem resumos de 1.000 a 2.000 tokens. <span class="next">Leia a seguir</span></li>
+  <li><a href="https://code.claude.com/docs/en/how-claude-code-works">How Claude Code works</a>, Anthropic. Janela de contexto, compactação automática, <code>/compact</code> com foco, <code>/context</code>, regras no CLAUDE.md.</li>
+  <li><a href="https://code.claude.com/docs/en/sub-agents">Create custom subagents</a>, Anthropic. Contexto isolado, subagente Explore (sem Edit e Write, níveis de profundidade), custo de muitos resultados detalhados.</li>
+  <li>Claude Certified Architect Foundations, Exam Guide v1.2, tarefa 5.4. O sintoma dos "padrões típicos" e o padrão de estado exportado com manifesto vêm daqui.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>

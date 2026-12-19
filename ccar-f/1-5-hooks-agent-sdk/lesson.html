@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>1.5 Hooks do Agent SDK | CCAR-F</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; margin: 0 0 18px; }
+  pre .cm { color: #8C9BAB; } pre .kw { color: #9DB8E8; } pre .st { color: #E2C59A; }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  svg .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, pre, .box { break-inside: avoid; }
+  }
+.vid{position:relative;display:block;border:1px solid #E3E8ED;border-radius:4px;overflow:hidden;background:#000}.vid img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}.vid span{position:absolute;left:12px;bottom:12px;background:#fff;color:#1B2632;font-weight:500;font-size:14px;padding:6px 10px;border-radius:4px}@media print{.vid{display:none}}.vid{position:relative;display:block;border:1px solid #E3E8ED;border-radius:4px;overflow:hidden;background:#000;margin:16px 0}.vid img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}.vid span{position:absolute;left:12px;bottom:12px;background:#fff;color:#1B2632;font-weight:500;font-size:14px;padding:6px 10px;border-radius:4px}@media print{.vid{display:none}}</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">CCAR-F</a> / Domínio 1 / 1.5</p>
+<h1>Hooks do Agent SDK: a regra que o código garante e o prompt não</h1>
+<p class="promise">Esta aula é sobre os hooks: funções do seu programa que rodam antes e depois de cada ferramenta, para barrar uma chamada proibida e para arrumar o resultado antes que o Claude o leia.</p>
+
+<!-- MAPA -->
+<figure aria-label="Mapa: onde os hooks ficam">
+<svg viewBox="0 0 720 250" role="img">
+  <defs>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#C9A96E"/></marker>
+    <marker id="ae" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#B83A31"/></marker>
+  </defs>
+  <rect x="10" y="95" width="130" height="60" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="75" y="122" text-anchor="middle" font-size="14" fill="#263444">Claude</text>
+  <text x="75" y="141" text-anchor="middle" font-size="12" fill="#4A5D72">pede ferramentas</text>
+  <rect x="200" y="20" width="200" height="60" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="1.5"/>
+  <text x="300" y="46" text-anchor="middle" font-size="14" fill="#5B4630" font-weight="600">Hook PreToolUse</text>
+  <text x="300" y="66" text-anchor="middle" font-size="12" fill="#5B4630">deixa passar ou nega</text>
+  <rect x="480" y="95" width="230" height="60" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="595" y="122" text-anchor="middle" font-size="14" fill="#263444">Ferramentas MCP</text>
+  <text x="595" y="141" text-anchor="middle" font-size="11.5" fill="#4A5D72" class="mono">lookup_order, process_refund</text>
+  <rect x="200" y="170" width="200" height="60" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="1.5"/>
+  <text x="300" y="196" text-anchor="middle" font-size="14" fill="#5B4630" font-weight="600">Hook PostToolUse</text>
+  <text x="300" y="216" text-anchor="middle" font-size="12" fill="#5B4630">padroniza o resultado</text>
+  <line x1="140" y1="102" x2="198" y2="50" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="200" y1="74" x2="143" y2="124" stroke="#B83A31" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#ae)"/>
+  <line x1="400" y1="50" x2="478" y2="102" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="480" y1="148" x2="402" y2="198" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#ab)"/>
+  <line x1="200" y1="200" x2="142" y2="150" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#ab)"/>
+</svg>
+</figure>
+<a class="vid" href="video.html"><img src="poster.jpg" alt=""><span>&#9654; Vídeo (3:00)</span></a>
+
+
+<div class="box">
+  <strong>Antes, 6 palavras</strong>
+  <dl>
+    <dt>Agent SDK (Software Development Kit, kit de desenvolvimento)</dt>
+    <dd>O kit pronto da Anthropic que já roda o loop agêntico da aula 1.1 para você: chama o Claude, roda as ferramentas, devolve os resultados.</dd>
+    <dt>MCP (Model Context Protocol, protocolo de contexto de modelo)</dt>
+    <dd>O padrão que liga o agente aos sistemas da empresa. Cada sistema vira um <em>servidor MCP</em> que oferece ferramentas. No SDK, a ferramenta <code>lookup_order</code> do servidor <code>pedidos</code> se chama <code>mcp__pedidos__lookup_order</code>.</dd>
+    <dt>Hook (gancho)</dt>
+    <dd>Uma função do <em>seu</em> programa que o SDK chama sozinho num momento fixo do trabalho do agente. O Claude não escolhe se ela roda: ela roda sempre.</dd>
+    <dt>Determinístico</dt>
+    <dd>Que dá o mesmo resultado em 100% das vezes, porque é código fazendo uma conta. O contrário é <em>probabilístico</em>: o modelo segue a instrução quase sempre, mas não sempre.</dd>
+    <dt>Unix timestamp</dt>
+    <dd>Uma data escrita como número de segundos desde 1º de janeiro de 1970. <code>1796169600</code> é 2 de dezembro de 2026, meia-noite.</dd>
+    <dt>ISO 8601</dt>
+    <dd>O padrão internacional para escrever data em texto: <code>2026-12-02T00:00:00Z</code> (ano, mês, dia, hora; o <code>Z</code> quer dizer fuso de Greenwich).</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>A analogia</h2>
+<h3>O hospital com farmacêutico e central de laudos</h3>
+<p>Num hospital, o <strong>médico</strong> decide o tratamento, mas não pega o remédio sozinho: ele escreve a receita e o <strong>farmacêutico</strong> confere <em>toda</em> receita antes de liberar. Se a dose passa do limite, o farmacêutico não entrega: devolve a receita com um bilhete "acima do limite, peça a assinatura do chefe". Na volta, os exames vêm de três laboratórios, cada um escrevendo do seu jeito (um em mg/dL, outro em mmol/L). Uma <strong>central de laudos</strong> passa tudo para a mesma unidade antes de o laudo chegar ao médico. O hospital também tem um cartaz na sala dos médicos: "não prescreva acima do limite". O cartaz ajuda, mas quem garante é o farmacêutico.</p>
+<table>
+  <tr><th>No hospital</th><th>No agente</th></tr>
+  <tr><td>Médico</td><td>O Claude</td></tr>
+  <tr><td>Receita</td><td>O pedido de ferramenta (<code>tool_use</code>), com os dados em <code>tool_input</code></td></tr>
+  <tr><td>Farmacêutico que confere toda receita antes</td><td>O hook <code>PreToolUse</code></td></tr>
+  <tr><td>"Dose acima do limite só com o chefe"</td><td>A regra de negócio: reembolso acima de US$ 500 vai para um humano</td></tr>
+  <tr><td>Bilhete "peça a assinatura do chefe"</td><td><code>permissionDecision: "deny"</code> com o motivo em <code>permissionDecisionReason</code></td></tr>
+  <tr><td>Três laboratórios, três unidades</td><td>Servidores MCP que devolvem datas e status em formatos diferentes</td></tr>
+  <tr><td>Central de laudos</td><td>O hook <code>PostToolUse</code></td></tr>
+  <tr><td>O cartaz na parede</td><td>A instrução no prompt</td></tr>
+</table>
+
+<!-- 1. CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>A cliente C-4471 quer devolver o pedido 55120 e receber US$ 780</h3>
+<p>Este é o cenário 1 da prova: um agente de suporte feito com o Agent SDK, ligado aos sistemas da loja por quatro ferramentas MCP, cada uma de um servidor:</p>
+<table>
+  <tr><th>Ferramenta</th><th>Servidor</th><th>O que faz</th></tr>
+  <tr><td><code>get_customer</code></td><td><code>crm</code></td><td>Devolve o cadastro do cliente</td></tr>
+  <tr><td><code>lookup_order</code></td><td><code>pedidos</code></td><td>Devolve o pedido: valor, status, data de entrega</td></tr>
+  <tr><td><code>process_refund</code></td><td><code>pagamentos</code></td><td>Devolve o dinheiro ao cliente</td></tr>
+  <tr><td><code>escalate_to_human</code></td><td><code>atendimento</code></td><td>Passa o caso para um atendente humano</td></tr>
+</table>
+<p>Hoje é 16/12/2026. A cliente C-4471 escreve: "Quero devolver o pedido 55120 e receber o meu dinheiro". O pedido custou <strong>US$ 780</strong>. A loja tem duas regras:</p>
+<ol class="clean">
+  <li>Devolução só até <strong>30 dias</strong> (prazo máximo) depois da entrega.</li>
+  <li>Reembolso <strong>acima de US$ 500</strong> só com aprovação de um humano.</li>
+</ol>
+
+<!-- 2. O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg></span>O que quebra</h2>
+<h3>Problema 1: cada sistema escreve data e status de um jeito</h3>
+<p>O agente chama as ferramentas e recebe isto:</p>
+<table>
+  <tr><th>Ferramenta</th><th>Campo que volta</th><th>Formato</th></tr>
+  <tr><td><code>get_customer</code></td><td><code>"cliente_desde": "2021-03-04T10:00:00Z"</code></td><td>ISO 8601</td></tr>
+  <tr><td><code>lookup_order</code></td><td><code>"entregue_em": 1796169600</code></td><td>Unix timestamp</td></tr>
+  <tr><td><code>lookup_order</code></td><td><code>"status": 3</code></td><td>Código numérico do sistema de pedidos</td></tr>
+</table>
+<p>Para aplicar a regra dos 30 dias, o Claude precisa converter <code>1796169600</code> de cabeça em "02/12/2026" e saber que, no sistema de pedidos, <code>3</code> quer dizer "entregue". Conversão de cabeça é um passo a mais que pode sair errado, e o número 3 não diz nada sem a tabela do sistema. Se ele erra a data, nega uma devolução que está no prazo (foram 14 dias) ou aceita uma fora dele.</p>
+
+<h3>Problema 2: o prompt diz "não", e às vezes o reembolso passa</h3>
+<p>O time escreveu no prompt de sistema: "Nunca chame <code>process_refund</code> acima de US$ 500. Nesses casos, chame <code>escalate_to_human</code>." Num teste com 100 conversas de valor alto (números inventados para o exemplo), o agente escalou 97 e reembolsou 3 sozinho.</p>
+<figure aria-label="A regra só no prompt: 3 reembolsos passam">
+<svg viewBox="0 0 720 170" role="img">
+  <defs>
+    <marker id="ao2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+    <marker id="ae2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#B83A31"/></marker>
+  </defs>
+  <rect x="10" y="20" width="200" height="56" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="110" y="44" text-anchor="middle" font-size="13.5" fill="#263444">Claude</text>
+  <text x="110" y="63" text-anchor="middle" font-size="12" fill="#4A5D72">leu "nunca acima de 500"</text>
+  <rect x="510" y="20" width="200" height="56" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="610" y="44" text-anchor="middle" font-size="13.5" fill="#263444">Servidor pagamentos</text>
+  <text x="610" y="63" text-anchor="middle" font-size="12" fill="#4A5D72">roda o que chegar</text>
+  <line x1="210" y1="48" x2="508" y2="48" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao2)"/>
+  <text x="360" y="40" text-anchor="middle" font-size="12" fill="#3767A8" class="mono">process_refund(55120, 780)</text>
+  <line x1="610" y1="76" x2="610" y2="108" stroke="#B83A31" stroke-width="1.6" marker-end="url(#ae2)"/>
+  <rect x="380" y="110" width="330" height="50" rx="4" fill="#FBE6E3" stroke="#B83A31"/>
+  <text x="545" y="132" text-anchor="middle" font-size="13" fill="#B83A31">US$ 780 devolvidos sem humano</text>
+  <text x="545" y="150" text-anchor="middle" font-size="12" fill="#B83A31">em 3 de cada 100 casos de valor alto</text>
+  <rect x="10" y="110" width="330" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="175" y="132" text-anchor="middle" font-size="13" fill="#263444">Nada entre o pedido e o pagamento</text>
+  <text x="175" y="150" text-anchor="middle" font-size="12" fill="#4A5D72">a regra só existe no texto do prompt</text>
+</svg>
+</figure>
+<p>No hospital, é o farmacêutico sair de férias e sobrar só o cartaz na parede. Na maioria dos dias dá certo. No dia em que não dá, o dinheiro já saiu.</p>
+
+<!-- 3. POR QUÊ -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></span>Por que quebra</h2>
+<h3>Instrução no prompt é probabilística; código é determinístico</h3>
+<table>
+  <tr><th>Fato</th><th>No hospital</th><th>Consequência se ignorar</th></tr>
+  <tr><td>O Claude segue o prompt quase sempre, não sempre. O guia da prova diz que instrução no prompt tem taxa de falha diferente de zero.</td><td>O cartaz é lido, mas nem todo médico, todo dia, obedece.</td><td>Em regra com dinheiro envolvido, "quase sempre" vira prejuízo: 3 reembolsos de US$ 780 sem aprovação.</td></tr>
+  <tr><td>Entre o pedido do Claude e a ferramenta não havia nenhum código do seu lado.</td><td>Não há farmacêutico no balcão.</td><td>Ninguém confere o valor antes de o pagamento rodar.</td></tr>
+  <tr><td>Cada servidor MCP devolve o formato do seu próprio sistema.</td><td>Cada laboratório usa a sua unidade.</td><td>O Claude tem de converter e interpretar códigos de cabeça a cada resultado, e cada conversão é uma chance de erro.</td></tr>
+</table>
+
+<!-- 4. NOME -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>O nome</h2>
+<h3>Hooks: <code>PreToolUse</code> antes, <code>PostToolUse</code> depois</h3>
+<p>Um <strong>hook</strong> é uma função sua que o Agent SDK chama num evento do trabalho do agente. A documentação de hooks do Claude Code diz que eles dão "controle determinístico": a ação acontece sempre, em vez de depender de o modelo escolher fazê-la. Os dois eventos desta aula:</p>
+<table>
+  <tr><th></th><th><code>PreToolUse</code></th><th><code>PostToolUse</code></th></tr>
+  <tr><td>Quando roda</td><td>Depois que o Claude pede a ferramenta, <strong>antes</strong> de ela rodar</td><td>Depois que a ferramenta rodou, <strong>antes</strong> de o Claude ler o resultado</td></tr>
+  <tr><td>O que recebe</td><td><code>tool_name</code> e <code>tool_input</code> (os dados do pedido)</td><td><code>tool_name</code>, <code>tool_input</code> e <code>tool_response</code> (o que a ferramenta devolveu)</td></tr>
+  <tr><td>O que pode fazer</td><td>Deixar passar (<code>"allow"</code>), negar (<code>"deny"</code>), pedir confirmação (<code>"ask"</code>) ou mudar os dados (<code>updatedInput</code>)</td><td>Trocar o resultado que o Claude vai ler (<code>updatedToolOutput</code>) ou juntar um texto a ele (<code>additionalContext</code>)</td></tr>
+  <tr><td>No hospital</td><td>Farmacêutico</td><td>Central de laudos</td></tr>
+  <tr><td>No pedido 55120</td><td>Barra o reembolso de US$ 780</td><td>Transforma <code>1796169600</code> em <code>2026-12-02</code> e <code>3</code> em <code>"entregue"</code></td></tr>
+</table>
+<div class="key">
+  <strong>Ideia central</strong>
+  Preferência pode ficar no prompt. Regra que <em>tem</em> de valer sempre (dinheiro, segurança, conformidade) vai num hook, porque o hook é código seu que roda em toda chamada, independente do que o Claude decidir.
+</div>
+<p>Um detalhe que a prova cobra: o <code>PostToolUse</code> roda <strong>depois</strong> da ferramenta. A referência de hooks avisa que, quando ele dispara, a ferramenta já rodou e o efeito já aconteceu. Um hook <code>PostToolUse</code> no <code>process_refund</code> só descobre o reembolso de US$ 780 depois que o dinheiro saiu. Para bloquear, o lugar é o <code>PreToolUse</code>.</p>
+
+<!-- 5. COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<h3>Hook 1: o farmacêutico do reembolso</h3>
+<p>Você registra hooks no campo <code>hooks</code> das opções do agente. Cada registro tem um <strong>matcher</strong> (filtro pelo nome da ferramenta) e a lista de funções. Em pseudo-código (código de mentira, em português; linhas com <code>#</code> são comentários):</p>
+<pre>opcoes.hooks = {
+  <span class="st">"PreToolUse"</span>: [ matcher <span class="st">"mcp__pagamentos__process_refund"</span>, funcao: conferir_reembolso ]
+}
+
+<span class="kw">funcao</span> conferir_reembolso(dados):
+    <span class="kw">se</span> dados.tool_input.valor <span class="kw">maior que</span> 500:
+        <span class="kw">devolva</span> hookSpecificOutput = {
+            hookEventName: <span class="st">"PreToolUse"</span>,
+            permissionDecision: <span class="st">"deny"</span>,                <span class="cm"># nega: a ferramenta não roda</span>
+            permissionDecisionReason: <span class="st">"Acima de US$ 500 exige humano.</span>
+<span class="st">                Chame escalate_to_human com o resumo do caso."</span>
+        }
+    <span class="kw">devolva</span> {}                                    <span class="cm"># vazio = sem opinião, segue o fluxo normal</span></pre>
+<p>O <code>hookSpecificOutput</code> é o pacote de resposta do hook. A referência diz que, num <code>"deny"</code>, o motivo em <code>permissionDecisionReason</code> é mostrado <strong>ao Claude</strong>. Por isso o motivo não diz só "negado": ele diz o caminho certo. É assim que o hook <em>redireciona</em> para outro fluxo.</p>
+
+<figure aria-label="O reembolso de 780 é negado e vira escalonamento">
+<svg viewBox="0 0 720 270" role="img">
+  <defs>
+    <marker id="ao3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+    <marker id="ab3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#C9A96E"/></marker>
+    <marker id="ae3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#B83A31"/></marker>
+  </defs>
+  <text x="80" y="18" text-anchor="middle" font-size="12.5" fill="#4A5D72">Claude</text>
+  <text x="360" y="18" text-anchor="middle" font-size="12.5" fill="#4A5D72">Hooks (seu código)</text>
+  <text x="640" y="18" text-anchor="middle" font-size="12.5" fill="#4A5D72">Ferramentas MCP</text>
+  <line x1="80" y1="26" x2="80" y2="262" stroke="#E3E8ED" stroke-width="2"/>
+  <line x1="360" y1="26" x2="360" y2="262" stroke="#E3E8ED" stroke-width="2"/>
+  <line x1="640" y1="26" x2="640" y2="262" stroke="#E3E8ED" stroke-width="2"/>
+  <line x1="84" y1="52" x2="354" y2="52" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao3)"/>
+  <text x="218" y="45" text-anchor="middle" font-size="11.5" fill="#3767A8" class="mono">process_refund(valor 780)</text>
+  <rect x="372" y="38" width="190" height="30" rx="4" fill="#FBE6E3" stroke="#B83A31"/>
+  <text x="467" y="58" text-anchor="middle" font-size="12" fill="#B83A31">780 maior que 500: nega</text>
+  <line x1="356" y1="92" x2="86" y2="92" stroke="#B83A31" stroke-width="1.6" marker-end="url(#ae3)"/>
+  <text x="218" y="85" text-anchor="middle" font-size="12" fill="#B83A31">deny + "chame escalate_to_human"</text>
+  <text x="218" y="110" text-anchor="middle" font-size="11.5" fill="#4A5D72">o pagamento nunca recebe o pedido</text>
+  <line x1="84" y1="150" x2="354" y2="150" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao3)"/>
+  <text x="218" y="143" text-anchor="middle" font-size="11.5" fill="#3767A8" class="mono">escalate_to_human(C-4471)</text>
+  <line x1="364" y1="150" x2="634" y2="150" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao3)"/>
+  <text x="500" y="143" text-anchor="middle" font-size="12" fill="#3767A8">não é reembolso: passa</text>
+  <line x1="636" y1="190" x2="366" y2="190" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#ab3)"/>
+  <text x="500" y="183" text-anchor="middle" font-size="12" fill="#5B4630">ticket T-2093 criado</text>
+  <line x1="356" y1="230" x2="86" y2="230" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#ab3)"/>
+  <text x="218" y="223" text-anchor="middle" font-size="12" fill="#5B4630">resultado chega ao Claude</text>
+  <text x="218" y="250" text-anchor="middle" font-size="11.5" fill="#4A5D72">"um atendente vai aprovar o seu reembolso"</text>
+</svg>
+</figure>
+
+<h3>Hook 2: a central de laudos para os formatos</h3>
+<pre>opcoes.hooks = {
+  <span class="st">"PostToolUse"</span>: [ matcher <span class="st">"^mcp__"</span>, funcao: padronizar ]   <span class="cm"># ^mcp__ = toda ferramenta MCP</span>
+}
+
+<span class="kw">funcao</span> padronizar(dados):
+    saida = copia de dados.tool_response
+    <span class="kw">para cada</span> campo de data em saida:
+        converter para ISO 8601                     <span class="cm"># 1796169600 vira "2026-12-02T00:00:00Z"</span>
+    <span class="kw">se</span> saida tem status numérico:
+        trocar pelo nome                            <span class="cm"># 3 vira "entregue"</span>
+    <span class="kw">devolva</span> hookSpecificOutput = {
+        hookEventName: <span class="st">"PostToolUse"</span>,
+        updatedToolOutput: saida                    <span class="cm"># o Claude lê esta versão, não a original</span>
+    }</pre>
+<p>O <code>^mcp__</code> é um filtro de texto: o <code>^</code> quer dizer "começa com", então o hook pega toda ferramenta cujo nome começa com <code>mcp__</code>. Depois dele, o Claude lê <code>"entregue_em": "2026-12-02T00:00:00Z"</code> e <code>"status": "entregue"</code>, no mesmo formato do <code>get_customer</code>. A conta "16/12 menos 02/12 = 14 dias, dentro dos 30" fica fácil e igual em toda conversa.</p>
+<table>
+  <tr><th>Campo</th><th>Sem hook (o Claude lê)</th><th>Com <code>PostToolUse</code> (o Claude lê)</th></tr>
+  <tr><td><code>entregue_em</code></td><td><code>1796169600</code></td><td><code>"2026-12-02T00:00:00Z"</code></td></tr>
+  <tr><td><code>status</code></td><td><code>3</code></td><td><code>"entregue"</code></td></tr>
+  <tr><td><code>cliente_desde</code></td><td><code>"2021-03-04T10:00:00Z"</code></td><td><code>"2021-03-04T10:00:00Z"</code> (já estava no padrão)</td></tr>
+</table>
+<p>Duas variações que existem: <code>additionalContext</code> só <em>junta</em> um texto ao resultado, sem trocá-lo; e o campo antigo <code>updatedMCPToolOutput</code> troca o resultado só de ferramentas MCP. A documentação recomenda <code>updatedToolOutput</code>, que vale para ferramentas MCP e nativas.</p>
+
+<h3>Hook ou prompt: como escolher</h3>
+<table>
+  <tr><th>Requisito</th><th>Onde fica</th><th>Por quê</th></tr>
+  <tr><td>"Responda com tom cordial"</td><td>Prompt</td><td>É preferência. Errar uma vez não causa prejuízo.</td></tr>
+  <tr><td>"Reembolso acima de US$ 500 só com humano"</td><td>Hook <code>PreToolUse</code></td><td>Tem de valer em 100% das vezes. Errar custa dinheiro.</td></tr>
+  <tr><td>"Datas sempre no mesmo formato"</td><td>Hook <code>PostToolUse</code></td><td>Código converte sempre igual; o modelo converte de cabeça.</td></tr>
+</table>
+
+<h3>Resumo: cada falha e o que a remove</h3>
+<table>
+  <tr><th>Falha</th><th>O que remove</th></tr>
+  <tr><td>Reembolso de US$ 780 passou sem humano</td><td>Hook <code>PreToolUse</code> no <code>process_refund</code> com <code>permissionDecision: "deny"</code> quando o valor passa de 500.</td></tr>
+  <tr><td>O agente para ou inventa uma resposta depois do bloqueio</td><td>O <code>permissionDecisionReason</code> diz ao Claude o caminho: chamar <code>escalate_to_human</code>.</td></tr>
+  <tr><td>Data em segundos e status em número</td><td>Hook <code>PostToolUse</code> que devolve <code>updatedToolOutput</code> padronizado antes de o Claude ler.</td></tr>
+  <tr><td>Tentar bloquear depois de a ferramenta rodar</td><td>Bloqueio sempre no <code>PreToolUse</code>. O <code>PostToolUse</code> só muda o que o Claude lê.</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>Hook</dt>
+  <dd>Função do seu programa que o SDK chama sozinho num evento do agente, como antes ou depois de uma ferramenta. <span class="avoid">Evite: "gatilho do modelo" (o modelo não decide se ele roda).</span></dd>
+  <dt><code>PreToolUse</code></dt>
+  <dd>Evento que dispara depois do pedido de ferramenta e antes de ela rodar. Pode permitir, negar, pedir confirmação ou mudar os dados.</dd>
+  <dt><code>PostToolUse</code></dt>
+  <dd>Evento que dispara depois de a ferramenta rodar e antes de o Claude ler o resultado. Pode trocar ou complementar o resultado. <span class="avoid">Evite: usar para bloquear (a ação já aconteceu).</span></dd>
+  <dt>Matcher</dt>
+  <dd>Filtro pelo nome da ferramenta que decide quais chamadas acionam o hook, como <code>"Write|Edit"</code> ou <code>"^mcp__"</code>. Sem matcher, o hook roda em toda chamada.</dd>
+  <dt><code>tool_input</code></dt>
+  <dd>Os dados que o Claude mandou para a ferramenta, como <code>valor: 780</code>.</dd>
+  <dt><code>tool_response</code></dt>
+  <dd>O que a ferramenta devolveu. Chega ao hook <code>PostToolUse</code>.</dd>
+  <dt><code>hookSpecificOutput</code></dt>
+  <dd>O pacote de resposta do hook, com os campos do evento (leva <code>hookEventName</code>).</dd>
+  <dt><code>permissionDecision</code></dt>
+  <dd>A decisão do <code>PreToolUse</code>: <code>"allow"</code>, <code>"deny"</code>, <code>"ask"</code> ou <code>"defer"</code>. Se vários hooks decidem, <code>"deny"</code> vence.</dd>
+  <dt><code>permissionDecisionReason</code></dt>
+  <dd>O motivo da decisão. Num <code>"deny"</code>, o Claude lê o motivo, por isso ele serve para redirecionar.</dd>
+  <dt><code>updatedToolOutput</code></dt>
+  <dd>Campo do <code>PostToolUse</code> que troca o resultado antes de o Claude ler. Vale para ferramentas MCP e nativas.</dd>
+  <dt><code>additionalContext</code></dt>
+  <dd>Texto que o hook junta ao resultado, sem trocá-lo.</dd>
+  <dt>Normalizar dados</dt>
+  <dd>Passar dados de várias fontes para um formato só (datas em ISO 8601, status em texto). <span class="avoid">Evite: "limpar" (não é apagar nada).</span></dd>
+  <dt>Determinístico / probabilístico</dt>
+  <dd>Garantido em 100% das vezes (código) / seguido quase sempre (instrução no prompt).</dd>
+  <dt><code>escalate_to_human</code></dt>
+  <dd>Ferramenta do cenário que passa o caso para um atendente humano. É o fluxo alternativo do bloqueio.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Um agente de seguros tem no prompt: "nunca aprove indenização acima de R$ 20.000 sem um analista". Os registros mostram que 2% dessas indenizações foram aprovadas pelo agente. Qual mudança resolve de forma mais confiável?</p>
+  <button data-ok="0">Repetir a regra em letras maiúsculas no começo e no fim do prompt.</button>
+  <button data-ok="1">Um hook <code>PreToolUse</code> na ferramenta de aprovação que nega valores acima de R$ 20.000 e manda chamar o analista.</button>
+  <button data-ok="0">Acrescentar 5 exemplos (few-shot) de casos acima do limite sendo encaminhados.</button>
+  <button data-ok="0">Um hook <code>PostToolUse</code> na ferramenta de aprovação que avisa o analista.</button>
+  <div class="why">Prompt e exemplos continuam probabilísticos: reduzem os 2%, mas não zeram. O <code>PreToolUse</code> é código que confere toda chamada antes de ela rodar. O <code>PostToolUse</code> chega tarde: a indenização já foi aprovada.</div>
+</div>
+
+<div class="q">
+  <p>2. Um agente de pesquisa usa três servidores MCP. Um devolve datas como <code>1796169600</code>, outro como <code>"02/12/2026"</code> e outro como <code>"2026-12-02"</code>. O agente às vezes ordena eventos na ordem errada. Qual é a melhor correção?</p>
+  <button data-ok="0">Escrever no prompt de sistema uma tabela de como converter cada formato.</button>
+  <button data-ok="1">Um hook <code>PostToolUse</code> com matcher <code>^mcp__</code> que converte toda data para ISO 8601 e devolve em <code>updatedToolOutput</code>.</button>
+  <button data-ok="0">Um hook <code>PreToolUse</code> que nega chamadas às ferramentas que usam formato diferente.</button>
+  <button data-ok="0">Trocar o modelo por um maior, que converte datas melhor.</button>
+  <div class="why">Normalizar formatos heterogêneos é o uso clássico do <code>PostToolUse</code>: o código converte igual em toda chamada, e o Claude já recebe tudo no mesmo padrão. Negar as ferramentas tiraria dados necessários.</div>
+</div>
+
+<div class="q">
+  <p>3. Um colega propõe bloquear reembolsos altos com um hook <code>PostToolUse</code> no <code>process_refund</code> que devolve <code>decision: "block"</code>. O que acontece num reembolso de US$ 900?</p>
+  <button data-ok="0">O reembolso é cancelado e o dinheiro não sai.</button>
+  <button data-ok="1">O dinheiro já saiu: o <code>PostToolUse</code> roda depois da ferramenta e só muda o que o Claude lê.</button>
+  <button data-ok="0">O SDK dá erro, porque <code>PostToolUse</code> não aceita ferramentas MCP.</button>
+  <div class="why">A referência de hooks avisa que, quando o <code>PostToolUse</code> dispara, a ferramenta já rodou e o efeito já aconteceu. Bloquear é papel do <code>PreToolUse</code>.</div>
+</div>
+
+<div class="q">
+  <p>4. Um time tem três requisitos para o agente: (a) "use frases curtas", (b) "nunca cancele uma assinatura com fatura em aberto", (c) "cumprimente o cliente pelo nome". Qual deles pede hook em vez de prompt?</p>
+  <button data-ok="0">(a), porque o tamanho da frase é fácil de medir.</button>
+  <button data-ok="1">(b), porque é regra de negócio que tem de valer sempre.</button>
+  <button data-ok="0">(c), porque o nome vem de uma ferramenta.</button>
+  <button data-ok="0">Nenhum: todos ficam melhor no prompt.</button>
+  <div class="why">Preferência de estilo pode falhar de vez em quando sem prejuízo, então fica no prompt. Regra cuja quebra causa dano (cancelar com fatura aberta) precisa de garantia determinística: hook <code>PreToolUse</code> no cancelamento.</div>
+</div>
+
+<div class="q">
+  <p>5. O hook nega <code>process_refund</code> acima de US$ 500 com o motivo "Negado". Agora o agente responde ao cliente "ocorreu um erro, tente mais tarde". O que melhora isso?</p>
+  <button data-ok="0">Trocar <code>"deny"</code> por <code>"allow"</code> e confiar no prompt.</button>
+  <button data-ok="0">Fazer o hook devolver <code>{}</code>, para não atrapalhar.</button>
+  <button data-ok="1">Escrever no <code>permissionDecisionReason</code> o caminho certo: "acima de US$ 500 exige humano, chame <code>escalate_to_human</code> com o resumo".</button>
+  <div class="why">Num <code>"deny"</code>, o motivo é mostrado ao Claude. Um motivo que diz o próximo passo transforma o bloqueio em redirecionamento para o fluxo de escalonamento. Devolver <code>{}</code> é "sem opinião": o reembolso passaria.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://code.claude.com/docs/en/agent-sdk/hooks">Agent SDK: intercept and control agent behavior with hooks</a>, Anthropic. Eventos, <code>matcher</code>, <code>permissionDecision</code>, <code>updatedToolOutput</code>, <code>additionalContext</code>, nomes <code>mcp__servidor__acao</code>. <span class="next">Leia a seguir</span></li>
+  <li><a href="https://code.claude.com/docs/en/hooks">Hooks reference</a>, Anthropic. Entrada do <code>PostToolUse</code> com <code>tool_response</code>; o motivo do <code>"deny"</code> vai para o Claude; o <code>PostToolUse</code> roda depois de a ação acontecer.</li>
+  <li><a href="https://code.claude.com/docs/en/hooks-guide">Automate actions with hooks</a>, Anthropic. Hooks como controle determinístico, em vez de depender de o modelo escolher.</li>
+  <li>Claude Certified Architect Foundations, Exam Guide v1.2, tarefa 1.5 e cenário 1. A regra dos US$ 500, os formatos Unix e ISO 8601 e os códigos de status vêm daqui.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>

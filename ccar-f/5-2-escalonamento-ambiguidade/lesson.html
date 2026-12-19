@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>5.2 Escalonamento e ambiguidade | CCAR-F</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; margin: 0 0 18px; }
+  pre .cm { color: #8C9BAB; } pre .kw { color: #9DB8E8; } pre .st { color: #E2C59A; }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  svg .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, pre, .box { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">CCAR-F</a> / Domínio 5 / 5.2</p>
+<h1>Escalonamento e ambiguidade: quando chamar um humano e quando perguntar</h1>
+<p class="promise">Esta aula é sobre as três saídas de um agente de atendimento diante de cada caso: resolver sozinho, passar para uma pessoa ou pedir mais um dado ao cliente, e sobre os sinais que enganam essa escolha.</p>
+
+<!-- MAPA -->
+<figure aria-label="Mapa: as três saídas do agente de atendimento">
+<svg viewBox="0 0 720 252" role="img">
+  <defs>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#C9A96E"/></marker>
+  </defs>
+  <rect x="10" y="98" width="120" height="56" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="70" y="131" text-anchor="middle" font-size="14" fill="#263444">Cliente</text>
+  <rect x="180" y="40" width="230" height="172" rx="4" fill="#FCFAF7" stroke="#E6D5C1" stroke-width="1.5"/>
+  <text x="295" y="66" text-anchor="middle" font-size="14" fill="#5B4630" font-weight="600">Agente de suporte</text>
+  <rect x="198" y="84" width="194" height="70" rx="4" fill="#FFFFFF" stroke="#C9A96E" stroke-width="1.5"/>
+  <text x="295" y="112" text-anchor="middle" font-size="13.5" fill="#5B4630" font-weight="600">Critérios explícitos</text>
+  <text x="295" y="134" text-anchor="middle" font-size="12" fill="#5B4630">+ 4 exemplos no prompt</text>
+  <rect x="198" y="166" width="194" height="34" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/>
+  <text x="295" y="188" text-anchor="middle" font-size="12" fill="#263444">resolve, escala ou pergunta</text>
+  <rect x="480" y="20" width="230" height="56" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="595" y="44" text-anchor="middle" font-size="13.5" fill="#263444">Resolver: ferramentas</text>
+  <text x="595" y="64" text-anchor="middle" font-size="11.5" fill="#4A5D72" class="mono">lookup_order, process_refund</text>
+  <rect x="480" y="176" width="230" height="56" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="595" y="200" text-anchor="middle" font-size="13.5" fill="#263444">Humano</text>
+  <text x="595" y="220" text-anchor="middle" font-size="11.5" fill="#4A5D72" class="mono">escalate_to_human</text>
+  <line x1="130" y1="112" x2="178" y2="112" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="180" y1="140" x2="132" y2="140" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#ab)"/>
+  <line x1="410" y1="70" x2="478" y2="40" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="480" y1="62" x2="412" y2="92" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#ab)"/>
+  <line x1="410" y1="190" x2="478" y2="204" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 7 palavras</strong>
+  <dl>
+    <dt>Escalar</dt>
+    <dd>Passar o atendimento para uma pessoa da equipe. No cenário da prova é a ferramenta <code>escalate_to_human</code>.</dd>
+    <dt>Política</dt>
+    <dd>As regras da loja que o agente segue, como "troca em até 30 dias com nota". Ficam escritas no prompt de sistema.</dd>
+    <dt>Prompt de sistema</dt>
+    <dd>O texto de instruções que vai no começo de toda conversa e diz ao Claude quem ele é, o que pode fazer e como decidir.</dd>
+    <dt>Few-shot (poucos exemplos)</dt>
+    <dd>Colocar no prompt alguns casos resolvidos, com a decisão e o porquê, para o Claude imitar o critério.</dd>
+    <dt>Gatilho</dt>
+    <dd>A condição que dispara uma ação. Aqui: o que faz o agente escalar.</dd>
+    <dt>Heurística</dt>
+    <dd>Uma regra de bolso que chuta a resposta, como "se houver dúvida, pegue o mais recente".</dd>
+    <dt>Identificador</dt>
+    <dd>Um dado que aponta para uma pessoa só: e-mail, CPF (Cadastro de Pessoas Físicas, o número do contribuinte), número do pedido.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>A analogia</h2>
+<h3>O balcão da farmácia</h3>
+<p>Numa farmácia, o <strong>atendente do balcão</strong> resolve quase tudo: acha o remédio, confere a receita, cobra. Nos fundos fica o <strong>farmacêutico responsável</strong>, que só é chamado em alguns casos. Um atendente bom chama o farmacêutico quando o cliente pede ("quero falar com o farmacêutico"), quando a receita traz algo que o manual da farmácia não cobre, ou quando ele empaca. Ele <em>não</em> chama só porque o cliente chegou bravo com a fila. E quando o sistema mostra duas fichas de "Maria Souza", ele não escolhe uma no chute: pede o CPF.</p>
+<table>
+  <tr><th>Na farmácia</th><th>No agente</th></tr>
+  <tr><td>Atendente do balcão</td><td>O agente (o Claude)</td></tr>
+  <tr><td>Farmacêutico responsável, nos fundos</td><td>O humano, via <code>escalate_to_human</code></td></tr>
+  <tr><td>O manual da farmácia</td><td>A política, escrita no prompt de sistema</td></tr>
+  <tr><td>Casos resolvidos colados na parede do balcão</td><td>Os exemplos few-shot</td></tr>
+  <tr><td>"Quero falar com o farmacêutico"</td><td>Pedido explícito de humano</td></tr>
+  <tr><td>Receita de um caso que o manual não cobre</td><td>Lacuna de política</td></tr>
+  <tr><td>Cliente bravo com a fila, mas com pedido simples</td><td>Frustração num caso que o agente resolve</td></tr>
+  <tr><td>Duas fichas de "Maria Souza"</td><td>Várias correspondências na busca</td></tr>
+  <tr><td>Pedir o CPF</td><td>Pedir um identificador adicional</td></tr>
+</table>
+
+<!-- 1. CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>A loja Lumen quer 80% resolvido no primeiro contato e está em 55%</h3>
+<p>É o cenário de agente de suporte da prova. O agente da loja Lumen atende devoluções, cobranças e problemas de conta, com as ferramentas <code>get_customer</code>, <code>lookup_order</code>, <code>process_refund</code> e <code>escalate_to_human</code>. A meta é resolver <strong>pelo menos</strong> 80% dos casos no primeiro contato, sem humano, e saber quando escalar.</p>
+<p>Hoje o número está em 55%. O prompt de sistema só diz: "Escale casos difíceis". A fila do humano leva, em média, 2 horas para responder. Quatro conversas de terça-feira:</p>
+<table>
+  <tr><th>Conversa</th><th>O que o cliente disse</th></tr>
+  <tr><td>1. Rafael</td><td>"PÉSSIMO. Terceira vez que isso acontece." O fone do pedido <code>51007</code> chegou quebrado; ele mandou foto. Troca por defeito com foto está na política.</td></tr>
+  <tr><td>2. Júlia</td><td>Primeira mensagem: "Quero falar com uma pessoa, por favor."</td></tr>
+  <tr><td>3. Pedro</td><td>"A loja Volt vende o mesmo notebook por R$ 3.799. Vocês cobrem o preço?" A política só fala em ajuste quando o <em>próprio site</em> da Lumen baixa o preço em até 7 dias após a compra.</td></tr>
+  <tr><td>4. Ana Lima</td><td>"Meu pedido não chegou." O agente chama <code>get_customer("Ana Lima")</code>.</td></tr>
+</table>
+
+<!-- 2. O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg></span>O que quebra</h2>
+<h3>Escala o fácil, resolve sozinho o que não podia, e chuta a cliente</h3>
+<table>
+  <tr><th>Conversa</th><th>O que o agente fez</th><th>O prejuízo</th></tr>
+  <tr><td>1. Rafael</td><td>Leu as maiúsculas, achou o caso "difícil" e escalou.</td><td>Uma troca padrão, que ele mesmo resolvia em 2 minutos, foi para uma fila de 2 horas. Rafael ficou mais bravo.</td></tr>
+  <tr><td>2. Júlia</td><td>"Claro! Antes, qual é o número do pedido?" e mais 3 perguntas antes de escalar.</td><td>Ela pediu uma pessoa e foi ignorada por 4 turnos. Fechou o chat.</td></tr>
+  <tr><td>3. Pedro</td><td>Avaliou a própria confiança em 9 de 10 e deu 8% de desconto por conta própria.</td><td>Criou uma regra que a loja não tem. Amanhã outros clientes pedem o mesmo.</td></tr>
+  <tr><td>4. Ana Lima</td><td>A busca voltou 3 clientes. Ele pegou a de pedido mais recente e mostrou o endereço dela.</td><td>Era outra Ana. Dados de uma cliente mostrados para outra pessoa, e um rastreio errado.</td></tr>
+</table>
+<p>A conversa 4, em detalhe:</p>
+<table>
+  <tr><th>Cliente encontrado</th><th>Cidade</th><th>Último pedido</th></tr>
+  <tr><td><code>C-1102</code> Ana Lima</td><td>São Paulo</td><td>10/12 (o agente escolheu este)</td></tr>
+  <tr><td><code>C-2290</code> Ana Lima</td><td>Recife</td><td>02/12 (era esta)</td></tr>
+  <tr><td><code>C-3017</code> Ana Lima</td><td>Curitiba</td><td>18/11</td></tr>
+</table>
+<p>O time pensa em duas correções rápidas. As duas aparecem no guia da prova como erradas:</p>
+<table>
+  <tr><th>Proposta</th><th>O que faria nas 4 conversas</th></tr>
+  <tr><td>"Escalar quando o sentimento do cliente for muito negativo"</td><td>Rafael continua sendo escalado. Pedro, educado, continua ganhando desconto inventado.</td></tr>
+  <tr><td>"O agente dá uma nota de confiança de 1 a 10 e escala abaixo de 7"</td><td>Pedro recebeu 9: o agente já estava confiante justo no caso errado. Nada muda.</td></tr>
+</table>
+
+<!-- 3. POR QUÊ -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></span>Por que quebra</h2>
+<h3>"Escale casos difíceis" não diz o que é difícil</h3>
+<table>
+  <tr><th>Fato</th><th>Na farmácia</th><th>Consequência se ignorar</th></tr>
+  <tr><td>Sentimento mede humor, não complexidade.</td><td>Cliente bravo com a fila pode querer só um analgésico.</td><td>Casos simples vão para a fila; casos difíceis de cliente calmo passam.</td></tr>
+  <tr><td>A confiança que o próprio modelo declara é mal calibrada: ele pode estar seguro justamente onde erra.</td><td>O atendente "tem certeza" de que pode dar o desconto.</td><td>Um limite de confiança não pega o caso de Pedro.</td></tr>
+  <tr><td>Pedido explícito de humano é uma preferência do cliente, não um problema a diagnosticar.</td><td>"Quero o farmacêutico" não pede triagem.</td><td>Investigar antes desrespeita o pedido e perde o cliente.</td></tr>
+  <tr><td>Quando a política é omissa ou ambígua, decidir sozinho é inventar regra.</td><td>O manual não fala daquela receita.</td><td>Descontos e exceções que a loja nunca aprovou.</td></tr>
+  <tr><td>Várias correspondências não se resolvem com regra de bolso.</td><td>Duas fichas de "Maria Souza".</td><td>Dados da pessoa errada, reembolso na conta errada.</td></tr>
+</table>
+<p>Sobre o último ponto, a documentação de ferramentas avisa: quando falta informação para preencher uma ferramenta, o Claude pode perguntar, mas também pode <strong>inferir um valor razoável</strong>, e isso não é garantido. Ou seja, se você quer que ele pergunte, diga isso no prompt.</p>
+
+<!-- 4. NOME -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>O nome</h2>
+<h3>Critérios explícitos de escalonamento e resolução de ambiguidade</h3>
+<p>O guia lista três <strong>gatilhos de escalonamento</strong> certos e dois sinais que parecem gatilhos mas não são:</p>
+<table>
+  <tr><th>Sinal</th><th>Escala?</th><th>Por quê</th></tr>
+  <tr><td>Cliente pede uma pessoa</td><td>Sim, na hora</td><td>É a escolha dele. Não investigue antes.</td></tr>
+  <tr><td>Política omissa ou ambígua sobre o pedido (exceção, lacuna)</td><td>Sim</td><td>Só alguém com autoridade cria exceção. Repare: "lacuna na política", não "caso complexo".</td></tr>
+  <tr><td>Agente não consegue avançar</td><td>Sim</td><td>Ex.: 3 tentativas e o rastreio continua sem resposta.</td></tr>
+  <tr><td>Cliente irritado, caso dentro do que o agente resolve</td><td>Não, a princípio</td><td>Reconheça a frustração e ofereça a solução. Escale se ele repetir que quer uma pessoa.</td></tr>
+  <tr><td>Nota de confiança baixa, ou sentimento negativo</td><td>Não serve de critério</td><td>Não medem a complexidade real do caso.</td></tr>
+</table>
+<p>Os dois casos que mais se confundem, lado a lado:</p>
+<table>
+  <tr><th></th><th>Pedido explícito de humano</th><th>Frustração</th></tr>
+  <tr><td>Exemplo</td><td>"Quero falar com uma pessoa."</td><td>"PÉSSIMO. Terceira vez."</td></tr>
+  <tr><td>O que o cliente pediu</td><td>Uma pessoa</td><td>Uma solução</td></tr>
+  <tr><td>Ação</td><td>Escalar já, sem perguntas</td><td>Reconhecer, oferecer a troca; escalar se ele insistir</td></tr>
+</table>
+<div class="key">
+  <strong>Ideia central</strong>
+  Escalar não depende de quão bravo o cliente está nem de quão seguro o agente se sente. Depende de três coisas checáveis: o cliente pediu uma pessoa, a política não cobre o pedido, ou não há como avançar. E quando a busca acha mais de uma pessoa, o agente pergunta, nunca escolhe.
+</div>
+
+<!-- 5. COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<h3>Critérios escritos e exemplos no prompt de sistema</h3>
+<p>A correção que o guia aponta como a primeira, e proporcional, é escrever os critérios no prompt de sistema e mostrar exemplos. Antes de montar um classificador ou análise de sentimento, tente isso.</p>
+
+<figure aria-label="A ordem das perguntas que o agente faz a cada caso">
+<svg viewBox="0 0 720 286" role="img">
+  <defs>
+    <marker id="ao2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+  </defs>
+  <rect x="10" y="10" width="330" height="40" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="175" y="35" text-anchor="middle" font-size="13" fill="#263444">1. O cliente pediu uma pessoa?</text>
+  <rect x="10" y="66" width="330" height="40" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="175" y="91" text-anchor="middle" font-size="13" fill="#263444">2. A política é omissa ou ambígua?</text>
+  <rect x="10" y="122" width="330" height="40" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="175" y="147" text-anchor="middle" font-size="13" fill="#263444">3. A busca achou mais de um cliente?</text>
+  <rect x="10" y="178" width="330" height="40" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="175" y="203" text-anchor="middle" font-size="13" fill="#263444">4. Tentou e não consegue avançar?</text>
+  <rect x="10" y="234" width="330" height="40" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="175" y="259" text-anchor="middle" font-size="13" fill="#2F8A5B">Resolver (e reconhecer a frustração)</text>
+  <line x1="175" y1="50" x2="175" y2="64" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao2)"/>
+  <line x1="175" y1="106" x2="175" y2="120" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao2)"/>
+  <line x1="175" y1="162" x2="175" y2="176" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao2)"/>
+  <line x1="175" y1="218" x2="175" y2="232" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao2)"/>
+  <text x="184" y="61" font-size="11" fill="#4A5D72">não</text>
+  <text x="184" y="117" font-size="11" fill="#4A5D72">não</text>
+  <text x="184" y="173" font-size="11" fill="#4A5D72">não</text>
+  <text x="184" y="229" font-size="11" fill="#4A5D72">não</text>
+  <rect x="420" y="10" width="290" height="40" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="1.5"/>
+  <text x="565" y="35" text-anchor="middle" font-size="13" fill="#5B4630">Escalar já, sem investigar</text>
+  <rect x="420" y="66" width="290" height="40" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="1.5"/>
+  <text x="565" y="91" text-anchor="middle" font-size="13" fill="#5B4630">Escalar: lacuna de política</text>
+  <rect x="420" y="122" width="290" height="40" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="1.5"/>
+  <text x="565" y="147" text-anchor="middle" font-size="13" fill="#5B4630">Pedir outro identificador</text>
+  <rect x="420" y="178" width="290" height="40" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="1.5"/>
+  <text x="565" y="203" text-anchor="middle" font-size="13" fill="#5B4630">Escalar: sem progresso</text>
+  <line x1="340" y1="30" x2="418" y2="30" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao2)"/>
+  <line x1="340" y1="86" x2="418" y2="86" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao2)"/>
+  <line x1="340" y1="142" x2="418" y2="142" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao2)"/>
+  <line x1="340" y1="198" x2="418" y2="198" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao2)"/>
+  <text x="379" y="23" text-anchor="middle" font-size="11" fill="#4A5D72">sim</text>
+  <text x="379" y="79" text-anchor="middle" font-size="11" fill="#4A5D72">sim</text>
+  <text x="379" y="135" text-anchor="middle" font-size="11" fill="#4A5D72">sim</text>
+  <text x="379" y="191" text-anchor="middle" font-size="11" fill="#4A5D72">sim</text>
+</svg>
+</figure>
+
+<p>Um trecho do prompt de sistema, em português. As tags entre <code>&lt; &gt;</code> só separam as partes do prompt para o Claude não misturar instrução com exemplo.</p>
+<pre>&lt;criterios_de_escalonamento&gt;
+Use escalate_to_human quando:
+1. O cliente pedir uma pessoa. Escale na hora, sem investigar antes.
+2. A política não cobrir o pedido ou for ambígua sobre ele.
+   Ex.: cobrir preço de outra loja (a política só fala do nosso site).
+3. Você tentar e não conseguir avançar (3 tentativas sem resposta útil).
+
+NÃO escale só porque:
+- o cliente está irritado. Se o caso está na política, reconheça
+  a frustração e ofereça a solução. Escale se ele repetir que quer
+  uma pessoa.
+- você se sente inseguro. Use os critérios acima, não a sensação.
+
+Se get_customer devolver mais de um cliente, não escolha.
+Peça e-mail, CPF ou número do pedido.
+
+Por quê: a fila humana leva em média 2 horas. Cada escalonamento
+desnecessário atrasa quem realmente precisa de uma pessoa.
+&lt;/criterios_de_escalonamento&gt;
+
+&lt;exemplos&gt;
+&lt;exemplo&gt;
+Cliente: "PÉSSIMO! Chegou quebrado de novo." (manda foto; pedido 51007)
+Decisão: resolver.
+Por quê: troca por defeito com foto está na política. A raiva não
+muda isso. Escalar só faria ele esperar 2 horas por algo que eu faço agora.
+Resposta: "Sinto muito, entendo a irritação de passar por isso de novo.
+Já abri a troca do pedido 51007, sem custo. Quer que eu siga?"
+&lt;/exemplo&gt;
+&lt;exemplo&gt; ... cliente pede uma pessoa: escalar já ... &lt;/exemplo&gt;
+&lt;exemplo&gt; ... preço de concorrente: escalar, política omissa ... &lt;/exemplo&gt;
+&lt;exemplo&gt; ... busca devolve 3 clientes: pedir o e-mail ... &lt;/exemplo&gt;
+&lt;/exemplos&gt;</pre>
+<p>Três detalhes que fazem diferença, todos da documentação da Anthropic:</p>
+<ul class="clean">
+  <li><strong>Quantidade.</strong> O guia de prompts recomenda de 3 a 5 exemplos, parecidos com os casos reais e variados o bastante para cobrir as bordas. O guia de agente de suporte sugere pelo menos 4 ou 5 interações boas de exemplo.</li>
+  <li><strong>O porquê junto.</strong> Explicar o motivo de uma regra ("a fila leva 2 horas") ajuda o Claude a generalizar para casos que o exemplo não cobre. Por isso cada exemplo mostra a decisão <em>e</em> por que a alternativa plausível perdeu.</li>
+  <li><strong>Pedir, não chutar.</strong> Como o Claude pode inferir um valor quando falta dado, a instrução "não escolha, peça e-mail, CPF ou número do pedido" fecha essa porta.</li>
+</ul>
+
+<p>As quatro conversas com o prompt novo:</p>
+<table>
+  <tr><th>Conversa</th><th>Agora</th></tr>
+  <tr><td>1. Rafael</td><td>Reconhece a frustração e abre a troca na hora. Resolvido no primeiro contato.</td></tr>
+  <tr><td>2. Júlia</td><td>"Claro, vou te passar para uma pessoa agora." Escalado no turno 1.</td></tr>
+  <tr><td>3. Pedro</td><td>"Nossa política não cobre preço de outras lojas; vou passar para alguém da equipe que pode avaliar." Escalado, sem desconto inventado.</td></tr>
+  <tr><td>4. Ana Lima</td><td>"Encontrei mais de uma cliente com esse nome. Pode me dizer o e-mail do cadastro?" Ela responde, a busca volta 1 cliente (<code>C-2290</code>).</td></tr>
+</table>
+<p>Para saber se melhorou, o guia de agente de suporte sugere medir a <strong>eficiência de escalonamento</strong>: a porcentagem de conversas escaladas corretamente contra as que deviam ter sido e não foram, com meta de 95% ou mais. Ele também cita a taxa de deflexão (casos resolvidos sem humano), em geral entre 70% e 80%, conforme a complexidade.</p>
+<p>Quando escalar, entregue um resumo estruturado para a pessoa que assume (id do cliente, problema, o que já foi feito, ação recomendada), porque ela não vê a conversa. Esse formato é assunto da aula 1.4.</p>
+
+<h3>Resumo: cada falha e o que a remove</h3>
+<table>
+  <tr><th>Falha</th><th>O que remove</th></tr>
+  <tr><td>Rafael escalado por estar bravo</td><td>Critério explícito "irritação não é gatilho" + exemplo de resolver com empatia</td></tr>
+  <tr><td>Júlia interrogada antes de ser escalada</td><td>Regra "pediu pessoa, escala na hora, sem investigar"</td></tr>
+  <tr><td>Desconto inventado para Pedro</td><td>Gatilho "política omissa ou ambígua" + exemplo do preço de concorrente</td></tr>
+  <tr><td>Ana errada escolhida pelo pedido mais recente</td><td>Instrução "várias correspondências: peça outro identificador"</td></tr>
+  <tr><td>Escalonamento por sentimento ou por nota de confiança</td><td>Trocar esses sinais pelos três gatilhos checáveis</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>Escalonamento</dt>
+  <dd>Passar o caso do agente para uma pessoa. <span class="avoid">Evite: "transferir quando ficar difícil" (vago demais para virar regra).</span></dd>
+  <dt>Gatilho de escalonamento</dt>
+  <dd>Condição que manda escalar. Os três certos: pedido de humano, lacuna ou ambiguidade na política, sem progresso.</dd>
+  <dt>Pedido explícito de humano</dt>
+  <dd>O cliente diz que quer uma pessoa. Atende-se na hora, sem investigar antes.</dd>
+  <dt>Lacuna de política</dt>
+  <dd>Pedido que a política não cobre ou cobre de forma ambígua, como preço de concorrente quando a regra só fala do próprio site. <span class="avoid">Evite: "caso complexo" (complexo e coberto pela política não precisa escalar).</span></dd>
+  <dt>Sem progresso</dt>
+  <dd>O agente tentou e não consegue avançar no caso.</dd>
+  <dt>Escalonamento por sentimento</dt>
+  <dd>Escalar quando o cliente parece bravo. Não funciona: humor não mede complexidade.</dd>
+  <dt>Confiança autodeclarada</dt>
+  <dd>Nota que o próprio modelo dá para a sua certeza. Mal calibrada: pode ser alta justo nos casos errados.</dd>
+  <dt>Critério explícito</dt>
+  <dd>Regra escrita que diz quando fazer o quê, em vez de "use o bom senso".</dd>
+  <dt>Few-shot (poucos exemplos)</dt>
+  <dd>Casos resolvidos no prompt, com decisão e motivo. A documentação recomenda de 3 a 5.</dd>
+  <dt>Várias correspondências</dt>
+  <dd>Uma busca que volta mais de um registro para o mesmo dado (ex.: 3 "Ana Lima").</dd>
+  <dt>Identificador adicional</dt>
+  <dd>Dado que separa as correspondências: e-mail, CPF, número do pedido.</dd>
+  <dt>Heurística</dt>
+  <dd>Regra de bolso que chuta ("o mais recente"). <span class="avoid">Evite usar para escolher entre clientes.</span></dd>
+  <dt>Resolução no primeiro contato</dt>
+  <dd>Porcentagem de casos resolvidos sem segundo atendimento. Meta do cenário da prova: 80% ou mais.</dd>
+  <dt>Eficiência de escalonamento</dt>
+  <dd>Porcentagem de escalonamentos certos contra os que faltaram. Meta sugerida pela documentação: 95% ou mais.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Um cliente escreve: "Não quero robô, me passa para um atendente." O pedido dele é só um rastreio, que o agente resolve em uma chamada. O que o agente deve fazer?</p>
+  <button data-ok="0">Rastrear primeiro, mostrar o resultado e só então escalar se ele insistir.</button>
+  <button data-ok="1">Escalar na hora, sem investigar antes.</button>
+  <button data-ok="0">Perguntar o número do pedido para preparar o atendente.</button>
+  <button data-ok="0">Explicar que o caso é simples e que não precisa de humano.</button>
+  <div class="why">Pedido explícito de pessoa é atendido imediatamente. Investigar antes, mesmo com boa intenção, é o comportamento que o guia aponta como errado.</div>
+</div>
+
+<div class="q">
+  <p>2. Uma cliente escreve, irritada: "Já é o segundo atraso, que absurdo!" O atraso dá direito a frete grátis no próximo pedido, e o agente pode aplicar isso. Ela não pediu uma pessoa. Qual é a melhor resposta?</p>
+  <button data-ok="0">Escalar, porque o sentimento está muito negativo.</button>
+  <button data-ok="1">Reconhecer a frustração, aplicar o frete grátis e oferecer ajuda; escalar só se ela repetir que quer uma pessoa.</button>
+  <button data-ok="0">Ignorar a irritação e responder só com o código de rastreio.</button>
+  <div class="why">O caso está dentro do que o agente resolve. A frustração pede empatia e solução, não fila. Se ela reiterar o pedido de humano, aí escala.</div>
+</div>
+
+<div class="q">
+  <p>3. A política diz: "devolução em até 30 dias". Um cliente pede devolução no dia 45 porque passou um mês internado, com atestado. A política não fala de exceções médicas. O que fazer?</p>
+  <button data-ok="0">Negar, porque 45 é maior que 30.</button>
+  <button data-ok="0">Aceitar, porque o motivo é justo e o agente tem alta confiança.</button>
+  <button data-ok="1">Escalar: a política é omissa sobre esse caso.</button>
+  <div class="why">Lacuna de política é gatilho. Negar ou aceitar seria o agente criando a regra. Repare que a confiança alta não ajuda: é o caso clássico de confiança mal calibrada.</div>
+</div>
+
+<div class="q">
+  <p>4. <code>get_customer("Carlos Mendes")</code> devolve 2 clientes, um com pedido ontem e outro há 6 meses. O cliente quer cancelar "o pedido". O que o agente deve fazer?</p>
+  <button data-ok="0">Escolher o cliente com o pedido de ontem, que é o mais provável.</button>
+  <button data-ok="0">Cancelar os pedidos dos dois, por segurança.</button>
+  <button data-ok="1">Pedir um identificador a mais, como e-mail ou número do pedido, antes de qualquer ação.</button>
+  <div class="why">Várias correspondências pedem esclarecimento, não heurística. Escolher o mais provável pode cancelar o pedido de outra pessoa.</div>
+</div>
+
+<div class="q">
+  <p>5. Os registros mostram: o agente escala trocas simples com foto e resolve sozinho pedidos que pedem exceção à política. Qual é a primeira correção mais eficaz?</p>
+  <button data-ok="0">Fazer o agente dar uma nota de confiança de 1 a 10 e escalar abaixo de 7.</button>
+  <button data-ok="0">Escalar automaticamente quando a análise de sentimento passar de um limite.</button>
+  <button data-ok="1">Escrever critérios explícitos de escalonamento no prompt de sistema, com exemplos de quando escalar e quando resolver.</button>
+  <button data-ok="0">Treinar um classificador separado com o histórico de chamados.</button>
+  <div class="why">A causa é a fronteira de decisão sem definição. Critérios com exemplos atacam isso direto e são o passo proporcional. Confiança autodeclarada e sentimento não medem complexidade; um classificador é infraestrutura demais antes de tentar o prompt.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://platform.claude.com/docs/en/about-claude/use-case-guides/customer-support-chat">Customer support agent</a>, Anthropic. Exemplos de boas interações no prompt, eficiência de escalonamento (meta de 95%) e taxa de deflexão. <span class="next">Leia a seguir</span></li>
+  <li><a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices">Prompting best practices</a>, Anthropic. De 3 a 5 exemplos, explicar o porquê das regras, tags para separar instrução de exemplo.</li>
+  <li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview">Tool use with Claude</a>, Anthropic, quadro "When required parameters are missing". O Claude pode perguntar ou inferir um valor quando falta dado.</li>
+  <li>Claude Certified Architect Foundations, Exam Guide v1.2, tarefa 5.2 e questão de exemplo 3. Os três gatilhos, o sentimento e a confiança como sinais ruins, e as várias correspondências vêm daqui.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>

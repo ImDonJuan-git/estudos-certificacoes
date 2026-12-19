@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>3.5 Refinamento iterativo | CCAR-F</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; margin: 0 0 18px; }
+  pre .cm { color: #8C9BAB; } pre .kw { color: #9DB8E8; } pre .st { color: #E2C59A; }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  svg .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, pre, .box { break-inside: avoid; }
+  }
+</style>
+</head>
+
+<p class="crumb"><a href="../index.html">CCAR-F</a> / Domínio 3 / 3.5</p>
+<h1>Refinamento iterativo: como chegar ao código certo em poucas rodadas</h1>
+<p class="promise">Esta aula é sobre o que você manda ao Claude, rodada após rodada, quando a primeira versão do código não sai como você queria: exemplos, testes, perguntas e a ordem certa das correções.</p>
+
+<!-- MAPA -->
+<figure aria-label="Mapa: o ciclo de refinamento entre você, o Claude, o código e os testes">
+<svg viewBox="0 0 720 250" role="img">
+  <defs>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#C9A96E"/></marker>
+  </defs>
+  <rect x="10" y="97" width="110" height="56" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="65" y="130" text-anchor="middle" font-size="14" fill="#263444">Você</text>
+  <rect x="170" y="20" width="220" height="62" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="280" y="46" text-anchor="middle" font-size="14" fill="#263444">Pedido com exemplos</text>
+  <text x="280" y="67" text-anchor="middle" font-size="12" fill="#4A5D72">3 entradas e suas saídas</text>
+  <rect x="170" y="168" width="220" height="62" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="280" y="194" text-anchor="middle" font-size="14" fill="#263444">Claude</text>
+  <text x="280" y="215" text-anchor="middle" font-size="12" fill="#4A5D72">escreve e corrige o código</text>
+  <rect x="480" y="20" width="230" height="62" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="595" y="46" text-anchor="middle" font-size="13" fill="#263444" class="mono">migrar_telefones</text>
+  <text x="595" y="67" text-anchor="middle" font-size="12" fill="#4A5D72">40.000 clientes</text>
+  <rect x="480" y="168" width="230" height="62" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="1.5"/>
+  <text x="595" y="194" text-anchor="middle" font-size="14" fill="#5B4630" font-weight="600">Suíte de testes</text>
+  <text x="595" y="215" text-anchor="middle" font-size="12" fill="#5B4630">escrita antes do código</text>
+  <line x1="120" y1="112" x2="168" y2="66" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="280" y1="82" x2="280" y2="166" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="390" y1="180" x2="478" y2="70" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="595" y1="82" x2="595" y2="166" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <text x="604" y="128" font-size="11.5" fill="#4A5D72">roda</text>
+  <line x1="480" y1="212" x2="392" y2="212" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#ab)"/>
+  <text x="436" y="244" text-anchor="middle" font-size="11.5" fill="#5B4630">falhas voltam</text>
+  <line x1="170" y1="186" x2="122" y2="146" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#ab)"/>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 6 palavras</strong>
+  <dl>
+    <dt>Refinamento iterativo</dt>
+    <dd>Melhorar o resultado em rodadas: o Claude entrega, você mostra o que falta, ele corrige. "Iterar" é repetir uma rodada.</dd>
+    <dt>Exemplo de entrada e saída</dt>
+    <dd>Um par "isto entra, aquilo sai", como <code>(11) 98765-4321</code> → <code>+5511987654321</code>.</dd>
+    <dt>Teste (suíte de testes)</dt>
+    <dd>Um pequeno programa que roda o seu código com uma entrada e confere se a saída é a esperada. Responde "passou" ou "falhou". A suíte é o conjunto deles.</dd>
+    <dt>Caso de borda</dt>
+    <dd>Uma entrada rara ou extrema que costuma quebrar o código: campo vazio, número curto demais, valor nulo.</dd>
+    <dt>Nulo (<code>null</code>)</dt>
+    <dd>O valor "não tem nada aqui", diferente de texto vazio.</dd>
+    <dt>Script de migração</dt>
+    <dd>Programa que roda uma vez para transformar dados que já estão no banco.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>A analogia</h2>
+<h3>A alfaiataria</h3>
+<p>Você encomenda um terno. Dizer "quero um terno elegante" dá um resultado diferente a cada alfaiate. Levar duas ou três fotos de ternos funciona melhor. O alfaiate anota a <strong>tabela de medidas</strong> antes de cortar o tecido, e na <strong>prova</strong> diz "a manga está 2 cm curta". Antes de começar, um bom alfaiate <strong>pergunta</strong>: "é para casamento de dia? Vai dançar?". E quando o ombro está apertado e a manga curta, ele ajusta os dois juntos, porque mexer no ombro muda a manga. Já o botão solto se resolve sozinho, a qualquer hora.</p>
+<table>
+  <tr><th>Na alfaiataria</th><th>Com o Claude</th></tr>
+  <tr><td>"Quero um terno elegante"</td><td>Descrição em prosa, que cada leitura entende de um jeito</td></tr>
+  <tr><td>Duas ou três fotos de ternos</td><td>Exemplos concretos de entrada e saída</td></tr>
+  <tr><td>Tabela de medidas anotada antes de cortar</td><td>Testes escritos antes do código</td></tr>
+  <tr><td>Na prova: "a manga está 2 cm curta"</td><td>A falha do teste que você cola na conversa</td></tr>
+  <tr><td>"É para casamento de dia? Vai dançar?"</td><td>O padrão entrevista: o Claude pergunta antes de fazer</td></tr>
+  <tr><td>Ombro e manga ajustados juntos</td><td>Problemas que interagem: numa mensagem só</td></tr>
+  <tr><td>O botão solto</td><td>Problema independente: um por vez</td></tr>
+</table>
+
+<!-- 1. CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>Padronizar 40.000 telefones</h3>
+<p>No cenário 2 da prova (geração de código com Claude Code), a loja Aurora tem uma tabela de clientes com 40.000 linhas. O campo <code>telefone</code> foi digitado de qualquer jeito ao longo dos anos. Você precisa de um script de migração, <code>migrar_telefones</code>, que deixe todos no formato internacional sem espaços: <code>+55</code>, DDD e número. O pedido em prosa foi:</p>
+<pre>normalize os telefones da tabela clientes para o formato internacional</pre>
+
+<!-- 2. O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg></span>O que quebra</h2>
+<h3>Seis rodadas e o script ainda erra</h3>
+<p>A primeira versão, rodada em 4 linhas de amostra:</p>
+<table>
+  <tr><th>Entrada</th><th>Saída da versão 1</th><th>Esperado</th></tr>
+  <tr><td><code>(11) 98765-4321</code></td><td><code>+5511987654321</code></td><td><code>+5511987654321</code> (certo)</td></tr>
+  <tr><td><code>11 3456-7890</code> (fixo)</td><td><code>+55 11 3456-7890</code></td><td><code>+551134567890</code></td></tr>
+  <tr><td><code>011 98765-4321</code></td><td><code>+55011987654321</code></td><td><code>+5511987654321</code></td></tr>
+  <tr><td>vazio (<code>null</code>)</td><td>o script para na linha 12.408 com erro</td><td>continua <code>null</code></td></tr>
+</table>
+<p>Daí em diante, o que aconteceu:</p>
+<ol class="clean">
+  <li>Você reescreve em prosa: "formato internacional, padronizado". A versão 2 tira os espaços, mas agora põe hífen. "Formato internacional" cabe nas duas leituras.</li>
+  <li>Você manda "tire o 0 antes do DDD". A versão 3 passa a cortar o primeiro dígito de todo número com 12 dígitos.</li>
+  <li>Você manda, em outra mensagem, "fixo tem 10 dígitos". A versão 4 muda a regra de contar dígitos, e o corte do 0 volta a falhar: as duas correções mexem na mesma regra e uma desfaz a outra.</li>
+  <li>Você manda, em outra mensagem ainda, "corrija o erro de digitação no log". Vira a versão 5, misturada às outras.</li>
+  <li>O <code>null</code> só aparece quando o script roda na tabela inteira e para de novo na linha 12.408.</li>
+</ol>
+
+<!-- 3. POR QUÊ -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></span>Por que quebra</h2>
+<h3>Quatro buracos no jeito de pedir</h3>
+<table>
+  <tr><th>Buraco</th><th>Na alfaiataria</th><th>Consequência</th></tr>
+  <tr><td>Prosa admite várias leituras.</td><td>"Elegante" para quem?</td><td>Cada versão interpreta "formato internacional" de um jeito.</td></tr>
+  <tr><td>O Claude não tem nada para conferir.</td><td>Cortar o tecido sem tabela de medidas.</td><td>Ele para quando o código "parece pronto"; quem acha o erro é você, rodada a rodada.</td></tr>
+  <tr><td>Você não conhecia o domínio.</td><td>Ninguém perguntou se era para dançar.</td><td>O número com 0, o fixo e o nulo só aparecem depois de o código existir.</td></tr>
+  <tr><td>Correções que se afetam foram mandadas separadas.</td><td>Ajustar a manga, depois o ombro, depois a manga de novo.</td><td>A versão 4 desfaz a 3.</td></tr>
+</table>
+
+<!-- 4. NOME -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>O nome</h2>
+<h3>Refinamento iterativo, com quatro técnicas</h3>
+<p>O guia da prova chama isso de <strong>refinamento iterativo</strong>: melhorar o resultado em rodadas, mas com rodadas que levam informação útil. São quatro técnicas:</p>
+<table>
+  <tr><th>Técnica</th><th>Use quando</th><th>No exemplo</th></tr>
+  <tr><td>Exemplos concretos de entrada e saída</td><td>A descrição em prosa gera resultados inconsistentes</td><td>3 pares "entra → sai" no pedido</td></tr>
+  <tr><td>Testes primeiro (iteração guiada por testes)</td><td>Dá para dizer o resultado esperado antes do código</td><td>A suíte existe antes de <code>migrar_telefones</code></td></tr>
+  <tr><td>Padrão entrevista</td><td>Domínio que você não conhece e decisões que você nem sabe que existem</td><td>O Claude pergunta sobre fixo, 0, nulo e reexecução</td></tr>
+  <tr><td>Agrupar ou separar problemas</td><td>Há vários problemas para corrigir</td><td>0 do DDD e fixo juntos; log separado</td></tr>
+</table>
+<div class="key">
+  <strong>Ideia central</strong>
+  Cada rodada precisa carregar informação que o Claude não tem: um exemplo que tira a ambiguidade, uma falha de teste que diz exatamente o que errou, uma resposta a uma pergunta dele. Repetir "melhore" em prosa não carrega nada.
+</div>
+
+<!-- 5. COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+
+<h3>1. Antes de tudo, a entrevista</h3>
+<p>Como você não conhece bem as regras de telefone, peça ao Claude que pergunte antes de escrever código. A documentação do Claude Code traz esse padrão com um pedido como este:</p>
+<pre>Quero migrar os telefones da tabela clientes, mas ainda não pensei em tudo.
+Me entreviste até conseguir escrever a especificação, depois grave em SPEC.md.</pre>
+<p>O Claude volta com perguntas que você não tinha feito: "Número fixo tem 10 dígitos e celular 11: aceitar os dois?", "O que fazer com <code>null</code>: manter, ou marcar a linha?", "Se o script rodar duas vezes, pode estragar um número já convertido?". Segundo a documentação, ele segue perguntando até as respostas fecharem uma especificação; depois, o ideal é começar uma sessão nova e construir a partir do <code>SPEC.md</code>. O guia dá o mesmo uso para outros domínios: perguntar sobre como invalidar um cache ou sobre modos de falha antes de implementar.</p>
+
+<h3>2. Exemplos no lugar de adjetivos</h3>
+<p>Troque "formato internacional, padronizado" por exemplos:</p>
+<pre>&lt;examples&gt;
+(11) 98765-4321   →  +5511987654321
+11 3456-7890      →  +551134567890
+011 98765-4321    →  +5511987654321
+&lt;/examples&gt;</pre>
+<p>A seta <code>→</code> quer dizer "vira". As marcas <code>&lt;examples&gt;</code> separam os exemplos das instruções, como recomenda a documentação de prompts da Anthropic. O guia da prova fala em 2 ou 3 exemplos concretos; a documentação de prompts recomenda 3 a 5 para melhores resultados. O que a prova cobra é a ideia: poucos pares concretos resolvem o que mais prosa não resolve.</p>
+
+<h3>3. Testes antes do código, falhas como retorno</h3>
+<p>Escreva (ou peça ao Claude para escrever) a suíte antes do script. Em pseudo-código (código de mentira, em português), cada linha é um teste:</p>
+<pre><span class="cm"># comportamento esperado</span>
+teste: normalizar(<span class="st">"(11) 98765-4321"</span>) deve dar <span class="st">"+5511987654321"</span>
+teste: normalizar(<span class="st">"11 3456-7890"</span>)     deve dar <span class="st">"+551134567890"</span>
+<span class="cm"># casos de borda</span>
+teste: normalizar(<span class="st">"011 98765-4321"</span>)  deve dar <span class="st">"+5511987654321"</span>
+teste: normalizar(<span class="kw">nulo</span>)              deve dar <span class="kw">nulo</span>, sem erro
+teste: normalizar(<span class="st">"+5511987654321"</span>)  deve dar <span class="st">"+5511987654321"</span>   <span class="cm"># rodar 2 vezes não estraga</span>
+<span class="cm"># desempenho</span>
+teste: migrar 40.000 linhas em no máximo 30 segundos</pre>
+<p>O guia pede as três coisas: comportamento esperado, casos de borda e requisitos de desempenho. Os 30 segundos são o tempo <strong>máximo</strong> aceito para a tabela inteira, inventado para o exemplo. Depois, cada rodada é colar a falha, que diz o que entrou, o que saiu e o que era esperado:</p>
+<pre>FALHOU: normalizar("011 98765-4321")
+  esperado: "+5511987654321"
+  recebido: "+55011987654321"</pre>
+<p>Para o <code>null</code> da linha 12.408, a correção certa é um caso de teste específico (entrada <code>null</code>, saída esperada <code>null</code>), não "trate os valores estranhos". A documentação do Claude Code vai na mesma linha: dê ao Claude algo que responda "passou" ou "falhou", e ele corrige e roda de novo sozinho, até passar.</p>
+
+<h3>4. Juntar o que interage, separar o que é independente</h3>
+<table>
+  <tr><th>Problema</th><th>Interage com</th><th>Como mandar</th></tr>
+  <tr><td>Tirar o 0 antes do DDD</td><td>A regra de contar dígitos</td><td rowspan="2">Uma mensagem só, detalhada, com os dois e os exemplos de cada</td></tr>
+  <tr><td>Fixo com 10 dígitos</td><td>A mesma regra</td></tr>
+  <tr><td>Erro de digitação no log</td><td>Nada</td><td>Separado, antes ou depois</td></tr>
+</table>
+<p>Se os consertos se afetam, mandar um por vez faz cada um desfazer o anterior, como na versão 4. Se não se afetam, um por vez é mais fácil de conferir. Esta regra vem do guia da prova. E se a mesma correção já falhou duas vezes, a documentação do Claude Code recomenda <code>/clear</code> (limpar a conversa) e um pedido novo e melhor, em vez de uma terceira correção.</p>
+
+<h3>Resumo: cada falha e o que a remove</h3>
+<table>
+  <tr><th>Falha</th><th>O que remove</th></tr>
+  <tr><td>"Formato internacional" lido com espaço, depois com hífen</td><td>2 ou 3 exemplos concretos de entrada e saída.</td></tr>
+  <tr><td>O Claude para quando "parece pronto"; você vira o teste</td><td>Suíte escrita antes, e as falhas coladas a cada rodada.</td></tr>
+  <tr><td>O 0, o fixo e o nulo descobertos tarde</td><td>Padrão entrevista antes de implementar.</td></tr>
+  <tr><td>Script para na linha 12.408</td><td>Caso de teste específico: entra <code>null</code>, sai <code>null</code>.</td></tr>
+  <tr><td>Versão 4 desfaz a versão 3</td><td>Problemas que interagem numa mensagem só.</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>Refinamento iterativo</dt>
+  <dd>Melhorar o resultado em rodadas, cada uma trazendo informação nova (exemplo, falha, resposta). <span class="avoid">Evite: "ficar pedindo até sair".</span></dd>
+  <dt>Exemplo de entrada e saída</dt>
+  <dd>Par concreto "isto entra, aquilo sai" que mostra a transformação esperada.</dd>
+  <dt>Few-shot (ou multishot)</dt>
+  <dd>Nome técnico de pôr alguns exemplos no prompt. "Few" é "poucos".</dd>
+  <dt>Teste</dt>
+  <dd>Programa que roda o código com uma entrada e confere a saída esperada; responde passou ou falhou.</dd>
+  <dt>Suíte de testes</dt>
+  <dd>O conjunto de testes de uma parte do código.</dd>
+  <dt>Iteração guiada por testes</dt>
+  <dd>Escrever a suíte antes do código e corrigir mostrando ao Claude as falhas. <span class="avoid">Evite: "testar no final".</span></dd>
+  <dt>Caso de borda</dt>
+  <dd>Entrada rara ou extrema que costuma quebrar o código.</dd>
+  <dt>Padrão entrevista</dt>
+  <dd>Pedir que o Claude faça perguntas antes de implementar, para revelar decisões que você não tinha previsto.</dd>
+  <dt>Problemas que interagem</dt>
+  <dd>Problemas cujo conserto de um muda o outro; vão juntos numa mensagem detalhada.</dd>
+  <dt>Problemas independentes</dt>
+  <dd>Problemas sem relação entre si; vão um por vez.</dd>
+  <dt><code>null</code></dt>
+  <dd>Valor que significa "nada aqui", diferente de texto vazio.</dd>
+  <dt><code>/clear</code></dt>
+  <dd>Comando que limpa a conversa para recomeçar com um pedido novo.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Você pede ao Claude uma função que converta datas de pedido "para o padrão brasileiro". Em três tentativas, ele devolve <code>05/03/2026</code>, <code>5 de março de 2026</code> e <code>05-03-26</code>. O que fazer?</p>
+  <button data-ok="0">Escrever uma descrição mais longa do que é "padrão brasileiro".</button>
+  <button data-ok="1">Mostrar 2 ou 3 exemplos concretos: <code>2026-03-05</code> → <code>05/03/2026</code>, e assim por diante.</button>
+  <button data-ok="0">Pedir de novo até sair o formato certo.</button>
+  <div class="why">Quando a prosa é lida de jeitos diferentes, exemplos concretos de entrada e saída são o jeito mais eficaz de mostrar a transformação.</div>
+</div>
+
+<div class="q">
+  <p>2. Você vai pedir ao Claude um cálculo de frete com regras por região, peso e prazo. Quer chegar ao resultado certo com poucas rodadas. Qual é o melhor começo?</p>
+  <button data-ok="1">Escrever primeiro os testes (casos normais, casos de borda como peso zero e um limite de tempo de cálculo) e depois iterar colando as falhas.</button>
+  <button data-ok="0">Pedir o código, rodar em produção e corrigir o que os clientes reclamarem.</button>
+  <button data-ok="0">Pedir o código e, no fim, pedir ao Claude que diga se está correto.</button>
+  <div class="why">Com a suíte pronta antes, cada falha diz ao Claude o que entrou, o que saiu e o que era esperado. O guia pede comportamento esperado, casos de borda e desempenho.</div>
+</div>
+
+<div class="q">
+  <p>3. Você precisa acrescentar um cache a um serviço de catálogo, mas nunca trabalhou com cache. O que fazer antes de pedir a implementação?</p>
+  <button data-ok="0">Pedir a implementação e ver o que sai.</button>
+  <button data-ok="1">Pedir que o Claude te entreviste sobre o caso (quando o cache fica velho, o que fazer se o cache cair) antes de implementar.</button>
+  <button data-ok="0">Passar 10 exemplos de entrada e saída do catálogo.</button>
+  <div class="why">É o padrão entrevista: em domínio desconhecido, as perguntas do Claude revelam decisões (invalidação do cache, modos de falha) que você nem sabia que precisava tomar.</div>
+</div>
+
+<div class="q">
+  <p>4. A importação de pedidos tem dois problemas: o leitor de arquivo erra o separador de colunas, e o validador rejeita linhas por causa desse mesmo separador. Como mandar ao Claude?</p>
+  <button data-ok="0">Um por vez: primeiro o leitor; depois de pronto, o validador.</button>
+  <button data-ok="1">Os dois numa única mensagem detalhada, porque o conserto de um muda o outro.</button>
+  <button data-ok="0">Só o validador, porque o leitor se ajusta sozinho.</button>
+  <div class="why">Problemas que interagem vão juntos. Separados, a correção do segundo pode desfazer a do primeiro.</div>
+</div>
+
+<div class="q">
+  <p>5. Depois da primeira versão de um relatório, sobram três problemas sem relação entre si: um título com erro de digitação, uma coluna em ordem errada e um arquivo de log grande demais. Qual é o jeito mais seguro de corrigir?</p>
+  <button data-ok="1">Um por vez, conferindo cada correção.</button>
+  <button data-ok="0">Os três numa mensagem só, obrigatoriamente.</button>
+  <button data-ok="0">Descartar tudo e pedir o relatório de novo com a mesma descrição.</button>
+  <div class="why">Problemas independentes podem ir em sequência: cada correção é pequena e fácil de conferir, e uma não afeta a outra.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://code.claude.com/docs/en/best-practices">Best practices for Claude Code</a>, Anthropic. O pedido de entrevista com <code>SPEC.md</code>, "Give Claude a check to run" e o <code>/clear</code> depois de duas correções falhas. <span class="next">Leia a seguir</span></li>
+  <li><a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices">Prompting best practices</a>, Anthropic. Seção "Use examples effectively": exemplos relevantes, variados, em marcas <code>&lt;example&gt;</code>, 3 a 5 para melhores resultados.</li>
+  <li>Claude Certified Architect Foundations, Exam Guide v1.2, tarefa 3.5 e cenário 2. Os 2 ou 3 exemplos, testes com borda e desempenho, entrevista sobre cache e modos de falha, e a regra de juntar problemas que interagem.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>

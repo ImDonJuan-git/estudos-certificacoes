@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>2.4 Servidores MCP no Claude Code | CCAR-F</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; margin: 0 0 18px; }
+  pre .cm { color: #8C9BAB; } pre .kw { color: #9DB8E8; } pre .st { color: #E2C59A; }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  svg .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, pre, .box { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">CCAR-F</a> / Domínio 2 / 2.4</p>
+<h1>Servidores MCP no Claude Code: quem recebe, onde fica o segredo e o catálogo</h1>
+<p class="promise">Esta aula é sobre ligar servidores MCP ao Claude Code do jeito certo: o arquivo que o time inteiro recebe, o arquivo que é só seu, o token que não pode ir para o git e o catálogo que poupa o agente de procurar às cegas.</p>
+
+<!-- MAPA -->
+<figure aria-label="Mapa: os dois arquivos de configuração, o Claude Code e os três servidores">
+<svg viewBox="0 0 720 236" role="img">
+  <defs>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+    <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#677A8E"/></marker>
+  </defs>
+  <rect x="10" y="24" width="210" height="64" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="1.5"/>
+  <text x="115" y="51" text-anchor="middle" font-size="14" fill="#5B4630" font-weight="600" class="mono">.mcp.json</text>
+  <text x="115" y="73" text-anchor="middle" font-size="12" fill="#5B4630">projeto: o time, pelo git</text>
+  <rect x="10" y="150" width="210" height="64" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="1.5"/>
+  <text x="115" y="177" text-anchor="middle" font-size="14" fill="#5B4630" font-weight="600" class="mono">~/.claude.json</text>
+  <text x="115" y="199" text-anchor="middle" font-size="12" fill="#5B4630">usuário ou local: só você</text>
+  <rect x="275" y="72" width="180" height="100" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="365" y="104" text-anchor="middle" font-size="14" fill="#263444" font-weight="600">Claude Code</text>
+  <text x="365" y="128" text-anchor="middle" font-size="11.5" fill="#4A5D72">conecta em todos</text>
+  <text x="365" y="146" text-anchor="middle" font-size="11.5" fill="#4A5D72">e descobre as ferramentas</text>
+  <rect x="510" y="10" width="200" height="64" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="610" y="36" text-anchor="middle" font-size="13" fill="#263444">jira (comunidade)</text>
+  <text x="610" y="58" text-anchor="middle" font-size="11" fill="#8A6A3F" class="mono">resource: issues://abertas</text>
+  <rect x="510" y="92" width="200" height="56" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="610" y="125" text-anchor="middle" font-size="13" fill="#263444">deploy-aurora (do time)</text>
+  <rect x="510" y="166" width="200" height="56" rx="4" fill="#F5F7F9" stroke="#CBD3DB" stroke-dasharray="4 3"/>
+  <text x="610" y="199" text-anchor="middle" font-size="13" fill="#263444">rascunho-bia (só da Bia)</text>
+  <line x1="220" y1="56" x2="273" y2="98" stroke="#677A8E" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#ag)"/>
+  <line x1="220" y1="182" x2="273" y2="148" stroke="#677A8E" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#ag)"/>
+  <line x1="455" y1="95" x2="508" y2="44" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="455" y1="122" x2="508" y2="120" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="455" y1="150" x2="508" y2="194" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 8 palavras</strong>
+  <dl>
+    <dt>MCP (Model Context Protocol, protocolo de contexto de modelo)</dt>
+    <dd>O padrão aberto que liga um agente a sistemas de fora, como Jira, GitHub ou um banco de dados.</dd>
+    <dt>Servidor MCP</dt>
+    <dd>O programa que fala MCP e oferece coisas ao agente. Um servidor do Jira, por exemplo.</dd>
+    <dt>Ferramenta MCP</dt>
+    <dd>Uma ação que o servidor oferece, como <code>buscar_issue</code>. No Claude Code o nome completo fica <code>mcp__jira__buscar_issue</code> (servidor e ferramenta separados por dois sublinhados).</dd>
+    <dt>Resource (recurso)</dt>
+    <dd>Um conteúdo que o servidor deixa <em>ler</em>, como uma lista de issues ou o esquema de um banco. Cada um tem um endereço, a URI (Uniform Resource Identifier, identificador uniforme de recurso), como <code>issues://abertas</code>.</dd>
+    <dt>Escopo</dt>
+    <dd>Quem recebe a configuração de um servidor: só você ou o time inteiro.</dd>
+    <dt>Git (controle de versão)</dt>
+    <dd>O histórico compartilhado do código. O que entra num <em>commit</em> (uma gravação no histórico) chega a todo mundo que tem o repositório, e fica lá para sempre.</dd>
+    <dt>Variável de ambiente</dt>
+    <dd>Um valor guardado na máquina de cada pessoa, fora dos arquivos do projeto, que os programas leem quando rodam. Exemplo: <code>JIRA_TOKEN</code>.</dd>
+    <dt>Token</dt>
+    <dd>A senha que um programa usa para entrar num sistema, como a chave de acesso ao Jira.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>A analogia</h2>
+<h3>O canteiro de obras</h3>
+<p>Numa obra, o portão tem a <strong>ficha do contêiner de ferramentas</strong>: a lista do que qualquer pedreiro pode usar. Quem entra na equipe amanhã lê a mesma ficha. Cada um também traz a <strong>própria caixa de ferramentas</strong>, que só ele usa. O cadeado do contêiner tem código, e a ficha não traz o número: diz só "código com o mestre de obras". Cada ferramenta tem uma <strong>etiqueta</strong> dizendo para que serve. Sem etiqueta, o pedreiro pega a trena velha que conhece em vez do nível a laser. Na porta do almoxarifado há um <strong>quadro com o inventário</strong>, para ninguém abrir caixa por caixa. E a betoneira é <strong>alugada</strong> (modelo padrão), enquanto o gabarito da escada, que só essa obra tem, é feito ali.</p>
+<table>
+  <tr><th>Na obra</th><th>No Claude Code</th></tr>
+  <tr><td>Ficha do contêiner, no portão</td><td><code>.mcp.json</code> na raiz do projeto, no git (escopo de projeto)</td></tr>
+  <tr><td>Caixa de ferramentas pessoal</td><td><code>~/.claude.json</code> na sua máquina (escopo de usuário ou local)</td></tr>
+  <tr><td>"Código com o mestre de obras", escrito na ficha</td><td><code>${JIRA_TOKEN}</code> no <code>.mcp.json</code>: diz onde buscar o segredo, não o segredo</td></tr>
+  <tr><td>O código do cadeado</td><td>O token, guardado numa variável de ambiente em cada máquina</td></tr>
+  <tr><td>Abrir o contêiner de manhã: tudo fica à mão ao mesmo tempo</td><td>Ao conectar, o Claude Code descobre as ferramentas de todos os servidores, disponíveis juntas</td></tr>
+  <tr><td>Etiqueta da ferramenta</td><td>Descrição da ferramenta MCP</td></tr>
+  <tr><td>A trena velha que todo mundo conhece</td><td>Uma ferramenta nativa do Claude Code, como o Grep</td></tr>
+  <tr><td>Quadro de inventário na porta</td><td>Resource com o catálogo (<code>issues://abertas</code>)</td></tr>
+  <tr><td>Betoneira alugada / gabarito feito na obra</td><td>Servidor MCP da comunidade (Jira) / servidor próprio do time (<code>deploy-aurora</code>)</td></tr>
+</table>
+
+<!-- 1. CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>Cinco devs, um repositório e o Jira</h3>
+<p>É o cenário 4 da prova, produtividade de desenvolvedor. O time da Aurora tem <strong>5 devs</strong> no repositório <code>aurora-api</code>, todos com Claude Code. A Bia lidera. Eles querem que o Claude Code de todos:</p>
+<ul class="clean">
+  <li>consulte o Jira do projeto <code>AUR</code>, que tem <strong>120 issues abertas</strong> (total hoje);</li>
+  <li>rode o deploy pelo sistema interno do time, o <code>deploy-aurora</code>.</li>
+</ul>
+<p>Além disso, a Bia quer testar sozinha um servidor experimental, o <code>rascunho-bia</code>. Na segunda-feira chega o Caio, dev novo, e clona o repositório.</p>
+
+<!-- 2. O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg></span>O que quebra</h2>
+<h3>Seis tropeços até o Claude do Caio achar a issue certa</h3>
+<table>
+  <tr><th>#</th><th>O que o time fez</th><th>O que acontece</th></tr>
+  <tr><td>1</td><td>A Bia roda <code>claude mcp add</code> para o Jira sem dizer o escopo.</td><td>Na máquina dela funciona. O Caio clona o repositório e o Claude Code dele não tem nenhuma ferramenta do Jira. Sem <code>--scope</code>, o padrão é o escopo <em>local</em>, guardado no <code>~/.claude.json</code> da Bia.</td></tr>
+  <tr><td>2</td><td>A Bia passa o Jira para o <code>.mcp.json</code> e escreve o token dela direto no arquivo: <code>Bearer atl_9f3k...</code>. Commit.</td><td>O token está no histórico do git. Os 5 devs, o CI (a automação que roda os testes) e quem ganhar acesso ao repositório no futuro podem entrar no Jira como a Bia. Apagar no commit seguinte não resolve: o histórico guarda a versão antiga.</td></tr>
+  <tr><td>3</td><td>Na mesma leva, ela põe o <code>rascunho-bia</code> no <code>.mcp.json</code>.</td><td>Os 4 colegas passam a receber um servidor pela metade que não pediram.</td></tr>
+  <tr><td>4</td><td>A ferramenta do Jira tem a descrição "Busca issues.". O Caio pergunta: "o que o time decidiu sobre o login travando no Safari?"</td><td>O Claude usa o Grep (a busca de texto nativa) no código, acha 46 linhas com "login" e nenhuma decisão. A decisão está nos comentários da issue <code>AUR-412</code>.</td></tr>
+  <tr><td>5</td><td>Com a descrição melhor, o Claude passa a usar o Jira, mas não sabe quais issues existem.</td><td>Ele chuta: busca "login", "Safari", "auth", "trava"... <strong>9 chamadas</strong> até achar a <code>AUR-412</code>.</td></tr>
+  <tr><td>6</td><td>O Enzo propõe escrever do zero um servidor MCP do Jira ("umas 2 semanas", estimativa dele).</td><td>Já existe servidor pronto para o Jira. Seriam 2 semanas de trabalho mais a manutenção para sempre, para ter o que já existe.</td></tr>
+</table>
+
+<figure aria-label="Os dois primeiros tropeços: escopo local e token no git">
+<svg viewBox="0 0 720 196" role="img">
+  <defs>
+    <marker id="ao2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+    <marker id="ae2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#B83A31"/></marker>
+  </defs>
+  <rect x="10" y="14" width="200" height="60" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="110" y="40" text-anchor="middle" font-size="12" fill="#263444" class="mono">claude mcp add jira</text>
+  <text x="110" y="60" text-anchor="middle" font-size="12" fill="#4A5D72">sem --scope</text>
+  <rect x="260" y="14" width="200" height="60" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="360" y="40" text-anchor="middle" font-size="12" fill="#263444">~/.claude.json da Bia</text>
+  <text x="360" y="60" text-anchor="middle" font-size="12" fill="#4A5D72">escopo local, o padrão</text>
+  <rect x="510" y="14" width="200" height="60" rx="4" fill="#FBE6E3" stroke="#B83A31"/>
+  <text x="610" y="40" text-anchor="middle" font-size="12" fill="#B83A31">Caio clona o repositório</text>
+  <text x="610" y="60" text-anchor="middle" font-size="12" fill="#B83A31">o Claude dele não vê o Jira</text>
+  <line x1="210" y1="44" x2="258" y2="44" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao2)"/>
+  <line x1="460" y1="44" x2="508" y2="44" stroke="#B83A31" stroke-width="1.6" marker-end="url(#ae2)"/>
+  <rect x="10" y="120" width="200" height="60" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="110" y="146" text-anchor="middle" font-size="12" fill="#263444">.mcp.json no git</text>
+  <text x="110" y="166" text-anchor="middle" font-size="12" fill="#B83A31" class="mono">Bearer atl_9f3k...</text>
+  <rect x="260" y="120" width="200" height="60" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="360" y="146" text-anchor="middle" font-size="12" fill="#263444">histórico do git</text>
+  <text x="360" y="166" text-anchor="middle" font-size="12" fill="#4A5D72">guarda todas as versões</text>
+  <rect x="510" y="120" width="200" height="60" rx="4" fill="#FBE6E3" stroke="#B83A31"/>
+  <text x="610" y="146" text-anchor="middle" font-size="12" fill="#B83A31">token exposto</text>
+  <text x="610" y="166" text-anchor="middle" font-size="12" fill="#B83A31">5 devs, CI, acessos futuros</text>
+  <text x="234" y="140" text-anchor="middle" font-size="11" fill="#3767A8">commit</text>
+  <line x1="210" y1="150" x2="258" y2="150" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao2)"/>
+  <line x1="460" y1="150" x2="508" y2="150" stroke="#B83A31" stroke-width="1.6" marker-end="url(#ae2)"/>
+</svg>
+</figure>
+<p>Na obra: a Bia anotou o contêiner só na caixa dela (1), depois escreveu o código do cadeado na ficha do portão (2), pendurou a caixa pessoal dela no contêiner de todos (3), deixou o nível a laser sem etiqueta (4), tirou o quadro de inventário da porta (5) e o Enzo quer fabricar uma betoneira (6).</p>
+
+<!-- 3. POR QUÊ -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></span>Por que quebra</h2>
+<h3>Cinco fatos que o time ignorou</h3>
+<table>
+  <tr><th>Fato</th><th>Na obra</th><th>Consequência se ignorar</th></tr>
+  <tr><td>Cada escopo tem um arquivo e um público. O <code>~/.claude.json</code> fica na sua máquina e não vai para o git. O <code>.mcp.json</code> fica na raiz do projeto e vai.</td><td>A caixa pessoal não é a ficha do portão.</td><td>O servidor do time fica só com quem configurou (1), ou o experimental de uma pessoa vai para todos (3).</td></tr>
+  <tr><td>Tudo que entra no git chega a todos e fica no histórico.</td><td>A ficha do portão, todo mundo lê.</td><td>Um segredo escrito no arquivo vaza e não sai mais do histórico (2).</td></tr>
+  <tr><td>O Claude escolhe a ferramenta pela descrição.</td><td>Sem etiqueta, vence a ferramenta conhecida.</td><td>Uma descrição curta perde para a ferramenta nativa (4).</td></tr>
+  <tr><td>Sem catálogo, o agente só descobre o que existe perguntando, e cada pergunta é uma chamada.</td><td>Sem inventário, abre-se caixa por caixa.</td><td>Chamadas exploratórias gastam tempo e contexto (5).</td></tr>
+  <tr><td>Integração padrão costuma ter servidor pronto. Servidor próprio é código para manter.</td><td>Betoneira se aluga.</td><td>Semanas gastas refazendo o que existe (6).</td></tr>
+</table>
+
+<!-- 4. NOME -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>O nome</h2>
+<h3>Escopo, expansão de variáveis, descoberta e resources</h3>
+<p>Integrar servidores MCP ao Claude Code é decidir quatro coisas: o <strong>escopo</strong> de cada servidor, como os segredos entram pela <strong>expansão de variáveis de ambiente</strong>, como o agente <strong>descobre</strong> as ferramentas e o que vale expor como <strong>resource</strong>.</p>
+<div class="key">
+  <strong>Ideia central</strong>
+  O <code>.mcp.json</code> diz <em>quais</em> servidores o time usa e <em>onde</em> buscar cada segredo. O valor do segredo fica na máquina de cada um. O que é pessoal ou experimental fica no <code>~/.claude.json</code>.
+</div>
+
+<p>Os três escopos, segundo a documentação do Claude Code:</p>
+<table>
+  <tr><th>Escopo</th><th>Onde fica</th><th>Quem recebe</th><th>Use para</th></tr>
+  <tr><td>Local (o padrão)</td><td><code>~/.claude.json</code></td><td>Só você, só neste projeto</td><td>Testar algo num projeto sem afetar ninguém</td></tr>
+  <tr><td>Projeto (<code>--scope project</code>)</td><td><code>.mcp.json</code> na raiz do projeto</td><td>O time todo, pelo git</td><td>Ferramentas do time (<code>jira</code>, <code>deploy-aurora</code>)</td></tr>
+  <tr><td>Usuário (<code>--scope user</code>)</td><td><code>~/.claude.json</code></td><td>Só você, em todos os seus projetos</td><td>Servidores pessoais e experimentais (<code>rascunho-bia</code>)</td></tr>
+</table>
+<p>Local e usuário moram no mesmo arquivo. A diferença é o alcance: um projeto só ou todos os seus. O til (<code>~</code>) quer dizer "a pasta do seu usuário nesta máquina". Se o mesmo nome de servidor aparecer em mais de um escopo, vale um só, nesta ordem: local, depois projeto, depois usuário. A entrada que vence é usada inteira; os campos não se misturam.</p>
+
+<h3>Descoberta: todos os servidores ao mesmo tempo</h3>
+<p>Quando a sessão abre, o Claude Code conecta nos servidores dos três escopos e descobre as ferramentas de cada um. Elas ficam disponíveis juntas, sem trocar de servidor:</p>
+<table>
+  <tr><th>Sessão</th><th>Ferramentas que o Claude enxerga</th></tr>
+  <tr><td>Do Caio</td><td>As do <code>jira</code> e do <code>deploy-aurora</code> (vêm do <code>.mcp.json</code>)</td></tr>
+  <tr><td>Da Bia</td><td>As mesmas, mais as do <code>rascunho-bia</code> (vem do <code>~/.claude.json</code> dela)</td></tr>
+</table>
+<p>Por padrão, o Claude Code usa a <strong>busca de ferramentas</strong> (tool search): no começo da sessão entram só os nomes das ferramentas e as instruções de cada servidor; a definição completa de uma ferramenta é carregada quando o Claude precisa dela. Por isso somar servidores pesa pouco no contexto. Mas todas as ferramentas disputam a mesma escolha, e é a descrição que decide.</p>
+
+<!-- 5. COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<h3>1. O arquivo do time, com o segredo de fora</h3>
+<p>O <code>.mcp.json</code> do <code>aurora-api</code> fica assim, e vai para o git:</p>
+<pre>{
+  <span class="st">"mcpServers"</span>: {
+    <span class="st">"jira"</span>: {
+      <span class="st">"type"</span>: <span class="st">"http"</span>,
+      <span class="st">"url"</span>: <span class="st">"https://mcp.jira-exemplo.com/mcp"</span>,
+      <span class="st">"headers"</span>: { <span class="st">"Authorization"</span>: <span class="st">"Bearer ${JIRA_TOKEN}"</span> }
+    },
+    <span class="st">"deploy-aurora"</span>: {
+      <span class="st">"type"</span>: <span class="st">"http"</span>,
+      <span class="st">"url"</span>: <span class="st">"${DEPLOY_URL:-https://deploy.aurora.interno}/mcp"</span>
+    }
+  }
+}</pre>
+<p>Lendo símbolo por símbolo: as chaves <code>{ }</code> agrupam; cada linha é <code>"nome": valor</code>; <code>mcpServers</code> é a lista de servidores; <code>url</code> é o endereço do servidor; <code>headers</code> são dados extras que vão em cada pedido, e <code>Authorization: Bearer ...</code> é o lugar onde o token vai (os endereços acima são de exemplo).</p>
+<table>
+  <tr><th>Escrito no arquivo</th><th>O que o Claude Code faz</th></tr>
+  <tr><td><code>${JIRA_TOKEN}</code></td><td>Troca pelo valor da variável <code>JIRA_TOKEN</code> da máquina de quem está rodando. Cada dev usa o próprio token.</td></tr>
+  <tr><td><code>${DEPLOY_URL:-https://...}</code></td><td>Usa <code>DEPLOY_URL</code> se ela existir; se não existir, usa o valor depois de <code>:-</code>.</td></tr>
+</table>
+<p>A troca funciona nos campos <code>command</code>, <code>args</code>, <code>env</code>, <code>url</code> e <code>headers</code>. Se o Caio esquecer de criar a <code>JIRA_TOKEN</code>, a configuração carrega mesmo assim: o comando <code>claude mcp list</code> mostra um aviso de variável faltando e o texto <code>${JIRA_TOKEN}</code> segue literal, então o Jira recusa a entrada. E o token que a Bia já commitou precisa ser trocado no Jira, porque o histórico continua com ele.</p>
+<p>Uma proteção extra: numa sessão interativa, o Claude Code pede aprovação antes de usar servidores que vieram de um <code>.mcp.json</code>. Um servidor de projeto é código que outra pessoa pôs no repositório.</p>
+
+<h3>2. O experimental volta para a caixa pessoal</h3>
+<p>A Bia tira o <code>rascunho-bia</code> do <code>.mcp.json</code> e adiciona no escopo de usuário:</p>
+<pre>claude mcp add --transport http rascunho-bia --scope user https://rascunho.exemplo/mcp</pre>
+<p><code>--transport http</code> diz que o servidor fala por HTTP (pela rede); <code>--scope user</code> grava no <code>~/.claude.json</code> dela, valendo em todos os projetos dela e em nenhum dos colegas. Na sessão da Bia, ele aparece junto com o <code>jira</code> e o <code>deploy-aurora</code>.</p>
+
+<h3>3. Uma etiqueta que vence o Grep</h3>
+<table>
+  <tr><th></th><th>Descrição da ferramenta <code>buscar_issue</code></th></tr>
+  <tr><td>Antes</td><td>"Busca issues."</td></tr>
+  <tr><td>Depois</td><td>"Busca issues do Jira do projeto AUR por texto, status ou responsável. Devolve id, título, status, responsável e os 3 últimos comentários. Use para decisões, histórico de bugs e quem está cuidando de algo: isso não está no código, então o Grep não acha."</td></tr>
+</table>
+<p>A descrição nova diz o que a ferramenta faz, o que devolve e quando usar em vez da alternativa nativa. A documentação corta descrições longas (4.096 caracteres, no máximo, para uma ferramenta carregada desde o início e 16.384 para uma carregada pela busca) e pede o essencial no começo.</p>
+
+<h3>4. O quadro de inventário: um resource com o catálogo</h3>
+<p>O servidor do Jira passa a expor o resource <code>issues://abertas</code>: uma linha por issue aberta (id, título, componente, status), 120 linhas. O Claude lê o catálogo uma vez, vê a <code>AUR-412</code> "Login trava no Safari" e só então chama <code>buscar_issue</code> para os detalhes.</p>
+<figure aria-label="Sem catálogo, 9 chamadas; com catálogo, 2 passos">
+<svg viewBox="0 0 720 150" role="img">
+  <defs>
+    <marker id="ao4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+  </defs>
+  <text x="10" y="40" font-size="13" fill="#263444">Sem catálogo</text>
+  <text x="10" y="58" font-size="12" fill="#B83A31" class="mono">9 chamadas</text>
+  <rect x="130" y="22" width="56" height="34" rx="4" fill="#FFFFFF" stroke="#3767A8"/><text x="158" y="44" text-anchor="middle" font-size="12" fill="#3767A8" class="mono">1</text>
+  <rect x="194" y="22" width="56" height="34" rx="4" fill="#FFFFFF" stroke="#3767A8"/><text x="222" y="44" text-anchor="middle" font-size="12" fill="#3767A8" class="mono">2</text>
+  <rect x="258" y="22" width="56" height="34" rx="4" fill="#FFFFFF" stroke="#3767A8"/><text x="286" y="44" text-anchor="middle" font-size="12" fill="#3767A8" class="mono">3</text>
+  <rect x="322" y="22" width="56" height="34" rx="4" fill="#FFFFFF" stroke="#3767A8"/><text x="350" y="44" text-anchor="middle" font-size="12" fill="#3767A8" class="mono">4</text>
+  <rect x="386" y="22" width="56" height="34" rx="4" fill="#FFFFFF" stroke="#3767A8"/><text x="414" y="44" text-anchor="middle" font-size="12" fill="#3767A8" class="mono">5</text>
+  <rect x="450" y="22" width="56" height="34" rx="4" fill="#FFFFFF" stroke="#3767A8"/><text x="478" y="44" text-anchor="middle" font-size="12" fill="#3767A8" class="mono">6</text>
+  <rect x="514" y="22" width="56" height="34" rx="4" fill="#FFFFFF" stroke="#3767A8"/><text x="542" y="44" text-anchor="middle" font-size="12" fill="#3767A8" class="mono">7</text>
+  <rect x="578" y="22" width="56" height="34" rx="4" fill="#FFFFFF" stroke="#3767A8"/><text x="606" y="44" text-anchor="middle" font-size="12" fill="#3767A8" class="mono">8</text>
+  <rect x="642" y="22" width="56" height="34" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/><text x="670" y="44" text-anchor="middle" font-size="12" fill="#2F8A5B" class="mono">412</text>
+  <text x="130" y="76" font-size="11.5" fill="#4A5D72">buscar_issue com palpites (login, Safari, auth...) até achar a AUR-412</text>
+  <text x="10" y="118" font-size="13" fill="#263444">Com catálogo</text>
+  <text x="10" y="136" font-size="12" fill="#2F8A5B" class="mono">2 passos</text>
+  <rect x="130" y="100" width="220" height="36" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="240" y="122" text-anchor="middle" font-size="11.5" fill="#5B4630">lê o resource issues://abertas</text>
+  <line x1="350" y1="118" x2="378" y2="118" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao4)"/>
+  <rect x="380" y="100" width="220" height="36" rx="4" fill="#FFFFFF" stroke="#3767A8"/>
+  <text x="490" y="122" text-anchor="middle" font-size="12" fill="#3767A8" class="mono">buscar_issue AUR-412</text>
+</svg>
+</figure>
+<table>
+  <tr><th></th><th>Ferramenta MCP</th><th>Resource MCP</th></tr>
+  <tr><td>O que é</td><td>Uma ação ou consulta com parâmetros</td><td>Um conteúdo para ler, com endereço fixo</td></tr>
+  <tr><td>Exemplo na Aurora</td><td><code>buscar_issue("AUR-412")</code></td><td><code>issues://abertas</code>, o catálogo das 120</td></tr>
+  <tr><td>Bom para</td><td>Fazer algo ou buscar um item</td><td>Mostrar o que existe: lista de issues, árvore da documentação, esquema do banco</td></tr>
+  <tr><td>Como chega ao Claude</td><td>O Claude escolhe chamar</td><td>O Caio cita no prompt com <code>@jira:issues://abertas</code> (o Claude Code anexa o conteúdo), ou o Claude lê com as ferramentas de listar e ler resources que o Claude Code oferece</td></tr>
+</table>
+<p>A especificação do MCP define o resource como conteúdo que dá contexto ao modelo, com uma lista (<code>resources/list</code>) que traz <code>uri</code>, <code>name</code> e, se o servidor quiser, <code>description</code> e <code>mimeType</code> (o tipo do conteúdo).</p>
+
+<h3>5. Alugar a betoneira, fazer o gabarito</h3>
+<p>Para o Jira, o time usa um servidor MCP pronto da comunidade: é uma integração padrão. O servidor próprio fica para o que só a Aurora tem, o fluxo do <code>deploy-aurora</code>. É essa a regra que o guia da prova cobra: servidor existente para integração padrão, servidor próprio para o fluxo específico do time.</p>
+
+<h3>Resumo: cada falha e o que a remove</h3>
+<table>
+  <tr><th>Falha</th><th>O que remove</th></tr>
+  <tr><td>1. O Caio não tem o Jira</td><td>Servidor do time no <code>.mcp.json</code> (<code>--scope project</code>), que vai pelo git.</td></tr>
+  <tr><td>2. Token no histórico do git</td><td><code>${JIRA_TOKEN}</code> no arquivo e o valor numa variável de ambiente em cada máquina. O token vazado é trocado.</td></tr>
+  <tr><td>3. O experimental foi para todos</td><td><code>rascunho-bia</code> no <code>~/.claude.json</code> (<code>--scope user</code>).</td></tr>
+  <tr><td>4. O Claude prefere o Grep</td><td>Descrição da ferramenta MCP com o que faz, o que devolve e quando usar.</td></tr>
+  <tr><td>5. Nove chamadas de palpite</td><td>Catálogo exposto como resource (<code>issues://abertas</code>).</td></tr>
+  <tr><td>6. Duas semanas refazendo o Jira</td><td>Servidor da comunidade para o Jira; servidor próprio só para o <code>deploy-aurora</code>.</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>MCP (Model Context Protocol)</dt>
+  <dd>Padrão aberto que liga agentes a sistemas externos por meio de servidores. <span class="avoid">Evite: "plugin do Claude".</span></dd>
+  <dt>Servidor MCP</dt>
+  <dd>Programa que oferece ferramentas, resources e prompts a um agente pelo MCP.</dd>
+  <dt>Ferramenta MCP</dt>
+  <dd>Ação oferecida por um servidor. No Claude Code o nome completo é <code>mcp__servidor__ferramenta</code>.</dd>
+  <dt>Resource MCP</dt>
+  <dd>Conteúdo que um servidor deixa ler, identificado por uma URI. Serve para catálogos: lista de issues, documentação, esquema de banco. <span class="avoid">Evite: tratar como "mais uma ferramenta".</span></dd>
+  <dt>URI (Uniform Resource Identifier)</dt>
+  <dd>O endereço único de um resource, como <code>issues://abertas</code> ou <code>file:///projeto/README.md</code>.</dd>
+  <dt>Escopo local</dt>
+  <dd>O padrão do <code>claude mcp add</code>. Fica no <code>~/.claude.json</code> e vale só para você, só no projeto atual.</dd>
+  <dt>Escopo de projeto</dt>
+  <dd>Fica no <code>.mcp.json</code> na raiz do projeto e chega ao time pelo git.</dd>
+  <dt>Escopo de usuário</dt>
+  <dd>Fica no <code>~/.claude.json</code> e vale só para você, em todos os seus projetos. <span class="avoid">Evite: "configuração global do time".</span></dd>
+  <dt><code>.mcp.json</code></dt>
+  <dd>Arquivo de servidores MCP do projeto, versionado no git.</dd>
+  <dt><code>~/.claude.json</code></dt>
+  <dd>Arquivo da sua máquina com os servidores de escopo local e de usuário. Não vai para o git.</dd>
+  <dt>Expansão de variável de ambiente</dt>
+  <dd>A troca de <code>${VAR}</code> pelo valor da variável na máquina de quem roda; <code>${VAR:-padrão}</code> usa o padrão se ela não existir.</dd>
+  <dt>Variável de ambiente</dt>
+  <dd>Valor guardado na máquina, fora dos arquivos do projeto, lido pelos programas ao rodar.</dd>
+  <dt>Token</dt>
+  <dd>Credencial que um programa usa para entrar num sistema. <span class="avoid">Evite: escrever no arquivo "só por enquanto".</span></dd>
+  <dt>Busca de ferramentas (tool search)</dt>
+  <dd>Modo padrão do Claude Code: no começo carrega só os nomes das ferramentas MCP; a definição completa entra quando o Claude precisa.</dd>
+  <dt>Descrição da ferramenta</dt>
+  <dd>Texto que diz ao Claude o que a ferramenta faz, o que devolve e quando usar. É por ela que ele escolhe.</dd>
+  <dt>Ferramenta nativa (built-in)</dt>
+  <dd>Ferramenta que já vem no Claude Code, como Grep, Glob e Read.</dd>
+  <dt>Servidor da comunidade</dt>
+  <dd>Servidor MCP pronto, mantido por outros, para integrações padrão como o Jira.</dd>
+  <dt>Servidor próprio</dt>
+  <dd>Servidor que o time escreve para um fluxo que só ele tem.</dd>
+  <dt><code>claude mcp list</code></dt>
+  <dd>Comando que lista os servidores configurados e mostra avisos, como variável de ambiente faltando.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. O líder de um time configurou o servidor MCP do GitHub com <code>claude mcp add</code>, sem passar <code>--scope</code>. Na máquina dele tudo funciona. Uma dev nova clona o repositório e o Claude Code dela não tem as ferramentas do GitHub. Qual é a causa e a correção?</p>
+  <button data-ok="0">A dev precisa reiniciar o Claude Code; servidores demoram a aparecer.</button>
+  <button data-ok="1">O padrão é o escopo local, gravado no <code>~/.claude.json</code> do líder. O servidor deve ir para o <code>.mcp.json</code> do projeto (<code>--scope project</code>) e entrar no git.</button>
+  <button data-ok="0">O servidor deve ir para o escopo de usuário do líder, que vale em todos os projetos.</button>
+  <button data-ok="0">É preciso escrever no CLAUDE.md que o time usa o GitHub.</button>
+  <div class="why">Local e usuário ficam no <code>~/.claude.json</code>, que é da máquina de quem configurou. Só o <code>.mcp.json</code> do projeto chega ao time pelo git.</div>
+</div>
+
+<div class="q">
+  <p>2. O servidor do GitHub do time precisa de um token. O time quer que todos recebam o servidor sem que o token vá para o repositório. O que fazer?</p>
+  <button data-ok="0">Escrever o token no <code>.mcp.json</code> e colocar o <code>.mcp.json</code> no <code>.gitignore</code>.</button>
+  <button data-ok="0">Escrever o token no <code>.mcp.json</code> e apagá-lo no commit seguinte.</button>
+  <button data-ok="1">Escrever <code>${GITHUB_TOKEN}</code> no <code>.mcp.json</code> e cada dev criar a variável <code>GITHUB_TOKEN</code> na própria máquina.</button>
+  <button data-ok="0">Passar o token no prompt de cada sessão.</button>
+  <div class="why">A expansão de variáveis troca <code>${GITHUB_TOKEN}</code> pelo valor de cada máquina. Ignorar o <code>.mcp.json</code> no git tira o servidor do time; apagar no commit seguinte deixa o token no histórico.</div>
+</div>
+
+<div class="q">
+  <p>3. Um servidor MCP interno tem a ferramenta <code>buscar_docs</code>, que consulta a documentação oficial da empresa com versões e exemplos. Mesmo assim o agente quase sempre usa o Grep no repositório e responde com trechos soltos de código. A descrição atual é "Busca docs.". Qual é o melhor primeiro passo?</p>
+  <button data-ok="1">Reescrever a descrição de <code>buscar_docs</code> dizendo o que ela cobre, o que devolve e quando usar em vez de buscar no código.</button>
+  <button data-ok="0">Mover o servidor para o escopo de usuário.</button>
+  <button data-ok="0">Escrever no CLAUDE.md "nunca use o Grep".</button>
+  <button data-ok="0">Adicionar mais dois servidores de documentação.</button>
+  <div class="why">O Claude escolhe pela descrição. Uma descrição mínima perde para a ferramenta nativa conhecida. Proibir o Grep quebra o uso legítimo dele no código; mudar o escopo não muda a escolha.</div>
+</div>
+
+<div class="q">
+  <p>4. Antes de escrever qualquer consulta, um agente faz em média 12 chamadas ao servidor do banco só para descobrir quais tabelas e colunas existem. Como reduzir isso?</p>
+  <button data-ok="0">Aumentar o limite de chamadas do agente.</button>
+  <button data-ok="1">Expor o esquema do banco como um resource MCP, para o agente ler o catálogo uma vez.</button>
+  <button data-ok="0">Criar uma ferramenta nova para cada tabela.</button>
+  <button data-ok="0">Juntar todas as ferramentas do banco numa só.</button>
+  <div class="why">Resources servem para mostrar o que existe (esquemas, listas, documentação) sem chamadas exploratórias. Mais ferramentas aumentam a escolha e não mostram o catálogo.</div>
+</div>
+
+<div class="q">
+  <p>5. Um time quer o Claude Code integrado ao Jira (que usa como todo mundo) e ao sistema próprio de aprovação de releases, que só ele tem. O que o guia da prova recomenda?</p>
+  <button data-ok="0">Escrever servidores próprios para os dois, para ter controle total.</button>
+  <button data-ok="0">Usar servidores da comunidade para os dois.</button>
+  <button data-ok="1">Servidor pronto da comunidade para o Jira e servidor próprio só para o sistema de releases.</button>
+  <button data-ok="0">Não usar MCP e pedir ao Claude que chame as APIs com o Bash.</button>
+  <div class="why">Integração padrão tem servidor existente; escrever outro é trabalho e manutenção sem ganho. O servidor próprio fica para o fluxo específico do time.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://code.claude.com/docs/en/mcp">Connect Claude Code to tools via MCP</a>, Anthropic. Os três escopos e onde ficam, a ordem de precedência, <code>${VAR}</code> e <code>${VAR:-padrão}</code>, a aprovação de servidores do <code>.mcp.json</code>, resources com <code>@</code>, a busca de ferramentas e os limites de descrição. <span class="next">Leia a seguir</span></li>
+  <li><a href="https://modelcontextprotocol.io/specification/2025-06-18/server/resources">MCP Specification: Resources</a>, Model Context Protocol. O que é um resource, <code>resources/list</code>, <code>resources/read</code> e os campos de cada item.</li>
+  <li>Claude Certified Architect Foundations, Exam Guide v1.2, tarefa 2.4 e cenário 4. A regra de servidor da comunidade para integração padrão e servidor próprio para fluxo do time vem daqui.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>

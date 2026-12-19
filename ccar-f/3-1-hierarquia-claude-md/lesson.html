@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>3.1 Hierarquia do CLAUDE.md | CCAR-F</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; margin: 0 0 18px; }
+  pre .cm { color: #8C9BAB; } pre .kw { color: #9DB8E8; } pre .st { color: #E2C59A; }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  svg .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, pre, .box { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">CCAR-F</a> / Domínio 3 / 3.1</p>
+<h1>Hierarquia do CLAUDE.md: onde cada instrução mora e quando ela precisa virar regra</h1>
+<p class="promise">Esta aula é sobre onde guardar as instruções do Claude Code: em qual arquivo, para quem elas valem, como dividir um arquivo grande, e quando uma instrução escrita não basta e precisa virar regra de permissão ou hook.</p>
+
+<!-- MAPA -->
+<figure aria-label="Mapa: de onde vêm as instruções e o que é aplicado à força">
+<svg viewBox="0 0 720 232" role="img">
+  <defs>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+    <marker id="as" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8A6A3F"/></marker>
+  </defs>
+  <rect x="10" y="10" width="250" height="46" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="135" y="30" text-anchor="middle" font-size="12" fill="#263444" class="mono">~/.claude/CLAUDE.md</text>
+  <text x="135" y="47" text-anchor="middle" font-size="11.5" fill="#4A5D72">usuário: só você</text>
+  <rect x="10" y="64" width="250" height="46" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="135" y="84" text-anchor="middle" font-size="12" fill="#263444" class="mono">./CLAUDE.md</text>
+  <text x="135" y="101" text-anchor="middle" font-size="11.5" fill="#4A5D72">projeto: o time, pelo git</text>
+  <rect x="10" y="118" width="250" height="46" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="135" y="138" text-anchor="middle" font-size="12" fill="#263444" class="mono">pacotes/pagamentos/CLAUDE.md</text>
+  <text x="135" y="155" text-anchor="middle" font-size="11.5" fill="#4A5D72">pasta: carrega ao mexer nela</text>
+  <rect x="10" y="172" width="250" height="46" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="135" y="192" text-anchor="middle" font-size="12" fill="#263444" class="mono">.claude/rules/*.md</text>
+  <text x="135" y="209" text-anchor="middle" font-size="11.5" fill="#4A5D72">um arquivo por tema</text>
+  <rect x="320" y="84" width="170" height="64" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/>
+  <text x="405" y="111" text-anchor="middle" font-size="13.5" fill="#263444" font-weight="600">Contexto da sessão</text>
+  <text x="405" y="131" text-anchor="middle" font-size="12" fill="#4A5D72">lido como pedido</text>
+  <line x1="260" y1="33" x2="318" y2="98" stroke="#3767A8" stroke-width="1.5" marker-end="url(#ao)"/>
+  <line x1="260" y1="87" x2="318" y2="110" stroke="#3767A8" stroke-width="1.5" marker-end="url(#ao)"/>
+  <line x1="260" y1="141" x2="318" y2="122" stroke="#3767A8" stroke-width="1.5" marker-end="url(#ao)"/>
+  <line x1="260" y1="195" x2="318" y2="134" stroke="#3767A8" stroke-width="1.5" marker-end="url(#ao)"/>
+  <rect x="534" y="10" width="176" height="74" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="1.5"/>
+  <text x="622" y="33" text-anchor="middle" font-size="12.5" fill="#5B4630" font-weight="600" class="mono">settings.json</text>
+  <text x="622" y="53" text-anchor="middle" font-size="12" fill="#5B4630">permissões + hooks</text>
+  <text x="622" y="71" text-anchor="middle" font-size="11" fill="#5B4630">aplicados pelo Claude Code</text>
+  <rect x="534" y="170" width="176" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="622" y="192" text-anchor="middle" font-size="13.5" fill="#263444">Ferramentas</text>
+  <text x="622" y="210" text-anchor="middle" font-size="11.5" fill="#4A5D72" class="mono">Read, Edit, Bash</text>
+  <line x1="490" y1="140" x2="532" y2="180" stroke="#3767A8" stroke-width="1.5" marker-end="url(#ao)"/>
+  <text x="526" y="214" text-anchor="end" font-size="11" fill="#3767A8">o Claude pede</text>
+  <line x1="622" y1="84" x2="622" y2="166" stroke="#8A6A3F" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#as)"/>
+  <text x="614" y="124" text-anchor="end" font-size="11" fill="#8A6A3F">confere cada pedido</text>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 7 palavras</strong>
+  <dl>
+    <dt>Claude Code</dt>
+    <dd>O programa de terminal da Anthropic em que o Claude lê e edita os arquivos do seu projeto.</dd>
+    <dt>CLAUDE.md</dt>
+    <dd>Um arquivo de texto com instruções que o Claude Code entrega ao Claude no começo da sessão, como "use pnpm". O Claude lê e tenta seguir.</dd>
+    <dt>Contexto</dt>
+    <dd>Tudo o que o Claude tem diante de si na conversa: suas mensagens, os arquivos lidos e as instruções carregadas. Cada linha ocupa espaço nele.</dd>
+    <dt>git (controle de versão)</dt>
+    <dd>O sistema que guarda o histórico do projeto. O que entra no git (com um <em>commit</em>, o registro de uma mudança) chega a todo colega que baixa o projeto. O que fica fora, não chega.</dd>
+    <dt><code>~</code> (pasta pessoal)</dt>
+    <dd>A pasta do seu usuário no computador (no Windows, <code>C:\Users\voce</code>). Ela não faz parte do projeto e não vai para o git.</dd>
+    <dt>settings.json</dt>
+    <dd>Arquivo de configuração do Claude Code em JSON (JavaScript Object Notation, um formato de texto para dados). Fica em <code>.claude/settings.json</code> no projeto ou em <code>~/.claude/settings.json</code>.</dd>
+    <dt>Regra de permissão e hook</dt>
+    <dd>Duas coisas que vivem no settings.json. A <strong>regra de permissão</strong> diz se uma ferramenta pode rodar (por exemplo, "nunca ler o <code>.env</code>"). O <strong>hook</strong> é um comando que o Claude Code roda sozinho em um momento fixo, como "depois de cada edição".</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>A analogia</h2>
+<h3>O condomínio: regulamento, bilhete na geladeira e catraca</h3>
+<p>Num condomínio, as regras chegam por caminhos diferentes. O <strong>regulamento interno</strong> é entregue a todo morador. O <strong>bilhete na sua geladeira</strong> só você lê. O <strong>aviso no elevador do bloco B</strong> só aparece para quem entra no bloco B. Mas regulamento e bilhete são <em>pedidos</em>: o morador pode esquecer. Para o que não pode falhar, o prédio usa máquina: a <strong>catraca</strong> que não abre sem cadastro e o <strong>timer</strong> que acende a luz da garagem todo dia às 18h.</p>
+<table>
+  <tr><th>No condomínio</th><th>No Claude Code</th></tr>
+  <tr><td>Regulamento interno, entregue a todos</td><td>CLAUDE.md do projeto (<code>./CLAUDE.md</code> ou <code>./.claude/CLAUDE.md</code>), no git</td></tr>
+  <tr><td>Bilhete na geladeira do seu apartamento</td><td>CLAUDE.md do usuário (<code>~/.claude/CLAUDE.md</code>): só você</td></tr>
+  <tr><td>Aviso no elevador do bloco B</td><td>CLAUDE.md de uma pasta (<code>pacotes/pagamentos/CLAUDE.md</code>)</td></tr>
+  <tr><td>Regulamento dividido em capítulos (garagem, piscina, mudança)</td><td>A pasta <code>.claude/rules/</code>, um arquivo por tema</td></tr>
+  <tr><td>"Ver anexo II" no meio do regulamento</td><td><code>@import</code>: puxar outro arquivo para dentro do CLAUDE.md</td></tr>
+  <tr><td>Perguntar ao porteiro quais avisos estão valendo</td><td>O comando <code>/memory</code></td></tr>
+  <tr><td>Catraca que não abre sem cadastro</td><td>Regra de permissão <code>deny</code> (negar) no settings.json</td></tr>
+  <tr><td>Timer que acende a luz da garagem todo dia</td><td>Hook no settings.json</td></tr>
+</table>
+
+<!-- 1. CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>Um time de 3 pessoas e 4 regras no projeto <code>pomar-app</code></h3>
+<p>É o cenário 2 da prova (geração de código com Claude Code). A Loja Pomar tem um repositório chamado <code>pomar-app</code> com dois pacotes: <code>pacotes/pagamentos/</code> (mexe com dinheiro) e <code>pacotes/catalogo/</code>. Três pessoas usam o Claude Code nele: a Marina (líder, 2 anos no projeto), a Bia e o Rafael, que entrou hoje.</p>
+<p>O time quer que o Claude siga 4 regras:</p>
+<table>
+  <tr><th>#</th><th>Regra</th><th>Tipo de requisito</th></tr>
+  <tr><td>1</td><td>Usar <code>pnpm</code> para instalar pacotes, nunca <code>npm</code>.</td><td>Preferência de trabalho</td></tr>
+  <tr><td>2</td><td>No pacote de pagamentos, guardar valores em centavos (número inteiro: R$ 19,90 vira <code>1990</code>).</td><td>Preferência de trabalho</td></tr>
+  <tr><td>3</td><td>Nunca ler o arquivo <code>.env</code>, que guarda a chave secreta do sistema de pagamento.</td><td>Proibição</td></tr>
+  <tr><td>4</td><td>Rodar o Prettier (formatador de código) depois de cada arquivo editado.</td><td>Ação que tem que rodar toda vez</td></tr>
+</table>
+
+<!-- 2. O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg></span>O que quebra</h2>
+<h3>Quatro falhas, uma para cada lugar errado</h3>
+<p><strong>Falha 1: o Rafael não recebe as regras.</strong> A Marina escreveu as regras 1 e 2 há meses no <code>~/.claude/CLAUDE.md</code> dela. No primeiro dia, o Rafael pede "instale as dependências" e o Claude dele roda <code>npm install</code>, criando um arquivo <code>package-lock.json</code> que o projeto não usa.</p>
+
+<figure aria-label="O mesmo projeto em duas máquinas: na da Marina o Claude usa pnpm, na do Rafael usa npm">
+<svg viewBox="0 0 720 196" role="img">
+  <defs>
+    <marker id="ao2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+    <marker id="ae2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#B83A31"/></marker>
+  </defs>
+  <rect x="10" y="10" width="340" height="176" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/>
+  <text x="180" y="33" text-anchor="middle" font-size="13.5" fill="#263444" font-weight="600">Notebook da Marina</text>
+  <rect x="26" y="46" width="308" height="32" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="180" y="66" text-anchor="middle" font-size="11.5" fill="#263444" class="mono">~/.claude/CLAUDE.md: use pnpm</text>
+  <rect x="26" y="86" width="308" height="32" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="180" y="106" text-anchor="middle" font-size="12" fill="#263444">repositório pomar-app</text>
+  <line x1="180" y1="118" x2="180" y2="138" stroke="#3767A8" stroke-width="1.5" marker-end="url(#ao2)"/>
+  <rect x="26" y="140" width="308" height="34" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="180" y="161" text-anchor="middle" font-size="12.5" fill="#2F8A5B">Claude roda pnpm install</text>
+  <rect x="370" y="10" width="340" height="176" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/>
+  <text x="540" y="33" text-anchor="middle" font-size="13.5" fill="#263444" font-weight="600">Notebook do Rafael (dia 1)</text>
+  <rect x="386" y="46" width="308" height="32" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="540" y="66" text-anchor="middle" font-size="11.5" fill="#263444" class="mono">~/.claude/CLAUDE.md: não existe</text>
+  <rect x="386" y="86" width="308" height="32" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="540" y="106" text-anchor="middle" font-size="12" fill="#263444">repositório pomar-app (igual)</text>
+  <line x1="540" y1="118" x2="540" y2="138" stroke="#B83A31" stroke-width="1.5" marker-end="url(#ae2)"/>
+  <rect x="386" y="140" width="308" height="34" rx="4" fill="#FBE6E3" stroke="#B83A31"/>
+  <text x="540" y="161" text-anchor="middle" font-size="12.5" fill="#B83A31">Claude roda npm install</text>
+</svg>
+</figure>
+
+<p><strong>Falha 2: o arquivo do projeto vira um tijolo.</strong> Para consertar, a Marina copia tudo para o <code>./CLAUDE.md</code> do projeto, que chega a <strong>640 linhas</strong> misturando pagamentos, catálogo, testes e deploy (publicação do sistema). A Bia, mexendo só no catálogo, carrega as 640 linhas em toda sessão. A regra sobre imagens, perdida na linha 512, passa a ser seguida só às vezes.</p>
+<p><strong>Falha 3: a proibição é ignorada.</strong> A regra 3 está escrita no CLAUDE.md em letras maiúsculas: "NUNCA LEIA O .env". Numa quarta-feira, investigando um erro de conexão, o Claude lê o <code>.env</code> para conferir uma variável. A chave secreta aparece na conversa.</p>
+<p><strong>Falha 4: a ação some de vez em quando.</strong> A regra 4 também está no CLAUDE.md. Numa sessão com 20 edições, 3 arquivos ficam sem formatar (números inventados, para dar a ideia). Ninguém percebe até a revisão.</p>
+
+<!-- 3. POR QUÊ -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></span>Por que quebra</h2>
+<h3>Quatro fatos sobre onde a instrução mora</h3>
+<table>
+  <tr><th>Fato</th><th>No condomínio</th><th>Consequência se ignorar</th></tr>
+  <tr><td><code>~/.claude/CLAUDE.md</code> fica no computador de uma pessoa e vale só para ela. Não vai para o git.</td><td>O bilhete está na geladeira da Marina.</td><td>Colega novo nunca recebe a regra (falha 1).</td></tr>
+  <tr><td>O CLAUDE.md inteiro é carregado em toda sessão. A documentação recomenda no máximo cerca de 200 linhas por arquivo: arquivo maior ocupa mais contexto e é seguido com menos fidelidade.</td><td>Um regulamento de 80 páginas que ninguém lê até o fim.</td><td>Regras no meio do arquivo se perdem (falha 2).</td></tr>
+  <tr><td>A documentação diz que o Claude trata o CLAUDE.md como contexto, "não como configuração aplicada à força".</td><td>Regulamento é pedido, não catraca.</td><td>Uma proibição escrita pode ser descumprida (falha 3).</td></tr>
+  <tr><td>Rodar um passo depois de editar é uma decisão do Claude, tomada a cada vez.</td><td>Depender de um morador lembrar de acender a luz.</td><td>Basta uma vez em que ele não decide rodar (falha 4).</td></tr>
+</table>
+
+<!-- 4. NOME -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>O nome</h2>
+<h3>Hierarquia do CLAUDE.md e configuração aplicada</h3>
+<p>A <strong>hierarquia do CLAUDE.md</strong> é a lista de lugares onde um CLAUDE.md pode morar. O lugar decide quem recebe e quando carrega:</p>
+<table>
+  <tr><th>Nível</th><th>Onde fica</th><th>Quem recebe</th><th>Quando carrega</th></tr>
+  <tr><td>Usuário</td><td><code>~/.claude/CLAUDE.md</code></td><td>Só você, em todos os projetos da sua máquina</td><td>No início da sessão</td></tr>
+  <tr><td>Projeto</td><td><code>./CLAUDE.md</code> ou <code>./.claude/CLAUDE.md</code></td><td>Todo o time, pelo git</td><td>No início da sessão</td></tr>
+  <tr><td>Pasta</td><td><code>pacotes/pagamentos/CLAUDE.md</code></td><td>Todo o time, pelo git</td><td>Quando o Claude lê, escreve ou edita um arquivo daquela pasta</td></tr>
+</table>
+<p>Existem mais dois, menos cobrados: o <code>CLAUDE.local.md</code> na raiz do projeto (suas notas pessoais daquele projeto, fora do git) e o CLAUDE.md gerenciado pela empresa, que o time de TI instala em todas as máquinas.</p>
+<p>Os arquivos <strong>se somam</strong>, não se substituem. O Claude recebe todos juntos, do mais amplo ao mais específico. Se dois disserem coisas diferentes, a documentação avisa que o Claude pode seguir qualquer um dos dois. A consequência: não conte com "o arquivo da pasta vence o da raiz". Evite a contradição.</p>
+<p>Já a <strong>configuração aplicada</strong> (no guia: <em>enforced configuration</em>) é o que fica no settings.json: regras de permissão e hooks. Quem cumpre não é o Claude, é o programa Claude Code. A página de permissões diz: as regras "são aplicadas pelo Claude Code, não pelo modelo".</p>
+<div class="key">
+  <strong>Ideia central</strong>
+  Antes de escrever uma regra, pergunte que tipo de requisito ela é. Preferência vai para o CLAUDE.md, no nível de quem precisa recebê-la. Proibição vira regra de permissão. Ação que tem que rodar toda vez vira hook.
+</div>
+
+<!-- 5. COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<h3>Passo 1: regra do time no CLAUDE.md do projeto</h3>
+<p>A Marina move as regras 1 e 2 para o <code>./CLAUDE.md</code> e faz o commit. No dia seguinte, o Rafael baixa o projeto e o Claude dele passa a usar <code>pnpm</code>. No <code>~/.claude/CLAUDE.md</code> dela fica só o que é dela, como "responda em português".</p>
+
+<h3>Passo 2: quebrar as 640 linhas em temas</h3>
+<p>O <code>./CLAUDE.md</code> fica com cerca de 60 linhas do que vale para todo o projeto. O resto vai para a pasta <code>.claude/rules/</code>, um arquivo por tema, como os exemplos do guia: <code>testes.md</code>, <code>convencoes-api.md</code>, <code>deploy.md</code>. Cada arquivo tem um dono claro e duas pessoas mexendo em temas diferentes não editam o mesmo arquivo.</p>
+<p>Atenção ao detalhe: um arquivo em <code>.claude/rules/</code> sem configuração extra carrega no início da sessão, com a mesma prioridade do CLAUDE.md. Dividir organiza, mas não economiza contexto. Para uma regra só carregar quando o Claude mexe em certos arquivos, existe o campo <code>paths</code>, assunto da aula 3.3.</p>
+
+<h3>Passo 3: cada pacote puxa só os padrões que usa, com <code>@import</code></h3>
+<p>Dentro de um CLAUDE.md, a sintaxe <code>@caminho/do/arquivo</code> puxa outro arquivo para dentro dele. Quem mantém cada pacote sabe quais padrões importam ali, então cada um escolhe:</p>
+<pre>pomar-app/
+  CLAUDE.md                      <span class="cm"># regras de todo o projeto (~60 linhas)</span>
+  .claude/
+    settings.json                <span class="cm"># permissões e hooks do time</span>
+    rules/
+      testes.md
+      convencoes-api.md
+      deploy.md
+  docs/padroes/
+    dinheiro.md
+    seguranca.md
+    imagens.md
+  pacotes/
+    pagamentos/
+      CLAUDE.md                  <span class="cm"># contém: @../../docs/padroes/dinheiro.md</span>
+                                 <span class="cm">#          @../../docs/padroes/seguranca.md</span>
+    catalogo/
+      CLAUDE.md                  <span class="cm"># contém: @../../docs/padroes/imagens.md</span></pre>
+<p>Como ler: <code>@</code> quer dizer "traga este arquivo". <code>..</code> quer dizer "suba uma pasta", então <code>../../</code> sobe de <code>pagamentos/</code> para <code>pacotes/</code> e depois para a raiz. O caminho conta a partir do arquivo que tem o <code>@</code>, não da pasta onde você abriu o Claude Code. Um arquivo importado pode importar outro, até <strong>no máximo 4 saltos</strong>.</p>
+<p>Resultado: mexendo no catálogo, a Bia recebe as regras de imagem e não recebe as de dinheiro. Mas um importado carrega junto com quem importou, então <code>@import</code> organiza, não diminui o contexto daquele arquivo.</p>
+
+<h3>Passo 4: conferir o que carregou com <code>/memory</code></h3>
+<p>Quando o Claude age diferente em duas máquinas, o primeiro passo é ver o que está carregado. O comando <code>/memory</code> lista os arquivos CLAUDE.md dos níveis de usuário e de projeto e abre qualquer um para editar. Para ver exatamente o que entrou na sessão, a documentação indica também <code>/context all</code>, que mostra a lista "Memory files". No caso da falha 1, o Rafael veria que o arquivo de usuário dele nem existe e que a regra do <code>pnpm</code> não estava em nenhum arquivo do projeto.</p>
+<p>Um detalhe que confunde: o CLAUDE.md de uma pasta não aparece nessa lista no começo, porque ele só carrega quando o Claude mexe em um arquivo daquela pasta.</p>
+
+<h3>Passo 5: escolher entre CLAUDE.md, permissão e hook</h3>
+<p>As regras 3 e 4 saem do CLAUDE.md e vão para o <code>.claude/settings.json</code> do projeto, que também vai para o git. A tabela abaixo é a decisão que a prova cobra:</p>
+<table>
+  <tr><th></th><th>Preferência</th><th>Proibição</th><th>Ação que tem que rodar toda vez</th></tr>
+  <tr><td>Exemplo no Pomar</td><td>"Use pnpm", "valores em centavos"</td><td>"Nunca leia o <code>.env</code>"</td><td>"Rode o Prettier depois de cada edição"</td></tr>
+  <tr><td>Onde mora</td><td>CLAUDE.md, no nível certo</td><td>Regra <code>deny</code> em <code>permissions</code> no settings.json</td><td>Hook (aqui, <code>PostToolUse</code>) no settings.json</td></tr>
+  <tr><td>Quem cumpre</td><td>O Claude, lendo e decidindo</td><td>O Claude Code, antes de rodar a ferramenta</td><td>O Claude Code, executando o comando</td></tr>
+  <tr><td>Se falhar uma vez</td><td>Dano pequeno, corrige na revisão</td><td>Não falha: o pedido é negado</td><td>Não falha: roda decida o Claude o que decidir</td></tr>
+</table>
+<p>Um trecho simplificado do <code>.claude/settings.json</code> do Pomar:</p>
+<pre>{
+  <span class="st">"permissions"</span>: {
+    <span class="st">"deny"</span>: [ <span class="st">"Read(./.env)"</span> ]
+  },
+  <span class="st">"hooks"</span>: {
+    <span class="st">"PostToolUse"</span>: [
+      { <span class="st">"matcher"</span>: <span class="st">"Edit|Write"</span>,
+        <span class="st">"hooks"</span>: [ { <span class="st">"type"</span>: <span class="st">"command"</span>,
+                     <span class="st">"command"</span>: <span class="st">"npx prettier --write &lt;arquivo editado&gt;"</span> } ] }
+    ]
+  }
+}</pre>
+<p>Como ler: <code>{ }</code> agrupa campos, <code>[ ]</code> é uma lista. <code>"Read(./.env)"</code> quer dizer "a ferramenta de leitura, no arquivo <code>.env</code> da raiz". <code>PostToolUse</code> é o momento "logo depois de uma ferramenta rodar com sucesso". No <code>matcher</code> (filtro de quais ferramentas disparam o hook), o <code>|</code> quer dizer "ou": Edit ou Write. O <code>&lt;arquivo editado&gt;</code> é uma simplificação: o comando real da documentação lê o caminho do arquivo que o hook recebe.</p>
+<p>Três detalhes de permissão que caem em pergunta:</p>
+<ol class="clean">
+  <li>As regras são avaliadas na ordem <strong>deny, depois ask (perguntar), depois allow (liberar)</strong>. A primeira que casar decide. Um <code>allow</code> não abre exceção dentro de um <code>deny</code>.</li>
+  <li>Isso vale entre arquivos: um <code>deny</code> no settings do projeto bloqueia mesmo que o seu settings pessoal libere.</li>
+  <li>Uma proibição com lógica (por exemplo, "bloquear edição em qualquer arquivo de <code>.git/</code>") também pode ser um hook <code>PreToolUse</code>, que roda <em>antes</em> da ferramenta e a bloqueia quando o comando termina com código de saída 2.</li>
+</ol>
+
+<h3>Resumo: cada falha e o que a remove</h3>
+<table>
+  <tr><th>Falha</th><th>O que remove</th></tr>
+  <tr><td>Rafael não recebe as regras do time</td><td>Regra no <code>./CLAUDE.md</code> do projeto, no git (passo 1).</td></tr>
+  <tr><td>Arquivo de 640 linhas, regra da linha 512 esquecida</td><td><code>.claude/rules/</code> por tema e <code>@import</code> por pacote (passos 2 e 3).</td></tr>
+  <tr><td>Comportamento diferente entre máquinas, sem saber por quê</td><td><code>/memory</code> para ver quais arquivos existem e carregaram (passo 4).</td></tr>
+  <tr><td>Claude leu o <code>.env</code></td><td>Regra <code>deny</code> <code>Read(./.env)</code> no settings.json (passo 5).</td></tr>
+  <tr><td>3 de 20 arquivos sem formatar</td><td>Hook <code>PostToolUse</code> que roda o Prettier (passo 5).</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>CLAUDE.md</dt>
+  <dd>Arquivo de instruções em texto que o Claude Code entrega ao Claude como contexto. <span class="avoid">Evite: "configuração do Claude" (ele não é aplicado à força).</span></dd>
+  <dt>Hierarquia do CLAUDE.md</dt>
+  <dd>Os níveis onde um CLAUDE.md pode morar (usuário, projeto, pasta), que decidem quem recebe e quando carrega.</dd>
+  <dt>Nível de usuário (<code>~/.claude/CLAUDE.md</code>)</dt>
+  <dd>Instruções só suas, em todos os seus projetos. Não vão para o git. <span class="avoid">Evite: "global do time".</span></dd>
+  <dt>Nível de projeto (<code>./CLAUDE.md</code> ou <code>./.claude/CLAUDE.md</code>)</dt>
+  <dd>Instruções do time, compartilhadas pelo git.</dd>
+  <dt>Nível de pasta</dt>
+  <dd>Um CLAUDE.md dentro de uma subpasta. Carrega quando o Claude lê, escreve ou edita um arquivo ali.</dd>
+  <dt><code>CLAUDE.local.md</code></dt>
+  <dd>Notas pessoais de um projeto, na raiz dele, fora do git.</dd>
+  <dt><code>@import</code></dt>
+  <dd>A sintaxe <code>@caminho</code> dentro de um CLAUDE.md que puxa outro arquivo. Caminho relativo ao arquivo que importa, até 4 saltos. <span class="avoid">Evite: "link" (o conteúdo entra inteiro no contexto).</span></dd>
+  <dt><code>.claude/rules/</code></dt>
+  <dd>Pasta com arquivos de regra, um por tema, no lugar de um CLAUDE.md gigante.</dd>
+  <dt><code>/memory</code></dt>
+  <dd>Comando que lista os arquivos CLAUDE.md de usuário e de projeto e abre cada um para editar.</dd>
+  <dt><code>/context all</code></dt>
+  <dd>Comando que mostra o que ocupa o contexto, incluindo a lista "Memory files" carregada no início.</dd>
+  <dt>settings.json</dt>
+  <dd>Arquivo de configuração do Claude Code. O do projeto (<code>.claude/settings.json</code>) vai para o git; o pessoal fica em <code>~/.claude/settings.json</code>.</dd>
+  <dt>Regra de permissão</dt>
+  <dd>Entrada em <code>permissions</code> (<code>allow</code>, <code>ask</code> ou <code>deny</code>) que o Claude Code confere antes de rodar uma ferramenta. Ordem: deny, ask, allow.</dd>
+  <dt>Hook</dt>
+  <dd>Comando que o Claude Code roda sozinho num momento fixo (<code>PreToolUse</code> antes de uma ferramenta, <code>PostToolUse</code> depois). <span class="avoid">Evite: "lembrete" (ele não depende do Claude lembrar).</span></dd>
+  <dt>Configuração aplicada (enforced)</dt>
+  <dd>Regra que o programa cumpre sozinho, sem depender da decisão do modelo: permissões e hooks.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Numa empresa de logística, o Tiago escreveu no <code>~/.claude/CLAUDE.md</code> dele: "datas sempre no formato ISO 8601 (padrão internacional, como 2026-12-16)". Os 2 colegas que entraram este mês recebem datas como "16/12/2026" do Claude. Qual é a correção?</p>
+  <button data-ok="0">Pedir que cada colega copie a linha para o <code>~/.claude/CLAUDE.md</code> deles.</button>
+  <button data-ok="1">Mover a instrução para o CLAUDE.md do projeto e fazer o commit.</button>
+  <button data-ok="0">Criar uma regra <code>deny</code> no settings.json do Tiago.</button>
+  <button data-ok="0">Repetir a instrução em maiúsculas no arquivo do Tiago.</button>
+  <div class="why">O arquivo de usuário vale só para quem o escreveu e não vai para o git. Instrução do time mora no nível de projeto. Copiar à mão funciona hoje e quebra no próximo colega novo.</div>
+</div>
+
+<div class="q">
+  <p>2. O time exige que o Claude nunca rode <code>git push --force</code> (comando que sobrescreve o histórico no servidor). Hoje isso está no CLAUDE.md e já falhou uma vez. Qual é a melhor mudança?</p>
+  <button data-ok="0">Reescrever a frase no CLAUDE.md com mais ênfase e um exemplo.</button>
+  <button data-ok="0">Criar uma skill <code>/push-seguro</code> e pedir que o time a use.</button>
+  <button data-ok="1">Adicionar uma regra <code>deny</code> para esse comando em <code>permissions</code> no <code>.claude/settings.json</code> do projeto.</button>
+  <button data-ok="0">Colocar uma regra <code>allow</code> só para <code>git push</code> sem <code>--force</code> no settings pessoal de cada um.</button>
+  <div class="why">É uma proibição: precisa de algo que o Claude Code aplique, não de um pedido. A regra <code>deny</code> é conferida antes da ferramenta rodar e, por ficar no settings do projeto, vale para todos. Um <code>allow</code> não proíbe nada.</div>
+</div>
+
+<div class="q">
+  <p>3. No pacote de pagamentos, a suíte de testes precisa rodar depois de toda edição de arquivo, sem exceção. Onde isso deve morar?</p>
+  <button data-ok="0">Numa linha do CLAUDE.md do pacote: "rode os testes após editar".</button>
+  <button data-ok="1">Num hook <code>PostToolUse</code> com filtro para <code>Edit|Write</code> no settings.json do projeto.</button>
+  <button data-ok="0">Numa regra <code>deny</code> para a ferramenta Edit.</button>
+  <button data-ok="0">Num arquivo <code>.claude/rules/testes.md</code>.</button>
+  <div class="why">"Toda vez, sem exceção" é ação que tem que rodar sempre: hook. CLAUDE.md e <code>.claude/rules/</code> são pedidos que o Claude decide seguir. Um <code>deny</code> em Edit impediria a edição, não rodaria os testes.</div>
+</div>
+
+<div class="q">
+  <p>4. A Bia diz que o Claude dela segue a regra de nomes de variáveis do time e o do Rafael não, no mesmo projeto. Qual é o primeiro passo de diagnóstico?</p>
+  <button data-ok="1">Cada um rodar <code>/memory</code> e conferir quais arquivos de instrução existem e carregaram na sessão.</button>
+  <button data-ok="0">Trocar o modelo usado pelo Rafael.</button>
+  <button data-ok="0">Apagar o CLAUDE.md do projeto e criar de novo.</button>
+  <div class="why">Comportamento diferente entre pessoas no mesmo projeto costuma ser arquivo diferente carregado, como uma regra que está só no arquivo de usuário da Bia. O <code>/memory</code> (e o <code>/context all</code>) mostra isso antes de qualquer mudança.</div>
+</div>
+
+<div class="q">
+  <p>5. Um repositório tem 3 pacotes: <code>fiscal</code>, <code>estoque</code> e <code>site</code>. Os padrões estão em <code>docs/padroes/</code> (impostos, unidades de medida, acessibilidade). Quem mantém o <code>fiscal</code> quer só impostos e unidades; quem mantém o <code>site</code>, só acessibilidade. Qual desenho atende?</p>
+  <button data-ok="0">Colar os 3 padrões inteiros no CLAUDE.md da raiz.</button>
+  <button data-ok="1">No CLAUDE.md de cada pacote, usar <code>@import</code> apenas para os padrões que aquele pacote usa.</button>
+  <button data-ok="0">Colocar os padrões no <code>~/.claude/CLAUDE.md</code> de quem mantém cada pacote.</button>
+  <button data-ok="0">Criar um único arquivo em <code>.claude/rules/</code> com os 3 padrões.</button>
+  <div class="why">O <code>@import</code> no CLAUDE.md de cada pacote deixa quem conhece o pacote escolher o que entra, e tudo vai pelo git. Na raiz, os 3 padrões carregam para todo mundo; no arquivo de usuário, o time não recebe.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://code.claude.com/docs/en/memory">How Claude remembers your project</a>, Anthropic. Níveis do CLAUDE.md, ordem de carga, <code>@import</code> (4 saltos), <code>.claude/rules/</code>, <code>/memory</code>, meta de 200 linhas e "contexto, não configuração aplicada". <span class="next">Leia a seguir</span></li>
+  <li><a href="https://code.claude.com/docs/en/permissions">Configure permissions</a>, Anthropic. Regras <code>allow</code>, <code>ask</code> e <code>deny</code>, a ordem deny, ask, allow e o aviso de que o Claude Code aplica as regras, não o modelo.</li>
+  <li><a href="https://code.claude.com/docs/en/hooks-guide">Automate actions with hooks</a>, Anthropic. Hooks como controle determinístico, o exemplo do Prettier em <code>PostToolUse</code> e o bloqueio com código de saída 2 em <code>PreToolUse</code>.</li>
+  <li>Claude Certified Architect Foundations, Exam Guide v1.2, tarefa 3.1. Inclui o item novo da v1.2: escolher entre CLAUDE.md, permissão e hook conforme o requisito seja preferência, proibição ou ação de toda vez.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>

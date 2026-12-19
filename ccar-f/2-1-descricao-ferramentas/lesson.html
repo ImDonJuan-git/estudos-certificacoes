@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>2.1 Descrição de ferramenta | CCAR-F</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; margin: 0 0 18px; }
+  pre .cm { color: #8C9BAB; } pre .kw { color: #9DB8E8; } pre .st { color: #E2C59A; }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  svg .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, pre, .box { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">CCAR-F</a> / Domínio 2 / 2.1</p>
+<h1>Descrição de ferramenta: a placa que o Claude lê antes de escolher</h1>
+<p class="promise">Esta aula é sobre como o Claude decide qual ferramenta chamar: ele lê o nome e a descrição de cada uma. Descrição vaga ou parecida com a de outra ferramenta faz ele escolher errado.</p>
+
+<!-- MAPA -->
+<figure aria-label="Mapa: onde a descrição de ferramenta entra na escolha">
+<svg viewBox="0 0 720 280" role="img">
+  <defs>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+    <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#CBD3DB"/></marker>
+  </defs>
+  <rect x="10" y="30" width="170" height="56" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="95" y="63" text-anchor="middle" font-size="14" fill="#263444">Pedido do usuário</text>
+  <rect x="10" y="170" width="170" height="56" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="95" y="203" text-anchor="middle" font-size="14" fill="#263444">Prompt de sistema</text>
+  <rect x="270" y="100" width="170" height="60" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="355" y="126" text-anchor="middle" font-size="14" fill="#263444">Claude escolhe</text>
+  <text x="355" y="146" text-anchor="middle" font-size="12" fill="#4A5D72">lê nome e descrição</text>
+  <rect x="250" y="208" width="210" height="56" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="1.5"/>
+  <text x="355" y="233" text-anchor="middle" font-size="13" fill="#5B4630" font-weight="600">Descrições das ferramentas</text>
+  <text x="355" y="252" text-anchor="middle" font-size="12" fill="#5B4630">o que esta aula ensina</text>
+  <rect x="495" y="30" width="215" height="48" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="602" y="59" text-anchor="middle" font-size="12" fill="#263444" class="mono">extract_data_points</text>
+  <rect x="495" y="106" width="215" height="48" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="602" y="135" text-anchor="middle" font-size="12" fill="#263444" class="mono">summarize_content</text>
+  <rect x="495" y="182" width="215" height="48" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="602" y="211" text-anchor="middle" font-size="11.5" fill="#263444" class="mono">verify_claim_against_source</text>
+  <line x1="180" y1="62" x2="268" y2="116" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="180" y1="194" x2="268" y2="148" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="355" y1="208" x2="355" y2="162" stroke="#C9A96E" stroke-width="1.6" stroke-dasharray="4 3"/>
+  <line x1="440" y1="118" x2="493" y2="60" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="440" y1="130" x2="493" y2="130" stroke="#CBD3DB" stroke-width="1.4" stroke-dasharray="3 3" marker-end="url(#ag)"/>
+  <line x1="440" y1="142" x2="493" y2="200" stroke="#CBD3DB" stroke-width="1.4" stroke-dasharray="3 3" marker-end="url(#ag)"/>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 5 palavras</strong>
+  <dl>
+    <dt>LLM (Large Language Model, modelo de linguagem grande)</dt>
+    <dd>O tipo de modelo que o Claude é. Ele lê texto e escreve texto.</dd>
+    <dt>Ferramenta</dt>
+    <dd>Uma função do seu sistema que o Claude pode pedir para rodar (aula 1.1). Ele só pede; quem roda é o seu programa.</dd>
+    <dt>Nome e descrição</dt>
+    <dd>Toda ferramenta é entregue ao Claude com um nome (<code>name</code>), um texto explicando o que ela faz (<code>description</code>) e a lista dos dados que ela recebe (<code>input_schema</code>, o "formulário" de entrada).</dd>
+    <dt>Prompt de sistema (system prompt)</dt>
+    <dd>As instruções fixas que você escreve para o agente, que valem para a conversa inteira. Ex.: "Você é o analista de documentos."</dd>
+    <dt>Subagente</dt>
+    <dd>Um agente menor que recebe uma parte do trabalho de um agente coordenador. Nesta aula, o subagente de análise de documentos.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>A analogia</h2>
+<h3>A recepcionista do hospital e as placas das salas</h3>
+<p>Pense na recepção de um hospital. A <strong>recepcionista</strong> não examina ninguém: ela ouve o paciente e aponta a sala. Para decidir, ela só tem as <strong>placas nas portas</strong>. Se duas portas dizem "Exames" e "Análises", ela chuta. Se a placa diz "Raio-X: traga o pedido médico; não faz exame de sangue, para isso vá à sala 4", ela acerta. E se alguém colou no balcão um aviso "quem falar <em>dor</em> vai para a Emergência", ela manda para a Emergência até quem tem dor de dente de rotina, mesmo com placas ótimas.</p>
+<table>
+  <tr><th>No hospital</th><th>No sistema</th></tr>
+  <tr><td>Recepcionista que aponta a sala</td><td>O Claude escolhendo a ferramenta</td></tr>
+  <tr><td>Paciente e o que ele diz</td><td>O pedido do usuário</td></tr>
+  <tr><td>O nome da sala na porta</td><td>O <code>name</code> da ferramenta</td></tr>
+  <tr><td>A placa: o que a sala faz, o que trazer, o que ela não faz</td><td>A <code>description</code></td></tr>
+  <tr><td>Duas portas "Exames" e "Análises"</td><td>Ferramentas com descrições que se sobrepõem</td></tr>
+  <tr><td>Uma sala "Exames" que faz raio-X, sangue e eletro</td><td>Uma ferramenta genérica que faz trabalhos diferentes</td></tr>
+  <tr><td>O aviso colado no balcão</td><td>Uma frase do prompt de sistema que puxa para uma ferramenta</td></tr>
+</table>
+
+<!-- 1. CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>O subagente de análise de um sistema de pesquisa</h3>
+<p>É um dos 6 cenários da prova: um coordenador divide a pesquisa entre subagentes (um busca na web, um analisa documentos, um junta os achados, um escreve o relatório). O tema da semana é "carros elétricos no Brasil em 2026". O subagente de análise recebeu duas ferramentas:</p>
+<table>
+  <tr><th>Nome</th><th>Descrição (o texto inteiro)</th></tr>
+  <tr><td><code>analyze_content</code></td><td>"Analisa conteúdo."</td></tr>
+  <tr><td><code>analyze_document</code></td><td>"Analisa um documento."</td></tr>
+</table>
+<p>E o prompt de sistema dele tem esta frase: "Sempre analise o <strong>conteúdo</strong> completo antes de responder."</p>
+<p>Ele recebe três tipos de pedido:</p>
+<ol class="clean">
+  <li>"Pegue a tabela de vendas da página 12 do <code>relatorio-2026.pdf</code>" (precisa dos números exatos de um PDF).</li>
+  <li>"Resuma os 8 resultados da busca web" (8 links com título e trecho, vindos do subagente de busca).</li>
+  <li>"Confira se a frase 'as vendas subiram 40%' está no <code>relatorio-2026.pdf</code>" (checar uma afirmação contra a fonte).</li>
+</ol>
+
+<!-- 2. O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg></span>O que quebra</h2>
+<h3>O Claude chuta entre duas placas que dizem quase a mesma coisa</h3>
+
+<figure aria-label="Três pedidos indo para a ferramenta errada">
+<svg viewBox="0 0 720 290" role="img">
+  <defs>
+    <marker id="ae2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#B83A31"/></marker>
+  </defs>
+  <rect x="10" y="20" width="290" height="46" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="155" y="48" text-anchor="middle" font-size="12" fill="#263444">1. Tabela da pág. 12 do relatorio-2026.pdf</text>
+  <rect x="10" y="100" width="290" height="46" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="155" y="128" text-anchor="middle" font-size="12" fill="#263444">2. Resuma os 8 resultados da busca web</text>
+  <rect x="10" y="180" width="290" height="46" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="155" y="208" text-anchor="middle" font-size="12" fill="#263444">3. Confira "vendas subiram 40%" no PDF</text>
+  <rect x="440" y="30" width="270" height="74" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="575" y="60" text-anchor="middle" font-size="13" fill="#263444" class="mono">analyze_content</text>
+  <text x="575" y="84" text-anchor="middle" font-size="12" fill="#4A5D72">"Analisa conteúdo."</text>
+  <rect x="440" y="150" width="270" height="74" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="575" y="180" text-anchor="middle" font-size="13" fill="#263444" class="mono">analyze_document</text>
+  <text x="575" y="204" text-anchor="middle" font-size="12" fill="#4A5D72">"Analisa um documento."</text>
+  <line x1="300" y1="43" x2="438" y2="58" stroke="#B83A31" stroke-width="1.6" marker-end="url(#ae2)"/>
+  <line x1="300" y1="123" x2="438" y2="176" stroke="#B83A31" stroke-width="1.6" marker-end="url(#ae2)"/>
+  <line x1="300" y1="203" x2="438" y2="86" stroke="#B83A31" stroke-width="1.6" marker-end="url(#ae2)"/>
+  <rect x="10" y="244" width="700" height="38" rx="4" fill="#FBE6E3" stroke="#B83A31"/>
+  <text x="360" y="268" text-anchor="middle" font-size="13" fill="#B83A31">No log de um dia: 62 de 200 chamadas foram para a ferramenta errada (31%)</text>
+</svg>
+</figure>
+
+<p>Os números do exemplo são inventados, mas o efeito é o que o guia da prova descreve. Veja o que cada erro causa:</p>
+<table>
+  <tr><th>Pedido</th><th>Foi para</th><th>Devia ir para</th><th>O que acontece</th></tr>
+  <tr><td>1. Tabela da pág. 12</td><td><code>analyze_content</code></td><td><code>analyze_document</code></td><td>Volta um comentário geral sobre o texto, sem os números. O relatório final sai sem a tabela de vendas.</td></tr>
+  <tr><td>2. 8 resultados da web</td><td><code>analyze_document</code></td><td><code>analyze_content</code></td><td>A ferramenta espera um documento e recebe 8 links. Falha, e a chamada é perdida.</td></tr>
+  <tr><td>3. Conferir "subiram 40%"</td><td><code>analyze_content</code></td><td><code>analyze_document</code></td><td>Analisa só a frase, sem abrir o PDF, e "confirma". O relatório publica um número que ninguém conferiu na fonte.</td></tr>
+</table>
+<p>Na recepção, é o paciente com o pedido de raio-X mandado para a sala de "Análises" porque as duas placas pareciam servir.</p>
+
+<!-- 3. POR QUÊ -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></span>Por que quebra</h2>
+<h3>O Claude só sabe o que as placas dizem</h3>
+<table>
+  <tr><th>Fato</th><th>No hospital</th><th>Consequência se ignorar</th></tr>
+  <tr><td>A descrição é o principal jeito que o Claude tem de escolher a ferramenta. Ele não vê o código dela.</td><td>A recepcionista não entra nas salas para ver o que tem lá.</td><td>Descrição de 2 palavras deixa a escolha no chute entre ferramentas parecidas.</td></tr>
+  <tr><td>"Conteúdo" e "documento" cobrem quase as mesmas coisas.</td><td>"Exames" e "Análises".</td><td>Sobreposição: os pedidos caem ora numa, ora noutra. É o que o guia chama de roteamento errado.</td></tr>
+  <tr><td><code>analyze_document</code> faz três trabalhos diferentes (extrair números, resumir, conferir).</td><td>Uma sala que faz raio-X, sangue e eletro.</td><td>Não dá para escrever uma descrição clara de algo que faz tudo, e cada pedido recebe uma saída num formato diferente.</td></tr>
+  <tr><td>O prompt de sistema também é lido na hora de escolher.</td><td>O aviso colado no balcão.</td><td>A palavra "conteúdo" no prompt casa com o nome <code>analyze_content</code> e puxa os pedidos 1 e 3 para ela. Esse efeito continua mesmo depois de você melhorar as descrições.</td></tr>
+</table>
+
+<!-- 4. NOME -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>O nome</h2>
+<h3>Interface da ferramenta: descrição clara e fronteiras definidas</h3>
+<p>O guia chama isso de <strong>desenhar a interface da ferramenta</strong>: o nome, a descrição e os dados de entrada e saída são o que o Claude enxerga dela. A documentação da Anthropic diz que a descrição detalhada é "de longe o fator mais importante" no desempenho com ferramentas, e pede <strong>no mínimo</strong> 3 a 4 frases por descrição, mais se a ferramenta for complexa.</p>
+<div class="key">
+  <strong>Ideia central</strong>
+  O Claude escolhe a ferramenta lendo o nome, a descrição e o prompt de sistema. Se ele escolhe errado, a primeira coisa a consertar é o texto que ele lê: descrições que dizem quando usar e quando não usar, nomes que não se confundem, e um prompt sem palavras que puxem para a ferramenta errada.
+</div>
+<p>Dois termos que parecem iguais:</p>
+<table>
+  <tr><th></th><th>Descrição mínima</th><th>Descrição com fronteira</th></tr>
+  <tr><td>Exemplo</td><td>"Analisa um documento."</td><td>"Extrai números de UM PDF já carregado. Não resume; para resumo use <code>summarize_content</code>."</td></tr>
+  <tr><td>Diz o que entra e o que sai?</td><td>Não</td><td>Sim</td></tr>
+  <tr><td>Diz quando NÃO usar?</td><td>Não</td><td>Sim, e aponta a ferramenta certa</td></tr>
+  <tr><td>Resultado entre ferramentas parecidas</td><td>Escolha instável</td><td>Escolha consistente</td></tr>
+</table>
+
+<!-- 5. COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<h3>Quatro mudanças no subagente de análise</h3>
+
+<figure aria-label="Renomear uma ferramenta e dividir a outra em três">
+<svg viewBox="0 0 720 250" role="img">
+  <defs>
+    <marker id="ao3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+  </defs>
+  <text x="110" y="12" text-anchor="middle" font-size="12" fill="#4A5D72">Antes</text>
+  <text x="575" y="12" text-anchor="middle" font-size="12" fill="#4A5D72">Depois</text>
+  <rect x="10" y="20" width="200" height="44" rx="4" fill="#FBE6E3" stroke="#B83A31"/>
+  <text x="110" y="47" text-anchor="middle" font-size="13" fill="#B83A31" class="mono">analyze_content</text>
+  <rect x="10" y="120" width="200" height="44" rx="4" fill="#FBE6E3" stroke="#B83A31"/>
+  <text x="110" y="147" text-anchor="middle" font-size="13" fill="#B83A31" class="mono">analyze_document</text>
+  <rect x="440" y="22" width="270" height="40" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="575" y="47" text-anchor="middle" font-size="13" fill="#2F8A5B" class="mono">extract_web_results</text>
+  <rect x="440" y="100" width="270" height="40" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="575" y="125" text-anchor="middle" font-size="13" fill="#2F8A5B" class="mono">extract_data_points</text>
+  <rect x="440" y="150" width="270" height="40" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="575" y="175" text-anchor="middle" font-size="13" fill="#2F8A5B" class="mono">summarize_content</text>
+  <rect x="440" y="200" width="270" height="40" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="575" y="225" text-anchor="middle" font-size="12" fill="#2F8A5B" class="mono">verify_claim_against_source</text>
+  <line x1="210" y1="42" x2="438" y2="42" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao3)"/>
+  <text x="325" y="34" text-anchor="middle" font-size="12" fill="#3767A8">renomear, descrição só de web</text>
+  <line x1="210" y1="142" x2="438" y2="120" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao3)"/>
+  <line x1="210" y1="142" x2="438" y2="170" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao3)"/>
+  <line x1="210" y1="142" x2="438" y2="220" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao3)"/>
+  <text x="230" y="215" font-size="12" fill="#3767A8">dividir em 3</text>
+</svg>
+</figure>
+
+<p><strong>Mudança 1: renomear o que se sobrepõe.</strong> <code>analyze_content</code> vira <code>extract_web_results</code>, com descrição que fala só de resultados de busca web. Agora o nome já diz a fronteira: web de um lado, PDF do outro.</p>
+<p><strong>Mudança 2: dividir a ferramenta genérica.</strong> <code>analyze_document</code> vira três ferramentas, cada uma com um <strong>contrato de entrada e saída</strong> (o que ela recebe e o que ela devolve, sempre no mesmo formato):</p>
+<table>
+  <tr><th>Ferramenta</th><th>Recebe</th><th>Devolve</th><th>Pedido do exemplo</th></tr>
+  <tr><td><code>extract_data_points</code></td><td>id do documento e página</td><td>lista de números com rótulo, unidade e página</td><td>1. tabela da pág. 12</td></tr>
+  <tr><td><code>summarize_content</code></td><td>id do documento</td><td>resumo de até 200 palavras</td><td>(resumo de PDF)</td></tr>
+  <tr><td><code>verify_claim_against_source</code></td><td>a frase e o id do documento</td><td>"confirmada", "contradita" ou "não encontrada", com o trecho</td><td>3. conferir "subiram 40%"</td></tr>
+  <tr><td><code>extract_web_results</code></td><td>lista de resultados da busca (título, link, trecho)</td><td>afirmações, cada uma com o link de onde veio</td><td>2. os 8 resultados da web</td></tr>
+</table>
+
+<p><strong>Mudança 3: descrições completas.</strong> Uma descrição boa responde a 5 perguntas: o que faz, o que recebe (com o formato), o que devolve, quando usar e quando <em>não</em> usar (apontando a ferramenta vizinha), mais os casos de borda (o que acontece numa situação fora do comum) e um exemplo de pedido. Em pseudo-código (texto de mentira, em português, só para mostrar as partes):</p>
+<pre>nome: <span class="st">extract_data_points</span>
+descrição:
+  <span class="st">"Extrai números e tabelas de UM documento PDF já carregado
+   (relatórios, balanços).</span>                              <span class="cm"># o que faz</span>
+  <span class="st">Entrada: doc_id, ex. "doc_4471", e pagina (número, opcional;
+   sem ela, lê o documento todo).</span>                       <span class="cm"># formato da entrada</span>
+  <span class="st">Saída: lista de itens {valor, unidade, rótulo, página}.</span>  <span class="cm"># o que devolve</span>
+  <span class="st">Use quando o pedido quer números exatos de um documento.</span>
+  <span class="st">NÃO use para resumir (use summarize_content) nem para
+   resultados de busca web (use extract_web_results).</span>    <span class="cm"># fronteira</span>
+  <span class="st">Página sem tabela devolve lista vazia, não é erro.</span>      <span class="cm"># caso de borda</span>
+  <span class="st">Exemplo: 'qual a receita de 2025 na pág. 12 do doc_4471?'"</span></pre>
+<p>Como ler: o texto entre aspas é o que o Claude vai ler; o que vem depois de <code>#</code> é comentário para você, não vai para o Claude. As chaves <code>{ }</code> mostram os campos de cada item da lista. A documentação também tem um campo opcional, <code>input_examples</code>, para mostrar exemplos de entrada quando os dados são complexos. A descrição continua sendo o mais importante.</p>
+
+<p><strong>Mudança 4: revisar o prompt de sistema.</strong> Procure frases com palavras que coincidem com nomes de ferramentas. Elas podem passar por cima de uma descrição bem escrita.</p>
+<table>
+  <tr><th></th><th>Antes</th><th>Depois</th></tr>
+  <tr><td>Frase no prompt</td><td>"Sempre analise o <strong>conteúdo</strong> completo antes de responder."</td><td>"Antes de responder, escolha a ferramenta pelo tipo de fonte: PDF ou resultado de busca web."</td></tr>
+  <tr><td>Efeito</td><td>"Conteúdo" puxa para <code>analyze_content</code> (e, depois da divisão, puxaria para <code>summarize_content</code>).</td><td>Nenhuma palavra aponta para uma ferramenta; a escolha volta para as descrições.</td></tr>
+</table>
+
+<h3>Dividir não é multiplicar sem fim</h3>
+<p>A documentação da Anthropic também recomenda o caminho oposto em outro caso: juntar ações do <em>mesmo</em> objeto numa ferramenta só. O exemplo dela: em vez de três ferramentas para criar, revisar e aprovar um PR (Pull Request, pedido para juntar código), uma ferramenta só com um campo "ação". E diz que ferramentas demais ou sobrepostas distraem o agente. O critério que une as duas ideias: cada ferramenta tem um propósito claro e nenhuma pisa no terreno da outra. <code>analyze_document</code> quebrava isso porque fazia três trabalhos com saídas diferentes. A documentação ainda sugere prefixo por serviço quando há muitas ferramentas (<code>github_list_prs</code>, <code>slack_send_message</code>) e nomes de parâmetro sem ambiguidade (<code>user_id</code> em vez de <code>user</code>).</p>
+
+<h3>Resumo: cada falha e o que a remove</h3>
+<table>
+  <tr><th>Falha</th><th>O que remove</th></tr>
+  <tr><td>Escolha no chute entre duas ferramentas vagas</td><td>Descrições com entrada, saída, quando usar, quando não usar, casos de borda e exemplo.</td></tr>
+  <tr><td>Pedidos de web e de PDF misturados (sobreposição)</td><td>Renomear <code>analyze_content</code> para <code>extract_web_results</code>, com descrição só de web.</td></tr>
+  <tr><td>Uma ferramenta faz três trabalhos com saídas diferentes</td><td>Dividir em <code>extract_data_points</code>, <code>summarize_content</code> e <code>verify_claim_against_source</code>, cada uma com contrato de entrada e saída.</td></tr>
+  <tr><td>A palavra "conteúdo" puxa para a ferramenta errada</td><td>Revisar o prompt de sistema e tirar a palavra-gatilho.</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>Descrição da ferramenta (<code>description</code>)</dt>
+  <dd>Texto que diz ao Claude o que a ferramenta faz, quando usar e como se comporta. É o principal critério de escolha. <span class="avoid">Evite: "comentário" ou "documentação interna".</span></dd>
+  <dt>Nome da ferramenta (<code>name</code>)</dt>
+  <dd>Identificador da ferramenta. Também é lido na escolha, então nomes parecidos confundem.</dd>
+  <dt><code>input_schema</code></dt>
+  <dd>A lista dos dados que a ferramenta recebe, com tipo e descrição de cada um, no formato JSON Schema (JSON, JavaScript Object Notation, é um formato de texto para dados; o Schema descreve os campos).</dd>
+  <dt><code>input_examples</code></dt>
+  <dd>Campo opcional com exemplos de entrada válidos, útil quando a entrada é complexa.</dd>
+  <dt>Seleção de ferramenta</dt>
+  <dd>A decisão do Claude sobre qual ferramenta chamar (ou nenhuma) para um pedido.</dd>
+  <dt>Sobreposição (overlap)</dt>
+  <dd>Duas ferramentas cujas descrições cobrem os mesmos pedidos.</dd>
+  <dt>Roteamento errado (misrouting)</dt>
+  <dd>O pedido vai para a ferramenta que não deveria tratá-lo. <span class="avoid">Evite: "bug da ferramenta"; a ferramenta funciona, a escolha é que errou.</span></dd>
+  <dt>Fronteira (boundary)</dt>
+  <dd>A parte da descrição que diz o que a ferramenta NÃO faz e qual usar no lugar.</dd>
+  <dt>Caso de borda (edge case)</dt>
+  <dd>Situação fora do comum, como página sem tabela, que a descrição avisa como é tratada.</dd>
+  <dt>Contrato de entrada e saída</dt>
+  <dd>O combinado fixo do que a ferramenta recebe e do formato do que ela devolve.</dd>
+  <dt>Ferramenta genérica</dt>
+  <dd>Ferramenta que faz vários trabalhos diferentes sob um nome vago, como <code>analyze_document</code>.</dd>
+  <dt>Prompt de sistema (system prompt)</dt>
+  <dd>Instruções fixas do agente. Também influencia a escolha de ferramenta.</dd>
+  <dt>Instrução sensível a palavra-chave</dt>
+  <dd>Frase do prompt cuja palavra coincide com uma ferramenta e cria uma associação que você não quis. <span class="avoid">Evite: achar que só a descrição importa.</span></dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Um agente de banco tem <code>consultar_conta</code> ("Busca dados da conta") e <code>consultar_cartao</code> ("Busca dados do cartão"). As duas aceitam o CPF do cliente. Quando o cliente pergunta "quanto deu minha fatura?", o agente chama <code>consultar_conta</code> com frequência. Qual é o primeiro passo mais eficaz?</p>
+  <button data-ok="0">Colocar no prompt de sistema 8 exemplos de perguntas sobre fatura indo para <code>consultar_cartao</code>.</button>
+  <button data-ok="1">Reescrever as duas descrições com o que cada uma devolve, exemplos de pedido e quando usar uma em vez da outra.</button>
+  <button data-ok="0">Criar uma camada antes do Claude que procura a palavra "fatura" e já escolhe a ferramenta.</button>
+  <button data-ok="0">Juntar as duas numa ferramenta <code>consultar_tudo</code> que decide sozinha o que buscar.</button>
+  <div class="why">A causa é a descrição mínima, e ela é o principal critério de escolha. Exemplos no prompt gastam espaço sem corrigir a causa; o filtro por palavra ignora a compreensão do Claude; juntar as ferramentas pode ser válido, mas é mais trabalho do que um primeiro passo pede.</div>
+</div>
+
+<div class="q">
+  <p>2. As descrições de <code>consultar_conta</code> e <code>consultar_cartao</code> foram reescritas e estão ótimas. Mesmo assim, perguntas sobre pagamento de fatura continuam indo para <code>consultar_conta</code>. O prompt de sistema diz: "Quando o cliente falar de pagamento, verifique a conta primeiro." O que fazer?</p>
+  <button data-ok="0">Escrever as descrições de novo, ainda mais longas.</button>
+  <button data-ok="1">Revisar essa frase do prompt: a palavra "pagamento" está puxando para <code>consultar_conta</code> e passa por cima das descrições.</button>
+  <button data-ok="0">Remover <code>consultar_conta</code> do agente.</button>
+  <div class="why">Instruções do prompt sensíveis a palavra-chave criam associações com ferramentas. O guia pede revisar o prompt de sistema atrás dessas frases quando as descrições já estão boas.</div>
+</div>
+
+<div class="q">
+  <p>3. Uma ferramenta <code>processar_arquivo</code> é usada para três coisas: tirar o texto de uma nota fiscal, traduzir um contrato e comparar duas versões de um contrato. As saídas vêm em formatos diferentes a cada vez e o agente se confunde. Qual é a melhor correção?</p>
+  <button data-ok="0">Acrescentar à descrição: "faz qualquer coisa com arquivos".</button>
+  <button data-ok="1">Dividir em <code>extrair_nota_fiscal</code>, <code>traduzir_contrato</code> e <code>comparar_versoes</code>, cada uma com entrada e saída definidas.</button>
+  <button data-ok="0">Mandar o agente sempre chamar a ferramenta duas vezes para conferir.</button>
+  <div class="why">É uma ferramenta genérica com três trabalhos diferentes. Dividir em ferramentas de propósito único, com contrato de entrada e saída, deixa cada descrição clara e cada saída previsível.</div>
+</div>
+
+<div class="q">
+  <p>4. Qual destas descrições ajuda mais o Claude a escolher entre <code>buscar_wiki_interna</code> e <code>buscar_web</code>?</p>
+  <button data-ok="0">"Busca informações."</button>
+  <button data-ok="0">"Ferramenta de busca rápida e confiável, muito útil."</button>
+  <button data-ok="1">"Busca nas páginas da wiki interna da empresa (processos, políticas de RH). Entrada: termo de busca em português. Devolve até 5 páginas com título e link. Não busca na internet; para notícias e sites externos use <code>buscar_web</code>. Ex.: 'qual a política de férias?'"</button>
+  <div class="why">A terceira traz formato de entrada, saída, exemplo e a fronteira com a ferramenta vizinha. Adjetivos ("rápida", "útil") não ajudam a escolher.</div>
+</div>
+
+<div class="q">
+  <p>5. No sistema de pesquisa, <code>search_docs</code> busca nos PDFs já baixados e <code>search_documents</code> busca na internet. As duas descrições dizem "Busca documentos". O que resolve a confusão na raiz?</p>
+  <button data-ok="0">Escrever no prompt: "prefira <code>search_docs</code>".</button>
+  <button data-ok="1">Renomear para algo como <code>search_downloaded_pdfs</code> e <code>search_web</code>, e reescrever as descrições dizendo a fonte de cada uma e quando usar a outra.</button>
+  <button data-ok="0">Apagar uma das duas, qualquer uma.</button>
+  <button data-ok="0">Deixar como está, porque o Claude aprende com o tempo.</button>
+  <div class="why">Nomes e descrições quase iguais causam roteamento errado. Renomear e reescrever elimina a sobreposição, como o guia mostra com <code>analyze_content</code> virando <code>extract_web_results</code>. O Claude não aprende entre conversas: cada chamada só vê o que você manda.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools">Define tools</a>, Anthropic. Campos <code>name</code>, <code>description</code>, <code>input_schema</code> e <code>input_examples</code>; boas práticas de descrição (o fator mais importante, no mínimo 3 a 4 frases), juntar ações do mesmo objeto, prefixo por serviço. <span class="next">Leia a seguir</span></li>
+  <li><a href="https://www.anthropic.com/engineering/writing-tools-for-agents">Writing tools for agents</a>, Anthropic Engineering. Descrever a ferramenta como para um colega novo, <code>user_id</code> em vez de <code>user</code>, ferramentas demais ou sobrepostas distraem o agente.</li>
+  <li>Claude Certified Architect Foundations, Exam Guide v1.2, tarefa 2.1. Exemplos <code>analyze_content</code> e <code>analyze_document</code>, a divisão em três ferramentas e o efeito das palavras do prompt de sistema vêm daqui.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>

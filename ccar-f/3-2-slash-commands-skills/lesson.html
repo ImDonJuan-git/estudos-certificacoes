@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>3.2 Slash commands e skills | CCAR-F</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; margin: 0 0 18px; }
+  pre .cm { color: #8C9BAB; } pre .kw { color: #9DB8E8; } pre .st { color: #E2C59A; }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  svg .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, pre, .box { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">CCAR-F</a> / Domínio 3 / 3.2</p>
+<h1>Slash commands e skills: receitas que o time chama pelo nome</h1>
+<p class="promise">Esta aula é sobre os comandos com barra (como <code>/revisar</code>) e as skills do Claude Code: onde guardar para o time todo ou só para você, e o que cada campo do cabeçalho (<code>context: fork</code>, <code>allowed-tools</code>, <code>argument-hint</code>) muda na hora em que a skill roda.</p>
+
+<!-- MAPA -->
+<figure aria-label="Mapa: o caminho de uma skill, do comando digitado ao resumo">
+<svg viewBox="0 0 720 236" role="img">
+  <defs>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#C9A96E"/></marker>
+    <marker id="as" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8A6A3F"/></marker>
+  </defs>
+  <rect x="10" y="80" width="150" height="56" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="85" y="103" text-anchor="middle" font-size="13" fill="#263444">Dev digita</text>
+  <text x="85" y="123" text-anchor="middle" font-size="12" fill="#263444" class="mono">/revisar 482</text>
+  <rect x="220" y="40" width="220" height="136" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="1.5"/>
+  <text x="330" y="64" text-anchor="middle" font-size="13.5" fill="#5B4630" font-weight="600" class="mono">SKILL.md</text>
+  <text x="330" y="82" text-anchor="middle" font-size="10.5" fill="#5B4630" class="mono">.claude/skills/revisar/</text>
+  <text x="330" y="110" text-anchor="middle" font-size="11.5" fill="#5B4630" class="mono">argument-hint</text>
+  <text x="330" y="132" text-anchor="middle" font-size="11.5" fill="#5B4630" class="mono">allowed-tools</text>
+  <text x="330" y="154" text-anchor="middle" font-size="11.5" fill="#5B4630" class="mono">context: fork</text>
+  <rect x="500" y="10" width="210" height="56" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="605" y="33" text-anchor="middle" font-size="13" fill="#263444">Subagente isolado</text>
+  <text x="605" y="53" text-anchor="middle" font-size="11.5" fill="#4A5D72">não vê a conversa</text>
+  <rect x="500" y="150" width="210" height="56" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="605" y="173" text-anchor="middle" font-size="13" fill="#263444">Conversa principal</text>
+  <text x="605" y="193" text-anchor="middle" font-size="11.5" fill="#4A5D72">recebe só o resumo</text>
+  <rect x="10" y="172" width="150" height="56" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="85" y="195" text-anchor="middle" font-size="13" fill="#263444">Ferramentas</text>
+  <text x="85" y="215" text-anchor="middle" font-size="11.5" fill="#4A5D72" class="mono">Read, Grep</text>
+  <line x1="160" y1="108" x2="218" y2="108" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="440" y1="80" x2="498" y2="44" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="605" y1="66" x2="605" y2="148" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#ab)"/>
+  <text x="613" y="112" font-size="11.5" fill="#5B4630">resumo</text>
+  <line x1="220" y1="164" x2="162" y2="190" stroke="#8A6A3F" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#as)"/>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 6 palavras</strong>
+  <dl>
+    <dt>Slash command (comando com barra)</dt>
+    <dd>Um atalho que você digita no Claude Code começando com <code>/</code>, como <code>/revisar</code>. Ele dispara um texto de instruções salvo num arquivo.</dd>
+    <dt>Skill (habilidade)</dt>
+    <dd>Uma pasta com um arquivo <code>SKILL.md</code>: instruções para uma tarefa, mais arquivos de apoio se precisar. Hoje os comandos com barra fazem parte das skills: a pasta <code>revisar/</code> vira o comando <code>/revisar</code>.</dd>
+    <dt>Frontmatter (cabeçalho)</dt>
+    <dd>O bloco no topo do arquivo, entre duas linhas <code>---</code>, com campos no formato <code>nome: valor</code>. Ele configura a skill; o texto abaixo é a instrução.</dd>
+    <dt>Subagente</dt>
+    <dd>Uma segunda instância do Claude, com contexto próprio e vazio, que faz uma tarefa e devolve só o resultado.</dd>
+    <dt>Contexto</dt>
+    <dd>Tudo o que o Claude tem diante de si na conversa. Saída longa ocupa espaço e empurra o que foi decidido antes para longe.</dd>
+    <dt>PR (Pull Request, pedido para juntar código)</dt>
+    <dd>O pedido para juntar as mudanças de alguém ao código principal, depois de revisadas. Cada PR tem um número, como 482.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>A analogia</h2>
+<h3>A cozinha de um restaurante</h3>
+<p>Num restaurante, o <strong>cardápio da casa</strong> é igual em todas as mesas. Cada cozinheiro pode ter também o seu <strong>caderno de receitas pessoal</strong>. Cada receita tem uma <strong>ficha técnica</strong> no topo: rendimento, utensílios, o que perguntar ao cliente. As <strong>regras da casa</strong> (lavar as mãos) ficam na parede e valem sempre; a receita só é aberta quando alguém pede o prato. E o preparo que suja tudo é feito na <strong>cozinha de apoio</strong>, nos fundos: ao salão chega só o prato pronto.</p>
+<table>
+  <tr><th>No restaurante</th><th>No Claude Code</th></tr>
+  <tr><td>Cardápio da casa, igual em todas as mesas</td><td>Skills e comandos do projeto: <code>.claude/skills/</code> e <code>.claude/commands/</code>, no git</td></tr>
+  <tr><td>Caderno de receitas pessoal</td><td><code>~/.claude/skills/</code> e <code>~/.claude/commands/</code>: só você</td></tr>
+  <tr><td>Nome do prato no cardápio</td><td>Nome da pasta ou do arquivo, que vira o <code>/comando</code></td></tr>
+  <tr><td>Ficha técnica no topo da receita</td><td>Frontmatter do <code>SKILL.md</code></td></tr>
+  <tr><td>Garçom que pergunta "para qual mesa?"</td><td><code>argument-hint</code></td></tr>
+  <tr><td>Utensílios separados para aquela receita</td><td><code>allowed-tools</code> (e <code>disallowed-tools</code>)</td></tr>
+  <tr><td>Cozinha de apoio nos fundos</td><td><code>context: fork</code>: roda num subagente isolado</td></tr>
+  <tr><td>Regras da casa na parede</td><td>CLAUDE.md: carregado em toda sessão</td></tr>
+  <tr><td>Receita aberta só quando pedem o prato</td><td>Skill: o texto inteiro carrega só quando é chamada</td></tr>
+</table>
+
+<!-- 1. CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>Três tarefas que o time da Loja Pomar repete toda semana</h3>
+<p>É o cenário 2 da prova (geração de código com Claude Code, com comandos personalizados). O time do repositório <code>pomar-app</code> (Marina, Bia e Rafael) quer transformar em comandos três tarefas que hoje digita à mão:</p>
+<table>
+  <tr><th>Comando</th><th>O que faz</th><th>Frequência</th></tr>
+  <tr><td><code>/revisar</code></td><td>Revisa um PR com o checklist de 12 itens do time.</td><td>Cerca de 15 vezes por semana</td></tr>
+  <tr><td><code>/mapear-dependencias</code></td><td>Lê o código inteiro (cerca de 180 arquivos) e explica como os pacotes dependem uns dos outros.</td><td>Uma vez por sprint (ciclo de 2 semanas)</td></tr>
+  <tr><td><code>/gerar-docs</code></td><td>Escreve a documentação de um módulo na pasta <code>docs/</code>.</td><td>Algumas vezes por semana</td></tr>
+</table>
+
+<!-- 2. O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg></span>O que quebra</h2>
+<h3>Cinco problemas na primeira semana</h3>
+<ol class="clean">
+  <li><strong>Só a Marina tem o <code>/revisar</code>.</strong> Ela salvou o arquivo em <code>~/.claude/commands/revisar.md</code>, na pasta pessoal dela. A Bia digita <code>/revisar</code> e o comando não existe.</li>
+  <li><strong>O <code>/mapear-dependencias</code> entope a conversa.</strong> O Rafael passou a manhã decidindo com o Claude como refatorar o carrinho (cerca de 40 linhas de decisões). Roda o comando, que despeja cerca de 2.400 linhas de análise na mesma conversa. Depois disso, o Claude responde perguntas sobre o carrinho como se as decisões da manhã não existissem.</li>
+  <li><strong>O <code>/gerar-docs</code> apaga uma pasta.</strong> Para "limpar a documentação antiga", o Claude roda pelo terminal um comando que remove <code>docs/antigos/</code>. A skill só precisava ler código e escrever arquivos.</li>
+  <li><strong><code>/revisar</code> sem número adivinha.</strong> A Bia digita só <code>/revisar</code>. Sem saber qual PR, o Claude revisa as mudanças da branch (linha de trabalho) atual, que não era o PR 482 que ela queria.</li>
+  <li><strong>A versão pessoal do Rafael some com a do time.</strong> Ele quer um <code>/revisar</code> mais rigoroso para si. Cria <code>~/.claude/skills/revisar/</code>, com o mesmo nome. A partir daí o <code>/revisar</code> dele roda a versão pessoal, e o checklist de 12 itens do time deixa de ser aplicado nos PRs que ele revisa.</li>
+</ol>
+
+<figure aria-label="A conversa principal com e sem context: fork">
+<svg viewBox="0 0 720 150" role="img">
+  <text x="10" y="20" font-size="12.5" fill="#263444" font-weight="600">Sem context: fork (conversa principal do Rafael)</text>
+  <rect x="10" y="30" width="160" height="36" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="90" y="53" text-anchor="middle" font-size="12" fill="#263444">decisões: 40 linhas</text>
+  <rect x="176" y="30" width="534" height="36" rx="4" fill="#FBE6E3" stroke="#B83A31"/>
+  <text x="443" y="53" text-anchor="middle" font-size="12" fill="#B83A31">saída da análise: cerca de 2.400 linhas</text>
+  <text x="10" y="94" font-size="12.5" fill="#263444" font-weight="600">Com context: fork</text>
+  <rect x="10" y="104" width="160" height="36" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="90" y="127" text-anchor="middle" font-size="12" fill="#263444">decisões: 40 linhas</text>
+  <rect x="176" y="104" width="150" height="36" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="251" y="127" text-anchor="middle" font-size="12" fill="#2F8A5B">resumo: 25 linhas</text>
+  <rect x="332" y="104" width="378" height="36" rx="4" fill="#FFFFFF" stroke="#CBD3DB" stroke-dasharray="4 3"/>
+  <text x="521" y="127" text-anchor="middle" font-size="12" fill="#677A8E">espaço livre (fora de escala)</text>
+</svg>
+</figure>
+
+<!-- 3. POR QUÊ -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></span>Por que quebra</h2>
+<h3>O lugar e o cabeçalho decidem o comportamento</h3>
+<table>
+  <tr><th>Problema</th><th>Causa</th><th>No restaurante</th></tr>
+  <tr><td>1. Só a Marina tem</td><td><code>~/.claude/</code> é pessoal e não vai para o git.</td><td>A receita está no caderno dela, não no cardápio.</td></tr>
+  <tr><td>2. Conversa entupida</td><td>Sem configuração, a skill roda dentro da conversa principal, e tudo o que ela produz fica lá.</td><td>Preparar o prato sujo em cima da mesa do cliente.</td></tr>
+  <tr><td>3. Pasta apagada</td><td>Nada na skill dizia quais ferramentas ela deveria usar; o terminal (Bash) estava à mão.</td><td>Ninguém separou os utensílios; o cozinheiro pegou o maçarico.</td></tr>
+  <tr><td>4. Número adivinhado</td><td>Nada avisou quem digitou que o comando espera um número.</td><td>O garçom não perguntou a mesa.</td></tr>
+  <tr><td>5. Versão do time sumiu</td><td>Com o mesmo nome, a skill pessoal vence a do projeto. A documentação: "pessoal sobre projeto".</td><td>O cozinheiro usa a receita do caderno com o nome do prato da casa.</td></tr>
+</table>
+
+<!-- 4. NOME -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>O nome</h2>
+<h3>Comandos e skills, com escopo e frontmatter</h3>
+<p><strong>Escopo</strong> é quem recebe. Os quatro lugares que a prova cobra:</p>
+<table>
+  <tr><th></th><th>Do projeto (o time, pelo git)</th><th>Pessoal (só você, todos os seus projetos)</th></tr>
+  <tr><td>Comando (formato antigo, um arquivo)</td><td><code>.claude/commands/revisar.md</code></td><td><code>~/.claude/commands/revisar.md</code></td></tr>
+  <tr><td>Skill (pasta com <code>SKILL.md</code>)</td><td><code>.claude/skills/revisar/SKILL.md</code></td><td><code>~/.claude/skills/revisar/SKILL.md</code></td></tr>
+</table>
+<p>Os quatro criam o mesmo <code>/revisar</code>. A documentação diz que os comandos foram incorporados às skills: os arquivos de <code>.claude/commands/</code> continuam funcionando, mas para coisa nova prefira a skill, porque a pasta pode levar arquivos de apoio (um modelo, um script). Se existirem os dois com o mesmo nome, a skill vence. Entre lugares, vence o pessoal sobre o do projeto.</p>
+<p>Os campos do <strong>frontmatter</strong> desta aula:</p>
+<table>
+  <tr><th>Campo</th><th>O que faz</th><th>Sem ele</th></tr>
+  <tr><td><code>description</code></td><td>Diz o que a skill faz e quando usar. Fica sempre no contexto, para o Claude saber que ela existe.</td><td>O Claude não sabe quando a skill serve.</td></tr>
+  <tr><td><code>argument-hint</code></td><td>Mostra na lista de sugestões o que digitar depois do comando, como <code>[numero-do-pr]</code>.</td><td>Quem digita não sabe que falta um dado.</td></tr>
+  <tr><td><code>allowed-tools</code></td><td>Lista as ferramentas da skill (detalhe abaixo).</td><td>Vale só o que as suas permissões já dizem.</td></tr>
+  <tr><td><code>context: fork</code></td><td>Roda a skill num subagente isolado; a conversa recebe só o resultado.</td><td>A skill roda dentro da conversa principal.</td></tr>
+  <tr><td><code>agent</code></td><td>Com <code>context: fork</code>, escolhe o tipo de subagente, como <code>Explore</code> (feito para explorar código).</td><td>Usa o subagente padrão.</td></tr>
+</table>
+<div class="key">
+  <strong>Ideia central</strong>
+  Uma skill é uma receita chamada pelo nome, carregada só quando alguém a pede. O lugar da pasta decide quem a recebe; o frontmatter decide como ela roda: isolada ou não, com quais ferramentas, pedindo qual dado.
+</div>
+
+<!-- 5. COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<h3>Passo 1: <code>/revisar</code> no projeto, com <code>argument-hint</code></h3>
+<p>A Marina move o comando para <code>.claude/skills/revisar/SKILL.md</code> (ou <code>.claude/commands/revisar.md</code>, que também serve) e faz o commit. Quem baixar o projeto passa a ter o <code>/revisar</code>. O arquivo:</p>
+<pre>---
+<span class="kw">description</span>: Revisa um pull request com o checklist de 12 itens do time
+<span class="kw">argument-hint</span>: [numero-do-pr]
+<span class="kw">allowed-tools</span>: Read Grep Glob
+---
+Revise o pull request <span class="st">$ARGUMENTS</span> seguindo o checklist do time:
+1. Valores de dinheiro estão em centavos?
+2. ...</pre>
+<p>Como ler: as duas linhas <code>---</code> abrem e fecham o frontmatter. <code>$ARGUMENTS</code> é trocado pelo que a pessoa digitou depois do comando: <code>/revisar 482</code> vira "Revise o pull request 482". Com o <code>argument-hint</code>, ao digitar <code>/revisar</code> a Bia vê a dica <code>[numero-do-pr]</code> e sabe que falta o número.</p>
+
+<h3>Passo 2: <code>/mapear-dependencias</code> com <code>context: fork</code></h3>
+<pre>---
+<span class="kw">description</span>: Mapeia como os pacotes do pomar-app dependem uns dos outros
+<span class="kw">context</span>: fork
+<span class="kw">agent</span>: Explore
+---
+Leia os pacotes em <span class="st">$ARGUMENTS</span> e mapeie as dependências entre eles.
+Devolva um resumo de no máximo 25 linhas, citando os arquivos.</pre>
+<p>Com <code>context: fork</code>, o Claude Code abre um subagente novo e entrega a ele o texto da skill como pedido. As 2.400 linhas de leitura ficam no contexto do subagente; a conversa do Rafael recebe o resumo e as decisões da manhã continuam à vista. O guia indica o mesmo para skills de brainstorm (gerar alternativas), que produzem muito texto exploratório.</p>
+<p>Duas consequências de "isolado":</p>
+<ul class="clean">
+  <li>O subagente <strong>não vê</strong> a conversa. Se a skill depende de algo dito antes ("o pacote que discutimos"), ele não sabe. O texto da skill precisa se bastar.</li>
+  <li>A documentação avisa: <code>context: fork</code> só faz sentido para skill com uma tarefa explícita. Uma skill que só lista convenções ("use estes padrões de API") vira um subagente sem tarefa, que volta sem nada útil.</li>
+</ul>
+
+<h3>Passo 3: <code>/gerar-docs</code> com as ferramentas certas</h3>
+<pre>---
+<span class="kw">description</span>: Escreve a documentação de um módulo em docs/
+<span class="kw">argument-hint</span>: [nome-do-modulo]
+<span class="kw">allowed-tools</span>: Read Write Edit
+<span class="kw">disallowed-tools</span>: Bash
+---</pre>
+<p>Na prova, <code>allowed-tools</code> é o campo que restringe as ferramentas da skill: limitar a ler e escrever arquivos para evitar ações destrutivas. Na documentação atual o comportamento é mais preciso, e vale saber:</p>
+<table>
+  <tr><th>Campo</th><th>O que faz durante a skill</th><th>No <code>/gerar-docs</code></th></tr>
+  <tr><td><code>allowed-tools</code></td><td>As ferramentas listadas rodam <strong>sem pedir sua aprovação</strong>. As não listadas continuam valendo pelas suas permissões normais.</td><td>Read, Write e Edit rodam sem perguntar.</td></tr>
+  <tr><td><code>disallowed-tools</code></td><td>O Claude Code <strong>nega</strong> as ferramentas listadas enquanto a skill está ativa.</td><td>Bash fica bloqueado: o comando que apagou a pasta não roda.</td></tr>
+  <tr><td>Regra <code>deny</code> no settings.json</td><td>Nega em todas as skills e conversas.</td><td>Para proibições do projeto inteiro (aula 3.1).</td></tr>
+</table>
+<p>Na questão da prova, a resposta que limita uma skill a operações de arquivo é configurar <code>allowed-tools</code> no frontmatter. No uso real, junte <code>disallowed-tools</code> para garantir o bloqueio. Um aviso da documentação: o <code>allowed-tools</code> de uma skill que veio no repositório vale até numa execução automática (com <code>-p</code>) em pasta que você nunca marcou como confiável, então revise esse campo antes de rodar.</p>
+
+<h3>Passo 4: a versão pessoal do Rafael com outro nome</h3>
+<p>O Rafael renomeia a pasta para <code>~/.claude/skills/revisar-rafael/</code>. Agora ele tem dois comandos: <code>/revisar</code> (o do time, intacto) e <code>/revisar-rafael</code> (o rigoroso). O que ele <strong>não</strong> deve fazer:</p>
+<table>
+  <tr><th>Onde o Rafael salva</th><th>Efeito</th></tr>
+  <tr><td><code>~/.claude/skills/revisar/</code> (mesmo nome)</td><td>Pessoal vence projeto: o <code>/revisar</code> dele deixa de rodar o checklist do time.</td></tr>
+  <tr><td>Editar <code>.claude/skills/revisar/</code> e fazer commit</td><td>Muda o <code>/revisar</code> de todo o time.</td></tr>
+  <tr><td><code>~/.claude/skills/revisar-rafael/</code></td><td>Certo: só ele recebe, e o comando do time continua igual.</td></tr>
+</table>
+
+<h3>Passo 5: skill ou CLAUDE.md?</h3>
+<p>O time tinha colado no CLAUDE.md um roteiro de deploy (publicação) de 45 linhas, usado uma vez por semana. O CLAUDE.md carrega inteiro em toda sessão; da skill, só a <code>description</code> fica sempre no contexto, e o texto completo entra quando ela é chamada. Por isso:</p>
+<table>
+  <tr><th></th><th>CLAUDE.md</th><th>Skill</th></tr>
+  <tr><td>Quando carrega</td><td>Toda sessão, inteiro</td><td>Só a descrição sempre; o texto quando é chamada</td></tr>
+  <tr><td>Serve para</td><td>Padrões que valem sempre ("valores em centavos")</td><td>Tarefas com passos, sob demanda ("roteiro de deploy")</td></tr>
+  <tr><td>Se usar o errado</td><td>Roteiro de 45 linhas ocupando contexto em toda sessão</td><td>Padrão universal que só vale quando alguém lembra de chamar</td></tr>
+</table>
+
+<h3>Resumo: cada falha e o que a remove</h3>
+<table>
+  <tr><th>Falha</th><th>O que remove</th></tr>
+  <tr><td>Só a Marina tem o <code>/revisar</code></td><td>Skill em <code>.claude/skills/</code> (ou comando em <code>.claude/commands/</code>) no git.</td></tr>
+  <tr><td>Conversa entupida pela análise</td><td><code>context: fork</code>: a análise roda num subagente e volta só o resumo.</td></tr>
+  <tr><td>Pasta apagada pelo terminal</td><td><code>allowed-tools</code> só com ferramentas de arquivo, e <code>disallowed-tools: Bash</code>.</td></tr>
+  <tr><td><code>/revisar</code> sem número</td><td><code>argument-hint: [numero-do-pr]</code>.</td></tr>
+  <tr><td>Versão pessoal escondendo a do time</td><td>Variante em <code>~/.claude/skills/</code> com outro nome.</td></tr>
+  <tr><td>Roteiro de 45 linhas em toda sessão</td><td>Mover do CLAUDE.md para uma skill.</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>Slash command</dt>
+  <dd>Comando que começa com <code>/</code> e dispara instruções salvas num arquivo. <span class="avoid">Evite: "atalho de teclado".</span></dd>
+  <dt>Skill</dt>
+  <dd>Pasta com <code>SKILL.md</code> (frontmatter + instruções) e arquivos de apoio; a pasta vira o <code>/comando</code>.</dd>
+  <dt><code>.claude/commands/</code></dt>
+  <dd>Comandos do projeto num arquivo só, compartilhados pelo git. Formato antigo que continua funcionando.</dd>
+  <dt><code>~/.claude/commands/</code> e <code>~/.claude/skills/</code></dt>
+  <dd>Comandos e skills pessoais, em todos os seus projetos, fora do git.</dd>
+  <dt>Escopo</dt>
+  <dd>Quem recebe a skill: o time (projeto) ou só você (pessoal).</dd>
+  <dt>Frontmatter</dt>
+  <dd>Bloco entre <code>---</code> no topo do arquivo, com os campos de configuração.</dd>
+  <dt><code>context: fork</code></dt>
+  <dd>Roda a skill num subagente que não vê a conversa e devolve só o resultado. <span class="avoid">Evite: "cópia da conversa" (ele começa sem o histórico).</span></dd>
+  <dt><code>agent</code></dt>
+  <dd>Tipo de subagente usado com <code>context: fork</code>, como <code>Explore</code>.</dd>
+  <dt><code>allowed-tools</code></dt>
+  <dd>Ferramentas da skill. Na prova: o campo que restringe o que a skill usa. Na documentação: as listadas rodam sem pedir aprovação.</dd>
+  <dt><code>disallowed-tools</code></dt>
+  <dd>Ferramentas que o Claude Code nega enquanto a skill está ativa.</dd>
+  <dt><code>argument-hint</code></dt>
+  <dd>Dica mostrada ao digitar o comando, dizendo que dado ele espera.</dd>
+  <dt><code>$ARGUMENTS</code></dt>
+  <dd>Marcador no texto da skill, trocado pelo que foi digitado depois do comando.</dd>
+  <dt><code>description</code></dt>
+  <dd>Texto que diz o que a skill faz e quando usar; fica sempre no contexto.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Um time quer um comando <code>/changelog</code> que gera a lista de mudanças da versão, disponível para todo desenvolvedor assim que ele baixar o repositório. Onde criar?</p>
+  <button data-ok="0">Em <code>~/.claude/commands/</code> no computador de cada desenvolvedor.</button>
+  <button data-ok="1">Em <code>.claude/commands/</code> (ou <code>.claude/skills/</code>) dentro do repositório, com commit.</button>
+  <button data-ok="0">Numa seção "Comandos" do CLAUDE.md da raiz.</button>
+  <button data-ok="0">Num arquivo <code>.claude/config.json</code> com uma lista de comandos.</button>
+  <div class="why">O que está dentro do repositório e vai para o git chega a todos. <code>~/.claude/commands/</code> é pessoal. O CLAUDE.md guarda instruções, não define comandos, e o <code>.claude/config.json</code> com lista de comandos não existe no Claude Code.</div>
+</div>
+
+<div class="q">
+  <p>2. A skill <code>/levantar-alternativas</code> gera 30 ideias de arquitetura com prós e contras, umas 1.500 linhas. Depois dela, o Claude esquece o que tinha sido combinado no começo da sessão. O que mudar no frontmatter?</p>
+  <button data-ok="0">Adicionar <code>argument-hint</code>.</button>
+  <button data-ok="1">Adicionar <code>context: fork</code>, para a skill rodar num subagente isolado e devolver só o resultado.</button>
+  <button data-ok="0">Adicionar <code>allowed-tools: Read</code>.</button>
+  <button data-ok="0">Mover o texto da skill para o CLAUDE.md.</button>
+  <div class="why">Saída longa e exploratória polui a conversa principal. Com <code>context: fork</code> o volume fica no contexto do subagente. Mover para o CLAUDE.md pioraria: carregaria em toda sessão.</div>
+</div>
+
+<div class="q">
+  <p>3. A skill <code>/traduzir-textos</code> só precisa ler arquivos de texto e escrever as traduções. O time quer evitar que ela rode comandos que apaguem coisas. Qual configuração o guia da prova indica?</p>
+  <button data-ok="0">Escrever no texto da skill "não apague nada".</button>
+  <button data-ok="0">Adicionar <code>context: fork</code>.</button>
+  <button data-ok="1">Configurar <code>allowed-tools</code> no frontmatter com só as ferramentas de leitura e escrita de arquivo.</button>
+  <button data-ok="0">Adicionar <code>argument-hint: [pasta]</code>.</button>
+  <div class="why">O guia trata <code>allowed-tools</code> como o campo que limita as ferramentas durante a skill. Pela documentação, para negar de fato uma ferramenta como Bash, junte <code>disallowed-tools</code> (ou um <code>deny</code> no settings). Texto na skill é pedido, e <code>context: fork</code> isola o contexto, não as ferramentas.</div>
+</div>
+
+<div class="q">
+  <p>4. A Júlia quer uma versão do <code>/deploy</code> do time que também mande uma mensagem para ela no fim. Ela não quer mudar nada para os colegas nem perder o <code>/deploy</code> original. O que fazer?</p>
+  <button data-ok="0">Editar <code>.claude/skills/deploy/SKILL.md</code> e fazer commit.</button>
+  <button data-ok="0">Criar <code>~/.claude/skills/deploy/</code> com a versão dela.</button>
+  <button data-ok="1">Criar <code>~/.claude/skills/deploy-julia/</code> com a versão dela.</button>
+  <button data-ok="0">Criar <code>.claude/skills/deploy-julia/</code> no repositório.</button>
+  <div class="why">Pasta pessoal com outro nome: só ela recebe e o original segue intacto. Com o mesmo nome, a pessoal vence a do projeto e ela perde o original. No repositório, a variante chegaria a todo o time.</div>
+</div>
+
+<div class="q">
+  <p>5. Duas instruções estão no CLAUDE.md: "toda função pública tem comentário de documentação" e um roteiro de 50 linhas para migrar o banco de dados, usado uma vez por mês. O que fazer?</p>
+  <button data-ok="0">Manter as duas no CLAUDE.md.</button>
+  <button data-ok="1">Manter a regra dos comentários no CLAUDE.md e mover o roteiro de migração para uma skill.</button>
+  <button data-ok="0">Mover as duas para skills.</button>
+  <button data-ok="0">Mover a regra dos comentários para uma skill e deixar o roteiro no CLAUDE.md.</button>
+  <div class="why">Padrão que vale sempre fica no CLAUDE.md, carregado em toda sessão. Tarefa com passos, usada às vezes, vira skill: o texto só entra no contexto quando alguém chama.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://code.claude.com/docs/en/skills">Skills</a>, documentação do Claude Code, Anthropic. Onde as skills moram, quem vence com nome igual, comandos incorporados às skills, os campos do frontmatter, <code>context: fork</code>, <code>allowed-tools</code> e <code>$ARGUMENTS</code>. <span class="next">Leia a seguir</span></li>
+  <li><a href="https://code.claude.com/docs/en/claude-directory">Explore the .claude directory</a>, Anthropic. <code>.claude/commands/</code> e <code>~/.claude/commands/</code>, <code>.claude/skills/</code> e <code>~/.claude/skills/</code>, e o que vai para o git.</li>
+  <li>Claude Certified Architect Foundations, Exam Guide v1.2, tarefa 3.2 e a questão de exemplo 4 (onde criar um comando para o time).</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>

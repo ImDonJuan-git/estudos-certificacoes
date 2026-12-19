@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>4.3 Saída estruturada com tool use | CCAR-F</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; margin: 0 0 18px; }
+  pre .cm { color: #8C9BAB; } pre .kw { color: #9DB8E8; } pre .st { color: #E2C59A; }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  svg .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, pre, .box { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">CCAR-F</a> / Domínio 4 / 4.3</p>
+<h1>Saída estruturada com tool use: o formulário que o Claude não consegue preencher torto</h1>
+<p class="promise">Esta aula é sobre pedir os dados ao Claude através de uma ferramenta com JSON Schema, em vez de "responda em JSON". Isso acaba com o JSON quebrado, mas não com o valor errado, e o desenho do schema decide se o modelo inventa ou não.</p>
+
+<!-- MAPA -->
+<figure aria-label="Mapa: onde a ferramenta de extração fica">
+<svg viewBox="0 0 720 250" role="img">
+  <defs>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#C9A96E"/></marker>
+  </defs>
+  <rect x="10" y="20" width="330" height="220" rx="4" fill="#FCFAF7" stroke="#E6D5C1" stroke-width="1.5"/>
+  <text x="175" y="44" text-anchor="middle" font-size="14" fill="#5B4630" font-weight="600">Seu programa monta o pedido</text>
+  <rect x="30" y="58" width="290" height="40" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/>
+  <text x="175" y="83" text-anchor="middle" font-size="12.5" fill="#263444">Texto da fatura F-2291</text>
+  <rect x="30" y="110" width="290" height="70" rx="4" fill="#FFFFFF" stroke="#C9A96E" stroke-width="1.5"/>
+  <text x="175" y="137" text-anchor="middle" font-size="14" fill="#5B4630" font-weight="600">Ferramenta registrar_fatura</text>
+  <text x="175" y="161" text-anchor="middle" font-size="12" fill="#5B4630" class="mono">input_schema + strict</text>
+  <rect x="30" y="192" width="290" height="36" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/>
+  <text x="175" y="215" text-anchor="middle" font-size="12.5" fill="#263444">tool_choice: obriga a ferramenta</text>
+  <rect x="460" y="36" width="200" height="56" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="560" y="69" text-anchor="middle" font-size="14" fill="#263444">Claude (pela API)</text>
+  <rect x="460" y="170" width="200" height="56" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="560" y="194" text-anchor="middle" font-size="14" fill="#263444">ERP</text>
+  <text x="560" y="213" text-anchor="middle" font-size="11.5" fill="#4A5D72">sistema de gestão</text>
+  <line x1="340" y1="52" x2="458" y2="52" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <text x="399" y="45" text-anchor="middle" font-size="11.5" fill="#3767A8">pedido</text>
+  <line x1="460" y1="78" x2="342" y2="78" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#ab)"/>
+  <text x="399" y="95" text-anchor="middle" font-size="11.5" fill="#5B4630" class="mono">tool_use</text>
+  <line x1="340" y1="198" x2="458" y2="198" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#ab)"/>
+  <text x="399" y="190" text-anchor="middle" font-size="11.5" fill="#5B4630">o input</text>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 6 palavras</strong>
+  <dl>
+    <dt>JSON (JavaScript Object Notation, notação de objetos do JavaScript)</dt>
+    <dd>Formato de texto com pares "campo: valor", como <code>{"total": 515.00}</code>. Uma vírgula a mais ou uma aspa a menos e o programa não consegue ler.</dd>
+    <dt>JSON Schema (esquema JSON)</dt>
+    <dd>A "planta" do JSON: que campos existem, de que tipo é cada um (texto, número), quais são obrigatórios e quais valores são permitidos.</dd>
+    <dt>Ferramenta (tool)</dt>
+    <dd>Uma definição que você manda ao Claude com nome (<code>name</code>), descrição (<code>description</code>) e o schema dos dados de entrada (<code>input_schema</code>).</dd>
+    <dt>Bloco <code>tool_use</code></dt>
+    <dd>A parte da resposta em que o Claude "chama" a ferramenta. Os dados que ele preencheu ficam no campo <code>input</code>.</dd>
+    <dt><code>enum</code> (enumeração)</dt>
+    <dd>Uma lista fechada de valores permitidos para um campo. Ex.: <code>fatura</code>, <code>recibo</code>, <code>nota_fiscal</code>.</dd>
+    <dt>ERP (Enterprise Resource Planning, sistema de gestão da empresa)</dt>
+    <dd>O sistema que recebe os dados extraídos e lança as contas a pagar. Ele só aceita JSON no formato combinado.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>A analogia</h2>
+<h3>A agência dos Correios e o formulário de caixinhas</h3>
+<p>Na agência dos Correios, o cliente chega com uma caixa e explica de boca o que tem dentro. Se o <strong>atendente</strong> anota num papel em branco, cada anotação sai de um jeito e o <strong>leitor automático</strong> do centro de distribuição não consegue ler metade. Por isso existe o <strong>formulário de declaração de conteúdo</strong>: uma caixinha por campo, caixinha de valor que só aceita algarismos, quadradinhos de "tipo" com a opção "Outro: ____", e o campo que pode ficar em branco quando não se aplica.</p>
+<p>O formulário garante que tudo esteja na caixinha certa e legível. Ele não garante que o atendente somou certo: dá para escrever 150 + 230 + 45 e pôr 515 no total, com a letra mais bonita do mundo.</p>
+<table>
+  <tr><th>Na agência</th><th>Na extração</th></tr>
+  <tr><td>O atendente</td><td>O Claude</td></tr>
+  <tr><td>O cliente explicando de boca</td><td>A fatura em PDF, em texto livre</td></tr>
+  <tr><td>Anotar num papel em branco</td><td>"Responda em JSON" no prompt</td></tr>
+  <tr><td>O formulário de caixinhas</td><td>A <strong>ferramenta com JSON Schema</strong></td></tr>
+  <tr><td>Caixinha que só aceita algarismos</td><td>Campo do tipo número, com <code>strict</code></td></tr>
+  <tr><td>Quadradinho "Outro: ____"</td><td><code>enum</code> com <code>"outro"</code> e um campo de detalhe</td></tr>
+  <tr><td>Campo que pode ficar em branco</td><td>Campo que aceita <code>null</code></td></tr>
+  <tr><td>"Pode só conversar", "preencha algum formulário", "preencha este"</td><td><code>tool_choice</code>: <code>auto</code>, <code>any</code>, forçado</td></tr>
+  <tr><td>O leitor automático do centro de distribuição</td><td>O seu programa e o ERP</td></tr>
+  <tr><td>Formulário legível com soma errada</td><td>Erro semântico</td></tr>
+</table>
+
+<!-- 1. CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>1.000 faturas por dia entrando no ERP</h3>
+<p>É o cenário 6 da prova (extração de dados estruturados). Uma empresa recebe por dia cerca de 1.000 faturas de fornecedores, em PDF. O Claude lê cada uma e devolve um JSON que o ERP lança nas contas a pagar. A fatura F-2291, da Gráfica Aurora, diz:</p>
+<table>
+  <tr><th>Item</th><th>Valor (R$)</th></tr>
+  <tr><td>500 cartões de visita</td><td>150,00</td></tr>
+  <tr><td>200 folders</td><td>320,00</td></tr>
+  <tr><td>Frete</td><td>45,00</td></tr>
+  <tr><td><strong>Total</strong></td><td><strong>515,00</strong></td></tr>
+</table>
+<p>A F-2291 não traz data de vencimento. A primeira versão do prompt diz: "Extraia número, fornecedor, tipo (fatura, recibo ou nota fiscal), itens, total e vencimento. Responda só com JSON."</p>
+
+<!-- 2. O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg></span>O que quebra</h2>
+<h3>JSON quebrado, número em forma de texto e data inventada</h3>
+
+<figure aria-label="Resposta em texto livre e seus problemas">
+<svg viewBox="0 0 720 140" role="img">
+  <defs>
+    <marker id="ao2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+    <marker id="ae2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#B83A31"/></marker>
+  </defs>
+  <rect x="10" y="10" width="300" height="118" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="24" y="36" font-size="11.5" fill="#263444" class="mono">Aqui está o JSON:</text>
+  <text x="24" y="60" font-size="11.5" fill="#263444" class="mono">{ "total": "R$ 515,00",</text>
+  <text x="24" y="84" font-size="11.5" fill="#263444" class="mono">  "vencimento": "2026-12-31",</text>
+  <text x="24" y="108" font-size="11.5" fill="#263444" class="mono">  "tipo": "fatura", }</text>
+  <line x1="310" y1="69" x2="358" y2="69" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao2)"/>
+  <rect x="360" y="44" width="140" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="430" y="74" text-anchor="middle" font-size="13" fill="#263444">Leitor do ERP</text>
+  <line x1="500" y1="69" x2="538" y2="69" stroke="#B83A31" stroke-width="1.6" marker-end="url(#ae2)"/>
+  <rect x="540" y="10" width="170" height="118" rx="4" fill="#FBE6E3" stroke="#B83A31"/>
+  <text x="625" y="36" text-anchor="middle" font-size="12" fill="#B83A31">texto antes do JSON</text>
+  <text x="625" y="60" text-anchor="middle" font-size="12" fill="#B83A31">total escrito como texto</text>
+  <text x="625" y="84" text-anchor="middle" font-size="12" fill="#B83A31">vírgula sobrando no fim</text>
+  <text x="625" y="108" text-anchor="middle" font-size="12" fill="#B83A31">vencimento inventado</text>
+</svg>
+</figure>
+
+<p>Em um dia de 1.000 faturas:</p>
+<table>
+  <tr><th>Problema</th><th>Faturas</th><th>O leitor quebra?</th></tr>
+  <tr><td>Frase ou marcação antes do JSON ("Aqui está o JSON:")</td><td>21</td><td>Sim</td></tr>
+  <tr><td>Vírgula sobrando ou aspa faltando</td><td>11</td><td>Sim</td></tr>
+  <tr><td>Número escrito como texto (<code>"R$ 515,00"</code>)</td><td>5</td><td>Sim, o campo total espera número</td></tr>
+  <tr><td>Vencimento inventado: a F-2291 não tem, o prompt pediu, o modelo pôs <code>2026-12-31</code></td><td>vários</td><td>Não, e é pior: o boleto entra com data falsa</td></tr>
+  <tr><td>Um orçamento classificado como "fatura", porque só havia 3 opções</td><td>vários</td><td>Não: o ERP lança uma conta que ainda não existe</td></tr>
+</table>
+<p>São 37 faturas por dia (3,7%) paradas na fila por erro de leitura, mais as que passam com dado falso.</p>
+
+<!-- 3. POR QUÊ -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></span>Por que quebra</h2>
+<h3>Pedir formato em texto é pedir um favor; e o schema mal desenhado empurra o chute</h3>
+<table>
+  <tr><th>Fato</th><th>Nos Correios</th><th>Consequência se ignorar</th></tr>
+  <tr><td>"Responda só com JSON" é uma instrução, e o modelo segue quase sempre. Quase.</td><td>Papel em branco: cada atendente anota de um jeito.</td><td>3,7% das faturas param no leitor.</td></tr>
+  <tr><td>Se o vencimento é obrigatório e a fatura não tem, o único jeito de "cumprir" é inventar.</td><td>Um formulário sem a opção "não se aplica".</td><td>Data falsa no ERP, sem nenhum aviso.</td></tr>
+  <tr><td>Uma lista fechada sem saída obriga a escolher a opção menos errada.</td><td>Quadradinhos sem "Outro: ____".</td><td>Orçamento lançado como conta a pagar.</td></tr>
+</table>
+<p>Dois tipos de erro aparecem aqui, e a prova separa os dois:</p>
+<table>
+  <tr><th></th><th>Erro de sintaxe</th><th>Erro semântico</th></tr>
+  <tr><td>O que é</td><td>O JSON não segue a forma: vírgula, aspas, tipo errado, campo faltando</td><td>O JSON está bem formado, mas o valor está errado</td></tr>
+  <tr><td>Exemplo na F-2291</td><td><code>"total": "R$ 515,00",}</code></td><td>Folders lidos como 230,00: os itens somam 425,00 e o total diz 515,00</td></tr>
+  <tr><td>Quem percebe</td><td>O leitor do ERP, que quebra</td><td>Ninguém, até a conta não fechar</td></tr>
+</table>
+
+<!-- 4. NOME -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>O nome</h2>
+<h3>Saída estruturada via tool use</h3>
+<p>Em vez de pedir JSON em texto, você define uma <strong>ferramenta de extração</strong> cujo <code>input_schema</code> é exatamente o formato que o ERP quer. O Claude "chama" a ferramenta, e os dados chegam no <code>input</code> do bloco <code>tool_use</code>. Aqui a ferramenta não precisa fazer nada: ela é só o formulário. O seu programa pega o <code>input</code> e grava no ERP.</p>
+<p>Com <code>"strict": true</code> na ferramenta, a documentação da Anthropic garante que o <code>input</code> segue o schema: tipos certos e campos obrigatórios presentes. O exemplo dela: um campo <code>passengers</code> do tipo número nunca vem como <code>"two"</code> ou <code>"2"</code>, só como <code>2</code>.</p>
+<div class="key">
+  <strong>Ideia central</strong>
+  Tool use com JSON Schema (e <code>strict</code>) é o jeito mais confiável de ter saída no formato combinado: acaba com o erro de sintaxe. Mas ele não confere se o valor está certo. A soma, o campo trocado e o dado inventado são problemas de desenho do schema e de validação, não de formato.
+</div>
+
+<!-- 5. COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<h3>Passo 1: a ferramenta-formulário</h3>
+<p>Em pseudo-código (texto de mentira, em português, só para mostrar a forma). As linhas com <code>#</code> são comentários.</p>
+<pre><span class="kw">ferramenta</span> registrar_fatura
+  descrição: <span class="st">"Registra os dados de uma fatura de fornecedor para o ERP."</span>
+  strict: sim
+  campos:
+    numero        texto                           <span class="kw">obrigatório</span>
+    fornecedor    texto                           <span class="kw">obrigatório</span>
+    tipo          um de: fatura | recibo | nota_fiscal | outro | incerto
+                                                  <span class="kw">obrigatório</span>
+    tipo_detalhe  texto ou null     <span class="cm"># diga o que é quando tipo = outro</span>
+    itens         lista de { descricao: texto, valor: número }
+                                                  <span class="kw">obrigatório</span>
+    total         número                          <span class="kw">obrigatório</span>
+    vencimento    data ou null      <span class="cm"># null quando a fatura não traz</span></pre>
+<p>Os símbolos: <code>|</code> separa as opções permitidas; <code>{ }</code> é um grupo de campos; "lista de" quer dizer vários itens iguais. No schema de verdade, cada peça tem um nome:</p>
+<table>
+  <tr><th>No pseudo-código</th><th>No JSON Schema</th></tr>
+  <tr><td><code>obrigatório</code></td><td>O nome do campo entra na lista <code>required</code></td></tr>
+  <tr><td><code>um de: ...</code></td><td><code>"enum": ["fatura", "recibo", ...]</code></td></tr>
+  <tr><td><code>texto ou null</code></td><td><code>"type": ["string", "null"]</code></td></tr>
+  <tr><td><code>número</code></td><td><code>"type": "number"</code></td></tr>
+  <tr><td><code>strict: sim</code></td><td><code>"strict": true</code>, com <code>"additionalProperties": false</code> em cada objeto (exigido pelo modo strict)</td></tr>
+</table>
+
+<h3>Passo 2: as escolhas do schema que evitam o chute</h3>
+<table>
+  <tr><th>Escolha</th><th>Na F-2291 e vizinhas</th><th>Se fizer do outro jeito</th></tr>
+  <tr><td><code>vencimento</code> aceita <code>null</code> (opcional)</td><td>A F-2291 volta com <code>vencimento: null</code></td><td>Obrigatório sem saída: o modelo inventa <code>2026-12-31</code> para cumprir o schema</td></tr>
+  <tr><td><code>enum</code> com <code>"outro"</code> + <code>tipo_detalhe</code></td><td>Um boleto volta como <code>tipo: outro</code>, <code>tipo_detalhe: "boleto"</code></td><td>O boleto é empurrado para "fatura" ou "recibo"</td></tr>
+  <tr><td><code>enum</code> com <code>"incerto"</code></td><td>Um PDF que se diz "fatura/recibo" volta como <code>incerto</code>, e alguém confere</td><td>O modelo escolhe um lado no chute</td></tr>
+  <tr><td>Campos obrigatórios só onde todo documento tem</td><td><code>numero</code>, <code>fornecedor</code>, <code>total</code></td><td>Cada obrigatório a mais é um lugar para inventar</td></tr>
+</table>
+
+<h3>Passo 3: regras de normalização no prompt</h3>
+<p>O schema diz que <code>total</code> é número. Ele não diz como transformar "R$ 1.234,56" em número: é 1234.56 ou 1.23456? Isso vai no prompt, ao lado do schema:</p>
+<pre>Valores: número com ponto decimal, sem "R$".   R$ 1.234,56  vira  1234.56
+Datas: ano-mês-dia.                            12/03/2026   vira  2026-03-12</pre>
+<p>Schema estrito e regras de normalização trabalham juntos: um garante o tipo, o outro garante a conversão quando cada fornecedor escreve de um jeito.</p>
+
+<h3>Passo 4: <code>tool_choice</code>, para o Claude não responder em texto</h3>
+<p>Definir a ferramenta não basta: por padrão, o Claude pode decidir responder em texto. O campo <code>tool_choice</code> do pedido controla isso:</p>
+<table>
+  <tr><th>Valor</th><th>Como se escreve</th><th>O que garante</th><th>Quando usar na extração</th></tr>
+  <tr><td><code>auto</code> (padrão quando há ferramentas)</td><td><code>{"type": "auto"}</code></td><td>Nada: o Claude pode responder em texto em vez de chamar a ferramenta</td><td>Conversa normal, não extração</td></tr>
+  <tr><td><code>any</code></td><td><code>{"type": "any"}</code></td><td>Chama <em>alguma</em> ferramenta; ele escolhe qual</td><td>Há vários schemas (<code>registrar_fatura</code>, <code>registrar_recibo</code>, <code>registrar_contrato</code>) e o tipo do documento é desconhecido</td></tr>
+  <tr><td>Forçado (<code>tool</code>)</td><td><code>{"type": "tool", "name": "extrair_metadados"}</code></td><td>Chama exatamente essa ferramenta</td><td>Garantir que uma extração rode antes das outras etapas</td></tr>
+  <tr><td><code>none</code> (padrão sem ferramentas)</td><td><code>{"type": "none"}</code></td><td>Não chama ferramenta</td><td>Não serve para extração</td></tr>
+</table>
+<p>Um caso do forçado: a primeira chamada força <code>extrair_metadados</code> (fornecedor, número, data), porque as etapas seguintes dependem disso. Nas chamadas seguintes, com <code>auto</code>, o Claude usa as ferramentas de enriquecimento, como buscar o fornecedor no cadastro. Se a primeira chamada ficasse em <code>auto</code>, ele poderia pular a extração e ir direto ao cadastro sem saber qual fornecedor procurar.</p>
+
+<figure aria-label="Schema garante a forma, não a conta">
+<svg viewBox="0 0 720 210" role="img">
+  <rect x="10" y="10" width="330" height="190" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="26" y="34" font-size="13" fill="#263444" font-weight="600">Fatura F-2291 extraída</text>
+  <text x="26" y="62" font-size="12.5" fill="#263444">500 cartões de visita</text>
+  <text x="320" y="62" text-anchor="end" font-size="12" fill="#263444" class="mono">150.00</text>
+  <text x="26" y="90" font-size="12.5" fill="#B83A31">200 folders</text>
+  <text x="120" y="90" font-size="11" fill="#B83A31">(no PDF: 320,00)</text>
+  <text x="320" y="90" text-anchor="end" font-size="12" fill="#B83A31" class="mono">230.00</text>
+  <text x="26" y="118" font-size="12.5" fill="#263444">Frete</text>
+  <text x="320" y="118" text-anchor="end" font-size="12" fill="#263444" class="mono">45.00</text>
+  <line x1="26" y1="132" x2="324" y2="132" stroke="#CBD3DB" stroke-width="1"/>
+  <text x="26" y="156" font-size="12.5" fill="#B83A31">Soma dos itens</text>
+  <text x="320" y="156" text-anchor="end" font-size="12" fill="#B83A31" class="mono">425.00</text>
+  <text x="26" y="182" font-size="12.5" fill="#263444">Total declarado</text>
+  <text x="320" y="182" text-anchor="end" font-size="12" fill="#263444" class="mono">515.00</text>
+  <rect x="380" y="20" width="330" height="70" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="545" y="46" text-anchor="middle" font-size="13" fill="#2F8A5B" font-weight="600">O schema garante</text>
+  <text x="545" y="70" text-anchor="middle" font-size="12" fill="#2F8A5B">tipos certos, obrigatórios, opções do enum</text>
+  <rect x="380" y="120" width="330" height="70" rx="4" fill="#FBE6E3" stroke="#B83A31"/>
+  <text x="545" y="146" text-anchor="middle" font-size="13" fill="#B83A31" font-weight="600">O schema não garante</text>
+  <text x="545" y="170" text-anchor="middle" font-size="12" fill="#B83A31">a soma bater, o valor no campo certo</text>
+</svg>
+</figure>
+<p>Com tudo isso, a F-2291 ainda pode voltar com os folders lidos como 230,00, ou com o frete no campo de desconto. Todos os campos são números válidos, então o schema aceita. Quem pega isso é uma validação no seu programa (somar os itens e comparar com o total) e uma nova tentativa com o erro anexado. Esse é o assunto da aula 4.4.</p>
+
+<h3>Cuidados que a documentação aponta</h3>
+<ul class="clean">
+  <li>Com <code>any</code> ou forçado, a resposta começa direto na chamada da ferramenta: não vem texto antes, mesmo que você peça. Forçar a ferramenta também pula o raciocínio (o bloco de <em>thinking</em>).</li>
+  <li>Nem todo modelo aceita <code>any</code> e forçado. A documentação lista modelos recentes (como Claude Opus 5.5 e Claude Sonnet 5.5) que devolvem erro 400 com esses dois valores; neles, use <code>auto</code> com <code>strict</code>, ou o recurso de <em>structured outputs</em> (<code>output_config.format</code>), que faz a resposta inteira seguir um schema. A prova cobra os três modos de <code>tool_choice</code>.</li>
+  <li>O <code>enum</code> não garante maiúsculas e minúsculas: compare os valores sem diferenciar a caixa.</li>
+  <li>Se a resposta for cortada pelo <code>max_tokens</code> (o tamanho máximo que você definiu) ou recusada, a saída pode não seguir o schema. Olhe o <code>stop_reason</code> antes de gravar.</li>
+</ul>
+
+<h3>Resumo: cada falha e o que a remove</h3>
+<table>
+  <tr><th>Falha</th><th>O que remove</th></tr>
+  <tr><td>Texto antes do JSON, vírgula sobrando, número como texto</td><td>Ferramenta com JSON Schema e <code>strict: true</code>; os dados vêm do <code>input</code> do <code>tool_use</code>.</td></tr>
+  <tr><td>O Claude responde em texto em vez de chamar a ferramenta</td><td><code>tool_choice</code> <code>any</code> (vários schemas) ou forçado (um específico).</td></tr>
+  <tr><td>Etapa de enriquecimento rodando sem os metadados</td><td>Forçar <code>extrair_metadados</code> na primeira chamada.</td></tr>
+  <tr><td>Vencimento inventado</td><td>Campo opcional que aceita <code>null</code>.</td></tr>
+  <tr><td>Boleto e orçamento enfiados em "fatura"</td><td><code>enum</code> com <code>"outro"</code> + detalhe, e <code>"incerto"</code> para o caso ambíguo.</td></tr>
+  <tr><td>"R$ 1.234,56" convertido errado</td><td>Regras de normalização no prompt, junto do schema.</td></tr>
+  <tr><td>Itens que não somam o total</td><td>Nada no schema: validação no seu programa (aula 4.4).</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>Saída estruturada via tool use</dt>
+  <dd>Receber os dados no <code>input</code> de uma chamada de ferramenta cujo schema é o formato desejado. <span class="avoid">Evite: "pedir JSON no prompt" (é o jeito frágil).</span></dd>
+  <dt>JSON Schema</dt>
+  <dd>Descrição dos campos, tipos, obrigatórios e valores permitidos de um JSON.</dd>
+  <dt><code>input_schema</code></dt>
+  <dd>O JSON Schema dos dados de entrada de uma ferramenta.</dd>
+  <dt><code>strict: true</code></dt>
+  <dd>Opção da ferramenta que garante que o <code>input</code> segue o schema (tipos e obrigatórios).</dd>
+  <dt><code>tool_choice</code></dt>
+  <dd>Campo do pedido que diz se o Claude pode, deve ou não pode chamar ferramenta: <code>auto</code>, <code>any</code>, <code>tool</code> (forçado), <code>none</code>.</dd>
+  <dt>Erro de sintaxe</dt>
+  <dd>JSON mal formado ou fora do schema. Eliminado por tool use com schema estrito.</dd>
+  <dt>Erro semântico</dt>
+  <dd>JSON bem formado com valor errado: soma que não bate, valor no campo trocado. O schema não pega. <span class="avoid">Evite: chamar de "JSON inválido".</span></dd>
+  <dt><code>required</code></dt>
+  <dd>A lista de campos obrigatórios do schema.</dd>
+  <dt>Campo opcional (nullable)</dt>
+  <dd>Campo que pode vir vazio (<code>null</code>) ou ficar de fora. Evita que o modelo invente valor para cumprir o schema.</dd>
+  <dt><code>enum</code> com <code>"outro"</code> + detalhe</dt>
+  <dd>Lista fechada com uma saída para casos novos, mais um campo de texto que diz o que é.</dd>
+  <dt><code>"incerto"</code></dt>
+  <dd>Valor do <code>enum</code> para o caso ambíguo, em vez de forçar um lado.</dd>
+  <dt>Regra de normalização</dt>
+  <dd>Instrução no prompt que diz como converter formatos variados da fonte (datas, moeda) para o formato do schema.</dd>
+  <dt>Structured outputs (<code>output_config.format</code>)</dt>
+  <dd>Recurso da API que faz a resposta em texto seguir um JSON Schema, sem usar ferramenta.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Um extrator de currículos pede "responda apenas com JSON válido". Em 3% dos casos o programa falha ao ler a resposta por causa de texto extra ou vírgulas. Qual é a correção mais confiável?</p>
+  <button data-ok="0">Repetir no prompt, em maiúsculas, que o JSON precisa ser válido.</button>
+  <button data-ok="0">Escrever um código que corta o texto antes da primeira chave e tenta consertar as vírgulas.</button>
+  <button data-ok="1">Definir uma ferramenta de extração com JSON Schema (e <code>strict</code>) e ler os dados do <code>input</code> do <code>tool_use</code>.</button>
+  <button data-ok="0">Repetir a chamada até o JSON ler sem erro.</button>
+  <div class="why">Tool use com JSON Schema é a forma mais confiável de ter saída que segue o schema e elimina os erros de sintaxe. As outras opções continuam pedindo um favor ao modelo ou remendando depois.</div>
+</div>
+
+<div class="q">
+  <p>2. O sistema recebe documentos que podem ser fatura, recibo ou contrato, e há uma ferramenta de extração para cada tipo. O tipo de cada documento é desconhecido. Qual <code>tool_choice</code> garante saída estruturada?</p>
+  <button data-ok="0"><code>{"type": "auto"}</code></button>
+  <button data-ok="1"><code>{"type": "any"}</code></button>
+  <button data-ok="0"><code>{"type": "tool", "name": "registrar_fatura"}</code></button>
+  <button data-ok="0"><code>{"type": "none"}</code></button>
+  <div class="why"><code>any</code> obriga o Claude a chamar uma ferramenta e deixa ele escolher qual, conforme o documento. <code>auto</code> permite responder em texto; forçar <code>registrar_fatura</code> faria um contrato caber à força no formulário de fatura; <code>none</code> proíbe ferramentas.</div>
+</div>
+
+<div class="q">
+  <p>3. No schema de extração de contratos, <code>data_rescisao</code> é obrigatória. Cerca de 18% dos contratos não têm essa data, e nesses o modelo devolve datas plausíveis que não estão no texto. O que corrigir?</p>
+  <button data-ok="0">Acrescentar "nunca invente datas" e manter o campo obrigatório.</button>
+  <button data-ok="1">Tornar o campo opcional, aceitando <code>null</code>, para o modelo poder dizer que a data não existe.</button>
+  <button data-ok="0">Tirar o <code>strict</code> da ferramenta.</button>
+  <button data-ok="0">Mudar o tipo do campo para texto livre.</button>
+  <div class="why">Campo obrigatório para uma informação que pode não existir empurra o modelo a fabricar um valor para cumprir o schema. Deixar o campo aceitar <code>null</code> dá a saída honesta.</div>
+</div>
+
+<div class="q">
+  <p>4. A extração já usa tool use com schema estrito. Uma validação mostra que, numa nota, os itens somam 425,00 e o total extraído é 515,00. O que isso indica?</p>
+  <button data-ok="0">Um defeito da API, porque o schema estrito deveria ter barrado.</button>
+  <button data-ok="0">Que o campo <code>total</code> precisa de um <code>enum</code>.</button>
+  <button data-ok="1">Um erro semântico: o schema garante a forma, não que os valores façam sentido. É preciso validar no seu programa.</button>
+  <button data-ok="0">Que o <code>tool_choice</code> deveria ser <code>any</code>.</button>
+  <div class="why">Schema estrito elimina erro de sintaxe, mas não erro semântico, como itens que não somam o total ou valor no campo errado. Isso pede validação própria e nova tentativa com o erro (aula 4.4).</div>
+</div>
+
+<div class="q">
+  <p>5. O campo <code>categoria</code> de despesas tem o <code>enum</code> <code>["viagem", "alimentação", "material"]</code>. Começam a chegar despesas de software e de cursos, e todas saem como "material". Qual é o melhor desenho?</p>
+  <button data-ok="0">Tirar o <code>enum</code> e aceitar texto livre.</button>
+  <button data-ok="1">Acrescentar <code>"outro"</code> ao <code>enum</code> e um campo de texto <code>categoria_detalhe</code>, mais <code>"incerto"</code> para os casos ambíguos.</button>
+  <button data-ok="0">Acrescentar ao <code>enum</code> cada categoria nova assim que ela aparecer, sem mais nada.</button>
+  <button data-ok="0">Instruir o modelo a escolher a categoria mais parecida.</button>
+  <div class="why">"Outro" com detalhe dá saída para categorias novas sem perder a lista fechada, e "incerto" evita o chute no caso ambíguo. Texto livre perde a padronização; correr atrás de cada categoria nova deixa o problema voltar a cada mês; "a mais parecida" é exatamente o que gerou o erro.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools">Define tools</a>, Anthropic. Campos da ferramenta (<code>name</code>, <code>description</code>, <code>input_schema</code>), os quatro valores de <code>tool_choice</code>, sem texto antes do <code>tool_use</code> quando forçado, modelos que não aceitam <code>any</code> e forçado. <span class="next">Leia a seguir</span></li>
+  <li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use">Strict tool use</a>, Anthropic. O que <code>strict: true</code> garante (o exemplo do <code>passengers: 2</code>).</li>
+  <li><a href="https://platform.claude.com/docs/en/build-with-claude/structured-outputs">Structured outputs</a>, Anthropic. Recursos de JSON Schema aceitos (<code>enum</code>, <code>required</code>, <code>additionalProperties: false</code>, tipo com <code>null</code>), maiúsculas no <code>enum</code>, saídas cortadas por <code>max_tokens</code> ou recusa.</li>
+  <li>Claude Certified Architect Foundations, Exam Guide v1.2, tarefa 4.3 e cenário 6. Sintaxe x semântica, campos opcionais contra fabricação, <code>enum</code> com "other" e "unclear", normalização no prompt, <code>extract_metadata</code> forçado.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>

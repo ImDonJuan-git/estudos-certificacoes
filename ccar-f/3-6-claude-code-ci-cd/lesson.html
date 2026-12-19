@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>3.6 Claude Code no CI/CD | CCAR-F</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; margin: 0 0 18px; }
+  pre .cm { color: #8C9BAB; } pre .kw { color: #9DB8E8; } pre .st { color: #E2C59A; }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  svg .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, pre, .box { break-inside: avoid; }
+  }
+</style>
+</head>
+
+<p class="crumb"><a href="../index.html">CCAR-F</a> / Domínio 3 / 3.6</p>
+<h1>Claude Code no CI/CD: rodar sozinho, devolver dados e parar na hora certa</h1>
+<p class="promise">Esta aula é sobre colocar o Claude Code dentro da esteira automática que roda a cada pull request: como ele roda sem ninguém, como entrega um resultado que um programa entende, com que regras ele revisa e o que o impede de gastar sem fim.</p>
+
+<!-- MAPA -->
+<figure aria-label="Mapa: o Claude Code dentro do pipeline de CI">
+<svg viewBox="0 0 720 250" role="img">
+  <defs>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#C9A96E"/></marker>
+  </defs>
+  <rect x="10" y="97" width="120" height="56" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="70" y="121" text-anchor="middle" font-size="14" fill="#263444">PR #418</text>
+  <text x="70" y="141" text-anchor="middle" font-size="12" fill="#4A5D72">6 arquivos</text>
+  <rect x="170" y="14" width="330" height="226" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="335" y="38" text-anchor="middle" font-size="14" fill="#263444">Pipeline de CI (no runner)</text>
+  <rect x="190" y="54" width="290" height="64" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="1.5"/>
+  <text x="335" y="80" text-anchor="middle" font-size="14" fill="#5B4630" font-weight="600" class="mono">claude -p</text>
+  <text x="335" y="102" text-anchor="middle" font-size="12" fill="#5B4630">sem perguntas, com limites</text>
+  <rect x="190" y="164" width="135" height="58" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/>
+  <text x="257" y="188" text-anchor="middle" font-size="12.5" fill="#263444" class="mono">CLAUDE.md</text>
+  <text x="257" y="208" text-anchor="middle" font-size="11.5" fill="#4A5D72">regras gerais</text>
+  <rect x="345" y="164" width="135" height="58" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/>
+  <text x="412" y="188" text-anchor="middle" font-size="12.5" fill="#263444" class="mono">REVIEW.md</text>
+  <text x="412" y="208" text-anchor="middle" font-size="11.5" fill="#4A5D72">só para revisão</text>
+  <line x1="257" y1="164" x2="257" y2="120" stroke="#CBD3DB" stroke-width="1.4" stroke-dasharray="3 3"/>
+  <line x1="412" y1="164" x2="412" y2="120" stroke="#CBD3DB" stroke-width="1.4" stroke-dasharray="3 3"/>
+  <rect x="550" y="40" width="160" height="60" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="630" y="65" text-anchor="middle" font-size="14" fill="#263444">JSON</text>
+  <text x="630" y="86" text-anchor="middle" font-size="12" fill="#4A5D72">achados no schema</text>
+  <rect x="550" y="164" width="160" height="58" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="630" y="188" text-anchor="middle" font-size="14" fill="#263444">Comentários</text>
+  <text x="630" y="208" text-anchor="middle" font-size="12" fill="#4A5D72">nas linhas do PR</text>
+  <line x1="130" y1="125" x2="168" y2="125" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="500" y1="80" x2="548" y2="72" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#ab)"/>
+  <line x1="630" y1="100" x2="630" y2="162" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#ab)"/>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 7 palavras</strong>
+  <dl>
+    <dt>PR (Pull Request, pedido para juntar o código)</dt>
+    <dd>O pedido que um dev abre para juntar as mudanças dele ao código principal. Os colegas comentam nas linhas antes de aprovar.</dd>
+    <dt>CI (Continuous Integration, integração contínua)</dt>
+    <dd>A prática de, a cada mudança enviada, um servidor montar o programa e rodar os testes automaticamente. Ninguém aperta botão.</dd>
+    <dt>CD (Continuous Delivery ou Continuous Deployment, entrega ou implantação contínua)</dt>
+    <dd>A continuação do CI: a versão aprovada segue sozinha até ficar pronta para produção (entrega) ou até ir para produção (implantação). O guia da prova escreve "Continuous Deployment".</dd>
+    <dt>Pipeline (esteira)</dt>
+    <dd>A sequência de etapas automáticas do CI/CD: montar, testar, revisar, publicar. Cada etapa é um <em>job</em>.</dd>
+    <dt>Runner</dt>
+    <dd>A máquina que executa o pipeline. Não tem ninguém sentado na frente dela.</dd>
+    <dt>Modo não interativo</dt>
+    <dd>Rodar o Claude Code com um pedido só, sem conversa: ele trabalha, imprime o resultado e sai.</dd>
+    <dt>System prompt (instrução de sistema)</dt>
+    <dd>O texto de fundo que diz ao Claude quem ele é e como se comportar, antes de qualquer pedido. O Claude Code já vem com um.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>A analogia</h2>
+<h3>A estação de inspeção numa linha de montagem</h3>
+<p>Numa fábrica, a peça passa pela esteira e para numa <strong>estação de inspeção automática</strong>. A estação não pode parar e perguntar nada a ninguém: ela inspeciona e solta a peça. O defeito vai num <strong>formulário padronizado</strong>, com campos fixos, para o sistema da fábrica arquivar sozinho. O inspetor segue o <strong>manual geral</strong> da fábrica e também uma <strong>ficha de inspeção</strong>, que só vale para inspecionar. Quem inspeciona não é quem montou. E cada estação tem <strong>cronômetro e verba</strong>: estourou, a esteira tira a peça e avisa.</p>
+<table>
+  <tr><th>Na fábrica</th><th>No CI/CD</th></tr>
+  <tr><td>A esteira</td><td>O pipeline</td></tr>
+  <tr><td>Estação que não pergunta nada</td><td><code>claude -p</code> (modo não interativo)</td></tr>
+  <tr><td>Formulário padronizado de defeito</td><td><code>--output-format json</code> com <code>--json-schema</code></td></tr>
+  <tr><td>Manual geral da fábrica</td><td><code>CLAUDE.md</code>: regras do projeto para todas as tarefas</td></tr>
+  <tr><td>Ficha que só vale para inspecionar</td><td><code>REVIEW.md</code>: regras só para revisão de código</td></tr>
+  <tr><td>Inspetor que não montou a peça</td><td>Revisor independente: outra sessão, sem o raciocínio de quem gerou</td></tr>
+  <tr><td>Cronômetro e verba da estação</td><td><code>--max-turns</code> e <code>--max-budget-usd</code></td></tr>
+  <tr><td>O crachá com a função do inspetor</td><td><code>--append-system-prompt</code> ou <code>--system-prompt</code></td></tr>
+</table>
+
+<!-- 1. CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>Revisar e gerar testes a cada PR do <code>loja-api</code></h3>
+<p>Este é o cenário 5 da prova, "Claude Code para integração contínua". O time do repositório <code>loja-api</code> quer que, a cada PR, o pipeline faça duas coisas com o Claude Code: <strong>gerar testes</strong> para o código novo e <strong>revisar</strong> o PR, postando cada problema como comentário na linha certa. O primeiro PR é o #418, que muda 6 arquivos do carrinho de compras. O runner derruba qualquer job que passe de 60 minutos (o tempo <strong>máximo</strong> que ele permite).</p>
+
+<!-- 2. O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg></span>O que quebra</h2>
+<h3>A primeira semana do pipeline</h3>
+<table>
+  <tr><th>#</th><th>O que o time fez</th><th>O que aconteceu</th></tr>
+  <tr><td>1</td><td>Rodou <code>claude "revise o PR 418"</code></td><td>O Claude Code abriu a conversa e ficou esperando alguém digitar. Aos 60 minutos o runner derrubou o job.</td></tr>
+  <tr><td>2</td><td>Pediu "liste os problemas" e tentou cortar o texto com um script</td><td>Cada resposta veio num formato. O script não achou arquivo e linha, e os comentários foram parar no PR como um texto só.</td></tr>
+  <tr><td>3</td><td>Pediu "gere testes para o carrinho"</td><td>Vieram 14 testes: 5 repetiam casos que já existiam, e nenhum usou o <code>cliente_padrao</code>, a massa de teste (fixture) que o time sempre usa.</td></tr>
+  <tr><td>4</td><td>Na mesma sessão que gerou os testes, pediu "agora revise o que você fez"</td><td>"Tudo certo". Um teste que nunca falha (compara o valor com ele mesmo) passou.</td></tr>
+  <tr><td>5</td><td>Rodou a revisão de novo depois de um commit novo</td><td>Os 7 comentários voltaram, inclusive os 5 já corrigidos. O PR ficou com 14 comentários.</td></tr>
+  <tr><td>6</td><td>Pediu "faça os testes passarem"</td><td>Um teste dependia de um serviço fora do ar. O Claude tentou de novo e de novo: 140 voltas e cerca de US$ 38 estimados, até o runner derrubar.</td></tr>
+  <tr><td>7</td><td>Queria um revisor "de segurança" e trocou o system prompt inteiro</td><td>Sumiram as orientações padrão de uso das ferramentas; a revisão ficou pior em tarefas simples.</td></tr>
+  <tr><td>8</td><td>Escreveu no <code>CLAUDE.md</code>: "na revisão, ignore <code>src/gen/</code>"</td><td>A regra é para revisão, mas o <code>CLAUDE.md</code> vale para toda tarefa do Claude Code, inclusive gerar código; o arquivo de regras gerais ficou poluído.</td></tr>
+</table>
+
+<!-- 3. POR QUÊ -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></span>Por que quebra</h2>
+<h3>O pipeline não é uma pessoa no terminal</h3>
+<table>
+  <tr><th>Fato</th><th>Na fábrica</th><th>Falhas que explica</th></tr>
+  <tr><td>No runner ninguém responde.</td><td>A estação não pode parar para perguntar.</td><td>1</td></tr>
+  <tr><td>Quem lê o resultado é um programa, não uma pessoa.</td><td>O sistema só arquiva formulário com campos fixos.</td><td>2</td></tr>
+  <tr><td>O Claude só sabe do projeto o que está no contexto.</td><td>O inspetor sem manual inventa o padrão.</td><td>3, 5</td></tr>
+  <tr><td>Quem gerou carrega o próprio raciocínio e tende a não questioná-lo.</td><td>Quem montou a peça acha que montou certo.</td><td>4</td></tr>
+  <tr><td>Sem limite, nada para um run que não converge.</td><td>Estação sem cronômetro nem verba.</td><td>6</td></tr>
+  <tr><td>Trocar e acrescentar instruções de sistema são coisas diferentes.</td><td>Trocar o crachá apaga o treinamento básico.</td><td>7</td></tr>
+  <tr><td>Regras de revisão e regras gerais têm alcances diferentes.</td><td>Ficha de inspeção dentro do manual geral.</td><td>8</td></tr>
+</table>
+
+<!-- 4. NOME -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>O nome</h2>
+<h3>Claude Code no modo não interativo, controlado por opções de linha de comando</h3>
+<p>Uma <strong>flag</strong> é uma opção escrita depois do comando, começando com <code>-</code> ou <code>--</code>. A prova cobra estas:</p>
+<table>
+  <tr><th>Flag</th><th>O que faz (segundo a documentação)</th></tr>
+  <tr><td><code>-p</code> ou <code>--print</code></td><td>Roda sem modo interativo: processa o pedido, imprime e sai. Sai com código 0 se deu certo e diferente de 0 se falhou.</td></tr>
+  <tr><td><code>--output-format json</code></td><td>Devolve um objeto JSON (JavaScript Object Notation, formato de dados em texto) com o resultado, o id da sessão e metadados, como o custo estimado. As outras opções são <code>text</code> (padrão) e <code>stream-json</code>.</td></tr>
+  <tr><td><code>--json-schema</code></td><td>Junto com <code>--output-format json</code>, exige uma saída no formato de um JSON Schema (o molde dos campos). Ela vem no campo <code>structured_output</code>. Só no modo <code>-p</code>.</td></tr>
+  <tr><td><code>--max-turns</code></td><td>Limita o número de voltas do agente (cada volta é o Claude responder e, se pediu ferramentas, receber os resultados). Só no modo <code>-p</code>. Sem limite por padrão.</td></tr>
+  <tr><td><code>--max-budget-usd</code></td><td>Para o run quando o gasto <strong>estimado</strong> em dólares chega ao valor. Só no modo <code>-p</code>. O gasto dos subagentes conta.</td></tr>
+  <tr><td><code>--system-prompt</code></td><td><strong>Substitui</strong> o system prompt padrão inteiro.</td></tr>
+  <tr><td><code>--append-system-prompt</code></td><td><strong>Acrescenta</strong> texto ao fim do system prompt padrão.</td></tr>
+</table>
+<p>E dois arquivos no repositório:</p>
+<table>
+  <tr><th></th><th><code>CLAUDE.md</code></th><th><code>REVIEW.md</code></th></tr>
+  <tr><td>Vale para</td><td>Toda tarefa do Claude Code, revisão incluída</td><td>Só revisão de código</td></tr>
+  <tr><td>O que pôr</td><td>Contexto do projeto: padrões de teste, fixtures disponíveis, critérios gerais</td><td>O que marcar, com que gravidade, e o que pular</td></tr>
+  <tr><td>Onde fica</td><td>Raiz do repositório (e pastas)</td><td>Raiz do repositório</td></tr>
+  <tr><td>Quem lê</td><td>O Claude Code, inclusive no <code>claude -p</code></td><td>O Code Review do Claude (o serviço que comenta nos PRs do GitHub) e o comando <code>/code-review</code></td></tr>
+</table>
+<div class="key">
+  <strong>Ideia central</strong>
+  No pipeline, quem conversa com o Claude é um programa. Então ele precisa rodar sem perguntar (<code>-p</code>), responder em formato fixo (<code>json</code> + schema), receber as regras por arquivo (<code>CLAUDE.md</code>, <code>REVIEW.md</code>) e ter um teto que o próprio Claude Code aplica (<code>--max-turns</code>, <code>--max-budget-usd</code>).
+</div>
+
+<!-- 5. COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+
+<figure aria-label="Dois runs separados: um gera, outro revisa">
+<svg viewBox="0 0 720 176" role="img">
+  <defs>
+    <marker id="ao3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+    <marker id="ab3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#C9A96E"/></marker>
+  </defs>
+  <rect x="200" y="8" width="170" height="34" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/>
+  <text x="285" y="30" text-anchor="middle" font-size="12" fill="#263444">achados anteriores</text>
+  <line x1="285" y1="42" x2="285" y2="62" stroke="#3767A8" stroke-width="1.4" marker-end="url(#ao3)"/>
+  <rect x="10" y="64" width="150" height="60" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="85" y="90" text-anchor="middle" font-size="13" fill="#263444">Run 1: gera testes</text>
+  <text x="85" y="110" text-anchor="middle" font-size="11.5" fill="#4A5D72">sessão A</text>
+  <rect x="200" y="64" width="170" height="60" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="1.5"/>
+  <text x="285" y="90" text-anchor="middle" font-size="13" fill="#5B4630" font-weight="600">Run 2: revisa</text>
+  <text x="285" y="110" text-anchor="middle" font-size="11.5" fill="#5B4630">sessão B, sem a A</text>
+  <rect x="410" y="64" width="130" height="60" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="475" y="90" text-anchor="middle" font-size="13" fill="#263444">JSON</text>
+  <text x="475" y="110" text-anchor="middle" font-size="11" fill="#4A5D72" class="mono">structured_output</text>
+  <rect x="580" y="64" width="130" height="60" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="645" y="90" text-anchor="middle" font-size="13" fill="#2F8A5B">Script</text>
+  <text x="645" y="110" text-anchor="middle" font-size="11.5" fill="#2F8A5B">posta no PR</text>
+  <line x1="160" y1="94" x2="198" y2="94" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao3)"/>
+  <line x1="370" y1="94" x2="408" y2="94" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#ab3)"/>
+  <line x1="540" y1="94" x2="578" y2="94" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#ab3)"/>
+  <rect x="10" y="138" width="700" height="32" rx="4" fill="#FCFAF7" stroke="#E6D5C1"/>
+  <text x="360" y="159" text-anchor="middle" font-size="12" fill="#5B4630" class="mono">cada run: -p, --max-turns 25, --max-budget-usd 3.00</text>
+</svg>
+</figure>
+
+<h3>O passo de revisão do pipeline</h3>
+<pre>claude -p <span class="st">"Revise o diff do PR 418. Achados da revisão anterior: (lista).
+           Informe só problemas novos ou ainda não corrigidos."</span> \
+  --output-format json \
+  --json-schema <span class="st">'(molde dos achados)'</span> \
+  --max-turns 25 \
+  --max-budget-usd 3.00 \
+  --append-system-prompt <span class="st">"Você também revisa segurança: injeção e dados pessoais em log."</span></pre>
+<p>A barra <code>\</code> no fim da linha só diz "o comando continua na linha de baixo". O molde dos achados, em português:</p>
+<pre>achados: lista de
+    arquivo     (texto, obrigatório)     ex.: <span class="st">"src/carrinho/total.ts"</span>
+    linha       (número, obrigatório)    ex.: 57
+    gravidade   (uma de: <span class="st">"bug"</span>, <span class="st">"seguranca"</span>, <span class="st">"sugestao"</span>)
+    mensagem    (texto, obrigatório)</pre>
+
+<h3>Cada falha, consertada</h3>
+<ol class="clean">
+  <li><strong>Travou esperando alguém (1):</strong> <code>-p</code>. O guia da prova lembra que inventar saídas como uma variável <code>CLAUDE_HEADLESS</code> ou uma flag <code>--batch</code> não funciona: elas não existem.</li>
+  <li><strong>Texto que o script não entende (2):</strong> <code>--output-format json</code> com <code>--json-schema</code>. O script lê <code>structured_output</code> e posta um comentário por achado, na linha certa. A documentação avisa: se o run terminar sem saída válida, o campo <code>structured_output</code> não vem, então o script confere se ele existe antes de usar.</li>
+  <li><strong>Testes repetidos e sem fixture (3):</strong> duas coisas. No <code>CLAUDE.md</code>, escreva os padrões de teste, o que é um teste que vale a pena e as fixtures disponíveis (<code>cliente_padrao</code>, <code>carrinho_vazio</code>). E ponha os arquivos de teste que já existem no contexto do pedido, para o Claude não sugerir casos já cobertos. Atenção: a documentação recomenda <code>--bare</code> em scripts para iniciar mais rápido, mas o <code>--bare</code> <strong>não carrega</strong> o <code>CLAUDE.md</code>; nesse caso, passe as regras com <code>--append-system-prompt-file</code>.</li>
+  <li><strong>Revisou o próprio trabalho (4):</strong> a revisão é outro <code>claude -p</code>, uma sessão nova, que não viu o raciocínio de quem gerou. O guia explica: a mesma sessão que gerou o código é menos eficaz para revisá-lo do que uma instância independente.</li>
+  <li><strong>Comentários duplicados (5):</strong> na nova rodada, ponha no pedido os achados da revisão anterior e peça só os problemas novos ou ainda não corrigidos. No PR #418, isso deixa 2 comentários em vez de 7 repetidos.</li>
+  <li><strong>140 voltas e US$ 38 (6):</strong> <code>--max-turns 25</code> e <code>--max-budget-usd 3.00</code>. O próprio Claude Code para o run quando bate o teto, e o run termina com erro em vez de sucesso (código de saída diferente de 0), então o pipeline fica sabendo. O teto de gasto compara uma <strong>estimativa</strong> e pode ser ultrapassado pelo custo da última resposta: deixe uma folga.</li>
+  <li><strong>Revisor que perdeu o básico (7):</strong> <code>--append-system-prompt</code>, que mantém as orientações padrão de ferramentas, segurança e código e só acrescenta o que muda. A documentação reserva <code>--system-prompt</code> para quando a identidade do agente é outra (por exemplo, um agente que nem programa); quem substitui assume tudo o que o padrão fazia.</li>
+  <li><strong>Regra de revisão no lugar errado (8):</strong> <code>REVIEW.md</code> na raiz do repositório.</li>
+</ol>
+
+<h3>Um <code>REVIEW.md</code> para o <code>loja-api</code></h3>
+<pre># Instruções de revisão
+
+## O que é grave aqui
+Bug que quebra o total do carrinho, consulta sem filtro de loja
+e dado pessoal em log. Estilo e nomes de variáveis são sugestão, no máximo.
+
+## Limite de sugestões
+No máximo 5 sugestões por revisão.
+
+## Não comentar
+- O que o CI já verifica: lint, formatação, tipos
+- Arquivos gerados em src/gen/ e arquivos *.lock
+
+## Sempre conferir
+- Rota nova da API tem teste de integração</pre>
+<p>Duas regras da documentação que valem prova: o <code>REVIEW.md</code> é lido do branch base ou do branch padrão, <strong>nunca das mudanças do próprio PR</strong> (um PR não consegue afrouxar a própria revisão); e regras gerais do projeto continuam no <code>CLAUDE.md</code>, que a revisão também lê.</p>
+
+<h3>Resumo: cada falha e o que a remove</h3>
+<table>
+  <tr><th>Falha</th><th>O que remove</th></tr>
+  <tr><td>Job travado esperando digitação</td><td><code>-p</code></td></tr>
+  <tr><td>Achados que o script não consegue postar</td><td><code>--output-format json</code> + <code>--json-schema</code></td></tr>
+  <tr><td>Testes repetidos, sem as fixtures do time</td><td>Padrões e fixtures no <code>CLAUDE.md</code> + testes existentes no contexto</td></tr>
+  <tr><td>"Tudo certo" na autorrevisão</td><td>Revisor em sessão independente</td></tr>
+  <tr><td>14 comentários, 5 repetidos</td><td>Achados anteriores no contexto; reportar só os novos ou não corrigidos</td></tr>
+  <tr><td>140 voltas e US$ 38</td><td><code>--max-turns</code> e <code>--max-budget-usd</code></td></tr>
+  <tr><td>Revisor sem as orientações padrão</td><td><code>--append-system-prompt</code> em vez de <code>--system-prompt</code></td></tr>
+  <tr><td>Regra de revisão poluindo o <code>CLAUDE.md</code></td><td><code>REVIEW.md</code></td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>CI (Continuous Integration)</dt>
+  <dd>Montar e testar o código automaticamente a cada mudança enviada.</dd>
+  <dt>CD (Continuous Delivery / Deployment)</dt>
+  <dd>Levar automaticamente a versão aprovada até ficar pronta para produção, ou até produção.</dd>
+  <dt>Pipeline</dt>
+  <dd>Sequência de etapas automáticas do CI/CD. <span class="avoid">Evite: "script do CI" (o pipeline tem várias etapas).</span></dd>
+  <dt>Runner</dt>
+  <dd>Máquina que executa o pipeline, sem ninguém na frente.</dd>
+  <dt>PR (Pull Request)</dt>
+  <dd>Pedido para juntar mudanças ao código principal, onde a revisão comenta nas linhas.</dd>
+  <dt><code>-p</code> / <code>--print</code></dt>
+  <dd>Roda o Claude Code sem modo interativo: um pedido, um resultado, e sai. <span class="avoid">Evite: <code>--batch</code> e <code>CLAUDE_HEADLESS</code>, que não existem.</span></dd>
+  <dt><code>--output-format json</code></dt>
+  <dd>Resultado como objeto JSON, com resultado, id da sessão e custo estimado.</dd>
+  <dt><code>--json-schema</code></dt>
+  <dd>Molde que a saída tem que seguir; a saída vem em <code>structured_output</code>.</dd>
+  <dt><code>--max-turns</code></dt>
+  <dd>Número máximo de voltas do agente num run <code>-p</code>.</dd>
+  <dt><code>--max-budget-usd</code></dt>
+  <dd>Gasto estimado máximo, em dólares, de um run <code>-p</code>; subagentes contam.</dd>
+  <dt><code>--system-prompt</code></dt>
+  <dd>Substitui todo o system prompt padrão.</dd>
+  <dt><code>--append-system-prompt</code></dt>
+  <dd>Acrescenta texto ao system prompt padrão, mantendo o resto.</dd>
+  <dt><code>--bare</code></dt>
+  <dd>Inicia mais rápido sem carregar hooks, skills, servidores MCP e <code>CLAUDE.md</code>.</dd>
+  <dt><code>CLAUDE.md</code></dt>
+  <dd>Instruções do projeto que o Claude Code lê em toda tarefa, inclusive no CI.</dd>
+  <dt><code>REVIEW.md</code></dt>
+  <dd>Instruções do repositório só para revisão de código: o que marcar, com que gravidade, o que pular.</dd>
+  <dt>Fixture (massa de teste)</dt>
+  <dd>Dados prontos que os testes reutilizam, como <code>cliente_padrao</code>.</dd>
+  <dt>Revisor independente</dt>
+  <dd>Instância do Claude que revisa sem o raciocínio de quem gerou o código. <span class="avoid">Evite: "pedir para ele revisar de novo".</span></dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Um job noturno roda <code>claude "gere testes para o módulo de frete"</code>. De manhã o job está parado há 6 horas, e o log mostra o Claude Code esperando uma resposta. Qual é a correção?</p>
+  <button data-ok="0">Definir a variável <code>CLAUDE_HEADLESS=true</code> antes do comando.</button>
+  <button data-ok="1">Rodar com <code>-p</code>: <code>claude -p "gere testes para o módulo de frete"</code>.</button>
+  <button data-ok="0">Acrescentar <code>--batch</code> ao comando.</button>
+  <button data-ok="0">Acrescentar <code>--max-turns 1</code> para ele não esperar.</button>
+  <div class="why">O <code>-p</code> é o modo não interativo documentado: processa, imprime e sai. <code>CLAUDE_HEADLESS</code> e <code>--batch</code> não existem, e <code>--max-turns</code> limita voltas, não tira a espera por digitação.</div>
+</div>
+
+<div class="q">
+  <p>2. O pipeline precisa transformar cada achado da revisão num comentário na linha certa do PR. Hoje a resposta vem em texto livre e o script erra o arquivo e a linha. O que usar?</p>
+  <button data-ok="0">Pedir no prompt "responda sempre em JSON".</button>
+  <button data-ok="1"><code>--output-format json</code> com <code>--json-schema</code> definindo arquivo, linha, gravidade e mensagem.</button>
+  <button data-ok="0"><code>--output-format text</code> e uma expressão regular mais esperta no script.</button>
+  <div class="why">As duas flags juntas produzem achados num formato que um programa lê com segurança, no campo <code>structured_output</code>. Pedir JSON só no texto depende de o Claude obedecer.</div>
+</div>
+
+<div class="q">
+  <p>3. Uma etapa do pipeline gera o código de uma correção e, na mesma sessão, pede "revise o que você acabou de escrever". Bugs sutis passam. Qual é a melhor mudança?</p>
+  <button data-ok="0">Pedir na mesma sessão que ele revise "com muito cuidado".</button>
+  <button data-ok="0">Rodar a autorrevisão três vezes na mesma sessão.</button>
+  <button data-ok="1">Fazer a revisão num run separado, que não tem o raciocínio de quem gerou o código.</button>
+  <div class="why">A sessão que gerou o código carrega o próprio raciocínio e tende a não questionar as próprias decisões. Uma instância independente pega mais problemas.</div>
+</div>
+
+<div class="q">
+  <p>4. Numa noite, a etapa "corrija os testes que falham" ficou 3 horas tentando consertar um teste que depende de um serviço fora do ar e gastou cerca de US$ 52 estimados. O que faz o próprio Claude Code parar runs assim?</p>
+  <button data-ok="1">Rodar com <code>--max-turns</code> e <code>--max-budget-usd</code>, com uma folga no valor.</button>
+  <button data-ok="0">Escrever no prompt "não gaste mais de 5 dólares".</button>
+  <button data-ok="0">Escrever no <code>CLAUDE.md</code> "pare se não conseguir".</button>
+  <div class="why">As duas flags são limites que o Claude Code aplica no modo <code>-p</code>, sem depender de o modelo obedecer a um texto. O teto de gasto usa uma estimativa e pode passar um pouco, por isso a folga.</div>
+</div>
+
+<div class="q">
+  <p>5. O Code Review do Claude vive comentando estilo em <code>src/gen/</code>, código gerado automaticamente. O time quer que a revisão pule essa pasta, sem mudar nada nas outras tarefas do Claude Code. Onde escrever a regra?</p>
+  <button data-ok="0">No <code>CLAUDE.md</code> da raiz.</button>
+  <button data-ok="1">No <code>REVIEW.md</code> da raiz do repositório, numa lista "não comentar".</button>
+  <button data-ok="0">Num <code>--system-prompt</code> que substitua o padrão com a regra.</button>
+  <button data-ok="0">No <code>REVIEW.md</code> do próprio PR que mexe em <code>src/gen/</code>.</button>
+  <div class="why">O <code>REVIEW.md</code> é a instrução do repositório só para revisão. O <code>CLAUDE.md</code> vale para toda tarefa, o <code>--system-prompt</code> derrubaria as orientações padrão, e o <code>REVIEW.md</code> é lido do branch base ou padrão, nunca das mudanças do PR.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://code.claude.com/docs/en/headless">Run Claude Code programmatically</a>, Anthropic. O <code>-p</code>, os formatos de saída, <code>--json-schema</code> e <code>structured_output</code>, <code>--bare</code> e o exemplo de revisão com <code>--append-system-prompt</code>. <span class="next">Leia a seguir</span></li>
+  <li><a href="https://code.claude.com/docs/en/cli-reference">CLI reference</a>, Anthropic. As definições de <code>--max-turns</code>, <code>--max-budget-usd</code> (estimativa, folga, subagentes) e a escolha entre <code>--system-prompt</code> e <code>--append-system-prompt</code>.</li>
+  <li><a href="https://code.claude.com/docs/en/code-review-customize">Customize Code Review</a>, Anthropic. <code>REVIEW.md</code> e <code>CLAUDE.md</code>, o exemplo de instruções e de qual branch o <code>REVIEW.md</code> é lido.</li>
+  <li><a href="https://code.claude.com/docs/en/agent-sdk/agent-loop">Agent SDK: the agent loop</a>, Anthropic. O que acontece quando a execução bate no limite de turnos: termina com erro (<code>error_max_turns</code>).</li>
+  <li>Claude Certified Architect Foundations, Exam Guide v1.2, tarefa 3.6 e cenário 5. Revisor independente, achados anteriores no contexto, testes existentes no contexto e a questão de exemplo sobre o <code>-p</code>.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>

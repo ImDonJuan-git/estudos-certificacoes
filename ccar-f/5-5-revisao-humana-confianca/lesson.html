@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>5.5 Revisão humana e calibração de confiança | CCAR-F</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; margin: 0 0 18px; }
+  pre .cm { color: #8C9BAB; } pre .kw { color: #9DB8E8; } pre .st { color: #E2C59A; }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  svg .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, pre, .box { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">CCAR-F</a> / Domínio 5 / 5.5</p>
+<h1>Revisão humana e calibração de confiança: quando dá para tirar a pessoa do meio</h1>
+<p class="promise">Esta aula é sobre decidir quais extrações podem seguir sem revisão: medir o acerto por tipo de documento e por campo, testar a confiança do modelo contra um gabarito e continuar sorteando amostras depois de automatizar.</p>
+
+<!-- MAPA -->
+<figure aria-label="Mapa: onde a revisão humana e a calibração entram">
+<svg viewBox="0 0 720 280" role="img">
+  <defs>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#C9A96E"/></marker>
+  </defs>
+  <rect x="10" y="110" width="140" height="70" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="80" y="139" text-anchor="middle" font-size="13.5" fill="#263444">Documentos</text>
+  <text x="80" y="160" text-anchor="middle" font-size="12" fill="#4A5D72">3 tipos, 20.000/mês</text>
+  <rect x="190" y="110" width="150" height="70" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="265" y="133" text-anchor="middle" font-size="13.5" fill="#263444">Extração (Claude)</text>
+  <text x="265" y="152" text-anchor="middle" font-size="12" fill="#4A5D72">valor + confiança</text>
+  <text x="265" y="168" text-anchor="middle" font-size="12" fill="#4A5D72">por campo</text>
+  <rect x="380" y="110" width="150" height="70" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="1.5"/>
+  <text x="455" y="133" text-anchor="middle" font-size="13.5" fill="#5B4630" font-weight="600">Roteador</text>
+  <text x="455" y="152" text-anchor="middle" font-size="12" fill="#5B4630">limiar calibrado</text>
+  <text x="455" y="168" text-anchor="middle" font-size="12" fill="#5B4630">por tipo e campo</text>
+  <rect x="380" y="14" width="150" height="56" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="1.5"/>
+  <text x="455" y="37" text-anchor="middle" font-size="13" fill="#5B4630">Validação rotulada</text>
+  <text x="455" y="56" text-anchor="middle" font-size="12" fill="#5B4630">1.500 gabaritos</text>
+  <rect x="570" y="30" width="140" height="64" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="640" y="57" text-anchor="middle" font-size="13.5" fill="#2F8A5B">Automático</text>
+  <text x="640" y="77" text-anchor="middle" font-size="12" fill="#2F8A5B">segue p/ o sistema</text>
+  <rect x="570" y="196" width="140" height="70" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="640" y="224" text-anchor="middle" font-size="13.5" fill="#263444">Revisão humana</text>
+  <text x="640" y="245" text-anchor="middle" font-size="12" fill="#4A5D72">400 docs/dia</text>
+  <line x1="150" y1="145" x2="188" y2="145" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="340" y1="145" x2="378" y2="145" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="455" y1="70" x2="455" y2="108" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#ab)"/>
+  <line x1="530" y1="126" x2="568" y2="84" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="530" y1="166" x2="568" y2="210" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="660" y1="94" x2="660" y2="194" stroke="#C9A96E" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#ab)"/>
+  <text x="652" y="140" text-anchor="end" font-size="11.5" fill="#5B4630">amostra</text>
+  <text x="652" y="155" text-anchor="end" font-size="11.5" fill="#5B4630">estratificada</text>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 7 palavras</strong>
+  <dl>
+    <dt>Extração</dt>
+    <dd>Ler um documento solto (PDF, foto) e devolver campos preenchidos, como <code>valor_total: 1.250,00</code>. Cada campo pode estar certo ou errado.</dd>
+    <dt>Acurácia (taxa de acerto)</dt>
+    <dd>Quantos campos ou documentos saíram certos, dividido pelo total conferido. 970 certos em 1.000 dá 97%.</dd>
+    <dt>Acurácia agregada</dt>
+    <dd>Uma acurácia só, somando todos os tipos de documento e todos os campos juntos.</dd>
+    <dt>Confiança por campo</dt>
+    <dd>Um número de 0 a 1 que o modelo dá para cada campo: "acho que este valor está certo com 0,95". Não é um recurso pronto da API: é um campo que você coloca no schema (o formato de saída) da extração.</dd>
+    <dt>Gabarito (golden answer)</dt>
+    <dd>A resposta certa, conferida por uma pessoa. A documentação da Anthropic usa o termo <em>golden answer</em>.</dd>
+    <dt>Conjunto de validação rotulado</dt>
+    <dd>Um lote de documentos que já tem gabarito. Serve para medir o modelo comparando a saída dele com a resposta certa.</dd>
+    <dt>Calibração</dt>
+    <dd>Conferir se "confiança 0,95" quer dizer mesmo cerca de 95% de acerto, e escolher o limiar de revisão a partir do acerto medido.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>A analogia</h2>
+<h3>O controle de qualidade de uma fábrica com três linhas</h3>
+<p>Uma fábrica tem três linhas: uma grande de parafusos, uma média de porcas e uma pequena de molas. O relatório diz "97% das peças saem boas". O gerente quer demitir os inspetores. Só que quase todas as peças são parafusos, e os parafusos são ótimos: a média esconde que a linha de molas erra uma em cada seis.</p>
+<p>Cada máquina acende uma <strong>luz verde</strong> quando "acha" que a peça saiu boa. O inspetor esperto não confia na luz: pega um <strong>lote de referência</strong>, mede peça por peça com o paquímetro e descobre que a luz verde da linha de molas mente bastante. Depois de automatizar, ele continua tirando <strong>amostra de cada linha</strong>, inclusive da pequena, porque é assim que vê um defeito novo aparecer. E, como a bancada dele só cabe um tanto de peças por dia, ele separa primeiro as peças suspeitas.</p>
+<table>
+  <tr><th>Na fábrica</th><th>Na extração de dados</th></tr>
+  <tr><td>As três linhas</td><td>Os três tipos de documento (nota fiscal, contrato, comprovante)</td></tr>
+  <tr><td>As medidas de cada peça</td><td>Os campos extraídos (<code>valor_total</code>, <code>prazo_pagamento</code>...)</td></tr>
+  <tr><td>"97% das peças saem boas"</td><td>A acurácia agregada</td></tr>
+  <tr><td>A luz verde da máquina</td><td>A confiança que o modelo dá para cada campo</td></tr>
+  <tr><td>O lote de referência medido com paquímetro</td><td>O conjunto de validação rotulado (com gabarito)</td></tr>
+  <tr><td>Descobrir o que a luz verde vale em cada linha</td><td>A calibração do limiar por tipo e campo</td></tr>
+  <tr><td>Amostra tirada de cada linha, inclusive da pequena</td><td>A amostragem aleatória estratificada</td></tr>
+  <tr><td>A bancada do inspetor, com espaço limitado</td><td>A revisão humana, com capacidade de 400 documentos por dia</td></tr>
+</table>
+
+<!-- 1. CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>A Fretex quer parar de revisar o que o modelo extrai</h3>
+<p>A Fretex, uma transportadora (o nome e os números são inventados), usa o Claude para extrair dados de <strong>20.000 documentos por mês</strong>, de três tipos:</p>
+<table>
+  <tr><th>Tipo</th><th>Volume (por mês)</th><th>Como chega</th></tr>
+  <tr><td>Nota fiscal (NF-e)</td><td>14.000 (70%)</td><td>PDF gerado por sistema, sempre no mesmo formato</td></tr>
+  <tr><td>Contrato de frete</td><td>4.000 (20%)</td><td>Texto longo, cláusulas e anexos</td></tr>
+  <tr><td>Comprovante de entrega</td><td>2.000 (10%)</td><td>Foto ou scan, muitas vezes com letra de mão</td></tr>
+</table>
+<p>De cada documento saem quatro campos: <code>cnpj_emitente</code>, <code>valor_total</code>, <code>data_documento</code> e <code>prazo_pagamento</code>, cada um com a sua confiança de 0 a 1. Hoje, 2 revisores conferem o que dá, cada um até 200 documentos por dia: no máximo 400 por dia.</p>
+<p>A equipe conferiu 1.000 documentos sorteados e achou <strong>970 certos: 97%</strong>. A proposta: "acima de confiança 0,90, para de revisar".</p>
+
+<!-- 2. O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg></span>O que quebra</h2>
+<h3>Os 97% escondem dois buracos, e a confiança 0,90 não avisa</h3>
+<p>Primeiro, separando os mesmos 1.000 documentos por tipo:</p>
+
+<figure aria-label="A média de 97% esconde a linha pequena">
+<svg viewBox="0 0 720 200" role="img">
+  <text x="10" y="40" font-size="13" fill="#263444">NF-e</text>
+  <rect x="130" y="20" width="330" height="30" rx="4" fill="#CBD3DB"/>
+  <text x="475" y="40" font-size="12.5" fill="#263444">700 conferidos, 697 certos: 99,6%</text>
+  <text x="10" y="90" font-size="13" fill="#263444">Contrato</text>
+  <rect x="130" y="70" width="94" height="30" rx="4" fill="#CBD3DB"/>
+  <text x="240" y="90" font-size="12.5" fill="#263444">200 conferidos, 190 certos: 95%</text>
+  <text x="10" y="140" font-size="13" fill="#B83A31">Comprovante</text>
+  <rect x="130" y="120" width="47" height="30" rx="4" fill="#B83A31" fill-opacity="0.35" stroke="#B83A31"/>
+  <text x="192" y="140" font-size="12.5" fill="#B83A31">100 conferidos, 83 certos: 83%</text>
+  <line x1="10" y1="166" x2="710" y2="166" stroke="#E3E8ED"/>
+  <text x="10" y="188" font-size="12.5" fill="#4A5D72">A largura da barra é o volume. Somado: 697 + 190 + 83 = 970 de 1.000 = 97%</text>
+</svg>
+</figure>
+
+<p>O que acontece, passo a passo, se a proposta entrar no ar:</p>
+<ol class="clean">
+  <li><strong>O comprovante passa quase sem filtro.</strong> Erra 17 em cada 100. Em 2.000 por mês, são cerca de 340 comprovantes com dado errado por mês indo direto para o sistema.</li>
+  <li><strong>Um campo puxa o contrato para baixo.</strong> Dos 10 contratos errados, 9 erraram o <code>prazo_pagamento</code> ("30 dias após a entrega" virou uma data fixa). Os outros três campos do contrato estão perto de 100%. A média por documento escondeu que o problema é um campo só.</li>
+  <li><strong>A confiança não separa o certo do errado.</strong> Nos 100 comprovantes, 85 vieram com confiança acima de 0,90, e 12 desses 85 estavam errados: só 86% de acerto na faixa "alta". O limiar 0,90 deixaria esses 12 passarem.</li>
+  <li><strong>Ninguém vê o erro novo.</strong> Sem revisão, um modelo de contrato novo que um cliente começa a mandar no mês 2 erra o <code>valor_total</code> em silêncio, e ninguém mede isso.</li>
+</ol>
+<p>Na fábrica: demitir os inspetores porque "97% sai bom", confiar na luz verde da linha de molas e nunca mais abrir uma caixa.</p>
+
+<!-- 3. POR QUÊ -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></span>Por que quebra</h2>
+<h3>Três fatos que a proposta ignorou</h3>
+<table>
+  <tr><th>Fato</th><th>Na fábrica</th><th>Consequência se ignorar</th></tr>
+  <tr><td>A média pesa pelo volume. O tipo grande e fácil domina o número.</td><td>Parafusos são 70% das peças e quase perfeitos.</td><td>Os 97% escondem os 83% do comprovante e o campo <code>prazo_pagamento</code> do contrato.</td></tr>
+  <tr><td>A confiança que o modelo dá sobre si mesmo não vem medida. O guia da prova diz que a confiança autodeclarada pelo modelo é mal calibrada.</td><td>A luz verde é a máquina opinando sobre a própria peça.</td><td>Um limiar único de 0,90 deixa passar erros justamente no tipo mais difícil.</td></tr>
+  <tr><td>Os documentos mudam com o tempo: cliente novo, modelo de contrato novo.</td><td>Um fornecedor de aço novo muda a liga.</td><td>Sem amostra contínua, o erro novo só aparece quando um cliente reclama.</td></tr>
+</table>
+
+<!-- 4. NOME -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>O nome</h2>
+<h3>Revisão humana guiada por confiança calibrada</h3>
+<p>O guia da prova junta três peças: <strong>acurácia segmentada</strong> (por tipo de documento e por campo), <strong>confiança por campo calibrada com um conjunto de validação rotulado</strong> e <strong>amostragem aleatória estratificada</strong> das extrações de confiança alta. Juntas, elas decidem para onde vai a atenção limitada dos revisores.</p>
+<div class="key">
+  <strong>Ideia central</strong>
+  Só se tira a pessoa do meio num pedaço (um tipo e um campo) depois de medir, com gabarito, que aquele pedaço acerta o bastante. E mesmo depois, continua-se sorteando amostras de cada pedaço para ver se ele piorou.
+</div>
+<p>Duas palavras parecidas que a prova separa:</p>
+<table>
+  <tr><th></th><th>Confiança autodeclarada</th><th>Confiança calibrada</th></tr>
+  <tr><td>De onde vem</td><td>O modelo diz "0,95"</td><td>O mesmo número, conferido contra o gabarito</td></tr>
+  <tr><td>O que quer dizer</td><td>Uma opinião</td><td>"Nesta faixa, neste tipo e campo, acertamos 99,8% no teste"</td></tr>
+  <tr><td>Pode decidir sozinha quem pula a revisão?</td><td>Não</td><td>Sim, para o tipo e campo em que foi medida</td></tr>
+</table>
+<p>E duas formas de sortear amostras:</p>
+<table>
+  <tr><th></th><th>Amostra aleatória simples</th><th>Amostra aleatória estratificada</th></tr>
+  <tr><td>Como sorteia</td><td>150 da pilha toda</td><td>A pilha é dividida em estratos (grupos, aqui os tipos de documento) e sorteia-se uma quantidade de cada</td></tr>
+  <tr><td>Quantos contratos entram por semana</td><td>Uns 30, proporcional ao volume</td><td>50, fixo</td></tr>
+  <tr><td>Consequência</td><td>O tipo pequeno quase não aparece; um erro novo nele parece ruído</td><td>Todo tipo tem amostra suficiente para medir o erro e ver um padrão novo</td></tr>
+</table>
+
+<!-- 5. COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<h3>1. Medir por tipo e por campo antes de reduzir a revisão</h3>
+<p>Antes de desligar qualquer revisão, a Fretex monta um conjunto de validação rotulado: <strong>1.500 documentos com gabarito, 500 de cada tipo</strong> (e não 1.000 sorteados da pilha, onde o comprovante só teria 100). Para cada tipo e cada campo, mede o acerto. É aí que aparecem o comprovante com 83% e o <code>prazo_pagamento</code> do contrato. A documentação da Anthropic sobre avaliações pede o mesmo espírito: testes que imitem a distribuição real das tarefas, sem esquecer os casos difíceis, e critérios com várias dimensões em vez de um número só.</p>
+
+<h3>2. Calibrar o limiar com o gabarito, por tipo e campo</h3>
+<p>O modelo continua dando a confiança de cada campo. A diferença é que agora ela é conferida. Para cada tipo e campo, separa-se a saída em faixas de confiança e mede-se o acerto real em cada faixa (números inventados):</p>
+<table>
+  <tr><th>Faixa de confiança</th><th>NF-e, <code>valor_total</code></th><th>Contrato, <code>prazo_pagamento</code></th><th>Comprovante, <code>data_documento</code></th></tr>
+  <tr><td>0,95 a 1,00</td><td>99,8%</td><td>97%</td><td>91%</td></tr>
+  <tr><td>0,80 a 0,95</td><td>99,1%</td><td>88%</td><td>74%</td></tr>
+  <tr><td>abaixo de 0,80</td><td>93%</td><td>61%</td><td>52%</td></tr>
+  <tr><td><strong>Limiar (meta: 99% de acerto)</strong></td><td><strong>0,80</strong></td><td><strong>nunca automático</strong></td><td><strong>nunca automático</strong></td></tr>
+</table>
+<p>Repare: o mesmo "0,95" vale 99,8% numa coluna e 91% na outra. Um limiar único para tudo, como o 0,90 da proposta, é errado justamente por isso.</p>
+
+<h3>3. Rotear para a revisão o que é incerto ou contraditório, por ordem de prioridade</h3>
+<p>Os revisores dão conta de 400 documentos por dia. A fila deles recebe, nesta ordem:</p>
+<ol class="clean">
+  <li><strong>Documento com fonte contraditória ou ambígua.</strong> Exemplo: o contrato 4471 diz "30 dias" na cláusula 4 e "45 dias" no anexo. O modelo pode dar confiança 0,97 para um dos dois, mas a dúvida está no papel, não no modelo. Para pegar esses casos, o schema ganha um campo como <code>conflito_na_fonte</code> (sim ou não).</li>
+  <li><strong>Tipo e campo que nunca ficam automáticos</strong>, como o <code>prazo_pagamento</code> do contrato. O revisor confere só esse campo, o que é bem mais rápido.</li>
+  <li><strong>Campo abaixo do limiar calibrado</strong>, começando pela confiança mais baixa.</li>
+</ol>
+<p>Em pseudo-código (código de mentira, em português). As linhas com <code>#</code> são comentários; <code>→</code> quer dizer "vai para"; <code>&lt;</code> é "menor que"; <code>&gt;=</code> é "maior ou igual a".</p>
+<pre><span class="cm"># calibrar, uma vez, com os 1.500 gabaritos</span>
+<span class="kw">para cada</span> tipo e campo:
+    medir o acerto real em cada faixa de confiança
+    limiar[tipo, campo] = menor confiança a partir da qual o acerto fica &gt;= 99%
+                          <span class="cm"># "nunca" se nenhuma faixa chega lá</span>
+
+<span class="cm"># rotear cada campo de cada documento novo</span>
+<span class="kw">se</span> conflito_na_fonte = sim               → revisão, prioridade 1
+<span class="kw">se</span> limiar[tipo, campo] = <span class="st">"nunca"</span>          → revisão, prioridade 2
+<span class="kw">se</span> confiança &lt; limiar[tipo, campo]        → revisão, prioridade 3
+<span class="kw">senão</span>                                    → automático
+
+<span class="cm"># toda semana, entre os automáticos</span>
+sortear 50 documentos de cada tipo         → revisão, como auditoria</pre>
+
+<h3>4. Continuar sorteando, por estrato, depois de automatizar</h3>
+<p>A auditoria semanal sorteia 50 documentos de cada tipo entre os que passaram sem revisão. Na semana 6, a amostra de contratos mostra 4 erros em <code>valor_total</code> em 50, todos do mesmo modelo novo de contrato, que põe o valor num anexo. Numa amostra simples, com uns 30 contratos, seriam 2 ou 3 erros espalhados, fáceis de confundir com azar. Com o padrão novo visto, aquele modelo de contrato volta para a revisão até o prompt ser corrigido e a calibração refeita.</p>
+<p>Por que não revisar tudo? Porque a revisão humana é o recurso caro. A documentação da Anthropic sobre avaliações descreve a correção feita por pessoas como a mais flexível e de maior qualidade, mas lenta e cara. A conta da Fretex: comprovantes (2.000) + prazos de contrato (4.000, só um campo) + NF-e abaixo do limiar (cerca de 700) + auditoria (600 por mês) dá cerca de 7.300 itens por mês, dentro dos cerca de 8.800 que 400 por dia rendem em 22 dias úteis.</p>
+
+<h3>Resumo: cada falha e o que a remove</h3>
+<table>
+  <tr><th>Falha</th><th>O que remove</th></tr>
+  <tr><td>Os 97% escondem o comprovante (83%) e o campo de prazo</td><td>Medir o acerto por tipo e por campo, com gabarito, antes de reduzir a revisão.</td></tr>
+  <tr><td>Confiança 0,90 deixa passar erros do comprovante</td><td>Limiar calibrado por tipo e campo com o conjunto de validação rotulado.</td></tr>
+  <tr><td>Contrato com dois prazos sai com um deles</td><td>Fonte contraditória vai para a revisão, com prioridade, qualquer que seja a confiança.</td></tr>
+  <tr><td>Modelo de contrato novo erra em silêncio</td><td>Amostragem aleatória estratificada das extrações automáticas, toda semana.</td></tr>
+  <tr><td>Revisores afogados com 20.000 documentos</td><td>Fila com prioridade: conflito, segmentos nunca automáticos, confiança baixa.</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>Extração estruturada</dt>
+  <dd>Transformar um documento solto em campos com formato fixo.</dd>
+  <dt>Acurácia agregada</dt>
+  <dd>Uma taxa de acerto só, somando todos os tipos e campos. <span class="avoid">Evite: tratar como "a qualidade do sistema".</span></dd>
+  <dt>Acurácia segmentada</dt>
+  <dd>A taxa de acerto medida em cada pedaço: por tipo de documento e por campo.</dd>
+  <dt>Segmento (ou estrato)</dt>
+  <dd>Um grupo da pilha, como "contratos" ou "o campo prazo dos contratos".</dd>
+  <dt>Confiança por campo</dt>
+  <dd>Número de 0 a 1 que o modelo dá para cada campo, pedido no schema da extração. <span class="avoid">Evite: "probabilidade de estar certo", antes de calibrar.</span></dd>
+  <dt>Confiança autodeclarada</dt>
+  <dd>A confiança como o modelo a informa, sem conferência. Mal calibrada, segundo o guia da prova.</dd>
+  <dt>Calibração</dt>
+  <dd>Medir, com gabarito, quanto cada faixa de confiança acerta de verdade e escolher o limiar a partir disso.</dd>
+  <dt>Limiar de revisão</dt>
+  <dd>O valor de confiança abaixo do qual o campo vai para uma pessoa. Pode ser "nunca automático".</dd>
+  <dt>Conjunto de validação rotulado</dt>
+  <dd>Documentos com gabarito, usados para medir e calibrar. <span class="avoid">Evite: usar os mesmos documentos que ajudaram a escrever o prompt.</span></dd>
+  <dt>Gabarito (golden answer)</dt>
+  <dd>A resposta certa de cada documento do conjunto de validação.</dd>
+  <dt>Amostragem aleatória estratificada</dt>
+  <dd>Dividir a pilha em grupos e sortear uma quantidade de cada grupo. <span class="avoid">Evite: confundir com "pegar os piores casos", que não é sorteio.</span></dd>
+  <dt>Padrão de erro novo</dt>
+  <dd>Um tipo de erro que não existia quando o sistema foi medido, como um modelo de contrato novo.</dd>
+  <dt>Fonte contraditória ou ambígua</dt>
+  <dd>Documento que diz duas coisas diferentes, ou nada claro, sobre o mesmo campo.</dd>
+  <dt>Revisão humana (human-in-the-loop)</dt>
+  <dd>Uma pessoa conferindo parte das saídas antes de elas seguirem.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Um sistema extrai dados de laudos médicos, receitas e pedidos de exame. Num teste com 2.000 documentos, a acurácia geral foi de 98%. O gestor quer desligar a revisão humana de tudo. O que fazer antes?</p>
+  <button data-ok="0">Nada: 98% é acima da meta de 95%, pode desligar.</button>
+  <button data-ok="1">Medir a acurácia separada por tipo de documento e por campo, com gabarito, e só reduzir a revisão nos pedaços que atingem a meta.</button>
+  <button data-ok="0">Rodar o mesmo teste de novo com outros 2.000 documentos para confirmar os 98%.</button>
+  <button data-ok="0">Pedir ao modelo para marcar os documentos em que ele teve mais dificuldade.</button>
+  <div class="why">A acurácia agregada pode esconder um tipo ou um campo ruim, principalmente se ele for minoria. Repetir o mesmo teste repete o mesmo ponto cego; a opinião do próprio modelo não substitui a medida com gabarito.</div>
+</div>
+
+<div class="q">
+  <p>2. Nas fotos de recibos escritos à mão, o modelo dá confiança 0,95 ou mais para o campo <code>valor</code>, mas a revisão mostra que 1 em cada 5 desses valores está errado. O time usa um limiar único de 0,90 para todos os tipos. Qual é a correção?</p>
+  <button data-ok="0">Mudar o prompt para "seja mais honesto sobre a sua confiança".</button>
+  <button data-ok="0">Subir o limiar único para 0,98 em todos os tipos.</button>
+  <button data-ok="1">Calibrar o limiar por tipo e por campo com um conjunto de validação rotulado, aceitando que alguns campos nunca fiquem automáticos.</button>
+  <button data-ok="0">Parar de pedir confiança, porque ela não serve para nada.</button>
+  <div class="why">A confiança é útil, mas só depois de medida contra o gabarito em cada segmento. Pedir honestidade não calibra nada; um limiar único mais alto ainda falha nos recibos e manda para a revisão campos que já acertavam.</div>
+</div>
+
+<div class="q">
+  <p>3. Depois de automatizar, uma equipe audita toda semana 200 extrações sorteadas da pilha toda. 85% do volume é de um tipo só, e o tipo "apólice de seguro" (3% do volume) costuma aparecer com 5 ou 6 documentos por semana. Um erro novo nas apólices passou 2 meses sem ser notado. O que mudar?</p>
+  <button data-ok="1">Sortear por estrato: uma quantidade fixa de cada tipo de documento entre as extrações de confiança alta.</button>
+  <button data-ok="0">Dobrar a amostra para 400, ainda sorteada da pilha toda.</button>
+  <button data-ok="0">Auditar só as extrações com a confiança mais baixa.</button>
+  <button data-ok="0">Parar a auditoria e esperar a reclamação do cliente, que é mais barata.</button>
+  <div class="why">A amostragem aleatória estratificada garante amostra suficiente em cada tipo, inclusive nos pequenos, para medir o erro e enxergar um padrão novo. Dobrar a amostra simples ainda deixa a apólice com uns 12 casos; auditar só a confiança baixa não mede os automáticos, que são justamente os de confiança alta.</div>
+</div>
+
+<div class="q">
+  <p>4. Os revisores dão conta de 300 documentos por dia, mas o sistema separa 1.000 por dia como "precisa de revisão". Como usar melhor a capacidade?</p>
+  <button data-ok="0">Ordem de chegada: os primeiros 300 do dia.</button>
+  <button data-ok="0">Sortear 300 dos 1.000.</button>
+  <button data-ok="1">Priorizar os documentos com fonte contraditória ou ambígua e os campos com a confiança calibrada mais baixa.</button>
+  <button data-ok="0">Mandar para a revisão só os documentos de clientes que já reclamaram.</button>
+  <div class="why">Com capacidade limitada, a revisão vai para onde o erro é mais provável: fonte contraditória e confiança baixa em segmentos calibrados. Ordem de chegada e sorteio gastam revisor em casos fáceis; esperar reclamação chega tarde.</div>
+</div>
+
+<div class="q">
+  <p>5. Um contrato diz "multa de 2%" na cláusula 7 e "multa de 5%" no aditivo. O modelo extrai <code>multa: 2%</code> com confiança 0,97, acima do limiar calibrado de 0,90 para esse campo. O que o desenho certo faz?</p>
+  <button data-ok="0">Segue automático: a confiança está acima do limiar.</button>
+  <button data-ok="1">Manda para a revisão humana, porque a fonte é contraditória, qualquer que seja a confiança.</button>
+  <button data-ok="0">Pede ao modelo para extrair de novo até ele escolher o valor mais recente.</button>
+  <div class="why">O guia manda rotear para pessoas tanto a confiança baixa quanto o documento ambíguo ou contraditório. A dúvida está no papel, e uma confiança alta para um dos dois valores não resolve isso. Extrair de novo não decide qual cláusula vale: isso é trabalho de quem conhece o contrato.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li>Claude Certified Architect Foundations, Exam Guide v1.2, tarefa 5.5 e exercício 3. A acurácia agregada que esconde segmentos, a amostragem aleatória estratificada, a confiança por campo calibrada com conjunto rotulado e o roteamento de casos ambíguos vêm daqui. A pergunta de exemplo 3 do guia diz que a confiança autodeclarada pelo modelo é mal calibrada.</li>
+  <li><a href="https://platform.claude.com/docs/en/test-and-evaluate/develop-tests">Define success criteria and build evaluations</a>, Anthropic. Testes que imitam a distribuição real e incluem casos difíceis, critérios com várias dimensões, gabarito (<em>golden answer</em>) e a correção feita por pessoas descrita como flexível, mas lenta e cara. <span class="next">Leia a seguir</span></li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>

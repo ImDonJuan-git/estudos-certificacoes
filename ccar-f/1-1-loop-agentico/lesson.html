@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>1.1 O loop agêntico | CCAR-F</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; margin: 0 0 18px; }
+  pre .cm { color: #8C9BAB; } pre .kw { color: #9DB8E8; } pre .st { color: #E2C59A; }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  svg .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, pre, .box { break-inside: avoid; }
+  }
+.vid{position:relative;display:block;border:1px solid #E3E8ED;border-radius:4px;overflow:hidden;background:#000}.vid img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}.vid span{position:absolute;left:12px;bottom:12px;background:#fff;color:#1B2632;font-weight:500;font-size:14px;padding:6px 10px;border-radius:4px}@media print{.vid{display:none}}.vid{position:relative;display:block;border:1px solid #E3E8ED;border-radius:4px;overflow:hidden;background:#000;margin:16px 0}.vid img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}.vid span{position:absolute;left:12px;bottom:12px;background:#fff;color:#1B2632;font-weight:500;font-size:14px;padding:6px 10px;border-radius:4px}@media print{.vid{display:none}}</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">CCAR-F</a> / Domínio 1 / 1.1</p>
+<h1>O loop agêntico: quem decide quando o agente terminou</h1>
+<p class="promise">Esta aula é sobre a repetição que faz um agente usar ferramentas: o seu programa chama o Claude, executa o que ele pedir e chama de novo, até ele avisar que terminou.</p>
+
+<!-- MAPA -->
+<figure aria-label="Mapa: onde o loop agêntico fica">
+<svg viewBox="0 0 720 262" role="img">
+  <defs>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#C9A96E"/></marker>
+  </defs>
+  <rect x="10" y="95" width="120" height="56" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="70" y="128" text-anchor="middle" font-size="14" fill="#263444">Cliente</text>
+  <rect x="190" y="60" width="210" height="192" rx="4" fill="#FCFAF7" stroke="#E6D5C1" stroke-width="1.5"/>
+  <text x="295" y="86" text-anchor="middle" font-size="14" fill="#5B4630" font-weight="600">Seu programa</text>
+  <rect x="212" y="100" width="166" height="66" rx="4" fill="#FFFFFF" stroke="#C9A96E" stroke-width="1.5"/>
+  <text x="295" y="127" text-anchor="middle" font-size="14" fill="#5B4630" font-weight="600">Loop agêntico</text>
+  <text x="295" y="149" text-anchor="middle" font-size="12" fill="#5B4630" class="mono">olha o stop_reason</text>
+  <rect x="212" y="200" width="166" height="34" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/>
+  <text x="295" y="222" text-anchor="middle" font-size="12.5" fill="#263444">Histórico da conversa</text>
+  <line x1="295" y1="166" x2="295" y2="198" stroke="#CBD3DB" stroke-width="1.4" stroke-dasharray="3 3"/>
+  <rect x="470" y="20" width="230" height="56" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="585" y="53" text-anchor="middle" font-size="14" fill="#263444">Claude (pela API)</text>
+  <rect x="470" y="170" width="230" height="56" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="585" y="195" text-anchor="middle" font-size="14" fill="#263444">Ferramentas</text>
+  <text x="585" y="214" text-anchor="middle" font-size="11.5" fill="#4A5D72" class="mono">buscar_pedido, rastrear</text>
+  <line x1="130" y1="114" x2="188" y2="114" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="190" y1="134" x2="132" y2="134" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#ab)"/>
+  <line x1="400" y1="88" x2="468" y2="44" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="470" y1="64" x2="402" y2="108" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#ab)"/>
+  <line x1="400" y1="150" x2="468" y2="186" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="470" y1="210" x2="402" y2="172" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#ab)"/>
+</svg>
+</figure>
+<a class="vid" href="video.html"><img src="poster.jpg" alt=""><span>&#9654; Vídeo (2:53)</span></a>
+
+
+<div class="box">
+  <strong>Antes, 6 palavras</strong>
+  <dl>
+    <dt>API (Application Programming Interface, interface de programação)</dt>
+    <dd>A porta pela qual o seu programa manda uma mensagem ao Claude e recebe a resposta. Cada envio é uma <em>chamada</em>.</dd>
+    <dt>Ferramenta</dt>
+    <dd>Uma função do <em>seu</em> sistema que o Claude pode pedir para rodar, como "buscar o pedido 8812". O Claude não roda a função: ele só pede.</dd>
+    <dt>Histórico</dt>
+    <dd>A lista de tudo que já foi dito na conversa. O seu programa manda a lista inteira em toda chamada. No código ela se chama <code>messages</code>.</dd>
+    <dt><code>tool_use</code></dt>
+    <dd>O bilhete que o Claude devolve dizendo "rode a ferramenta X com estes dados".</dd>
+    <dt><code>tool_result</code></dt>
+    <dd>O bilhete de volta, que o seu programa manda, com o que a ferramenta respondeu.</dd>
+    <dt><code>stop_reason</code> (motivo da parada)</dt>
+    <dd>Um campo que vem em toda resposta e diz por que o Claude parou de escrever. Os dois valores desta aula: <code>"tool_use"</code> (quero uma ferramenta) e <code>"end_turn"</code> (terminei).</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>A analogia</h2>
+<h3>A atendente que não tem acesso ao sistema</h3>
+<p>Pense numa central de atendimento. A <strong>atendente</strong> sabe conversar e decidir, mas não tem login no sistema da loja. Ao lado dela fica um <strong>estagiário</strong> que tem o login, mas não sabe atender. Ela escreve num post-it "consulta o pedido 8812", ele consulta e devolve o post-it com a resposta. Ela lê e decide: pede outra consulta ou diz "pronto, pode responder a cliente". Um detalhe: a atendente não guarda nada de cabeça. A cada post-it, o estagiário entrega a pasta com a conversa inteira.</p>
+<table>
+  <tr><th>Na central</th><th>No sistema</th></tr>
+  <tr><td>Atendente</td><td>O Claude</td></tr>
+  <tr><td>Estagiário com login</td><td>O seu programa</td></tr>
+  <tr><td>O sistema da loja</td><td>As ferramentas (<code>buscar_pedido</code>, <code>rastrear</code>)</td></tr>
+  <tr><td>Post-it "consulta o pedido 8812"</td><td>Bloco <code>tool_use</code></td></tr>
+  <tr><td>Post-it devolvido com a resposta</td><td>Bloco <code>tool_result</code></td></tr>
+  <tr><td>"Preciso de mais uma consulta" ou "pronto"</td><td><code>stop_reason</code>: <code>"tool_use"</code> ou <code>"end_turn"</code></td></tr>
+  <tr><td>A pasta com a conversa inteira</td><td>O histórico (<code>messages</code>)</td></tr>
+  <tr><td>O estagiário repetindo isso até ouvir "pronto"</td><td>O <strong>loop agêntico</strong></td></tr>
+</table>
+
+<!-- 1. CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>Uma cliente pergunta "cadê meu pedido 8812?"</h3>
+<p>Você monta um agente de atendimento com duas ferramentas:</p>
+<ul class="clean">
+  <li><code>buscar_pedido</code>: recebe o número do pedido e devolve o status e o código de rastreio.</li>
+  <li><code>rastrear</code>: recebe o código de rastreio e devolve onde o pacote está e a previsão de entrega.</li>
+</ul>
+<p>Para responder, o agente precisa de <strong>3 chamadas</strong> à API:</p>
+<ol class="clean">
+  <li>O Claude pede <code>buscar_pedido</code> com <code>8812</code>. Volta: status "enviado", rastreio "BR123".</li>
+  <li>Com "BR123" em mãos, o Claude pede <code>rastrear</code>. Volta: "Campinas", previsão "18/12".</li>
+  <li>O Claude escreve a resposta final: "Seu pedido saiu de Campinas e chega em 18/12."</li>
+</ol>
+<p>A chamada 2 depende do resultado da 1. Ninguém sabe o código "BR123" antes de a primeira ferramenta rodar.</p>
+
+<!-- 2. O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg></span>O que quebra</h2>
+<h3>O programa faz uma chamada só e mostra o texto que veio</h3>
+<p>A primeira versão chama a API uma vez e mostra para a cliente o texto da resposta. A resposta que chega tem estas partes:</p>
+<table>
+  <tr><th>Parte da resposta</th><th>Valor</th><th>O que quer dizer</th></tr>
+  <tr><td><code>stop_reason</code></td><td><code>"tool_use"</code></td><td>"Parei porque quero uma ferramenta."</td></tr>
+  <tr><td>Bloco de texto</td><td>"Vou consultar o seu pedido."</td><td>Um aviso do que ele vai fazer.</td></tr>
+  <tr><td>Bloco <code>tool_use</code></td><td><code>buscar_pedido</code>, pedido <code>8812</code>, id <code>toolu_01A</code></td><td>O post-it pedindo a consulta. O id serve para casar com a resposta depois.</td></tr>
+</table>
+
+<figure aria-label="Uma chamada só: a cliente recebe só o aviso">
+<svg viewBox="0 0 720 170" role="img">
+  <defs>
+    <marker id="ao2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+    <marker id="ab2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#C9A96E"/></marker>
+    <marker id="ae2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#B83A31"/></marker>
+  </defs>
+  <rect x="10" y="20" width="150" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="85" y="50" text-anchor="middle" font-size="13.5" fill="#263444">Seu programa</text>
+  <rect x="560" y="20" width="150" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="635" y="50" text-anchor="middle" font-size="13.5" fill="#263444">Claude</text>
+  <line x1="160" y1="36" x2="558" y2="36" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao2)"/>
+  <text x="360" y="29" text-anchor="middle" font-size="12" fill="#3767A8">"Cadê meu pedido 8812?"</text>
+  <line x1="560" y1="58" x2="162" y2="58" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#ab2)"/>
+  <text x="360" y="76" text-anchor="middle" font-size="12" fill="#5B4630">"Vou consultar..." + tool_use buscar_pedido 8812</text>
+  <line x1="85" y1="70" x2="85" y2="108" stroke="#B83A31" stroke-width="1.6" marker-end="url(#ae2)"/>
+  <rect x="10" y="110" width="330" height="50" rx="4" fill="#FBE6E3" stroke="#B83A31"/>
+  <text x="175" y="132" text-anchor="middle" font-size="13" fill="#B83A31">Cliente lê: "Vou consultar o seu pedido."</text>
+  <text x="175" y="150" text-anchor="middle" font-size="12" fill="#B83A31">E a conversa acaba aí.</text>
+  <rect x="380" y="110" width="330" height="50" rx="4" fill="#FBE6E3" stroke="#B83A31"/>
+  <text x="545" y="132" text-anchor="middle" font-size="13" fill="#B83A31">buscar_pedido nunca rodou</text>
+  <text x="545" y="150" text-anchor="middle" font-size="12" fill="#B83A31">rastrear nem chegou a ser pedido</text>
+</svg>
+</figure>
+<p>Na central, é o estagiário ler em voz alta o post-it "vou consultar" para a cliente e ir embora sem consultar nada.</p>
+
+<p>O time passa a rodar a ferramenta, mas tenta três jeitos de decidir quando parar. Os três aparecem no guia da prova como erros:</p>
+<table>
+  <tr><th>Jeito de parar</th><th>O que acontece com o pedido 8812</th></tr>
+  <tr><td>"Parar quando a resposta tiver texto"</td><td>A primeira resposta já tem o texto "Vou consultar o seu pedido.". Para antes de rodar a ferramenta.</td></tr>
+  <tr><td>"Parar quando o texto disser <em>pronto</em>"</td><td>A resposta final é "chega em 18/12", sem a palavra "pronto": o programa chama o Claude de novo à toa. Num outro dia o Claude escreve "pronto, agora vou rastrear" no meio do trabalho, e o programa para cedo.</td></tr>
+  <tr><td>"Chamar no máximo 2 vezes"</td><td>Este caso precisa de 3 chamadas. Na 2ª o Claude pede <code>rastrear</code>, o limite acaba e a cliente fica sem resposta. Um pedido de troca, que usa mais ferramentas, quebra sempre.</td></tr>
+</table>
+
+<!-- 3. POR QUÊ -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></span>Por que quebra</h2>
+<h3>Três fatos que o programa ignorou</h3>
+<table>
+  <tr><th>Fato</th><th>Na central</th><th>Consequência se ignorar</th></tr>
+  <tr><td>As ferramentas rodam no seu sistema. O Claude só pede.</td><td>A atendente não tem login.</td><td>Se o programa não rodar a ferramenta, nada acontece.</td></tr>
+  <tr><td>Cada chamada só enxerga o que você manda nela.</td><td>A atendente não guarda nada de cabeça.</td><td>Sem reenviar o histórico com o <code>tool_result</code>, o Claude nunca fica sabendo do "BR123".</td></tr>
+  <tr><td>O sinal de fim é o campo <code>stop_reason</code>, não o texto.</td><td>"Pronto" é um aviso combinado, não uma frase solta.</td><td>Ler o texto para decidir é adivinhar. O texto antes do <code>tool_use</code> é normal: a documentação diz que o Claude costuma comentar o que vai fazer antes de pedir a ferramenta.</td></tr>
+</table>
+<p>E o limite fixo de chamadas falha por outro motivo: ele chuta quantas ferramentas a tarefa vai pedir. Quem sabe isso é o Claude, e só durante o trabalho.</p>
+
+<!-- 4. NOME -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>O nome</h2>
+<h3>Loop agêntico, guiado pelo <code>stop_reason</code></h3>
+<p><strong>Loop</strong> é "repetição" em programação. O <strong>loop agêntico</strong> é a repetição no seu programa que faz: chamar o Claude, olhar o <code>stop_reason</code>, rodar as ferramentas pedidas, juntar os resultados ao histórico e chamar de novo. A documentação da Anthropic descreve assim: repete enquanto o <code>stop_reason</code> for <code>"tool_use"</code> e sai em qualquer outro valor.</p>
+<div class="key">
+  <strong>Ideia central</strong>
+  Quem decide a próxima ferramenta e a hora de parar é o Claude. O seu programa não segue um roteiro fixo ("primeiro buscar, depois rastrear"): ele obedece ao <code>stop_reason</code> e roda o que for pedido.
+</div>
+<p>Veja a diferença num caso novo. Se o pedido 8812 estivesse <em>cancelado</em>, <code>buscar_pedido</code> devolveria "cancelado", o Claude não pediria <code>rastrear</code> e diria "pronto" já na 2ª chamada. O mesmo programa atende os dois casos porque não tem roteiro fixo.</p>
+<table>
+  <tr><th></th><th>Roteiro fixo no código</th><th>Loop agêntico</th></tr>
+  <tr><td>Quem escolhe a próxima ferramenta</td><td>O programador, antes</td><td>O Claude, na hora, lendo os resultados</td></tr>
+  <tr><td>Pedido enviado</td><td>Buscar, rastrear, responder (3 chamadas)</td><td>Buscar, rastrear, responder (3 chamadas)</td></tr>
+  <tr><td>Pedido cancelado</td><td>Tenta rastrear um código vazio e quebra</td><td>Buscar, responder (2 chamadas)</td></tr>
+</table>
+
+<!-- 5. COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<h3>O pedido 8812 de ponta a ponta</h3>
+
+<figure aria-label="Três chamadas até o end_turn">
+<svg viewBox="0 0 720 360" role="img">
+  <defs>
+    <marker id="ao3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+    <marker id="ab3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#C9A96E"/></marker>
+  </defs>
+  <text x="80" y="18" text-anchor="middle" font-size="12.5" fill="#4A5D72">Seu programa</text>
+  <text x="640" y="18" text-anchor="middle" font-size="12.5" fill="#4A5D72">Claude</text>
+  <line x1="80" y1="26" x2="80" y2="350" stroke="#E3E8ED" stroke-width="2"/>
+  <line x1="640" y1="26" x2="640" y2="350" stroke="#E3E8ED" stroke-width="2"/>
+  <line x1="84" y1="48" x2="634" y2="48" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao3)"/>
+  <text x="360" y="42" text-anchor="middle" font-size="12" fill="#3767A8">Chamada 1: [cliente: "Cadê meu pedido 8812?"]</text>
+  <line x1="636" y1="76" x2="86" y2="76" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#ab3)"/>
+  <text x="360" y="70" text-anchor="middle" font-size="12" fill="#5B4630">tool_use buscar_pedido 8812 · stop_reason: tool_use</text>
+  <rect x="96" y="86" width="380" height="34" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="286" y="107" text-anchor="middle" font-size="12" fill="#263444">roda a ferramenta: "enviado", rastreio "BR123"</text>
+  <line x1="84" y1="148" x2="634" y2="148" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao3)"/>
+  <text x="360" y="142" text-anchor="middle" font-size="12" fill="#3767A8">Chamada 2: histórico + tool_result "BR123"</text>
+  <line x1="636" y1="176" x2="86" y2="176" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#ab3)"/>
+  <text x="360" y="170" text-anchor="middle" font-size="12" fill="#5B4630">tool_use rastrear BR123 · stop_reason: tool_use</text>
+  <rect x="96" y="186" width="380" height="34" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="286" y="207" text-anchor="middle" font-size="12" fill="#263444">roda a ferramenta: "Campinas", previsão "18/12"</text>
+  <line x1="84" y1="248" x2="634" y2="248" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao3)"/>
+  <text x="360" y="242" text-anchor="middle" font-size="12" fill="#3767A8">Chamada 3: histórico + tool_result "Campinas, 18/12"</text>
+  <line x1="636" y1="276" x2="86" y2="276" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#ab3)"/>
+  <text x="360" y="270" text-anchor="middle" font-size="12" fill="#5B4630">"Saiu de Campinas, chega 18/12" · stop_reason: end_turn</text>
+  <rect x="96" y="290" width="380" height="50" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="286" y="311" text-anchor="middle" font-size="12.5" fill="#2F8A5B">end_turn: sai da repetição</text>
+  <text x="286" y="329" text-anchor="middle" font-size="12" fill="#2F8A5B">a cliente recebe a resposta final</text>
+</svg>
+</figure>
+
+<p>Em pseudo-código (código de mentira, em português, só para mostrar a ideia). As linhas com <code>#</code> são comentários: explicam, não rodam.</p>
+<pre>historico = [ cliente: <span class="st">"Cadê meu pedido 8812?"</span> ]
+
+<span class="kw">repita</span>:
+    resposta = chamar_claude(historico, ferramentas)
+    historico.adicionar(resposta)          <span class="cm"># guarda o texto e os pedidos de ferramenta</span>
+
+    <span class="kw">se</span> resposta.stop_reason <span class="kw">não for</span> <span class="st">"tool_use"</span>:
+        <span class="kw">pare</span>                               <span class="cm"># o sinal de fim é o campo, não o texto</span>
+
+    resultados = []
+    <span class="kw">para cada</span> pedido tool_use <span class="kw">na</span> resposta:
+        <span class="kw">tente</span>:
+            saida = rodar(pedido.ferramenta, pedido.dados)
+            resultados.adicionar( tool_result(pedido.id, saida) )
+        <span class="kw">se der erro</span>:
+            resultados.adicionar( tool_result(pedido.id, <span class="st">"timeout"</span>, is_error = sim) )
+
+    historico.adicionar(resultados)        <span class="cm"># todos juntos, numa mensagem só</span>
+
+<span class="cm"># depois de sair: olhe por que parou</span>
+<span class="kw">se</span> stop_reason = <span class="st">"end_turn"</span>   → entregar a resposta à cliente
+<span class="kw">se</span> stop_reason = <span class="st">"max_tokens"</span> → a resposta foi cortada no tamanho máximo
+<span class="kw">se</span> stop_reason = <span class="st">"refusal"</span>    → o Claude recusou o pedido</pre>
+<p>Duas palavras novas aí: <code>is_error</code> é uma marca no <code>tool_result</code> que diz "a ferramenta falhou". <code>max_tokens</code> é o tamanho máximo da resposta, que você mesmo define na chamada (token é o pedaço de texto que o modelo usa para contar o tamanho).</p>
+
+<p>As regras que a API cobra para os bilhetes:</p>
+<ol class="clean">
+  <li>O <code>tool_use</code> vem na mensagem do Claude. O <code>tool_result</code> vai na mensagem seguinte, do seu lado.</li>
+  <li>Cada <code>tool_result</code> leva o id do <code>tool_use</code> que responde (no exemplo, <code>toolu_01A</code>). É assim que o Claude sabe qual post-it voltou.</li>
+  <li>Se o Claude pedir 2 ferramentas na mesma resposta, devolva 2 <code>tool_result</code>, juntos numa mensagem só, mesmo que uma tenha falhado.</li>
+  <li>Os <code>tool_result</code> vêm primeiro na mensagem. Texto, se tiver, vai depois. Texto antes dá erro 400 (o código de "pedido mal formado"), e esquecer um resultado também.</li>
+  <li>Ferramenta que falhou volta com <code>is_error</code> ligado. Assim o Claude sabe o que deu errado e decide se tenta de novo ou explica para a cliente.</li>
+</ol>
+
+<h3>E o limite de chamadas, some?</h3>
+<p>Não. Ele muda de papel. Um limite alto continua útil para pegar uma repetição que nunca para. O Agent SDK (Software Development Kit, kit pronto da Anthropic para montar agentes) tem o <code>max_turns</code>, o número <strong>máximo</strong> de voltas, e quando ele estoura devolve um <strong>erro</strong> (<code>error_max_turns</code>), não uma resposta normal.</p>
+<table>
+  <tr><th></th><th>Limite como jeito principal de parar (errado)</th><th>Limite como rede de segurança (certo)</th></tr>
+  <tr><td>Valor</td><td>Baixo, perto do caso comum (2 ou 3)</td><td>Alto, bem acima do normal (por exemplo 30)</td></tr>
+  <tr><td>Quem encerra o trabalho normal</td><td>O limite</td><td>O <code>end_turn</code></td></tr>
+  <tr><td>Quando o limite dispara</td><td>A tarefa fica pela metade, sem aviso</td><td>É tratado como falha e alguém fica sabendo</td></tr>
+</table>
+
+<h3>Resumo: cada falha e o que a remove</h3>
+<table>
+  <tr><th>Falha</th><th>O que remove</th></tr>
+  <tr><td>A ferramenta nunca rodou</td><td>O programa roda cada <code>tool_use</code> e devolve o <code>tool_result</code>.</td></tr>
+  <tr><td>O Claude não sabe o "BR123"</td><td>O histórico inteiro é reenviado a cada chamada.</td></tr>
+  <tr><td>Parou cedo ou tarde por causa do texto</td><td>A decisão de parar olha só o <code>stop_reason</code>.</td></tr>
+  <tr><td>Tarefa cortada pelo limite</td><td>A repetição vai até o <code>end_turn</code>. O limite alto só pega exceções.</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>Loop agêntico</dt>
+  <dd>A repetição no seu programa que chama o Claude, roda as ferramentas pedidas e chama de novo até o <code>stop_reason</code> deixar de ser <code>"tool_use"</code>. <span class="avoid">Evite: "o agente roda sozinho".</span></dd>
+  <dt><code>stop_reason</code></dt>
+  <dd>Campo da resposta que diz por que o Claude parou. Valores: <code>end_turn</code>, <code>tool_use</code>, <code>max_tokens</code>, <code>stop_sequence</code>, <code>pause_turn</code>, <code>refusal</code>, <code>model_context_window_exceeded</code>.</dd>
+  <dt><code>end_turn</code></dt>
+  <dd>"Terminei." A saída normal da repetição.</dd>
+  <dt><code>tool_use</code></dt>
+  <dd>Bloco que o Claude devolve pedindo uma ferramenta. Tem <code>id</code>, nome da ferramenta (<code>name</code>) e dados (<code>input</code>). Também é o valor do <code>stop_reason</code> quando ele está esperando um resultado.</dd>
+  <dt><code>tool_result</code></dt>
+  <dd>Bloco que o seu programa manda de volta com o resultado. Leva o <code>tool_use_id</code> e o conteúdo.</dd>
+  <dt><code>tool_use_id</code></dt>
+  <dd>O id do pedido que este resultado responde. Casa o post-it de ida com o de volta.</dd>
+  <dt><code>is_error</code></dt>
+  <dd>Marca no <code>tool_result</code> que diz "a ferramenta falhou".</dd>
+  <dt>Histórico (<code>messages</code>)</dt>
+  <dd>A lista com todas as mensagens da conversa, reenviada em toda chamada. <span class="avoid">Evite: "memória do modelo".</span></dd>
+  <dt>Ferramenta de cliente</dt>
+  <dd>Ferramenta que roda no seu sistema, como as desta aula.</dd>
+  <dt><code>pause_turn</code></dt>
+  <dd>Aparece quando ferramentas que rodam nos servidores da Anthropic batem no limite de repetições. Nunca aparece para ferramentas de cliente.</dd>
+  <dt><code>max_turns</code></dt>
+  <dd>Número máximo de voltas no Agent SDK. Quando estoura, devolve o erro <code>error_max_turns</code>. <span class="avoid">Evite: usar como jeito normal de parar.</span></dd>
+  <dt>Roteiro fixo (árvore de decisão pré-configurada)</dt>
+  <dd>Ordem de ferramentas escrita no código antes. É o oposto do loop guiado pelo Claude.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Um agente de banco recebe: texto "Vou verificar o seu saldo." e um <code>tool_use</code> <code>consultar_saldo</code>, com <code>stop_reason: "tool_use"</code>. O programa mostra o texto e para, porque "a resposta tem texto". O que o cliente vê?</p>
+  <button data-ok="0">O saldo certo, porque o Claude já sabia o valor.</button>
+  <button data-ok="1">Só "Vou verificar o seu saldo.", e <code>consultar_saldo</code> nunca roda.</button>
+  <button data-ok="0">Um erro 400 da API.</button>
+  <div class="why">Texto antes do <code>tool_use</code> é normal. O sinal de que o Claude espera um resultado é <code>stop_reason: "tool_use"</code>. Parar por "tem texto" corta a tarefa antes da ferramenta.</div>
+</div>
+
+<div class="q">
+  <p>2. Numa resposta, o Claude pede <code>buscar_pedido</code> para o 8812 e para o 9020 (dois <code>tool_use</code>). O do 9020 dá timeout (demorou demais e desistiu). Como montar a próxima chamada?</p>
+  <button data-ok="0">Duas mensagens separadas, uma por resultado.</button>
+  <button data-ok="0">Só o resultado do 8812, já que o 9020 falhou.</button>
+  <button data-ok="1">Uma mensagem com dois <code>tool_result</code>, cada um com o seu id, o do 9020 com <code>is_error</code> ligado.</button>
+  <button data-ok="0">Uma mensagem que começa com o texto "Seguem os resultados" e depois os dois <code>tool_result</code>.</button>
+  <div class="why">Cada <code>tool_use</code> precisa de um <code>tool_result</code>, todos juntos numa mensagem, mesmo os que falharam. Os resultados vêm primeiro: texto antes deles dá erro 400, e um resultado faltando também.</div>
+</div>
+
+<div class="q">
+  <p>3. Alguém propõe: "parar quando o Claude escrever a palavra <em>concluído</em>". Qual é o problema?</p>
+  <button data-ok="1">Texto não é sinal de controle: o Claude pode dizer "concluído" no meio da tarefa ou terminar sem dizer. O fim vem no <code>stop_reason</code>.</button>
+  <button data-ok="0">Nenhum, se o prompt mandar o Claude sempre escrever "concluído" no final.</button>
+  <button data-ok="0">O programa não consegue ler o texto da resposta.</button>
+  <div class="why">Ler o texto para decidir o fim é um dos erros citados no guia da prova. O campo <code>stop_reason</code> é o sinal que a API garante.</div>
+</div>
+
+<div class="q">
+  <p>4. A única regra de parada de um agente é "no máximo 3 chamadas". Pedidos simples funcionam. Uma troca, que precisa de 4 ferramentas, falha sempre e ninguém recebe aviso. Qual é a melhor correção?</p>
+  <button data-ok="0">Subir o limite para 5.</button>
+  <button data-ok="1">Repetir enquanto o <code>stop_reason</code> for <code>"tool_use"</code> e deixar um limite alto só como proteção, que avisa quando dispara.</button>
+  <button data-ok="0">Escrever no prompt que o Claude deve resolver tudo com no máximo 3 ferramentas.</button>
+  <div class="why">Quantas ferramentas a tarefa usa é o Claude quem decide, durante o trabalho. Um limite baixo como parada principal sempre corta algum caso. Como rede de segurança, ele precisa avisar, como o <code>error_max_turns</code> do Agent SDK.</div>
+</div>
+
+<div class="q">
+  <p>5. Um time escreveu: "sempre chame <code>buscar_pedido</code>, depois <code>rastrear</code>, depois responda". Num pedido cancelado, <code>rastrear</code> recebe um código vazio e quebra. O que o loop agêntico faria diferente?</p>
+  <button data-ok="0">Nada. O loop também segue uma ordem fixa.</button>
+  <button data-ok="1">O Claude lê "cancelado", não pede <code>rastrear</code> e responde com <code>end_turn</code> na 2ª chamada.</button>
+  <button data-ok="0">O loop pularia <code>buscar_pedido</code> e iria direto para <code>rastrear</code>.</button>
+  <div class="why">No loop agêntico o Claude escolhe a próxima ação a partir dos resultados. O roteiro fixo roda passos que o caso não pede.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls">Handle tool calls</a>, Anthropic. Formato do <code>tool_use</code> e do <code>tool_result</code>, ordem dos blocos, várias ferramentas numa resposta, <code>is_error</code>. <span class="next">Leia a seguir</span></li>
+  <li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works">How tool use works</a>, Anthropic. A repetição guiada pelo <code>stop_reason</code>.</li>
+  <li><a href="https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons">Handling stop reasons</a>, Anthropic. Os sete valores de <code>stop_reason</code> e o que fazer com cada um.</li>
+  <li><a href="https://code.claude.com/docs/en/agent-sdk/agent-loop">Agent SDK: the agent loop</a>, Anthropic. A mesma repetição dentro do SDK, com <code>max_turns</code> e <code>max_budget_usd</code>.</li>
+  <li>Claude Certified Architect Foundations, Exam Guide v1.2, tarefa 1.1. Os três jeitos errados de parar vêm daqui.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>

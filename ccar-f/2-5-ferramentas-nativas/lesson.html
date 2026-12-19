@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>2.5 Ferramentas nativas | CCAR-F</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; margin: 0 0 18px; }
+  pre .cm { color: #8C9BAB; } pre .kw { color: #9DB8E8; } pre .st { color: #E2C59A; }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  svg .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, pre, .box { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">CCAR-F</a> / Domínio 2 / 2.5</p>
+<h1>Ferramentas nativas: achar pelo nome, achar pelo conteúdo, trocar um trecho ou o arquivo todo</h1>
+<p class="promise">Esta aula é sobre escolher entre Grep, Glob, Read, Write, Edit e Bash: qual responde a cada pergunta sobre o código, o que fazer quando o Edit recusa, e como entender um projeto grande sem ler tudo de uma vez.</p>
+
+<!-- MAPA -->
+<figure aria-label="Mapa: o agente e as ferramentas nativas em três grupos">
+<svg viewBox="0 0 720 270" role="img">
+  <defs>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+  </defs>
+  <rect x="10" y="100" width="140" height="64" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="80" y="128" text-anchor="middle" font-size="14" fill="#263444" font-weight="600">Claude</text>
+  <text x="80" y="148" text-anchor="middle" font-size="12" fill="#4A5D72">(o agente)</text>
+  <rect x="220" y="10" width="490" height="80" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="1.5"/>
+  <text x="232" y="27" font-size="12" fill="#5B4630" font-weight="600">Achar</text>
+  <rect x="236" y="34" width="225" height="46" rx="4" fill="#FFFFFF" stroke="#C9A96E"/>
+  <text x="348" y="53" text-anchor="middle" font-size="13" fill="#5B4630" font-weight="600" class="mono">Glob</text>
+  <text x="348" y="71" text-anchor="middle" font-size="12" fill="#5B4630">acha pelo nome do arquivo</text>
+  <rect x="473" y="34" width="225" height="46" rx="4" fill="#FFFFFF" stroke="#C9A96E"/>
+  <text x="585" y="53" text-anchor="middle" font-size="13" fill="#5B4630" font-weight="600" class="mono">Grep</text>
+  <text x="585" y="71" text-anchor="middle" font-size="12" fill="#5B4630">acha pelo texto de dentro</text>
+  <rect x="220" y="100" width="490" height="96" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="1.5"/>
+  <text x="232" y="117" font-size="12" fill="#5B4630" font-weight="600">Ler e mudar</text>
+  <rect x="236" y="124" width="146" height="60" rx="4" fill="#FFFFFF" stroke="#C9A96E"/>
+  <text x="309" y="148" text-anchor="middle" font-size="13" fill="#5B4630" font-weight="600" class="mono">Read</text>
+  <text x="309" y="168" text-anchor="middle" font-size="11.5" fill="#5B4630">lê o arquivo inteiro</text>
+  <rect x="392" y="124" width="146" height="60" rx="4" fill="#FFFFFF" stroke="#C9A96E"/>
+  <text x="465" y="148" text-anchor="middle" font-size="13" fill="#5B4630" font-weight="600" class="mono">Edit</text>
+  <text x="465" y="168" text-anchor="middle" font-size="11.5" fill="#5B4630">troca um trecho único</text>
+  <rect x="548" y="124" width="146" height="60" rx="4" fill="#FFFFFF" stroke="#C9A96E"/>
+  <text x="621" y="148" text-anchor="middle" font-size="13" fill="#5B4630" font-weight="600" class="mono">Write</text>
+  <text x="621" y="168" text-anchor="middle" font-size="11.5" fill="#5B4630">grava o arquivo todo</text>
+  <rect x="220" y="208" width="490" height="52" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="232" y="238" font-size="12" fill="#4A5D72" font-weight="600">Rodar</text>
+  <rect x="310" y="216" width="388" height="36" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/>
+  <text x="504" y="238" text-anchor="middle" font-size="12" fill="#263444"><tspan class="mono" font-weight="600">Bash</tspan>  roda comandos, como testes e git</text>
+  <line x1="150" y1="115" x2="218" y2="52" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="150" y1="132" x2="218" y2="148" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="150" y1="150" x2="218" y2="232" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 7 palavras</strong>
+  <dl>
+    <dt>Base de código (codebase)</dt>
+    <dd>Todos os arquivos de um projeto. Na aula, o repositório <code>loja-legado</code>, com 1.240 arquivos.</dd>
+    <dt>Ferramenta nativa (built-in)</dt>
+    <dd>Ferramenta que já vem pronta no Claude Code e no Agent SDK (o kit da Anthropic para montar agentes): Read, Write, Edit, Bash, Grep, Glob.</dd>
+    <dt>Padrão glob</dt>
+    <dd>Um molde de nome de arquivo. <code>*</code> quer dizer "qualquer coisa dentro de um nome"; <code>**</code> quer dizer "qualquer pasta, em qualquer profundidade". Então <code>**/*.test.tsx</code> é "todo arquivo terminado em <code>.test.tsx</code>, em qualquer pasta".</dd>
+    <dt>Regex (regular expression, expressão regular)</dt>
+    <dd>Um molde de <em>texto</em>, usado pelo Grep. Alguns símbolos têm significado especial; para buscar o símbolo em si, põe-se uma barra antes: <code>frete\(</code> busca "frete(" literal.</dd>
+    <dt>Janela de contexto</dt>
+    <dd>Tudo que o Claude consegue considerar de uma vez, medido em tokens (pedaços de texto). Tem tamanho máximo.</dd>
+    <dt>Import</dt>
+    <dd>A linha no topo de um arquivo que diz "uso uma função que mora em outro arquivo". É o fio que liga os arquivos.</dd>
+    <dt>Módulo wrapper (re-exportação)</dt>
+    <dd>Um arquivo que pega uma função de outro e a oferece de novo, às vezes com outro nome. Ex.: <code>calcularFrete</code> passa a ser oferecida também como <code>frete</code>.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>A analogia</h2>
+<h3>A biblioteca</h3>
+<p>Numa biblioteca há dois jeitos de procurar. O <strong>fichário de títulos</strong> acha livros pelo nome na lombada, sem abrir nenhum. A <strong>busca no texto</strong> acha uma frase dentro das páginas, em qualquer livro. Depois você <strong>tira o livro da estante e lê</strong>. Para corrigir, o revisor passa <strong>corretivo numa frase</strong>, mas só se ela aparecer uma vez na página; se aparecer três vezes, ele não sabe qual. Aí ele <strong>reimprime a página inteira</strong>. Ninguém lê os 1.240 livros antes de responder uma pergunta: acha o livro certo e segue as notas "ver capítulo 7". E se uma coletânea republicou o capítulo com outro título, quem procura só pelo título original perde as citações da coletânea.</p>
+<table>
+  <tr><th>Na biblioteca</th><th>No agente</th></tr>
+  <tr><td>O acervo de 1.240 livros</td><td>A base de código <code>loja-legado</code></td></tr>
+  <tr><td>Fichário de títulos (nome na lombada)</td><td><code>Glob</code>: acha arquivos pelo nome e caminho</td></tr>
+  <tr><td>Busca de uma frase dentro dos livros</td><td><code>Grep</code>: acha arquivos pelo conteúdo</td></tr>
+  <tr><td>Tirar o livro e ler</td><td><code>Read</code></td></tr>
+  <tr><td>Corretivo numa frase que aparece uma vez</td><td><code>Edit</code> com âncora única</td></tr>
+  <tr><td>Reimprimir a página inteira</td><td><code>Write</code> com o conteúdo completo</td></tr>
+  <tr><td>Pedir uma cópia no balcão</td><td><code>Bash</code>: rodar um comando, como os testes</td></tr>
+  <tr><td>A nota "ver capítulo 7"</td><td>Um import</td></tr>
+  <tr><td>A coletânea que republicou o capítulo com outro título</td><td>O módulo wrapper que re-exporta com outro nome</td></tr>
+</table>
+
+<!-- 1. CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>Mudar o prazo de entrega num projeto que ninguém conhece</h3>
+<p>É o cenário 4 da prova: um agente que ajuda engenheiros a explorar código desconhecido, com as ferramentas nativas. A Lia acabou de chegar e pede ao agente, no repositório <code>loja-legado</code> (1.240 arquivos):</p>
+<p><em>"O prazo padrão de entrega mudou de 5 para 7 dias. Ache tudo que usa a função <code>calcularFrete</code>, ajuste o prazo e rode os testes de frete."</em></p>
+<p>O que a Lia não sabe, e o agente vai descobrir:</p>
+<ul class="clean">
+  <li>a função mora em <code>frete.ts</code> e é chamada em 13 arquivos ao todo;</li>
+  <li>o arquivo <code>utils/index.ts</code> é um wrapper: re-exporta <code>calcularFrete</code> com os nomes <code>frete</code> e <code>calcFreteLegado</code>, e 9 dos 13 arquivos usam esses apelidos;</li>
+  <li>o prazo fica em <code>config/entrega.ts</code>, que tem a linha <code>prazoDias: 5,</code> três vezes (blocos <code>expresso</code>, <code>padrao</code> e <code>retirada</code>).</li>
+</ul>
+
+<!-- 2. O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg></span>O que quebra</h2>
+<h3>Cinco escolhas erradas, passo a passo</h3>
+<table>
+  <tr><th>#</th><th>O agente faz</th><th>O que volta</th><th>Prejuízo</th></tr>
+  <tr><td>1</td><td>Para achar quem chama <code>calcularFrete</code>, usa <code>Glob **/*frete*</code></td><td>3 arquivos: <code>frete.ts</code>, <code>frete.test.ts</code>, <code>freteTabela.json</code></td><td>Glob olha o nome, não o conteúdo. <code>checkout/resumo.tsx</code> chama a função e não tem "frete" no nome: fica de fora.</td></tr>
+  <tr><td>2</td><td>Para achar os arquivos de teste, usa <code>Grep "test"</code></td><td>612 arquivos com "test" escrito dentro (comentários, "latest", "testar")</td><td>Uma lista enorme e errada. O pedido era por <em>nome</em>: <code>*.test.ts</code>.</td></tr>
+  <tr><td>3</td><td>Decide "entender tudo primeiro" e usa Read nos 1.240 arquivos</td><td>Com uma média de 2.000 tokens por arquivo, cerca de 2,5 milhões de tokens</td><td>Numa janela de exemplo de 200.000 tokens cabem uns 100 arquivos. O resto não cabe, e o espaço vai para arquivos que nada têm a ver com frete.</td></tr>
+  <tr><td>4</td><td>Usa Edit em <code>config/entrega.ts</code> trocando <code>prazoDias: 5,</code> por <code>prazoDias: 7,</code></td><td>Recusa: o texto aparece 3 vezes</td><td>O Edit não sabe qual das três trocar. E trocar todas mudaria o expresso e a retirada, que não deviam mudar.</td></tr>
+  <tr><td>5</td><td>Faz <code>Grep "calcularFrete"</code> e ajusta o que achou</td><td>6 arquivos: a definição, o wrapper e 4 chamadas</td><td>Os 9 que usam <code>frete(...)</code> ou <code>calcFreteLegado(...)</code> ficam de fora. A tarefa parece pronta e não está.</td></tr>
+</table>
+
+<figure aria-label="Glob perde quem chama a função; Edit recusa o texto repetido">
+<svg viewBox="0 0 720 200" role="img">
+  <text x="10" y="22" font-size="12" fill="#263444" class="mono">Glob **/*frete*</text>
+  <rect x="10" y="34" width="340" height="26" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="22" y="52" font-size="11.5" fill="#263444" class="mono">frete.ts</text>
+  <rect x="10" y="64" width="340" height="26" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="22" y="82" font-size="11.5" fill="#263444" class="mono">frete.test.ts</text>
+  <rect x="10" y="94" width="340" height="26" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="22" y="112" font-size="11.5" fill="#263444" class="mono">freteTabela.json</text>
+  <rect x="10" y="130" width="340" height="26" rx="4" fill="#FBE6E3" stroke="#B83A31" stroke-dasharray="4 3"/>
+  <text x="22" y="148" font-size="11.5" fill="#B83A31" class="mono">checkout/resumo.tsx: chama, não vem</text>
+  <rect x="10" y="160" width="340" height="26" rx="4" fill="#FBE6E3" stroke="#B83A31" stroke-dasharray="4 3"/>
+  <text x="22" y="178" font-size="11.5" fill="#B83A31" class="mono">pedidos/novo.ts: chama, não vem</text>
+  <text x="380" y="22" font-size="12" fill="#263444">Edit em <tspan class="mono">config/entrega.ts</tspan></text>
+  <rect x="380" y="34" width="330" height="90" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="394" y="60" font-size="11.5" fill="#263444" class="mono">expresso: { prazoDias: 5, ... }</text>
+  <text x="394" y="84" font-size="11.5" fill="#263444" class="mono">padrao:   { prazoDias: 5, ... }</text>
+  <text x="394" y="108" font-size="11.5" fill="#263444" class="mono">retirada: { prazoDias: 5, ... }</text>
+  <rect x="380" y="136" width="330" height="50" rx="4" fill="#FBE6E3" stroke="#B83A31"/>
+  <text x="545" y="157" text-anchor="middle" font-size="12" fill="#B83A31">"prazoDias: 5," aparece 3 vezes</text>
+  <text x="545" y="176" text-anchor="middle" font-size="12" fill="#B83A31">Edit recusa: não sabe qual trocar</text>
+</svg>
+</figure>
+<p>Na biblioteca: procurou citações no fichário de títulos (1), procurou livros pelo título usando a busca de frases (2), tentou ler o acervo inteiro (3), mandou passar corretivo numa frase que aparece três vezes (4) e ignorou a coletânea com outro título (5).</p>
+
+<!-- 3. POR QUÊ -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></span>Por que quebra</h2>
+<h3>Cada ferramenta responde a uma pergunta diferente</h3>
+<table>
+  <tr><th>Fato</th><th>Na biblioteca</th><th>Consequência se ignorar</th></tr>
+  <tr><td>Glob compara o nome e o caminho com o padrão. Não abre o arquivo.</td><td>O fichário só vê a lombada.</td><td>Quem chama a função sem ter o nome dela no nome do arquivo some (1).</td></tr>
+  <tr><td>Grep procura o texto dentro dos arquivos. Qualquer arquivo com a palavra entra.</td><td>A busca de frases acha a palavra em qualquer página.</td><td>Buscar "test" no conteúdo traz centenas de falsos (2).</td></tr>
+  <tr><td>A janela de contexto tem tamanho máximo.</td><td>Ninguém lê o acervo antes de responder.</td><td>Ler tudo antes gasta a janela com o irrelevante (3).</td></tr>
+  <tr><td>Edit troca um texto exato, e ele precisa aparecer uma vez só.</td><td>O corretivo precisa de uma frase única.</td><td>Texto repetido faz o Edit recusar (4).</td></tr>
+  <tr><td>Um wrapper dá outros nomes à mesma função.</td><td>A coletânea mudou o título.</td><td>Buscar só o nome original perde quem usa o apelido (5).</td></tr>
+</table>
+
+<!-- 4. NOME -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>O nome</h2>
+<h3>Escolha das ferramentas nativas e exploração incremental</h3>
+<div class="key">
+  <strong>Ideia central</strong>
+  Antes de buscar, pergunte o que você sabe: o <em>nome</em> do arquivo (Glob) ou um <em>texto</em> que está dentro dele (Grep). Para mudar, Edit com um trecho que aparece uma vez só; sem trecho único, Read do arquivo inteiro e Write do conteúdo novo. Para entender, comece pequeno com o Grep e siga os imports com o Read.
+</div>
+
+<table>
+  <tr><th></th><th><code>Glob</code></th><th><code>Grep</code></th></tr>
+  <tr><td>Procura em</td><td>Nomes e caminhos de arquivo</td><td>Conteúdo dos arquivos</td></tr>
+  <tr><td>Você sabe</td><td>Como o arquivo se chama</td><td>Uma palavra que está dentro dele</td></tr>
+  <tr><td>Exemplo</td><td><code>**/*.test.tsx</code>: todos os testes de componente</td><td><code>calcularFrete</code>: todo arquivo que chama a função</td></tr>
+  <tr><td>Outros usos</td><td><code>src/**/*.ts</code>, <code>*.{json,yaml}</code></td><td>Uma mensagem de erro, um import, um nome de função</td></tr>
+  <tr><td>O que volta</td><td>Caminhos, ordenados pela data de modificação, com limite de quantidade</td><td>Por padrão só os caminhos; pode pedir as linhas (<code>content</code>) ou a contagem (<code>count</code>)</td></tr>
+  <tr><td>Arquivos que o <code>.gitignore</code> esconde</td><td>Acha também</td><td>Pula</td></tr>
+</table>
+
+<table>
+  <tr><th></th><th><code>Read</code></th><th><code>Write</code></th><th><code>Edit</code></th></tr>
+  <tr><td>Faz</td><td>Devolve o conteúdo com o número de cada linha</td><td>Cria um arquivo ou sobrescreve um inteiro</td><td>Troca um texto exato (<code>old_string</code>) por outro (<code>new_string</code>)</td></tr>
+  <tr><td>Exige</td><td>Arquivo grande vem em páginas (<code>offset</code> e <code>limit</code>)</td><td>Ler antes um arquivo que já existe (na maioria dos casos)</td><td>O texto aparecer exatamente uma vez, igual até no espaço; ou <code>replace_all</code> para trocar todas</td></tr>
+  <tr><td>Use para</td><td>Entender um arquivo achado</td><td>Arquivo novo, ou trocar tudo de uma vez</td><td>Mudança pontual num arquivo que existe</td></tr>
+  <tr><td>Se usar errado</td><td>Ler tudo enche a janela</td><td>Reescrever à mão um arquivo grande para mudar uma linha arrisca apagar o resto</td><td>Texto repetido: recusa</td></tr>
+</table>
+<p>E o <code>Bash</code> roda comandos de terminal: testes, git, scripts. Cada comando roda num processo separado.</p>
+<p>Um detalhe da documentação atual: no Claude Code em macOS, Linux e WSL, Glob e Grep ficam fora do conjunto padrão e o Claude faz a mesma busca com <code>find</code> e <code>grep</code> pelo Bash. Eles voltam com esses nomes quando você os lista nas ferramentas da sessão, como no Agent SDK do cenário. A pergunta continua a mesma: nome ou conteúdo.</p>
+
+<!-- 5. COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<h3>O pedido da Lia, refeito</h3>
+
+<figure aria-label="Exploração incremental: de 1.240 arquivos para 13">
+<svg viewBox="0 0 720 150" role="img">
+  <defs>
+    <marker id="ao3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+  </defs>
+  <rect x="10" y="14" width="124" height="56" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="72" y="38" text-anchor="middle" font-size="12" fill="#263444">1.240 arquivos</text>
+  <text x="72" y="56" text-anchor="middle" font-size="11.5" fill="#4A5D72">no repositório</text>
+  <rect x="152" y="14" width="124" height="56" rx="4" fill="#FFFFFF" stroke="#3767A8"/>
+  <text x="214" y="38" text-anchor="middle" font-size="12" fill="#3767A8" class="mono">Grep</text>
+  <text x="214" y="56" text-anchor="middle" font-size="11.5" fill="#3767A8">6 arquivos</text>
+  <rect x="294" y="14" width="124" height="56" rx="4" fill="#FFFFFF" stroke="#3767A8"/>
+  <text x="356" y="38" text-anchor="middle" font-size="12" fill="#3767A8">Read wrapper</text>
+  <text x="356" y="56" text-anchor="middle" font-size="11.5" fill="#3767A8">3 nomes</text>
+  <rect x="436" y="14" width="124" height="56" rx="4" fill="#FFFFFF" stroke="#3767A8"/>
+  <text x="498" y="38" text-anchor="middle" font-size="12" fill="#3767A8">Grep nos 3</text>
+  <text x="498" y="56" text-anchor="middle" font-size="11.5" fill="#3767A8">13 chamadas</text>
+  <rect x="578" y="14" width="124" height="56" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="640" y="38" text-anchor="middle" font-size="12" fill="#2F8A5B" class="mono">Read</text>
+  <text x="640" y="56" text-anchor="middle" font-size="11.5" fill="#2F8A5B">só os 13</text>
+  <line x1="134" y1="42" x2="150" y2="42" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao3)"/>
+  <line x1="276" y1="42" x2="292" y2="42" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao3)"/>
+  <line x1="418" y1="42" x2="434" y2="42" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao3)"/>
+  <line x1="560" y1="42" x2="576" y2="42" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao3)"/>
+  <rect x="10" y="90" width="692" height="44" rx="4" fill="#FBE6E3" stroke="#B83A31"/>
+  <text x="356" y="117" text-anchor="middle" font-size="12" fill="#B83A31">Ler tudo antes: 1.240 Read, cerca de 2,5 milhões de tokens, não cabe na janela</text>
+</svg>
+</figure>
+
+<p>Em pseudo-código (código de mentira, em português). A seta <code>→</code> mostra o que voltou; as linhas com <code>#</code> são comentários.</p>
+<pre><span class="cm"># 1. Ponto de entrada: quem fala o nome da função? (conteúdo, então Grep)</span>
+Grep <span class="st">"calcularFrete"</span>                      → 6 arquivos: frete.ts (a definição),
+                                             utils/index.ts (o wrapper) e 4 chamadas
+
+<span class="cm"># 2. O wrapper: que nomes ele oferece?</span>
+Read utils/index.ts                       → oferece como frete e calcFreteLegado
+
+<span class="cm"># 3. Buscar cada nome (a barra antes do parêntese = parêntese de verdade)</span>
+Grep <span class="st">"frete\("</span>                            → mais 7 arquivos
+Grep <span class="st">"calcFreteLegado\("</span>                  → mais 2 arquivos     <span class="cm"># 4 + 7 + 2 = 13 chamadas</span>
+
+<span class="cm"># 4. Entender só o que importa, seguindo os imports</span>
+Read nos 13 arquivos e em config/entrega.ts, de onde o prazo vem
+
+<span class="cm"># 5. Trocar o prazo com uma âncora que aparece uma vez</span>
+Edit config/entrega.ts
+    trocar  <span class="st">"padrao:   { prazoDias: 5,"</span>
+    por     <span class="st">"padrao:   { prazoDias: 7,"</span>
+
+<span class="cm"># 6. Achar os testes de frete (nome, então Glob) e rodar</span>
+Glob <span class="st">"**/*frete*.test.ts"</span>                 → 2 arquivos
+Bash: rodar os testes desses 2 arquivos</pre>
+
+<h3>Quando o Edit não acha âncora única</h3>
+<p>No passo 5, juntar o nome do bloco (<code>padrao:</code>) ao texto deixou a âncora única. Se a ideia fosse mudar os três blocos, o Edit aceita <code>replace_all</code>. Mas há casos em que nenhum trecho é único: em <code>legado/tabelas.ts</code>, alguém copiou uma função inteira, e as duas cópias são idênticas letra por letra, inclusive as linhas em volta. Só a segunda deve mudar.</p>
+<table>
+  <tr><th>Situação</th><th>Ferramenta</th></tr>
+  <tr><td>O texto aparece uma vez</td><td><code>Edit</code></td></tr>
+  <tr><td>Aparece várias vezes, mas um pedaço em volta o torna único</td><td><code>Edit</code> com a âncora mais longa</td></tr>
+  <tr><td>Aparece várias vezes e todas devem mudar</td><td><code>Edit</code> com <code>replace_all</code></td></tr>
+  <tr><td>Aparece várias vezes, só uma deve mudar e nada em volta a diferencia</td><td><code>Read</code> do arquivo inteiro e <code>Write</code> do conteúdo completo já corrigido</td></tr>
+</table>
+<p>O guia da prova chama esse último caso de alternativa confiável: com o arquivo inteiro lido, o agente escreve a versão nova completa e não depende de achar um trecho único.</p>
+
+<h3>Resumo: cada falha e o que a remove</h3>
+<table>
+  <tr><th>Falha</th><th>O que remove</th></tr>
+  <tr><td>1. Glob perdeu quem chama a função</td><td>Grep pelo nome da função: é conteúdo, não nome de arquivo.</td></tr>
+  <tr><td>2. Grep trouxe 612 falsos testes</td><td>Glob pelo padrão de nome <code>**/*.test.ts</code>.</td></tr>
+  <tr><td>3. Ler os 1.240 arquivos antes</td><td>Grep para achar o ponto de entrada, Read seguindo os imports: 13 arquivos em vez de 1.240.</td></tr>
+  <tr><td>4. Edit recusou o texto repetido</td><td>Âncora mais longa; <code>replace_all</code> se todas mudam; Read + Write se não há âncora única.</td></tr>
+  <tr><td>5. Apelidos do wrapper ficaram de fora</td><td>Read no wrapper para listar todos os nomes exportados, depois Grep em cada um.</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>Ferramenta nativa (built-in)</dt>
+  <dd>Ferramenta que já vem no Claude Code e no Agent SDK: Read, Write, Edit, Bash, Grep, Glob, entre outras.</dd>
+  <dt><code>Glob</code></dt>
+  <dd>Acha arquivos cujo nome ou caminho combina com um padrão, como <code>**/*.test.tsx</code>. <span class="avoid">Evite: "busca de arquivos" sem dizer que é pelo nome.</span></dd>
+  <dt>Padrão glob</dt>
+  <dd>Molde de nome: <code>*</code> é qualquer trecho de nome, <code>**</code> é qualquer pasta em qualquer profundidade, <code>{json,yaml}</code> é "um ou outro".</dd>
+  <dt><code>Grep</code></dt>
+  <dd>Procura um padrão de texto dentro dos arquivos. É feito sobre o ripgrep. <span class="avoid">Evite: usar para achar arquivo pelo nome.</span></dd>
+  <dt>ripgrep</dt>
+  <dd>Programa de busca de texto em que o Grep se apoia; usa a sintaxe de regex dele.</dd>
+  <dt>Regex</dt>
+  <dd>Molde de texto. Símbolos especiais, como <code>(</code> e <code>{</code>, precisam de barra antes para serem buscados literalmente.</dd>
+  <dt>Modos de saída do Grep</dt>
+  <dd><code>files_with_matches</code> (só caminhos, o padrão), <code>content</code> (as linhas) e <code>count</code> (quantas por arquivo).</dd>
+  <dt><code>Read</code></dt>
+  <dd>Devolve o conteúdo de um arquivo, com número de linha. Arquivo grande vem em páginas, com <code>offset</code> (de onde começar) e <code>limit</code> (quantas linhas).</dd>
+  <dt><code>Write</code></dt>
+  <dd>Cria um arquivo ou sobrescreve um inteiro com o conteúdo completo.</dd>
+  <dt><code>Edit</code></dt>
+  <dd>Troca um texto exato (<code>old_string</code>) por outro (<code>new_string</code>). O texto tem de aparecer uma vez só. <span class="avoid">Evite: "Edit muda a linha 12"; ele não trabalha por número de linha.</span></dd>
+  <dt><code>replace_all</code></dt>
+  <dd>Opção do Edit que troca todas as ocorrências do texto.</dd>
+  <dt>Âncora única</dt>
+  <dd>Trecho de texto que aparece uma vez só no arquivo e por isso marca sem dúvida onde editar.</dd>
+  <dt>Ler antes de editar</dt>
+  <dd>Regra do Edit e do Write num arquivo que já existe: o Claude lê o arquivo na conversa antes de mudá-lo (modelos mais novos têm algumas exceções).</dd>
+  <dt><code>Bash</code></dt>
+  <dd>Roda comandos de terminal, como testes e git, cada um num processo separado.</dd>
+  <dt>Import</dt>
+  <dd>Linha que liga um arquivo a uma função de outro. Seguir os imports é seguir o fluxo.</dd>
+  <dt>Módulo wrapper</dt>
+  <dd>Arquivo que re-exporta funções de outros, às vezes com outro nome. <span class="avoid">Evite: concluir "achei todos os usos" sem olhar os nomes que ele exporta.</span></dd>
+  <dt>Exploração incremental</dt>
+  <dd>Entender o código aos poucos: Grep para achar a entrada, Read para seguir os imports. O contrário de ler tudo antes.</dd>
+  <dt>Janela de contexto</dt>
+  <dd>O máximo de texto, em tokens, que o Claude considera de uma vez.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Um agente precisa listar todos os testes de componente de um projeto React, que ficam espalhados ao lado de cada componente e terminam em <code>.test.tsx</code>. Qual ferramenta e como?</p>
+  <button data-ok="0"><code>Grep</code> pelo texto "test".</button>
+  <button data-ok="1"><code>Glob</code> com o padrão <code>**/*.test.tsx</code>.</button>
+  <button data-ok="0"><code>Read</code> em cada pasta até achar os testes.</button>
+  <button data-ok="0"><code>Edit</code> com <code>replace_all</code> para marcar os testes.</button>
+  <div class="why">O critério é o nome do arquivo, então é Glob. Grep olha o conteúdo e traria todo arquivo com a palavra "test" escrita dentro.</div>
+</div>
+
+<div class="q">
+  <p>2. Em produção aparece a mensagem "Pedido não encontrado no estoque". O dev quer saber em que arquivo ela é gerada. O que o agente deve usar primeiro?</p>
+  <button data-ok="1"><code>Grep</code> pela frase da mensagem.</button>
+  <button data-ok="0"><code>Glob</code> com <code>**/*estoque*</code>.</button>
+  <button data-ok="0"><code>Read</code> em todos os arquivos da pasta <code>pedidos</code>.</button>
+  <button data-ok="0"><code>Bash</code> para rodar a aplicação e esperar o erro de novo.</button>
+  <div class="why">A mensagem é texto dentro de um arquivo, então é Grep. Glob só acharia arquivos com "estoque" no nome, e o texto pode estar em qualquer um.</div>
+</div>
+
+<div class="q">
+  <p>3. Um arquivo tem dois blocos idênticos, letra por letra, inclusive as linhas em volta. Só o segundo deve mudar. O Edit recusa porque o texto não é único. O que fazer?</p>
+  <button data-ok="0">Usar <code>replace_all</code>.</button>
+  <button data-ok="0">Repetir o mesmo Edit até ele aceitar.</button>
+  <button data-ok="1">Ler o arquivo inteiro com <code>Read</code> e gravar a versão corrigida completa com <code>Write</code>.</button>
+  <button data-ok="0">Usar <code>Grep</code> com <code>count</code> para descobrir quantas vezes o texto aparece.</button>
+  <div class="why">Sem âncora única, a alternativa confiável é Read + Write. <code>replace_all</code> mudaria os dois blocos; repetir o Edit dá a mesma recusa; contar não muda nada.</div>
+</div>
+
+<div class="q">
+  <p>4. Uma engenheira pede: "me explique como funciona o fluxo de reembolso" num repositório de 3.000 arquivos que ela não conhece. Qual estratégia o agente deve seguir?</p>
+  <button data-ok="0">Ler todos os arquivos primeiro, para ter a visão completa.</button>
+  <button data-ok="1">Usar <code>Grep</code> para achar o ponto de entrada (por exemplo, "reembolso") e depois <code>Read</code> seguindo os imports.</button>
+  <button data-ok="0">Usar <code>Glob **/*</code> e ler os arquivos na ordem em que vierem.</button>
+  <button data-ok="0">Pedir à engenheira a lista de arquivos do fluxo antes de começar.</button>
+  <div class="why">A exploração incremental gasta a janela de contexto só com o que importa. Ler tudo antes não cabe e enche o contexto de arquivos que não têm relação com o reembolso.</div>
+</div>
+
+<div class="q">
+  <p>5. O agente fez <code>Grep "enviarEmail"</code> e achou 3 chamadas. Mas há mais: o arquivo <code>notificacoes/index.ts</code> re-exporta a função como <code>notificar</code> e como <code>mandarAviso</code>. Como achar todos os usos?</p>
+  <button data-ok="0">Repetir o mesmo Grep com o modo <code>content</code>.</button>
+  <button data-ok="0">Usar <code>Glob **/*email*</code>.</button>
+  <button data-ok="1">Ler o wrapper para listar todos os nomes exportados e fazer um Grep para cada nome.</button>
+  <button data-ok="0">Renomear a função original para forçar erros onde ela é usada.</button>
+  <div class="why">Um wrapper dá apelidos à mesma função. Primeiro descubra todos os nomes exportados, depois busque cada um no código.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://code.claude.com/docs/en/tools-reference">Tools reference</a>, Anthropic. O que cada ferramenta nativa faz; Edit com <code>old_string</code> único e <code>replace_all</code>; ler antes de editar; padrões e ordem do Glob; Grep sobre ripgrep e os três modos de saída; <code>.gitignore</code>; Read em páginas com <code>offset</code> e <code>limit</code>. <span class="next">Leia a seguir</span></li>
+  <li>Claude Certified Architect Foundations, Exam Guide v1.2, tarefa 2.5 e cenário 4. Read + Write como alternativa quando o Edit não acha âncora única, a exploração incremental e o rastreio por wrappers vêm daqui.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>

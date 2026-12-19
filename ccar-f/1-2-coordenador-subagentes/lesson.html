@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>1.2 Coordenador e subagentes | CCAR-F</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; margin: 0 0 18px; }
+  pre .cm { color: #8C9BAB; } pre .kw { color: #9DB8E8; } pre .st { color: #E2C59A; }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  svg .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, pre, .box { break-inside: avoid; }
+  }
+.vid{position:relative;display:block;border:1px solid #E3E8ED;border-radius:4px;overflow:hidden;background:#000}.vid img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}.vid span{position:absolute;left:12px;bottom:12px;background:#fff;color:#1B2632;font-weight:500;font-size:14px;padding:6px 10px;border-radius:4px}@media print{.vid{display:none}}.vid{position:relative;display:block;border:1px solid #E3E8ED;border-radius:4px;overflow:hidden;background:#000;margin:16px 0}.vid img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}.vid span{position:absolute;left:12px;bottom:12px;background:#fff;color:#1B2632;font-weight:500;font-size:14px;padding:6px 10px;border-radius:4px}@media print{.vid{display:none}}</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">CCAR-F</a> / Domínio 1 / 1.2</p>
+<h1>Coordenador e subagentes: quem divide o trabalho e quem confere se cobriu tudo</h1>
+<p class="promise">Esta aula é sobre o desenho em que um agente coordenador divide uma pesquisa em partes, entrega cada parte a um subagente, junta os resultados e manda refazer o que faltou. Os subagentes nunca conversam entre si: tudo passa pelo coordenador.</p>
+
+<!-- MAPA -->
+<figure aria-label="Mapa: o coordenador no centro, os subagentes em volta">
+<svg viewBox="0 0 720 282" role="img">
+  <defs>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#C9A96E"/></marker>
+  </defs>
+  <rect x="10" y="111" width="110" height="56" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="65" y="144" text-anchor="middle" font-size="14" fill="#263444">Usuário</text>
+  <rect x="180" y="76" width="200" height="126" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="1.5"/>
+  <text x="280" y="122" text-anchor="middle" font-size="14" fill="#5B4630" font-weight="600">Coordenador</text>
+  <text x="280" y="148" text-anchor="middle" font-size="12" fill="#5B4630" class="mono">divide, delega,</text>
+  <text x="280" y="166" text-anchor="middle" font-size="12" fill="#5B4630" class="mono">confere, junta</text>
+  <rect x="470" y="14" width="240" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="590" y="36" text-anchor="middle" font-size="13.5" fill="#263444">Busca na web</text>
+  <text x="590" y="54" text-anchor="middle" font-size="11.5" fill="#4A5D72">contexto próprio</text>
+  <rect x="470" y="82" width="240" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="590" y="104" text-anchor="middle" font-size="13.5" fill="#263444">Análise de documentos</text>
+  <text x="590" y="122" text-anchor="middle" font-size="11.5" fill="#4A5D72">contexto próprio</text>
+  <rect x="470" y="150" width="240" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="590" y="172" text-anchor="middle" font-size="13.5" fill="#263444">Síntese</text>
+  <text x="590" y="190" text-anchor="middle" font-size="11.5" fill="#4A5D72">contexto próprio</text>
+  <rect x="470" y="218" width="240" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="590" y="240" text-anchor="middle" font-size="13.5" fill="#263444">Relatório</text>
+  <text x="590" y="258" text-anchor="middle" font-size="11.5" fill="#4A5D72">contexto próprio</text>
+  <line x1="120" y1="128" x2="178" y2="128" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="180" y1="150" x2="122" y2="150" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#ab)"/>
+  <line x1="380" y1="86" x2="468" y2="30" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="470" y1="46" x2="382" y2="98" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#ab)"/>
+  <line x1="380" y1="112" x2="468" y2="98" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="470" y1="114" x2="382" y2="124" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#ab)"/>
+  <line x1="380" y1="152" x2="468" y2="166" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="470" y1="182" x2="382" y2="164" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#ab)"/>
+  <line x1="380" y1="178" x2="468" y2="234" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="470" y1="250" x2="382" y2="190" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#ab)"/>
+</svg>
+</figure>
+<a class="vid" href="video.html"><img src="poster.jpg" alt=""><span>&#9654; Vídeo (2:58)</span></a>
+
+
+<div class="box">
+  <strong>Antes, 6 palavras</strong>
+  <dl>
+    <dt>Agente</dt>
+    <dd>Um Claude rodando o loop da aula 1.1: recebe uma tarefa, usa ferramentas e para quando termina.</dd>
+    <dt>Subagente</dt>
+    <dd>Um agente separado que outro agente cria para cuidar de uma parte da tarefa. Ele tem as próprias instruções e, às vezes, só algumas ferramentas.</dd>
+    <dt>Coordenador</dt>
+    <dd>O agente principal. Ele recebe a pergunta do usuário, decide quais subagentes chamar e junta o que eles devolvem.</dd>
+    <dt>Contexto</dt>
+    <dd>Tudo que um agente enxerga numa chamada: instruções, histórico e resultados de ferramentas. O que não está no contexto, para ele, não existe.</dd>
+    <dt>Delegar</dt>
+    <dd>Mandar uma parte do trabalho para um subagente, com um pedido escrito.</dd>
+    <dt>Agent SDK (Software Development Kit, kit de desenvolvimento)</dt>
+    <dd>A biblioteca da Anthropic para montar agentes. É nela que você define os subagentes do coordenador.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>A analogia</h2>
+<h3>A redação de um jornal</h3>
+<p>Numa redação, o <strong>editor-chefe</strong> recebe o tema da reportagem especial e divide em pautas. Cada pauta é um bilhete: "levante os preços", "leia o relatório do governo". Um <strong>repórter de rua</strong> pega uma pauta, um <strong>repórter de arquivo</strong> pega outra. Eles não sentam à mesa do editor e não leem as anotações dele: só sabem o que está escrito no bilhete. Os repórteres também não trocam material entre si; tudo volta para a mesa do editor. O <strong>redator</strong> junta o material num texto, o editor lê, vê o buraco ("faltou o lado dos bancos") e manda um repórter voltar só para isso.</p>
+<table>
+  <tr><th>Na redação</th><th>No sistema</th></tr>
+  <tr><td>Editor-chefe</td><td>O coordenador</td></tr>
+  <tr><td>Repórter de rua</td><td>Subagente de busca na web</td></tr>
+  <tr><td>Repórter de arquivo</td><td>Subagente de análise de documentos</td></tr>
+  <tr><td>Redator que junta tudo num texto</td><td>Subagente de síntese</td></tr>
+  <tr><td>Diagramador que monta a página</td><td>Subagente de relatório</td></tr>
+  <tr><td>O bilhete da pauta</td><td>O pedido que o coordenador escreve para o subagente</td></tr>
+  <tr><td>O repórter só sabe o que está no bilhete</td><td><strong>Contexto isolado</strong></td></tr>
+  <tr><td>Todo material volta para a mesa do editor</td><td><strong>Hub-and-spoke</strong> (tudo passa pelo centro)</td></tr>
+  <tr><td>"Faltou o lado dos bancos, volte lá"</td><td><strong>Refinamento iterativo</strong></td></tr>
+</table>
+
+<!-- 1. CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>A pesquisa P-417: energia solar em casas no Brasil</h3>
+<p>Você monta o sistema de pesquisa do cenário 3 da prova: um coordenador e quatro subagentes (busca na web, análise de documentos, síntese e relatório). O usuário pede:</p>
+<p><code>P-417</code>: "Faça um relatório com fontes sobre a energia solar em casas no Brasil em 2026."</p>
+<p>Um bom relatório sobre esse tema precisa cobrir pelo menos <strong>4 áreas</strong>:</p>
+<ol class="clean">
+  <li><strong>Custo</strong>: preço de painel, inversor e instalação.</li>
+  <li><strong>Regras</strong>: o que a lei e a distribuidora de energia exigem.</li>
+  <li><strong>Financiamento</strong>: linhas de crédito para pessoa física.</li>
+  <li><strong>Rede elétrica</strong>: o que acontece com a energia que sobra.</li>
+</ol>
+<p>Quem decide quais áreas existem e quem pesquisa cada uma é o coordenador.</p>
+
+<!-- 2. O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg></span>O que quebra</h2>
+<h3>Todo subagente acerta a própria tarefa, e o relatório sai pela metade</h3>
+<p>Na primeira versão, o coordenador divide a P-417 em três tarefas: "preço dos painéis", "preço dos inversores" e "preço da instalação". Cada subagente faz o seu trabalho direito. O relatório final é bem escrito, tem fontes, e só fala de custo.</p>
+
+<figure aria-label="Decomposição estreita: três tarefas no mesmo canto do tema">
+<svg viewBox="0 0 720 210" role="img">
+  <rect x="160" y="10" width="400" height="40" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="360" y="35" text-anchor="middle" font-size="13" fill="#263444">P-417: energia solar em casas no Brasil, 2026</text>
+  <line x1="360" y1="50" x2="90" y2="80" stroke="#CBD3DB" stroke-width="1.4"/>
+  <line x1="360" y1="50" x2="270" y2="80" stroke="#CBD3DB" stroke-width="1.4"/>
+  <line x1="360" y1="50" x2="450" y2="80" stroke="#CBD3DB" stroke-width="1.4"/>
+  <line x1="360" y1="50" x2="630" y2="80" stroke="#CBD3DB" stroke-width="1.4"/>
+  <rect x="10" y="80" width="160" height="46" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="90" y="100" text-anchor="middle" font-size="13" fill="#2F8A5B">Custo</text>
+  <text x="90" y="117" text-anchor="middle" font-size="11.5" fill="#2F8A5B">3 tarefas</text>
+  <rect x="190" y="80" width="160" height="46" rx="4" fill="#FBE6E3" stroke="#B83A31"/>
+  <text x="270" y="100" text-anchor="middle" font-size="13" fill="#B83A31">Regras</text>
+  <text x="270" y="117" text-anchor="middle" font-size="11.5" fill="#B83A31">nenhuma tarefa</text>
+  <rect x="370" y="80" width="160" height="46" rx="4" fill="#FBE6E3" stroke="#B83A31"/>
+  <text x="450" y="100" text-anchor="middle" font-size="13" fill="#B83A31">Financiamento</text>
+  <text x="450" y="117" text-anchor="middle" font-size="11.5" fill="#B83A31">nenhuma tarefa</text>
+  <rect x="550" y="80" width="160" height="46" rx="4" fill="#FBE6E3" stroke="#B83A31"/>
+  <text x="630" y="100" text-anchor="middle" font-size="13" fill="#B83A31">Rede elétrica</text>
+  <text x="630" y="117" text-anchor="middle" font-size="11.5" fill="#B83A31">nenhuma tarefa</text>
+  <line x1="90" y1="126" x2="90" y2="148" stroke="#2F8A5B" stroke-width="1.4"/>
+  <rect x="10" y="148" width="340" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="180" y="169" text-anchor="middle" font-size="12" fill="#263444" class="mono">painéis, inversores, instalação</text>
+  <text x="180" y="188" text-anchor="middle" font-size="11.5" fill="#4A5D72">três subagentes no mesmo canto do tema</text>
+  <rect x="370" y="148" width="340" height="50" rx="4" fill="#FBE6E3" stroke="#B83A31"/>
+  <text x="540" y="169" text-anchor="middle" font-size="12.5" fill="#B83A31">Relatório final: 1 de 4 áreas</text>
+  <text x="540" y="188" text-anchor="middle" font-size="11.5" fill="#B83A31">e nenhum subagente errou</text>
+</svg>
+</figure>
+
+<p>O time tenta mais três ajustes, e cada um quebra de um jeito novo:</p>
+<table>
+  <tr><th>O que o time fez</th><th>O que acontece na P-417</th></tr>
+  <tr><td>Pôs dois subagentes de busca com o mesmo pedido: "pesquise energia solar residencial"</td><td>Os dois trazem 20 fontes cada, e 14 das 20 são as mesmas (70% de repetição). Paga-se duas vezes pelo mesmo trabalho.</td></tr>
+  <tr><td>Fez toda pergunta passar pelos 4 subagentes, sempre na mesma ordem</td><td>O usuário pergunta só "qual a potência de um painel comum?". A resposta está numa fonte só, mas o sistema roda busca, análise, síntese e relatório. Gasta 4 subagentes numa pergunta de uma linha.</td></tr>
+  <tr><td>Deixou a busca mandar o resultado direto para a síntese, sem passar pelo coordenador</td><td>A busca de "regras" estoura o tempo e devolve vazio. A síntese recebe o vazio, escreve "não há regras específicas" e ninguém fica sabendo que houve erro. O coordenador não tem registro do que aconteceu.</td></tr>
+</table>
+<p>E um quarto problema aparece quando o coordenador escreve o pedido com pressa: "pesquise financiamento". O subagente não sabe que a pergunta é sobre <em>casas</em> no <em>Brasil</em>, e volta com dados de usinas solares em outro país.</p>
+
+<!-- 3. POR QUÊ -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></span>Por que quebra</h2>
+<h3>Quatro fatos sobre quem sabe o quê</h3>
+<table>
+  <tr><th>Fato</th><th>Na redação</th><th>Consequência se ignorar</th></tr>
+  <tr><td>O subagente só faz o que recebeu. Ele não sabe que existem outras áreas do tema.</td><td>O repórter cobre a pauta, não a reportagem inteira.</td><td>Se a divisão é estreita, a cobertura é estreita, mesmo com todo mundo acertando.</td></tr>
+  <tr><td>Cada subagente começa com o contexto <strong>vazio</strong> de conversa. Ele não herda o histórico do coordenador.</td><td>O repórter não leu a mesa do editor.</td><td>"Pesquise financiamento" vira uma pesquisa genérica. Sem a pergunta inteira, ele adivinha.</td></tr>
+  <tr><td>Dois subagentes não sabem o que o outro está fazendo.</td><td>Dois repórteres com o mesmo bilhete ligam para as mesmas pessoas.</td><td>Repetição e custo dobrado, se o coordenador não separa o escopo.</td></tr>
+  <tr><td>Só o coordenador vê o quadro inteiro.</td><td>Só o editor sabe o que já chegou e o que falta.</td><td>Se o resultado pula o coordenador, ninguém confere lacunas, erros nem a ordem das coisas.</td></tr>
+</table>
+<p>A documentação do Agent SDK confirma o segundo fato: cada subagente roda na própria conversa, que começa do zero, e só a mensagem final dele volta para quem o chamou.</p>
+
+<!-- 4. NOME -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>O nome</h2>
+<h3>Padrão coordenador-subagente, em hub-and-spoke</h3>
+<p><strong>Hub-and-spoke</strong> quer dizer "cubo e raios", como numa roda de bicicleta: o cubo no centro, os raios saindo dele, e nenhum raio ligado direto a outro. No sistema, o cubo é o coordenador e os raios são os subagentes. O coordenador cuida de quatro coisas:</p>
+<table>
+  <tr><th>Papel do coordenador</th><th>Na P-417</th></tr>
+  <tr><td><strong>Decompor</strong> (dividir a tarefa)</td><td>Listar as 4 áreas antes de pedir qualquer pesquisa.</td></tr>
+  <tr><td><strong>Delegar</strong> e escolher quem chamar</td><td>Decidir, pela complexidade da pergunta, se precisa de 1 subagente ou dos 4.</td></tr>
+  <tr><td><strong>Rotear</strong> (passar a informação adiante)</td><td>Receber o que a busca trouxe e entregar à síntese, com o erro, se houve erro.</td></tr>
+  <tr><td><strong>Agregar</strong> (juntar os resultados)</td><td>Conferir se o relatório cobre as 4 áreas e mandar refazer o que faltou.</td></tr>
+</table>
+<div class="key">
+  <strong>Ideia central</strong>
+  Os subagentes fazem bem a parte que receberam e não enxergam o resto. Por isso a qualidade final depende do coordenador: de como ele divide o tema, do que escreve em cada pedido e de conferir o resultado antes de entregar.
+</div>
+
+<!-- 5. COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<h3>1. Dividir pelo tema inteiro, sem repetir</h3>
+<p>Antes de delegar, o coordenador lista as áreas do tema e dá a cada subagente um pedaço <strong>diferente</strong>: um subtema ou um tipo de fonte. Na P-417:</p>
+<table>
+  <tr><th>Subagente</th><th>Pedaço que recebe</th></tr>
+  <tr><td>Busca A</td><td>Custo e financiamento, em sites de notícia e de bancos</td></tr>
+  <tr><td>Busca B</td><td>Regras e rede elétrica, em sites oficiais do governo e da agência do setor</td></tr>
+  <tr><td>Análise de documentos</td><td>Os relatórios em PDF (arquivo de documento) que as buscas encontrarem</td></tr>
+</table>
+<p>Com isso, as 4 áreas têm dono e as duas buscas não disputam as mesmas fontes. A repetição de 70% cai porque cada busca olha um lugar diferente.</p>
+
+<h3>2. Escolher os subagentes pela pergunta</h3>
+<p>O coordenador lê a pergunta antes de montar o caminho. Ele não roda a fila inteira sempre.</p>
+<table>
+  <tr><th>Pergunta</th><th>Quem o coordenador chama</th></tr>
+  <tr><td>"Qual a potência de um painel comum?"</td><td>Só a busca. Uma fonte responde.</td></tr>
+  <tr><td>"Compare dois relatórios do governo"</td><td>Análise de documentos e síntese. Não precisa da web.</td></tr>
+  <tr><td>P-417, o relatório completo</td><td>Os quatro.</td></tr>
+</table>
+
+<h3>3. Conferir a síntese e mandar refazer só a lacuna</h3>
+<p>Isso é o <strong>refinamento iterativo</strong> (iterativo quer dizer "em rodadas"): o coordenador lê o rascunho da síntese, procura áreas sem cobertura e manda uma consulta dirigida só para elas. Depois chama a síntese de novo.</p>
+
+<figure aria-label="Refinamento iterativo: o coordenador confere e manda refazer a lacuna">
+<svg viewBox="0 0 720 292" role="img">
+  <defs>
+    <marker id="ao3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+    <marker id="ab3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#C9A96E"/></marker>
+    <marker id="ag3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2F8A5B"/></marker>
+  </defs>
+  <rect x="20" y="20" width="200" height="56" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="120" y="44" text-anchor="middle" font-size="13" fill="#263444">1. Coordenador delega</text>
+  <text x="120" y="64" text-anchor="middle" font-size="11.5" fill="#4A5D72">4 áreas, sem repetir</text>
+  <rect x="500" y="20" width="200" height="56" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="600" y="44" text-anchor="middle" font-size="13" fill="#263444">2. Busca e análise</text>
+  <text x="600" y="64" text-anchor="middle" font-size="11.5" fill="#4A5D72">achados com fonte</text>
+  <rect x="500" y="150" width="200" height="56" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="600" y="174" text-anchor="middle" font-size="13" fill="#263444">3. Síntese</text>
+  <text x="600" y="194" text-anchor="middle" font-size="11.5" fill="#4A5D72">rascunho do relatório</text>
+  <rect x="20" y="150" width="200" height="56" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="1.5"/>
+  <text x="120" y="174" text-anchor="middle" font-size="13" fill="#5B4630" font-weight="600">4. Coordenador confere</text>
+  <text x="120" y="194" text-anchor="middle" font-size="11.5" fill="#5B4630">falta alguma área?</text>
+  <line x1="220" y1="48" x2="498" y2="48" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao3)"/>
+  <text x="360" y="40" text-anchor="middle" font-size="12" fill="#3767A8">pedido com a pergunta inteira</text>
+  <line x1="600" y1="76" x2="600" y2="148" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao3)"/>
+  <line x1="500" y1="182" x2="222" y2="182" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#ab3)"/>
+  <text x="360" y="200" text-anchor="middle" font-size="12" fill="#5B4630">rodada 1: cobre 3 de 4 áreas</text>
+  <line x1="222" y1="152" x2="498" y2="78" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao3)"/>
+  <text x="300" y="112" text-anchor="middle" font-size="12" fill="#3767A8">nova consulta</text>
+  <line x1="120" y1="206" x2="120" y2="238" stroke="#2F8A5B" stroke-width="1.6" marker-end="url(#ag3)"/>
+  <rect x="20" y="240" width="300" height="42" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="170" y="266" text-anchor="middle" font-size="12.5" fill="#2F8A5B">rodada 2: 4 de 4 áreas, entrega</text>
+</svg>
+</figure>
+
+<p>Na P-417, a rodada 1 volta sem a área "financiamento". O coordenador não refaz tudo: manda só a Busca A procurar "linhas de crédito para energia solar em casa, pessoa física, 2026", passa o resultado pela análise e chama a síntese de novo. Na rodada 2 as 4 áreas estão cobertas e o relatório sai.</p>
+<p>Em pseudo-código (código de mentira, em português, só para mostrar a ideia). As linhas com <code>#</code> são comentários:</p>
+<pre>areas = [<span class="st">"custo"</span>, <span class="st">"regras"</span>, <span class="st">"financiamento"</span>, <span class="st">"rede elétrica"</span>]
+achados = delegar_sem_repetir(areas)        <span class="cm"># cada subagente com um pedaço diferente</span>
+rascunho = chamar_sintese(achados)
+
+<span class="kw">repita</span> <span class="kw">no máximo</span> 3 vezes:                  <span class="cm"># rede de segurança, como na aula 1.1</span>
+    lacunas = areas_sem_cobertura(rascunho, areas)
+    <span class="kw">se</span> lacunas <span class="kw">estiver vazia</span>: <span class="kw">pare</span>
+    novos = delegar(busca, consulta_dirigida(lacunas))
+    achados.adicionar(novos)
+    rascunho = chamar_sintese(achados)</pre>
+<p>O "no máximo 3 vezes" é só uma proteção contra rodadas sem fim. Quem encerra o trabalho normal é a conferência de lacunas.</p>
+
+<h3>4. Tudo passa pelo coordenador</h3>
+<p>Nenhum subagente manda resultado direto para outro. A busca devolve ao coordenador, e o coordenador entrega à síntese. A prova cobra três ganhos disso:</p>
+<table>
+  <tr><th>Ganho</th><th>Na P-417</th></tr>
+  <tr><td><strong>Observabilidade</strong> (dá para ver o que aconteceu)</td><td>Todo pedido e toda resposta ficam registrados num lugar só, o coordenador.</td></tr>
+  <tr><td>Erro tratado do mesmo jeito</td><td>O tempo estourado da busca de "regras" chega ao coordenador, que tenta de novo ou avisa no relatório. Não vira "não há regras".</td></tr>
+  <tr><td>Fluxo de informação controlado</td><td>O coordenador decide o que cada subagente recebe, e escreve no pedido a pergunta inteira: casas, Brasil, 2026.</td></tr>
+</table>
+
+<h3>Resumo: cada falha e o que a remove</h3>
+<table>
+  <tr><th>Falha</th><th>O que remove</th></tr>
+  <tr><td>Relatório só de custo (1 de 4 áreas)</td><td>Decomposição ampla: listar as áreas do tema antes de delegar.</td></tr>
+  <tr><td>70% das fontes repetidas</td><td>Cada subagente com um subtema ou tipo de fonte diferente.</td></tr>
+  <tr><td>Pergunta simples passando pelos 4 subagentes</td><td>O coordenador escolhe os subagentes pela pergunta.</td></tr>
+  <tr><td>Área faltando no rascunho</td><td>Refinamento iterativo: conferir, consulta dirigida, nova síntese.</td></tr>
+  <tr><td>Erro engolido entre subagentes</td><td>Toda comunicação passando pelo coordenador.</td></tr>
+  <tr><td>Subagente pesquisando o assunto errado</td><td>Pedido com a pergunta completa, porque ele não herda o contexto do coordenador (detalhes na aula 1.3).</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>Coordenador</dt>
+  <dd>O agente principal que divide a tarefa, chama os subagentes, roteia as informações e junta o resultado. <span class="avoid">Evite: "agente mestre".</span></dd>
+  <dt>Subagente</dt>
+  <dd>Agente separado, criado pelo coordenador para uma parte da tarefa, com as próprias instruções e ferramentas.</dd>
+  <dt>Hub-and-spoke</dt>
+  <dd>Desenho em que toda comunicação passa por um centro (o coordenador) e as pontas (os subagentes) não se falam direto.</dd>
+  <dt>Contexto isolado</dt>
+  <dd>Cada subagente começa sem o histórico do coordenador e só devolve a mensagem final. <span class="avoid">Evite: "memória compartilhada", que não existe aqui.</span></dd>
+  <dt>Decomposição de tarefa</dt>
+  <dd>Dividir uma tarefa grande em partes menores para delegar.</dd>
+  <dt>Decomposição estreita</dt>
+  <dd>Divisão que cobre só um canto do tema. Todos acertam a sua parte e o resultado sai incompleto.</dd>
+  <dt>Particionar o escopo</dt>
+  <dd>Dar a cada subagente um subtema ou tipo de fonte diferente, para não repetir trabalho.</dd>
+  <dt>Seleção dinâmica de subagentes</dt>
+  <dd>O coordenador escolhe quem chamar pela complexidade da pergunta, em vez de rodar a fila inteira sempre. <span class="avoid">Evite: "pipeline fixo para tudo".</span></dd>
+  <dt>Refinamento iterativo</dt>
+  <dd>Rodadas em que o coordenador confere a síntese, manda pesquisar só a lacuna e chama a síntese de novo, até a cobertura bastar.</dd>
+  <dt>Síntese</dt>
+  <dd>O passo que junta os achados de vários subagentes num texto só.</dd>
+  <dt>Observabilidade</dt>
+  <dd>Poder ver, depois, o que cada parte do sistema recebeu, fez e devolveu.</dd>
+  <dt>Agent SDK</dt>
+  <dd>Kit da Anthropic para montar agentes e subagentes em código.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Um sistema pesquisa "efeitos da seca na agricultura brasileira". O log do coordenador mostra três tarefas: "seca e soja", "seca e milho", "seca e café". Cada subagente trabalhou bem, mas o relatório não fala de pecuária, irrigação nem preço dos alimentos. Qual é a causa mais provável?</p>
+  <button data-ok="0">O subagente de síntese não sabe identificar lacunas.</button>
+  <button data-ok="1">A decomposição do coordenador foi estreita: as tarefas cobrem só um canto do tema.</button>
+  <button data-ok="0">As buscas na web usaram palavras-chave curtas demais.</button>
+  <button data-ok="0">A análise de documentos descartou fontes sobre pecuária.</button>
+  <div class="why">Os subagentes fizeram o que receberam. O log mostra que o que receberam já estava restrito a três culturas. A causa está na divisão, não em quem executou.</div>
+</div>
+
+<div class="q">
+  <p>2. Dois subagentes de busca recebem o mesmo pedido, "pesquise carros elétricos no Brasil", e 60% das fontes deles se repetem. Qual mudança resolve melhor?</p>
+  <button data-ok="0">Juntar os dois numa busca só, com o dobro de tempo.</button>
+  <button data-ok="0">Pedir à síntese que apague as fontes repetidas no fim.</button>
+  <button data-ok="1">O coordenador dar a cada busca um subtema ou tipo de fonte diferente, como "preço e venda" para uma e "recarga e regras" para a outra.</button>
+  <div class="why">Particionar o escopo evita a repetição na origem. Apagar repetidas no fim não devolve o custo já gasto, e juntar tudo perde o ganho de ter dois subagentes.</div>
+</div>
+
+<div class="q">
+  <p>3. Toda pergunta passa por busca, análise, síntese e relatório, nessa ordem. Até "qual a capital da Austrália?" gera um relatório de três páginas. O que o coordenador deveria fazer?</p>
+  <button data-ok="1">Analisar o que a pergunta exige e chamar só os subagentes necessários.</button>
+  <button data-ok="0">Manter a fila inteira e cortar o relatório pela metade.</button>
+  <button data-ok="0">Criar um quinto subagente para perguntas curtas e rodar os cinco.</button>
+  <div class="why">O papel do coordenador inclui decidir quais subagentes chamar pela complexidade da pergunta. Rodar sempre o caminho completo gasta tempo e dinheiro à toa.</div>
+</div>
+
+<div class="q">
+  <p>4. Para ganhar velocidade, o time liga a busca direto à síntese. Uma busca dá erro de tempo esgotado, a síntese recebe uma lista vazia e escreve "não há dados sobre o tema". Ninguém percebe. Qual é a melhor correção?</p>
+  <button data-ok="0">Fazer a síntese ignorar listas vazias.</button>
+  <button data-ok="1">Passar toda comunicação pelo coordenador, que vê o erro, decide tentar de novo ou avisa no relatório.</button>
+  <button data-ok="0">Aumentar o tempo máximo da busca para nunca dar erro.</button>
+  <div class="why">Com tudo passando pelo coordenador, há um lugar só que registra, trata o erro do mesmo jeito sempre e controla o que cada subagente recebe. Ligações diretas escondem a falha.</div>
+</div>
+
+<div class="q">
+  <p>5. O rascunho da síntese sobre "home office no Brasil" está bom, mas não fala de custos para o empregado. O que o coordenador deve fazer?</p>
+  <button data-ok="0">Entregar assim mesmo, porque a síntese já terminou.</button>
+  <button data-ok="0">Pedir à síntese que complete os custos com o que ela sabe.</button>
+  <button data-ok="0">Rodar o sistema inteiro de novo, com a mesma divisão.</button>
+  <button data-ok="1">Mandar a busca pesquisar só "custos do home office para o empregado", passar pela análise e chamar a síntese de novo.</button>
+  <div class="why">É o refinamento iterativo: conferir a síntese, mandar uma consulta dirigida só para a lacuna e sintetizar de novo até a cobertura bastar. Pedir à síntese que "complete" a faz escrever sem fonte; rodar tudo igual repete a mesma lacuna.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://code.claude.com/docs/en/agent-sdk/subagents">Subagents in the SDK</a>, Anthropic. Por que usar subagentes (contexto isolado, paralelismo, instruções e ferramentas próprias), o que o subagente recebe e não recebe, e que só a mensagem final volta ao coordenador. <span class="next">Leia a seguir</span></li>
+  <li>Claude Certified Architect Foundations, Exam Guide v1.2, tarefa 1.2, cenário 3 e questão de exemplo 7. Hub-and-spoke, decomposição estreita, seleção dinâmica, particionar o escopo e refinamento iterativo vêm daqui.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>1.7 Sessões: retomar e bifurcar | CCAR-F</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; margin: 0 0 18px; }
+  pre .cm { color: #8C9BAB; } pre .kw { color: #9DB8E8; } pre .st { color: #E2C59A; }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  svg .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, pre, .box { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">CCAR-F</a> / Domínio 1 / 1.7</p>
+<h1>Sessões: retomar, bifurcar ou começar do zero com um resumo</h1>
+<p class="promise">Esta aula é sobre voltar a uma conversa antiga com o Claude: achar a certa pelo nome, avisar o que mudou desde então, abrir dois caminhos a partir do mesmo ponto e saber quando é melhor começar uma conversa nova.</p>
+
+<!-- MAPA -->
+<figure aria-label="Mapa: uma sessão retomada e bifurcada, sobre um disco só">
+<svg viewBox="0 0 720 250" role="img">
+  <defs>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+  </defs>
+  <rect x="10" y="40" width="170" height="70" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="95" y="63" text-anchor="middle" font-size="13.5" fill="#263444">Segunda: sessão</text>
+  <text x="95" y="81" text-anchor="middle" font-size="11.5" fill="#263444" class="mono">investiga-frete</text>
+  <text x="95" y="99" text-anchor="middle" font-size="12" fill="#4A5D72">lê 9 arquivos</text>
+  <rect x="240" y="40" width="190" height="70" rx="4" fill="#FCFAF7" stroke="#C9A96E" stroke-width="1.5"/>
+  <text x="335" y="63" text-anchor="middle" font-size="13.5" fill="#5B4630" font-weight="600">Terça: retoma</text>
+  <text x="335" y="83" text-anchor="middle" font-size="11" fill="#5B4630" class="mono">--resume investiga-frete</text>
+  <text x="335" y="100" text-anchor="middle" font-size="12" fill="#5B4630">+ aviso do que mudou</text>
+  <rect x="500" y="10" width="210" height="56" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="605" y="34" text-anchor="middle" font-size="13.5" fill="#263444">Ramo A (fork)</text>
+  <text x="605" y="53" text-anchor="middle" font-size="12" fill="#4A5D72">checar o mínimo depois do cupom</text>
+  <rect x="500" y="96" width="210" height="56" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="605" y="120" text-anchor="middle" font-size="13.5" fill="#263444">Ramo B (fork)</text>
+  <text x="605" y="139" text-anchor="middle" font-size="12" fill="#4A5D72">recalcular o frete no fim</text>
+  <rect x="10" y="190" width="700" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="360" y="220" text-anchor="middle" font-size="13.5" fill="#263444">Arquivos no disco: um só, compartilhado por todas as sessões</text>
+  <line x1="180" y1="75" x2="238" y2="75" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="430" y1="62" x2="498" y2="40" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="430" y1="90" x2="498" y2="120" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="95" y1="110" x2="95" y2="188" stroke="#CBD3DB" stroke-width="1.4" stroke-dasharray="3 3"/>
+  <line x1="335" y1="110" x2="335" y2="188" stroke="#CBD3DB" stroke-width="1.4" stroke-dasharray="3 3"/>
+  <line x1="605" y1="152" x2="605" y2="188" stroke="#CBD3DB" stroke-width="1.4" stroke-dasharray="3 3"/>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 6 palavras</strong>
+  <dl>
+    <dt>Sessão</dt>
+    <dd>Uma conversa salva com o Claude: seus pedidos, cada ferramenta que ele usou, cada resultado e cada resposta. O Claude Code grava isso sozinho num arquivo, a <em>transcrição</em>.</dd>
+    <dt>ID (identificador) da sessão</dt>
+    <dd>O código único de cada sessão, como <code>5b3f2c1a-8d4e-...</code>. Difícil de lembrar; por isso existe o nome.</dd>
+    <dt>CLI (Command Line Interface, linha de comando)</dt>
+    <dd>O jeito de usar o Claude Code digitando comandos no terminal, como <code>claude --resume</code>. Um <em>flag</em> é a opção com <code>--</code> na frente.</dd>
+    <dt>Resultado de ferramenta</dt>
+    <dd>O que voltou quando o Claude usou uma ferramenta, por exemplo o conteúdo de um arquivo que ele leu com <code>Read</code>. Fica guardado na sessão como estava naquele momento.</dd>
+    <dt>Bifurcar (fork)</dt>
+    <dd>Fazer uma cópia da conversa até aqui e seguir por ela, deixando a original intacta.</dd>
+    <dt>PR (Pull Request, pedido para juntar código)</dt>
+    <dd>Um pacote de mudanças que entra no projeto depois de revisado. Quando entra ("merge"), os arquivos no disco mudam.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>A analogia</h2>
+<h3>O diário de obra</h3>
+<p>Numa obra, cada frente de trabalho tem um <strong>diário de obra</strong>: o caderno onde o engenheiro anota o que vistoriou e o que decidiu. Os diários ficam numa pilha. Quem tem a <strong>etiqueta na capa</strong> ("fundação do bloco B") acha o seu em segundos; quem pega "o de cima da pilha" pode pegar o de outra frente. Quando a obra muda (outra equipe demoliu uma parede), o diário continua dizendo "parede norte sem rachadura": a anotação era verdade no dia, não é mais. Para testar duas soluções, o engenheiro <strong>fotocopia</strong> o diário e dá uma cópia a cada colega. Mas o prédio é um só: o que um colega quebra, o outro encontra quebrado. E se a obra mudou demais, é melhor abrir um diário novo que começa com um <strong>relatório de passagem</strong>: o que se sabe hoje, o que falta.</p>
+<table>
+  <tr><th>Na obra</th><th>No Claude Code e no Agent SDK</th></tr>
+  <tr><td>Diário de obra</td><td>A sessão (a transcrição)</td></tr>
+  <tr><td>Etiqueta na capa</td><td>O nome da sessão (<code>claude -n</code> ou <code>/rename</code>)</td></tr>
+  <tr><td>Pegar o diário pela etiqueta</td><td><code>claude --resume &lt;nome&gt;</code></td></tr>
+  <tr><td>Pegar o de cima da pilha</td><td><code>claude --continue</code> (a sessão mais recente da pasta)</td></tr>
+  <tr><td>Anotação que já não vale</td><td>Resultado de ferramenta velho (o arquivo mudou depois da leitura)</td></tr>
+  <tr><td>"A parede norte mudou, revistorie só ela"</td><td>Avisar a sessão retomada de quais arquivos mudaram</td></tr>
+  <tr><td>Fotocopiar o diário para dois colegas</td><td>Fork: <code>--fork-session</code>, <code>/branch</code> ou <code>fork_session</code></td></tr>
+  <tr><td>O prédio é um só</td><td>O fork copia a conversa, não os arquivos</td></tr>
+  <tr><td>Diário novo com relatório de passagem</td><td>Sessão nova com um resumo estruturado</td></tr>
+</table>
+
+<!-- 1. CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>Ana investiga um frete grátis que não devia existir</h3>
+<p>Cenário 2 da prova (geração de código com Claude Code). A regra da loja: frete grátis só em pedido <strong>acima de R$ 150</strong>. Mesmo assim, o pedido 70415, de R$ 89, saiu com frete grátis. A desenvolvedora Ana abre o Claude Code na segunda-feira para investigar.</p>
+<ul class="clean">
+  <li><strong>Segunda:</strong> o Claude lê 9 arquivos da pasta <code>frete/</code> e chega a uma hipótese: em <code>frete/regras.py</code>, linha 42, o cupom de desconto é aplicado <em>depois</em> da checagem do mínimo, então o pedido passou como "R$ 160" antes de virar R$ 89. Ana para por aí.</li>
+  <li><strong>Segunda à noite:</strong> ela abre outra conversa rápida, na mesma pasta, para corrigir um erro de digitação no README.</li>
+  <li><strong>Terça de manhã:</strong> o colega Bruno junta o PR #918, que move a função <code>aplicar_cupom</code> de <code>frete/regras.py</code> para um arquivo novo, <code>cupons/aplicar.py</code>, e mexe em <code>frete/tabela.py</code>.</li>
+  <li><strong>Terça:</strong> Ana quer continuar a investigação e testar duas correções: (A) checar o mínimo depois do cupom; (B) recalcular o frete no fim do pedido.</li>
+</ul>
+
+<!-- 2. O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg></span>O que quebra</h2>
+<h3>Três tropeços na terça-feira</h3>
+<p><strong>1. A conversa errada.</strong> Ana digita <code>claude --continue</code>, que reabre a sessão <em>mais recente</em> da pasta. A mais recente é a do README. Ela tenta o seletor de sessões e encontra 23 conversas sem nome, com títulos gerados parecidos.</p>
+<p><strong>2. A memória velha.</strong> Ela acha a sessão certa e a retoma. O Claude continua de onde parou, e "onde parou" inclui o conteúdo de <code>regras.py</code> lido na segunda:</p>
+<figure aria-label="A sessão lembra um arquivo que já mudou">
+<svg viewBox="0 0 720 196" role="img">
+  <defs>
+    <marker id="ae2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#B83A31"/></marker>
+  </defs>
+  <rect x="10" y="10" width="330" height="96" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="175" y="34" text-anchor="middle" font-size="13" fill="#263444">Na sessão (lido na segunda)</text>
+  <text x="175" y="62" text-anchor="middle" font-size="12" fill="#263444" class="mono">regras.py, linha 42:</text>
+  <text x="175" y="84" text-anchor="middle" font-size="12" fill="#263444" class="mono">aplicar_cupom(pedido)</text>
+  <rect x="380" y="10" width="330" height="96" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="545" y="34" text-anchor="middle" font-size="13" fill="#263444">No disco (terça, depois do PR #918)</text>
+  <text x="545" y="62" text-anchor="middle" font-size="12" fill="#263444" class="mono">regras.py, linha 42:</text>
+  <text x="545" y="84" text-anchor="middle" font-size="12" fill="#263444" class="mono"># movida p/ cupons/aplicar.py</text>
+  <line x1="175" y1="106" x2="175" y2="134" stroke="#B83A31" stroke-width="1.6" marker-end="url(#ae2)"/>
+  <rect x="10" y="136" width="700" height="50" rx="4" fill="#FBE6E3" stroke="#B83A31"/>
+  <text x="360" y="157" text-anchor="middle" font-size="12.5" fill="#B83A31">O Claude propõe editar a linha 42 como ela era na segunda:</text>
+  <text x="360" y="176" text-anchor="middle" font-size="12.5" fill="#B83A31">a edição falha ou mexe no código errado</text>
+</svg>
+</figure>
+<p><strong>3. Dois caminhos misturados.</strong> Ana testa a correção A e, na mesma conversa, pede "agora esquece isso e tenta a B". A tentativa B herda todo o raciocínio e as edições da A. A alternativa, abrir duas conversas novas, obriga o Claude a reler os 9 arquivos duas vezes e perde a análise de segunda.</p>
+
+<!-- 3. POR QUÊ -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></span>Por que quebra</h2>
+<h3>A sessão guarda a conversa, não o estado do código</h3>
+<table>
+  <tr><th>Fato (documentação)</th><th>Na obra</th><th>Consequência se ignorar</th></tr>
+  <tr><td><code>--continue</code> abre a sessão mais recente da pasta; <code>--resume</code> sem nada abre o seletor.</td><td>Pegar o diário de cima da pilha.</td><td>Ana continua a conversa do README, ou perde tempo caçando entre 23.</td></tr>
+  <tr><td>Uma sessão retomada restaura o histórico: mensagens, chamadas de ferramenta e resultados.</td><td>O diário traz as anotações do dia em que foram feitas.</td><td>O Claude trata a leitura de segunda como verdade de terça.</td></tr>
+  <tr><td>A documentação do Agent SDK diz que a sessão guarda a conversa, não os arquivos.</td><td>O diário não se atualiza quando a parede cai.</td><td>Ninguém avisa o Claude do PR #918, então ele não tem como saber.</td></tr>
+  <tr><td>Uma conversa é uma linha só: o que entra nela fica para as próximas mensagens.</td><td>Um diário só para duas soluções rivais.</td><td>A tentativa B carrega as ideias e edições da A.</td></tr>
+</table>
+
+<!-- 4. NOME -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>O nome</h2>
+<h3>Retomar, bifurcar e reiniciar com resumo</h3>
+<table>
+  <tr><th></th><th>Retomar (resume)</th><th>Bifurcar (fork)</th><th>Reiniciar com resumo</th></tr>
+  <tr><td>O que faz</td><td>Continua a mesma sessão, com tudo que ela já tem</td><td>Cria uma sessão nova que começa com uma cópia do histórico; a original fica igual</td><td>Abre uma sessão vazia e coloca nela um resumo escrito do que ainda vale</td></tr>
+  <tr><td>Como, no Claude Code</td><td><code>claude --resume investiga-frete</code></td><td><code>claude --resume investiga-frete --fork-session</code> ou <code>/branch</code> dentro da sessão</td><td>Sessão nova (ou <code>/clear</code>) e o resumo na primeira mensagem</td></tr>
+  <tr><td>Como, no Agent SDK</td><td><code>resume</code> com o ID</td><td><code>resume</code> com o ID e <code>fork_session=True</code> (Python) ou <code>forkSession: true</code> (TypeScript)</td><td>Uma chamada nova, sem <code>resume</code>, com o resumo no prompt</td></tr>
+  <tr><td>Quando</td><td>O contexto antigo ainda vale quase todo</td><td>Testar dois caminhos a partir da mesma análise</td><td>Os resultados de ferramenta antigos estão velhos demais</td></tr>
+  <tr><td>Na obra</td><td>Pegar o diário pela etiqueta</td><td>Fotocopiar o diário</td><td>Diário novo com relatório de passagem</td></tr>
+</table>
+<div class="key">
+  <strong>Ideia central</strong>
+  A sessão lembra o que o Claude viu, não o que existe agora. Retome quando quase tudo ainda vale e diga o que mudou. Bifurque para comparar caminhos sem misturá-los. Quando muita coisa mudou, comece de novo com um resumo: é mais confiável do que trabalhar em cima de leituras velhas.
+</div>
+
+<!-- 5. COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<h3>1. Dar nome e retomar pelo nome</h3>
+<pre><span class="cm"># segunda: já começa com nome (-n é "name")</span>
+claude -n investiga-frete
+<span class="cm"># ou, no meio da conversa:</span>
+/rename investiga-frete
+
+<span class="cm"># terça: volta direto para essa conversa, mesmo havendo outras mais recentes</span>
+claude --resume investiga-frete</pre>
+<p>Se o nome bate com uma sessão só, ela abre direto. Se bate com várias, o seletor abre com o nome já na busca. Nada de "a mais recente da pasta".</p>
+
+<h3>2. Avisar o que mudou, para reler só isso</h3>
+<p>A primeira mensagem de Ana na sessão retomada:</p>
+<pre><span class="st">"Desde ontem, o PR #918 mudou frete/regras.py e frete/tabela.py
+e criou cupons/aplicar.py (para onde foi a função aplicar_cupom).
+Releia só esses 3 arquivos antes de continuar.
+Os outros 7 arquivos de frete/ não mudaram: a análise deles vale."</span></pre>
+<p>O Claude relê 3 arquivos em vez de explorar tudo de novo, atualiza a hipótese (o cupom agora é aplicado em <code>cupons/aplicar.py</code>, linha 18) e propõe a edição no lugar certo. O aviso é específico: nomes dos arquivos e o que aconteceu com eles. "O código mudou um pouco" não diz ao Claude o que reler.</p>
+
+<h3>3. Quando muita coisa mudou: sessão nova com resumo estruturado</h3>
+<p>Imagine que, em vez do PR #918, o time tivesse reescrito 7 dos 9 arquivos que o Claude leu. Avisar arquivo por arquivo já não compensa: quase todo o histórico é leitura velha. Aí Ana pede, na sessão antiga, um resumo do que ainda vale, confere, e abre uma sessão nova começando com ele:</p>
+<pre><span class="kw">Objetivo:</span>   achar por que o pedido 70415 (R$ 89) ganhou frete grátis (mínimo R$ 150)
+<span class="kw">Fatos:</span>      o cupom era aplicado depois da checagem do mínimo (visto em 15/12)
+            a regra do mínimo está em frete/regras.py
+<span class="kw">Mudou:</span>      refatoração de 16/12 reescreveu frete/ inteiro; reler antes de concluir
+<span class="kw">Descartado:</span> cache em frete/tabela.py (o teste com cache desligado repetiu o erro)
+<span class="kw">Próximo:</span>    achar onde o desconto entra no novo código e repetir o pedido 70415</pre>
+<p>É o diário novo com relatório de passagem: só conclusões que valem, com data e origem, e nenhuma leitura velha de arquivo para confundir. A documentação do Agent SDK diz algo parecido: guardar os resultados de que você precisa (análises, decisões) e passá-los no prompt de uma sessão nova costuma ser mais robusto do que depender de retomar a transcrição.</p>
+<table>
+  <tr><th>Situação</th><th>O que fazer</th></tr>
+  <tr><td>Nada mudou nos arquivos</td><td>Retomar com <code>--resume &lt;nome&gt;</code> e seguir.</td></tr>
+  <tr><td>Poucos arquivos mudaram, e você sabe quais</td><td>Retomar e avisar exatamente esses arquivos.</td></tr>
+  <tr><td>A maior parte do que foi lido mudou</td><td>Sessão nova com resumo estruturado.</td></tr>
+  <tr><td>Quer comparar dois caminhos a partir da mesma análise</td><td>Bifurcar.</td></tr>
+</table>
+
+<h3>4. Bifurcar para testar A e B sem misturar</h3>
+<pre><span class="cm"># no terminal: duas cópias da mesma análise, cada uma com seu ID</span>
+claude --resume investiga-frete --fork-session     <span class="cm"># ramo A: mínimo depois do cupom</span>
+claude --resume investiga-frete --fork-session     <span class="cm"># ramo B: recalcular o frete no fim</span>
+
+<span class="cm"># ou, de dentro da sessão:</span>
+/branch tenta-minimo-depois
+
+<span class="cm"># no Agent SDK (pseudo-código):</span>
+opcoes = { resume: id_da_investigacao, fork_session: <span class="kw">verdadeiro</span> }
+<span class="cm"># o resultado traz um session_id novo; o original continua igual</span></pre>
+<p>Cada ramo começa com a análise de segunda (os 9 arquivos já lidos) e segue sozinho. A tentativa B não herda nada da A. Se a A ficar melhor, Ana continua nela; a sessão original segue intacta no seletor.</p>
+<p>Um cuidado que a documentação repete: o fork copia a <strong>conversa</strong>, não os <strong>arquivos</strong>. Se o ramo A edita <code>cupons/aplicar.py</code>, a mudança é real no disco e o ramo B a encontra. Para testar edições em paralelo sem um ramo pisar no outro, use pastas de trabalho separadas (git worktrees, cópias do repositório em pastas diferentes) ou o recurso de checkpoints de arquivo do SDK.</p>
+
+<h3>Resumo: cada falha e o que a remove</h3>
+<table>
+  <tr><th>Falha</th><th>O que remove</th></tr>
+  <tr><td><code>--continue</code> abriu a conversa do README</td><td>Nomear a sessão (<code>-n</code> ou <code>/rename</code>) e voltar com <code>--resume investiga-frete</code>.</td></tr>
+  <tr><td>Edição na linha 42 que já não existe</td><td>Avisar a sessão retomada de quais arquivos mudaram e pedir para relê-los.</td></tr>
+  <tr><td>Histórico cheio de leituras velhas depois de uma refatoração grande</td><td>Sessão nova com resumo estruturado do que ainda vale.</td></tr>
+  <tr><td>Tentativa B contaminada pela A, ou análise refeita duas vezes</td><td>Fork da sessão de análise: dois ramos com o mesmo ponto de partida.</td></tr>
+  <tr><td>Um ramo altera os arquivos do outro</td><td>Pastas de trabalho separadas (worktrees) ou checkpoints de arquivo.</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>Sessão</dt>
+  <dd>Uma conversa salva: pedidos, chamadas de ferramenta, resultados e respostas. <span class="avoid">Evite: "memória do Claude" (é um arquivo no seu disco).</span></dd>
+  <dt>Transcrição</dt>
+  <dd>O arquivo <code>.jsonl</code> em <code>~/.claude/projects/</code> onde a sessão fica gravada.</dd>
+  <dt>ID da sessão</dt>
+  <dd>O código único da sessão. No Agent SDK, vem no campo <code>session_id</code> da mensagem de resultado.</dd>
+  <dt>Nome da sessão</dt>
+  <dd>Rótulo legível dado com <code>claude -n &lt;nome&gt;</code> ou <code>/rename &lt;nome&gt;</code>, usado para retomar.</dd>
+  <dt><code>claude --continue</code></dt>
+  <dd>Reabre a sessão mais recente da pasta atual. <span class="avoid">Evite quando há várias frentes de trabalho na mesma pasta.</span></dd>
+  <dt><code>claude --resume &lt;nome&gt;</code></dt>
+  <dd>Reabre uma sessão específica pelo nome (ou pelo ID). Sem argumento, abre o seletor.</dd>
+  <dt>Fork (bifurcar)</dt>
+  <dd>Sessão nova que começa com uma cópia do histórico de outra; a original não muda. <span class="avoid">Evite: "duplicar o projeto" (os arquivos não são copiados).</span></dd>
+  <dt><code>--fork-session</code> / <code>/branch</code></dt>
+  <dd>Como bifurcar no Claude Code: flag junto de <code>--resume</code> ou <code>--continue</code>, ou comando dentro da sessão.</dd>
+  <dt><code>fork_session</code> / <code>forkSession</code></dt>
+  <dd>Opção do Agent SDK (Python / TypeScript) que, junto de <code>resume</code>, cria o ramo com ID próprio.</dd>
+  <dt>Resultado de ferramenta velho (stale)</dt>
+  <dd>Leitura guardada na sessão que não bate mais com o arquivo atual.</dd>
+  <dt>Reanálise direcionada</dt>
+  <dd>Pedir à sessão retomada que releia só os arquivos que mudaram, em vez de explorar tudo de novo.</dd>
+  <dt>Resumo estruturado</dt>
+  <dd>Texto em campos fixos (objetivo, fatos com data, o que mudou, descartado, próximo passo) que abre uma sessão nova.</dd>
+  <dt>Worktree</dt>
+  <dd>Uma segunda pasta de trabalho do mesmo repositório git, para ramos não mexerem nos arquivos um do outro.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Um desenvolvedor mantém três investigações abertas na mesma pasta e, todo dia, perde tempo procurando a certa entre dezenas de conversas sem nome. O que ele deve fazer?</p>
+  <button data-ok="0">Usar sempre <code>claude --continue</code>, que acha a conversa certa sozinho.</button>
+  <button data-ok="1">Nomear cada sessão (<code>claude -n</code> ou <code>/rename</code>) e voltar com <code>claude --resume &lt;nome&gt;</code>.</button>
+  <button data-ok="0">Começar uma sessão nova todo dia e pedir para o Claude reler o projeto.</button>
+  <div class="why"><code>--continue</code> abre só a mais recente da pasta, que pode ser de outra investigação. O nome identifica a sessão e permite retomá-la direto. Começar do zero todo dia joga fora a análise já feita.</div>
+</div>
+
+<div class="q">
+  <p>2. Ao retomar uma sessão que analisou 12 arquivos, você sabe que um colega mudou só <code>auth/token.py</code> e <code>auth/sessao.py</code> desde então. Qual é a melhor primeira mensagem?</p>
+  <button data-ok="0">Nenhuma em especial: a sessão retomada já carrega os arquivos atualizados.</button>
+  <button data-ok="0">"Releia o projeto inteiro antes de continuar."</button>
+  <button data-ok="1">"Desde a última vez, mudaram <code>auth/token.py</code> e <code>auth/sessao.py</code>. Releia só esses dois; o resto da análise continua valendo."</button>
+  <button data-ok="0">Apagar a sessão e começar uma nova sem contexto.</button>
+  <div class="why">A sessão retomada traz as leituras antigas, não os arquivos atuais. Avisar os arquivos exatos permite reanálise direcionada: atualiza o que mudou sem refazer a exploração inteira.</div>
+</div>
+
+<div class="q">
+  <p>3. No fim de semana, uma refatoração reescreveu quase todos os arquivos que uma sessão de investigação tinha lido, e o histórico dela tem dezenas de resultados de ferramenta. Qual é a opção mais confiável?</p>
+  <button data-ok="1">Abrir uma sessão nova com um resumo estruturado das conclusões que ainda valem e do que precisa ser relido.</button>
+  <button data-ok="0">Retomar a sessão e confiar que o Claude vai perceber sozinho o que mudou.</button>
+  <button data-ok="0">Bifurcar a sessão antiga, porque o fork atualiza os arquivos.</button>
+  <div class="why">Quando a maior parte dos resultados antigos está velha, retomar é trabalhar em cima de leituras erradas. Uma sessão nova com resumo leva só o que vale. O fork copia a conversa (com as mesmas leituras velhas), não os arquivos.</div>
+</div>
+
+<div class="q">
+  <p>4. Depois de uma sessão longa analisando um módulo de pagamentos, o time quer comparar duas estratégias de teste (testes de unidade com dublês x testes de integração com banco real) sem refazer a análise. O que usar?</p>
+  <button data-ok="0">Testar as duas na mesma sessão, uma depois da outra.</button>
+  <button data-ok="0">Abrir duas sessões novas e pedir que cada uma analise o módulo do zero.</button>
+  <button data-ok="1">Bifurcar a sessão de análise duas vezes (<code>--fork-session</code> ou <code>fork_session</code>), um ramo por estratégia.</button>
+  <div class="why">O fork dá a cada estratégia o mesmo ponto de partida (a análise pronta) e mantém os ramos independentes. Na mesma sessão, a segunda herda a primeira; em sessões novas, a análise é refeita duas vezes.</div>
+</div>
+
+<div class="q">
+  <p>5. Ana bifurcou a sessão em ramo A e ramo B. No ramo A, o Claude editou <code>cupons/aplicar.py</code>. No ramo B, o arquivo já aparece editado. Por quê?</p>
+  <button data-ok="0">O ramo B foi criado errado: um fork deveria ter sua própria cópia dos arquivos.</button>
+  <button data-ok="1">O fork copia o histórico da conversa, não os arquivos. As edições são reais no disco e todos os ramos as veem.</button>
+  <button data-ok="0">O ramo B recebeu as mensagens do ramo A por engano.</button>
+  <div class="why">A documentação diz que o fork ramifica a conversa, não o sistema de arquivos. Para testar edições em paralelo, use pastas de trabalho separadas (worktrees) ou checkpoints de arquivo.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://code.claude.com/docs/en/sessions">Manage sessions</a>, Anthropic. <code>--continue</code>, <code>--resume &lt;nome&gt;</code>, <code>-n</code> e <code>/rename</code>, o que uma sessão retomada restaura, <code>/branch</code> e <code>--fork-session</code>. <span class="next">Leia a seguir</span></li>
+  <li><a href="https://code.claude.com/docs/en/agent-sdk/sessions">Agent SDK: work with sessions</a>, Anthropic. <code>resume</code>, <code>fork_session</code> / <code>forkSession</code>, <code>session_id</code>; a sessão guarda a conversa, não os arquivos; passar resultados a uma sessão nova costuma ser mais robusto.</li>
+  <li>Claude Certified Architect Foundations, Exam Guide v1.2, tarefa 1.7. Avisar a sessão retomada sobre arquivos mudados e preferir resumo estruturado a resultados de ferramenta velhos vêm daqui.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>

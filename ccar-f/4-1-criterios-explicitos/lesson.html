@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>4.1 Critérios explícitos contra falso positivo | CCAR-F</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; margin: 0 0 18px; }
+  pre .cm { color: #8C9BAB; } pre .kw { color: #9DB8E8; } pre .st { color: #E2C59A; }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  svg .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, pre, .box { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">CCAR-F</a> / Domínio 4 / 4.1</p>
+<h1>Critérios explícitos: como um revisor automático para de apitar à toa</h1>
+<p class="promise">Esta aula é sobre escrever no prompt <em>quais tipos</em> de problema reportar e quais ignorar, em vez de pedir "seja conservador". É isso que derruba os falsos positivos e mantém o time confiando no revisor.</p>
+
+<!-- MAPA -->
+<figure aria-label="Mapa: onde os critérios explícitos ficam">
+<svg viewBox="0 0 720 250" role="img">
+  <defs>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#C9A96E"/></marker>
+  </defs>
+  <rect x="10" y="92" width="130" height="60" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="75" y="118" text-anchor="middle" font-size="14" fill="#263444">PR #482</text>
+  <text x="75" y="138" text-anchor="middle" font-size="11.5" fill="#4A5D72">6 arquivos</text>
+  <rect x="190" y="20" width="250" height="220" rx="4" fill="#FCFAF7" stroke="#E6D5C1" stroke-width="1.5"/>
+  <text x="315" y="44" text-anchor="middle" font-size="14" fill="#5B4630" font-weight="600">Revisor no CI</text>
+  <rect x="210" y="60" width="210" height="70" rx="4" fill="#FFFFFF" stroke="#C9A96E" stroke-width="1.5"/>
+  <text x="315" y="89" text-anchor="middle" font-size="14" fill="#5B4630" font-weight="600">Critérios explícitos</text>
+  <text x="315" y="112" text-anchor="middle" font-size="12" fill="#5B4630" class="mono">reporte / ignore</text>
+  <line x1="315" y1="130" x2="315" y2="170" stroke="#CBD3DB" stroke-width="1.4" stroke-dasharray="3 3"/>
+  <rect x="210" y="172" width="210" height="48" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/>
+  <text x="315" y="201" text-anchor="middle" font-size="12.5" fill="#263444">Claude (pela API)</text>
+  <rect x="490" y="92" width="100" height="60" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="540" y="118" text-anchor="middle" font-size="14" fill="#263444">Achados</text>
+  <text x="540" y="138" text-anchor="middle" font-size="11.5" fill="#4A5D72">no PR</text>
+  <rect x="620" y="92" width="90" height="60" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="665" y="118" text-anchor="middle" font-size="14" fill="#263444">Dev</text>
+  <text x="665" y="138" text-anchor="middle" font-size="11.5" fill="#4A5D72">decide se lê</text>
+  <line x1="140" y1="122" x2="188" y2="122" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="440" y1="122" x2="488" y2="122" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#ab)"/>
+  <line x1="590" y1="122" x2="618" y2="122" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#ab)"/>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 6 palavras</strong>
+  <dl>
+    <dt>CI (Continuous Integration, integração contínua)</dt>
+    <dd>A esteira automática que roda testes e verificações toda vez que alguém manda código novo. Nesta aula, ela também chama o Claude para revisar.</dd>
+    <dt>PR (Pull Request, pedido para juntar o código)</dt>
+    <dd>O pacote de mudanças que um dev pede para entrar no código principal. Outra pessoa (ou um robô) revisa antes.</dd>
+    <dt>Achado</dt>
+    <dd>Cada comentário que o revisor deixa no PR apontando um problema. Em inglês, <em>finding</em>.</dd>
+    <dt>Falso positivo</dt>
+    <dd>Um achado que não era problema de verdade, ou que não valia o tempo de ninguém. É o alarme que tocou sem incêndio.</dd>
+    <dt>Precisão</dt>
+    <dd>De tudo que o revisor apontou, quanto era real. Conta: achados reais dividido por achados reportados. 3 reais em 23 dá 13%.</dd>
+    <dt>Prompt</dt>
+    <dd>O texto de instruções que o seu programa manda ao Claude junto com o código a revisar.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>A analogia</h2>
+<h3>O monitor da UTI que apita para tudo</h3>
+<p>Numa UTI (Unidade de Terapia Intensiva), cada paciente tem um <strong>monitor</strong> que apita. Imagine que a regra dele seja vaga: "apite quando algo parecer estranho". Ele apita quando o paciente se mexe, quando o sensor do dedo escorrega, quando a tosse mexe no gráfico. Em uma semana, a <strong>enfermagem</strong> passa a silenciar os apitos sem olhar. Um dia o apito é de uma parada cardíaca de verdade, e ninguém corre.</p>
+<p>Pedir ao monitor "apite só quando tiver certeza" não resolve: ele tem certeza de que o sensor escorregou. O que resolve é a <strong>regra escrita</strong>: "apite se a frequência ficar abaixo de 40 batimentos por minuto por mais de 30 segundos". E, enquanto troca o sensor que mais dispara à toa, desligar o alarme <em>dele</em> e manter os outros ligados.</p>
+<table>
+  <tr><th>Na UTI</th><th>No revisor automático</th></tr>
+  <tr><td>O monitor</td><td>O Claude revisando o PR</td></tr>
+  <tr><td>A regra do monitor</td><td>O prompt de revisão</td></tr>
+  <tr><td>O paciente</td><td>O código do PR</td></tr>
+  <tr><td>Apito do sensor que escorregou</td><td>Falso positivo (estilo, padrão do time)</td></tr>
+  <tr><td>Apito de parada cardíaca</td><td>Achado real (bug, falha de segurança)</td></tr>
+  <tr><td>Enfermeira que silencia sem olhar</td><td>Dev que fecha os comentários sem ler</td></tr>
+  <tr><td>"Apite só se tiver certeza"</td><td>"Seja conservador" no prompt</td></tr>
+  <tr><td>"Abaixo de 40 por minuto por 30 segundos"</td><td>O <strong>critério explícito</strong></td></tr>
+  <tr><td>Desligar só o alarme do sensor ruim enquanto troca</td><td>Desligar por um tempo a categoria que mais erra</td></tr>
+</table>
+
+<!-- 1. CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>O robô que revisa os PRs da <code>loja-api</code></h3>
+<p>É o cenário 5 da prova: Claude Code rodando no CI para revisar PRs. O time da <code>loja-api</code> pôs este prompt no revisor:</p>
+<pre>Revise o PR. Verifique se os comentários estão corretos.</pre>
+<p>O PR #482 muda 6 arquivos. Escondidos nele há 3 problemas reais:</p>
+<ol class="clean">
+  <li><strong>Segurança:</strong> em <code>busca.py</code>, linha 41, o texto digitado pelo cliente entra direto na consulta ao banco (a falha chamada <em>SQL injection</em>: SQL é a linguagem de consulta ao banco, e o cliente consegue "injetar" comandos nela).</li>
+  <li><strong>Bug:</strong> em <code>frete.py</code>, linha 88, uma divisão por <code>quantidade</code>, que pode ser 0. O programa quebra.</li>
+  <li><strong>Comentário que mente:</strong> em <code>desconto.py</code>, linha 12, o comentário diz "aplica no máximo 10%", mas o código aplica 15%.</li>
+</ol>
+
+<!-- 2. O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg></span>O que quebra</h2>
+<h3>23 achados, 3 reais, e o time para de ler</h3>
+<p>O revisor deixa <strong>23 achados</strong> no PR #482:</p>
+<table>
+  <tr><th>Tipo de achado</th><th>Quantos</th><th>Era problema?</th></tr>
+  <tr><td>SQL injection, divisão por zero, comentário que contradiz o código</td><td>3</td><td>Sim</td></tr>
+  <tr><td>Estilo: nome de variável, aspas simples ou duplas, linha comprida</td><td>9</td><td>Não</td></tr>
+  <tr><td>Comentário "impreciso": curto demais, com erro de digitação</td><td>6</td><td>Não</td></tr>
+  <tr><td>Padrão do time: o <code>except Exception</code> que o time usa de propósito no adaptador antigo de pagamento</td><td>5</td><td>Não</td></tr>
+</table>
+<p>Precisão: 3 ÷ 23 = <strong>13%</strong>. A cada 8 achados, 7 são ruído.</p>
+
+<figure aria-label="23 achados, 3 reais, e a consequência">
+<svg viewBox="0 0 720 200" role="img">
+  <defs>
+    <marker id="ae2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#B83A31"/></marker>
+  </defs>
+  <text x="12" y="20" font-size="12.5" fill="#4A5D72">23 achados no PR #482</text>
+  <rect x="12" y="32" width="24" height="24" rx="3" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <rect x="42" y="32" width="24" height="24" rx="3" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <rect x="72" y="32" width="24" height="24" rx="3" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <rect x="102" y="32" width="24" height="24" rx="3" fill="#FBE6E3" stroke="#B83A31"/>
+  <rect x="132" y="32" width="24" height="24" rx="3" fill="#FBE6E3" stroke="#B83A31"/>
+  <rect x="162" y="32" width="24" height="24" rx="3" fill="#FBE6E3" stroke="#B83A31"/>
+  <rect x="192" y="32" width="24" height="24" rx="3" fill="#FBE6E3" stroke="#B83A31"/>
+  <rect x="222" y="32" width="24" height="24" rx="3" fill="#FBE6E3" stroke="#B83A31"/>
+  <rect x="252" y="32" width="24" height="24" rx="3" fill="#FBE6E3" stroke="#B83A31"/>
+  <rect x="282" y="32" width="24" height="24" rx="3" fill="#FBE6E3" stroke="#B83A31"/>
+  <rect x="312" y="32" width="24" height="24" rx="3" fill="#FBE6E3" stroke="#B83A31"/>
+  <rect x="342" y="32" width="24" height="24" rx="3" fill="#FBE6E3" stroke="#B83A31"/>
+  <rect x="372" y="32" width="24" height="24" rx="3" fill="#FBE6E3" stroke="#B83A31"/>
+  <rect x="402" y="32" width="24" height="24" rx="3" fill="#FBE6E3" stroke="#B83A31"/>
+  <rect x="432" y="32" width="24" height="24" rx="3" fill="#FBE6E3" stroke="#B83A31"/>
+  <rect x="462" y="32" width="24" height="24" rx="3" fill="#FBE6E3" stroke="#B83A31"/>
+  <rect x="492" y="32" width="24" height="24" rx="3" fill="#FBE6E3" stroke="#B83A31"/>
+  <rect x="522" y="32" width="24" height="24" rx="3" fill="#FBE6E3" stroke="#B83A31"/>
+  <rect x="552" y="32" width="24" height="24" rx="3" fill="#FBE6E3" stroke="#B83A31"/>
+  <rect x="582" y="32" width="24" height="24" rx="3" fill="#FBE6E3" stroke="#B83A31"/>
+  <rect x="612" y="32" width="24" height="24" rx="3" fill="#FBE6E3" stroke="#B83A31"/>
+  <rect x="642" y="32" width="24" height="24" rx="3" fill="#FBE6E3" stroke="#B83A31"/>
+  <rect x="672" y="32" width="24" height="24" rx="3" fill="#FBE6E3" stroke="#B83A31"/>
+  <rect x="12" y="72" width="12" height="12" rx="2" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="32" y="82" font-size="12" fill="#263444">3 reais: 2 bugs e 1 comentário que contradiz o código</text>
+  <rect x="12" y="94" width="12" height="12" rx="2" fill="#FBE6E3" stroke="#B83A31"/>
+  <text x="32" y="104" font-size="12" fill="#263444">20 de ruído: 9 de estilo, 6 de comentário, 5 de padrão do time</text>
+  <line x1="360" y1="114" x2="360" y2="138" stroke="#B83A31" stroke-width="1.6" marker-end="url(#ae2)"/>
+  <rect x="110" y="140" width="500" height="52" rx="4" fill="#FBE6E3" stroke="#B83A31"/>
+  <text x="360" y="162" text-anchor="middle" font-size="13" fill="#B83A31">Semana 3: o time fecha os comentários sem ler</text>
+  <text x="360" y="181" text-anchor="middle" font-size="12" fill="#B83A31">No PR #497, um achado real de segurança é fechado junto</text>
+</svg>
+</figure>
+
+<p>O time reclama. Alguém acrescenta uma linha ao prompt:</p>
+<pre>Seja conservador: só reporte achados de alta confiança.</pre>
+<p>Rodando de novo no PR #482, saem <strong>19 achados</strong>. Sumiram 2 de estilo, 2 de comentário... e a <strong>divisão por zero</strong>, porque o modelo estava menos seguro dela. Os outros 7 de estilo ficaram: o modelo tem <em>muita</em> certeza de que o nome de variável está fora do padrão. Precisão: 2 ÷ 19 = 11%. Ficou pior e perdeu um bug.</p>
+
+<!-- 3. POR QUÊ -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></span>Por que quebra</h2>
+<h3>O prompt fala de certeza, mas o problema é de categoria</h3>
+<table>
+  <tr><th>Fato</th><th>Na UTI</th><th>Consequência se ignorar</th></tr>
+  <tr><td>"Seja conservador" e "alta confiança" medem <em>certeza</em>. O ruído do PR #482 não é incerto: é irrelevante.</td><td>O monitor tem certeza de que o sensor escorregou.</td><td>O estilo continua aparecendo e um bug real, com certeza menor, some.</td></tr>
+  <tr><td>"Verifique se os comentários estão corretos" não diz o que é "correto". Erro de digitação conta? Comentário curto conta?</td><td>"Apite se algo parecer estranho."</td><td>6 achados de comentário que não mudam nada no comportamento do programa.</td></tr>
+  <tr><td>O dev não julga achado por achado. Ele julga o revisor inteiro.</td><td>A enfermagem silencia <em>todos</em> os apitos, não só os do sensor ruim.</td><td>Uma categoria barulhenta derruba a confiança nas categorias boas: o achado de segurança do PR #497 foi ignorado.</td></tr>
+</table>
+<p>A documentação da Anthropic dá um teste simples: mostre o prompt a um colega que não conhece a tarefa e peça para ele seguir. Se ele ficaria confuso, o Claude também fica. Um colega novo leria "seja conservador" e perguntaria: conservador sobre o quê?</p>
+
+<!-- 4. NOME -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>O nome</h2>
+<h3>Critério explícito (categórico)</h3>
+<p>Um <strong>critério explícito</strong> diz <em>que tipo</em> de coisa reportar e que tipo ignorar, de um jeito que dá para conferir. "Categórico" quer dizer que ele separa por categoria (bug, segurança, estilo), não por grau de certeza.</p>
+<div class="key">
+  <strong>Ideia central</strong>
+  Para subir a precisão, não peça ao Claude para ser mais cuidadoso. Diga o que entra e o que fica de fora. Instrução geral ("seja conservador", "só alta confiança") não melhora a precisão; critério por categoria melhora.
+</div>
+<table>
+  <tr><th></th><th>Instrução vaga</th><th>Critério explícito</th></tr>
+  <tr><td>Comentários</td><td>"Verifique se os comentários estão corretos."</td><td>"Aponte um comentário só quando o comportamento que ele afirma <strong>contradiz</strong> o que o código faz."</td></tr>
+  <tr><td>Filtro geral</td><td>"Seja conservador, só alta confiança."</td><td>"Reporte bugs e segurança. Ignore estilo e os padrões do time listados abaixo."</td></tr>
+  <tr><td>O que o modelo decide</td><td>Quão seguro ele se sente</td><td>Se o achado cabe numa categoria da lista</td></tr>
+  <tr><td>No PR #482</td><td>19 a 23 achados, 2 ou 3 reais</td><td>4 achados, 3 reais</td></tr>
+</table>
+
+<!-- 5. COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<h3>O prompt reescrito, peça por peça</h3>
+
+<figure aria-label="Duas listas: reporte e ignore">
+<svg viewBox="0 0 720 230" role="img">
+  <rect x="10" y="10" width="340" height="170" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="180" y="36" text-anchor="middle" font-size="14" fill="#2F8A5B" font-weight="600">Reporte</text>
+  <text x="28" y="70" font-size="12.5" fill="#263444">Bug: resultado errado ou programa quebra</text>
+  <text x="28" y="104" font-size="12.5" fill="#263444">Segurança: dado do usuário sem tratamento</text>
+  <text x="28" y="138" font-size="12.5" fill="#263444">Comentário que contradiz o código</text>
+  <rect x="370" y="10" width="340" height="170" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="540" y="36" text-anchor="middle" font-size="14" fill="#4A5D72" font-weight="600">Ignore</text>
+  <text x="388" y="70" font-size="12.5" fill="#263444">Estilo: nomes, aspas, tamanho de linha</text>
+  <text x="388" y="104" font-size="12.5" fill="#263444">Padrões do time listados no prompt</text>
+  <text x="388" y="138" font-size="12" fill="#263444">Comentário incompleto ou com erro de digitação</text>
+  <text x="360" y="214" text-anchor="middle" font-size="13" fill="#263444">PR #482: de 23 achados para 4, e 3 deles são os reais</text>
+</svg>
+</figure>
+
+<p>O prompt novo, em pseudo-código (texto de mentira, em português, só para mostrar a forma). As linhas com <code>#</code> são comentários desta aula, não vão no prompt.</p>
+<pre><span class="kw">REPORTE</span> apenas:
+  1. Bug: o código dá resultado errado ou quebra.
+  2. Segurança: dado que vem do usuário é usado sem tratamento.
+  3. Comentário cujo comportamento afirmado <span class="kw">CONTRADIZ</span> o código.
+
+<span class="kw">NÃO REPORTE</span>:
+  - estilo (nomes, aspas, tamanho de linha);
+  - os padrões do time em &lt;padroes_do_time&gt;;   <span class="cm"># ex.: except Exception no adaptador antigo</span>
+  - comentário só incompleto ou com erro de digitação.
+
+<span class="kw">POR QUÊ</span>: o time lê cada achado à mão. Achado que não muda o
+comportamento gasta atenção e faz o time ignorar o revisor.
+
+<span class="kw">SEVERIDADE</span>, com um exemplo de código por nível:
+  crítica: consulta = <span class="st">"SELECT ... WHERE nome = '"</span> + nome + <span class="st">"'"</span>
+  alta:    media = total / quantidade       <span class="cm"># quantidade pode ser 0</span>
+  média:   <span class="st">"# no máximo 10%"</span> logo acima de desconto = 0.15</pre>
+<p>Os símbolos: <code>+</code> junta pedaços de texto (por isso o nome do cliente vira parte do comando SQL); <code>/</code> é divisão; <code>&lt;padroes_do_time&gt;</code> é uma etiqueta que marca onde fica a lista de padrões do time, para o Claude não misturar com as instruções.</p>
+
+<p>Cada peça tem um motivo:</p>
+<ol class="clean">
+  <li><strong>Lista "reporte" e lista "ignore".</strong> Troca o filtro por certeza por um filtro por categoria. O estilo some mesmo quando o modelo tem certeza dele.</li>
+  <li><strong>Critério do comentário: "contradiz".</strong> Dá para conferir: o comentário diz 10%, o código faz 15%. Erro de digitação não contradiz nada, então não entra.</li>
+  <li><strong>O porquê.</strong> A documentação da Anthropic recomenda explicar a motivação da regra, porque o Claude generaliza a partir da explicação. Um caso que não está na lista (um <code>print</code> esquecido) é julgado pelo motivo: muda o comportamento?</li>
+  <li><strong>Severidade com exemplo de código.</strong> Antes, a mesma divisão por zero saiu como "baixa" no PR #482 e "crítica" no PR #490. Com um exemplo concreto por nível, a classificação fica igual de um PR para outro.</li>
+</ol>
+
+<h3>E a categoria que já queimou a confiança?</h3>
+<p>Depois de 3 semanas, o time mediu quantos achados de cada categoria os devs fecharam como "não é problema":</p>
+<table>
+  <tr><th>Categoria</th><th>Achados fechados como "não é problema"</th><th>Decisão</th></tr>
+  <tr><td>Segurança</td><td>15%</td><td>Mantém ligada</td></tr>
+  <tr><td>Bug</td><td>20%</td><td>Mantém ligada</td></tr>
+  <tr><td>Comentário</td><td>88%</td><td><strong>Desliga por um tempo</strong> e reescreve o critério dela</td></tr>
+</table>
+<p>Desligar a categoria barulhenta para de gastar a confiança do time enquanto o prompt dela melhora. O time testa o critério novo de comentário em PRs antigos e só religa quando ele parar de apitar à toa. Na UTI, é desligar o alarme do sensor ruim, não o monitor inteiro. Se deixar ligada "até melhorar", cada semana de ruído ensina o time a ignorar também os achados de segurança.</p>
+
+<h3>Resumo: cada falha e o que a remove</h3>
+<table>
+  <tr><th>Falha</th><th>O que remove</th></tr>
+  <tr><td>9 achados de estilo e 5 de padrão do time</td><td>A lista "não reporte" com essas categorias.</td></tr>
+  <tr><td>6 achados de comentário que não importam</td><td>O critério "só quando contradiz o código".</td></tr>
+  <tr><td>Divisão por zero cortada por "alta confiança"</td><td>Tirar o filtro por certeza: bug entra por ser bug, não por certeza.</td></tr>
+  <tr><td>Mesma falha com severidades diferentes</td><td>Um exemplo de código para cada nível de severidade.</td></tr>
+  <tr><td>Time ignorando até os achados de segurança</td><td>Desligar por um tempo a categoria com mais falso positivo enquanto o prompt dela melhora.</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>Critério explícito (categórico)</dt>
+  <dd>Regra no prompt que diz que tipos de problema reportar e quais ignorar, de forma conferível. <span class="avoid">Evite: "orientação geral", "seja cuidadoso".</span></dd>
+  <dt>Falso positivo</dt>
+  <dd>Achado reportado que não era problema real ou não valia atenção. <span class="avoid">Evite: "erro do modelo" (o modelo pode estar certo sobre o estilo; só não era para reportar).</span></dd>
+  <dt>Precisão</dt>
+  <dd>Achados reais divididos pelos achados reportados. Mede quanto do que apareceu era útil.</dd>
+  <dt>Filtro por confiança</dt>
+  <dd>Pedir ao modelo que reporte só o que tem certeza ("seja conservador", "alta confiança"). Não separa o relevante do irrelevante.</dd>
+  <dt>Categoria de achado</dt>
+  <dd>O tipo do problema: bug, segurança, estilo, comentário, padrão do time.</dd>
+  <dt>Severidade</dt>
+  <dd>O nível de gravidade de um achado (crítica, alta, média). Fica consistente quando cada nível tem um exemplo de código.</dd>
+  <dt>Padrão do time (padrão local)</dt>
+  <dd>Algo que parece errado fora de contexto, mas que o time faz de propósito, como o <code>except Exception</code> do adaptador antigo.</dd>
+  <dt>Confiança do time no revisor</dt>
+  <dd>A disposição dos devs de ler os achados. Cai com o falso positivo de qualquer categoria e afeta todas.</dd>
+  <dt>CI (Continuous Integration)</dt>
+  <dd>A esteira automática que roda verificações a cada mudança de código.</dd>
+  <dt>PR (Pull Request)</dt>
+  <dd>O pedido para juntar um pacote de mudanças ao código principal.</dd>
+  <dt>SQL injection</dt>
+  <dd>Falha de segurança em que o texto do usuário vira parte de um comando ao banco de dados.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. O revisor do CI deixa em média 40 achados por PR, e os devs pararam de ler. O líder técnico propõe acrescentar ao prompt: "Só reporte achados de que você tem alta confiança." Qual mudança melhora mais a precisão?</p>
+  <button data-ok="0">Aceitar a proposta e acrescentar a frase de alta confiança.</button>
+  <button data-ok="1">Escrever no prompt quais categorias reportar (bugs, segurança) e quais ignorar (estilo menor, padrões do time).</button>
+  <button data-ok="0">Pedir uma nota de confiança de 1 a 10 para cada achado e mostrar só os acima de 8.</button>
+  <button data-ok="0">Rodar a revisão 3 vezes e mostrar só os achados que aparecem em pelo menos 2.</button>
+  <div class="why">O ruído vem de categorias irrelevantes, não de incerteza. Filtrar por confiança (frase ou nota) mantém o estilo, que o modelo tem certeza de ter visto. Exigir que o achado repita em várias rodadas pode esconder bugs reais que só aparecem às vezes.</div>
+</div>
+
+<div class="q">
+  <p>2. O prompt diz "verifique se os comentários estão corretos". O revisor aponta comentários curtos e erros de digitação, e o time ignora. Qual reescrita resolve?</p>
+  <button data-ok="0">"Verifique com muito cuidado se os comentários estão corretos."</button>
+  <button data-ok="0">"Aponte comentários que poderiam ser melhorados."</button>
+  <button data-ok="1">"Aponte um comentário só quando o comportamento que ele afirma contradiz o que o código faz."</button>
+  <button data-ok="0">"Não aponte comentários."</button>
+  <div class="why">"Contradiz o código" é conferível: o comentário diz 10%, o código faz 15%. "Com cuidado" e "poderiam ser melhorados" continuam vagos. Não apontar nunca perde os comentários que mentem, que são achados reais.</div>
+</div>
+
+<div class="q">
+  <p>3. Em 3 semanas, os devs aceitaram 90% dos achados de segurança, mas fecharam como "não é problema" 85% dos achados de desempenho. Agora já fecham os de segurança sem ler. Qual é o melhor passo imediato?</p>
+  <button data-ok="0">Desligar o revisor até o prompt inteiro ficar bom.</button>
+  <button data-ok="1">Desligar por um tempo só a categoria de desempenho e melhorar o critério dela, mantendo segurança ligada.</button>
+  <button data-ok="0">Acrescentar "seja mais cuidadoso com desempenho" e manter tudo ligado.</button>
+  <button data-ok="0">Marcar os achados de desempenho com severidade baixa.</button>
+  <div class="why">A categoria barulhenta está gastando a confiança nas categorias boas. Desligar só ela recupera a confiança sem perder os achados de segurança. Desligar tudo joga fora o que funciona; "mais cuidado" é vago; severidade baixa continua gerando ruído.</div>
+</div>
+
+<div class="q">
+  <p>4. A mesma falta de verificação de valor vazio sai como "crítica" num PR e "baixa" em outro. O que deixa a classificação consistente?</p>
+  <button data-ok="0">Escrever "seja consistente na severidade".</button>
+  <button data-ok="0">Pedir ao modelo uma nota de confiança junto com a severidade.</button>
+  <button data-ok="1">Definir cada nível de severidade com critério explícito e um exemplo de código concreto por nível.</button>
+  <button data-ok="0">Remover a severidade dos achados.</button>
+  <div class="why">Com um exemplo de código por nível, o modelo compara o achado com os exemplos em vez de adivinhar o que "crítica" quer dizer. Pedir consistência ou confiança não diz onde fica a linha entre os níveis.</div>
+</div>
+
+<div class="q">
+  <p>5. Por que acrescentar "seja conservador" piorou o revisor da <code>loja-api</code>?</p>
+  <button data-ok="1">Porque a frase mede certeza, não relevância: o estilo, de que o modelo tem certeza, ficou, e um bug real com menos certeza saiu.</button>
+  <button data-ok="0">Porque o Claude não entende a palavra "conservador".</button>
+  <button data-ok="0">Porque instruções no prompt são ignoradas no CI.</button>
+  <button data-ok="0">Porque a frase precisava estar em letras maiúsculas.</button>
+  <div class="why">O guia da prova cita exatamente isso: instruções gerais como "seja conservador" ou "só alta confiança" não melhoram a precisão como critérios por categoria melhoram.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices">Prompting best practices</a>, Anthropic. Seções "Be clear and direct" (instruções explícitas e o teste do colega) e "Add context to improve performance" (explicar o porquê para o Claude generalizar). <span class="next">Leia a seguir</span></li>
+  <li>Claude Certified Architect Foundations, Exam Guide v1.2, tarefa 4.1 e cenário 5. Critério explícito contra "seja conservador", confiança do time, desligar a categoria barulhenta, severidade com exemplos de código.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>
