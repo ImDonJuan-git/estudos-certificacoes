@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>1.16 Avaliações automáticas e regulares | SCS-C03</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; margin: 0 0 18px; }
+  pre .cm { color: #8C9BAB; } pre .kw { color: #9DB8E8; } pre .st { color: #E2C59A; }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  svg .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, pre, .box { break-inside: avoid; }
+  }
+</style>
+<style id="tl-css">.tempo-leitura{color:#5B6875;font-size:14px;margin:-4px 0 18px}</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">SCS-C03</a> / Domínio 1 / 1.16</p>
+<h1>1.16 Avaliações automáticas e regulares</h1>
+<p class="tempo-leitura">Tempo de leitura: cerca de 11 min</p>
+<p class="promise">Detectar um ataque é uma parte do trabalho; a outra é conferir, sem parar, se tudo continua configurado do jeito certo. Esta aula mostra as ferramentas que fazem essa vistoria sozinhas, AWS Config com conformance packs, Security Hub CSPM, Systems Manager State Manager e os health checks, e como escolher entre elas pela pergunta.</p>
+
+<div class="box">
+  <strong>O que o guia oficial do exame pede aqui</strong>
+  <p>Domínio 1 (Detecção), tarefa 1.1 "Design and implement monitoring and alerting solutions for an AWS account or organization". Habilidade 1.1.5: "Create and manage automations to perform regular assessments and investigations (for example, by deploying AWS Config conformance packs, Security Hub, AWS Systems Manager State Manager)" (criar e gerenciar automações que fazem avaliações regulares). Habilidade 1.1.2: "Design and implement workload monitoring strategies (for example, by configuring resource health checks)" (estratégias de monitoramento, por exemplo com health checks).</p>
+</div>
+
+<figure aria-label="Mapa da aula: quatro vistorias automáticas, cada uma olhando uma coisa diferente">
+<svg viewBox="0 0 720 220" role="img">
+  <rect x="10" y="20" width="340" height="80" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="180" y="50" text-anchor="middle" font-size="13" fill="#5B4630">AWS Config e conformance packs</text>
+  <text x="180" y="72" text-anchor="middle" font-size="12" fill="#5B4630">a configuração do recurso está certa?</text>
+  <rect x="370" y="20" width="340" height="80" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="540" y="50" text-anchor="middle" font-size="13" fill="#5B4630">Security Hub CSPM</text>
+  <text x="540" y="72" text-anchor="middle" font-size="12" fill="#5B4630">a conta segue o padrão de segurança?</text>
+  <rect x="10" y="120" width="340" height="80" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="180" y="150" text-anchor="middle" font-size="13" fill="#5B4630">Systems Manager State Manager</text>
+  <text x="180" y="172" text-anchor="middle" font-size="12" fill="#5B4630">o servidor continua no estado definido?</text>
+  <rect x="370" y="120" width="340" height="80" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="540" y="150" text-anchor="middle" font-size="13" fill="#5B4630">Health checks</text>
+  <text x="540" y="172" text-anchor="middle" font-size="12" fill="#5B4630">o serviço está respondendo?</text>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 6 palavras</strong>
+  <dl>
+    <dt>Conformidade (compliance)</dt>
+    <dd>Estar de acordo com uma regra: "todo disco cifrado", "nenhum bucket público".</dd>
+    <dt>AWS Config</dt>
+    <dd>Serviço que grava a configuração de cada recurso da conta, e como ela mudou ao longo do tempo, e compara com regras.</dd>
+    <dt>Regra do Config (Config rule)</dt>
+    <dd>Uma verificação que diz se um recurso está <code>COMPLIANT</code> (conforme) ou <code>NON_COMPLIANT</code> (fora da regra).</dd>
+    <dt>Remediação</dt>
+    <dd>A correção do que está fora da regra, de forma manual ou automática.</dd>
+    <dt>Nó gerenciado (managed node)</dt>
+    <dd>Um servidor (EC2 ou da sua própria rede) que o AWS Systems Manager consegue administrar, por meio do SSM Agent.</dd>
+    <dt>Health check</dt>
+    <dd>Um teste repetido que pergunta a um serviço "você está de pé?" e marca saudável ou não saudável.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>A analogia</h2>
+<h3>A vistoria de uma rede de lojas</h3>
+<p>Uma rede de lojas não espera o incêndio para olhar os extintores. Ela tem um <strong>fiscal</strong> que anda pelas lojas com uma <strong>prancheta de itens</strong> ("extintor na validade", "saída de emergência livre") e anota cada item fora do lugar, sempre que algo muda e também em rondas marcadas. A matriz manda o mesmo <strong>kit de pranchetas</strong> para todas as filiais de uma vez. Há uma <strong>auditoria de selo</strong> que confere a loja contra uma norma oficial e dá nota. Há um <strong>zelador</strong> que, toda semana, recoloca no lugar o que deveria estar ali (o alarme ligado, o cadeado na porta). E há o <strong>vigia</strong> que, a cada poucos segundos, confere se a porta da loja abre.</p>
+<table>
+  <tr><th>Na rede de lojas</th><th>Na AWS</th></tr>
+  <tr><td>O fiscal com a prancheta</td><td>AWS Config com suas regras</td></tr>
+  <tr><td>Anotar quando algo muda e em rondas marcadas</td><td>Gatilho por mudança de configuração e gatilho periódico</td></tr>
+  <tr><td>O kit de pranchetas para todas as filiais</td><td>O conformance pack, implantado na organização inteira</td></tr>
+  <tr><td>A auditoria de selo contra uma norma</td><td>Os padrões do Security Hub CSPM</td></tr>
+  <tr><td>O zelador que recoloca tudo no lugar</td><td>Uma association do State Manager, reaplicada por agenda</td></tr>
+  <tr><td>O vigia que confere a porta</td><td>Health checks do Route 53 e do balanceador</td></tr>
+</table>
+
+<!-- CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>A planilha de toda sexta na Sabiá Logística</h3>
+<p>A transportadora fictícia Sabiá tem 15 contas AWS. Toda sexta, a analista Marina abre uma planilha e confere à mão quatro coisas: se os discos EBS (os discos das instâncias EC2) estão cifrados; se as contas seguem as boas práticas de segurança da AWS; se o agente do CloudWatch está instalado e rodando nos 200 servidores; e se a API de rastreio de cargas responde. Na última sexta, ela achou um disco sem criptografia criado na segunda: ficou quatro dias fora da regra. E um servidor estava sem o agente havia um mês, porque alguém o desinstalou depois da conferência anterior.</p>
+
+<!-- O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></svg></span>Por que é difícil</h2>
+<p>Conferência manual é lenta, falha e só vê o momento em que foi feita: entre uma sexta e outra, tudo pode mudar. E são perguntas de natureza diferente. "O recurso está configurado certo?" é uma coisa; "o software dentro do servidor continua lá?" é outra; "o serviço está respondendo?" é uma terceira. Na prova, as alternativas misturam as ferramentas, e o enunciado pede a que faz <strong>aquela</strong> verificação, de preferência com o mínimo de esforço e em toda a organização.</p>
+
+<!-- AS PEÇAS -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>As peças</h2>
+
+<h3>1. AWS Config e suas regras</h3>
+<p>O Config dá "a detailed view of the configuration of AWS resources" (uma visão detalhada da configuração dos recursos) e mostra como ela mudou com o tempo. Ele só avalia os tipos de recurso que está <strong>gravando</strong>: sem o gravador ligado, as regras não têm o que olhar.</p>
+<ul class="clean">
+  <li><strong>Tipos de regra:</strong> <em>managed rules</em> (prontas da AWS, ajustáveis); regras personalizadas com <strong>Lambda</strong> (em Java ou Python); e regras personalizadas em <strong>Guard</strong>, uma linguagem de política como código.</li>
+  <li><strong>Gatilhos:</strong> por <strong>mudança de configuração</strong> (avalia quando um recurso do escopo muda), <strong>periódico</strong> (numa frequência que você escolhe, por exemplo a cada 24 horas) ou os dois.</li>
+  <li><strong>Modos:</strong> <em>detective</em> avalia recursos que já existem; <em>proactive</em> avalia antes de criar. A regra proativa não corrige nem impede a criação: só informa.</li>
+  <li><strong>Resultados:</strong> <code>COMPLIANT</code>, <code>NON_COMPLIANT</code>, <code>ERROR</code> ou <code>NOT_APPLICABLE</code>.</li>
+  <li><strong>Remediação:</strong> o Config corrige usando <strong>documentos de Automation do Systems Manager</strong>, prontos ou seus, de forma manual ou automática.</li>
+</ul>
+<p>O Config em profundidade, com histórico, agregadores e evidências, está no domínio 6 (aula 6.5).</p>
+
+<h3>2. Conformance packs: o kit para todos</h3>
+<p>Um <strong>conformance pack</strong> "is a collection of AWS Config rules and remediation actions that can be deployed as a single entity" (é um conjunto de regras e remediações implantado como uma coisa só). Ele é escrito num modelo YAML, a AWS oferece modelos de exemplo para começar, e pode ser implantado numa conta e Região ou <strong>na organização inteira</strong>, com a API <code>PutOrganizationConformancePack</code>. É a resposta para "aplicar o mesmo conjunto de verificações em todas as contas".</p>
+
+<h3>3. Security Hub CSPM: a nota contra um padrão</h3>
+<p>Um padrão de segurança é "a set of requirements that's based on regulatory frameworks, industry best practices, or company policies" (um conjunto de requisitos baseado em regulações, boas práticas ou políticas da empresa). Ao ligar um padrão, o Security Hub CSPM liga todos os controles dele e passa a rodar as verificações de forma contínua. Muitas delas usam <strong>regras do Config vinculadas ao serviço</strong> (service-linked rules), criadas pelo próprio Security Hub CSPM: você não as edita nem apaga direto; para removê-las, desliga o padrão. Por isso, o Security Hub CSPM depende do gravador do Config ligado. Os detalhes estão na aula 1.2.</p>
+
+<h3>4. State Manager: manter o servidor no estado certo</h3>
+<p>O State Manager é "a secure and scalable configuration management service that automates the process of keeping your managed nodes and other AWS resources in a state that you define" (um serviço de gerenciamento de configuração que mantém seus nós e recursos no estado que você define). A peça central é a <strong>association</strong> (associação): a configuração que você atribui aos recursos, com o estado a manter, aplicada numa agenda com expressões <code>cron</code> ou <code>rate</code>. Exemplos da documentação:</p>
+<ul class="clean">
+  <li>garantir que um antivírus esteja instalado e rodando;</li>
+  <li>baixar e atualizar agentes numa agenda, inclusive o SSM Agent;</li>
+  <li>colocar servidores num domínio do Microsoft Active Directory.</li>
+</ul>
+<p>A diferença para o Config: o Config <strong>diz</strong> que algo está fora da regra; o State Manager <strong>reaplica</strong> o estado no servidor, de tempos em tempos.</p>
+
+<h3>5. Health checks: o serviço responde?</h3>
+<ul class="clean">
+  <li><strong>Route 53:</strong> health checks que monitoram um endpoint (como um servidor web), o estado de outros health checks ou o estado de um alarme do CloudWatch. Com eles, o Route 53 manda o tráfego para o servidor que está saudável. Os testes vêm de IPs da AWS, e o firewall precisa deixá-los entrar (aula 1.6).</li>
+  <li><strong>Balanceador de carga (ALB):</strong> cada nó só manda requisições aos alvos saudáveis. Depois de <code>UnhealthyThresholdCount</code> falhas seguidas (padrão 2), o alvo sai de serviço; depois de <code>HealthyThresholdCount</code> sucessos seguidos (padrão 5), volta. O intervalo padrão é de 30 segundos. Se todos os alvos falharem ao mesmo tempo, o balanceador "fails open" (passa a mandar para todos).</li>
+  <li><strong>Alarmes do CloudWatch</strong> sobre métricas, para disponibilidade e anomalias (aula 1.5).</li>
+</ul>
+<p>E para vulnerabilidades de software, a varredura contínua é do Amazon Inspector (aula 1.4).</p>
+
+<div class="key">
+  <strong>Ideia central</strong>
+  Configuração de recursos fora da regra: AWS Config (gravador ligado, regras por mudança ou periódicas, remediação por Automation do Systems Manager), e conformance packs para levar o mesmo conjunto à organização inteira. Postura contra um padrão: Security Hub CSPM, que usa regras do Config. Estado dentro do servidor: associations do State Manager, reaplicadas por agenda. Disponibilidade: health checks do Route 53 e do balanceador, e alarmes do CloudWatch.
+</div>
+
+<!-- COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<table>
+  <tr><th>Item da planilha</th><th>Automação</th><th>Resultado</th></tr>
+  <tr><td>Discos EBS cifrados</td><td>Conformance pack com uma regra gerenciada de criptografia de volumes, por mudança de configuração, implantado com <code>PutOrganizationConformancePack</code> nas 15 contas</td><td>Um disco sem criptografia vira <code>NON_COMPLIANT</code> minutos depois de criado, não quatro dias depois</td></tr>
+  <tr><td>Boas práticas da AWS</td><td>Padrão de boas práticas ligado no Security Hub CSPM, com o administrador delegado</td><td>Nota contínua por conta e lista de controles que falham</td></tr>
+  <tr><td>Agente do CloudWatch nos 200 servidores</td><td>Association do State Manager que instala e configura o agente, com <code>rate(1 day)</code></td><td>Se alguém desinstalar, no dia seguinte o agente está de volta</td></tr>
+  <tr><td>API de rastreio responde</td><td>Health check do Route 53 no endpoint da API, com alarme do CloudWatch</td><td>O time é avisado em minutos quando a API cai</td></tr>
+</table>
+<p>A planilha de sexta virou um painel que se atualiza sozinho.</p>
+
+<h3>Consequências de fazer errado</h3>
+<table>
+  <tr><th>Erro</th><th>O que acontece</th></tr>
+  <tr><td>Criar regras do Config sem o gravador ligado para aquele tipo de recurso</td><td>As regras não avaliam nada</td></tr>
+  <tr><td>Criar a mesma regra à mão em cada conta</td><td>Trabalho repetido, contas esquecidas; o conformance pack de organização resolve</td></tr>
+  <tr><td>Usar uma regra proativa esperando que ela bloqueie a criação</td><td>Ela só informa; não impede nem corrige</td></tr>
+  <tr><td>Usar o Config para manter um software instalado</td><td>Ele aponta o problema, mas não reinstala; é trabalho do State Manager</td></tr>
+  <tr><td>Desligar o gravador do Config "para economizar"</td><td>Os controles do Security Hub CSPM que dependem dele param de avaliar</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>Config rule</dt>
+  <dd>Verificação de conformidade de recursos; gerenciada, Lambda ou Guard; disparada por mudança, periódica ou ambas.</dd>
+  <dt>Conformance pack</dt>
+  <dd>Conjunto de regras e remediações em YAML, implantável numa conta ou na organização. <span class="avoid">Evite: confundir com um padrão do Security Hub CSPM.</span></dd>
+  <dt>Proactive e detective</dt>
+  <dd>Avaliar antes de criar o recurso, ou depois que ele já existe.</dd>
+  <dt>Association do State Manager</dt>
+  <dd>O estado desejado atribuído a nós gerenciados, reaplicado numa agenda <code>cron</code> ou <code>rate</code>.</dd>
+  <dt>Service-linked rule</dt>
+  <dd>Regra do Config criada por outro serviço, como o Security Hub CSPM; não se edita direto.</dd>
+  <dt>Health check</dt>
+  <dd>Teste repetido de disponibilidade, no Route 53 ou no balanceador.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Uma empresa com 80 contas no AWS Organizations precisa aplicar o mesmo conjunto de regras de conformidade, com ações de remediação, em todas as contas, com o mínimo de esforço. O que usar?</p>
+  <button data-ok="0">Criar as regras do Config manualmente em cada conta.</button>
+  <button data-ok="0">Uma association do State Manager em cada conta.</button>
+  <button data-ok="1">Um conformance pack do AWS Config implantado na organização.</button>
+  <button data-ok="0">Health checks do Route 53 para cada conta.</button>
+  <div class="why">O conformance pack junta regras e remediações numa entidade só, e pode ser implantado em toda a organização com <code>PutOrganizationConformancePack</code>.</div>
+</div>
+
+<div class="q">
+  <p>2. Um time precisa garantir que um agente de segurança esteja sempre instalado e rodando em 500 instâncias EC2, reinstalando automaticamente se alguém o remover. Qual serviço atende?</p>
+  <button data-ok="1">Systems Manager State Manager, com uma association agendada.</button>
+  <button data-ok="0">Uma regra gerenciada do AWS Config.</button>
+  <button data-ok="0">Um padrão do Security Hub CSPM.</button>
+  <button data-ok="0">Um health check do balanceador de carga.</button>
+  <div class="why">O State Manager mantém os nós gerenciados no estado definido e reaplica a configuração por agenda. O Config e o Security Hub apontam desvios, mas não reinstalam software.</div>
+</div>
+
+<div class="q">
+  <p>3. Uma empresa ligou o Security Hub CSPM e um padrão de boas práticas, mas vários controles aparecem sem avaliação. O que verificar primeiro?</p>
+  <button data-ok="0">Se o GuardDuty está ligado.</button>
+  <button data-ok="0">Se o State Manager tem associations.</button>
+  <button data-ok="0">Se há health checks configurados.</button>
+  <button data-ok="1">Se o gravador do AWS Config está ligado e gravando os tipos de recurso necessários.</button>
+  <div class="why">Muitos controles do Security Hub CSPM usam regras do Config vinculadas ao serviço; o Config só avalia os tipos de recurso que está gravando.</div>
+</div>
+
+<div class="q">
+  <p>4. Um time quer saber, antes de implantar um modelo de infraestrutura, se os recursos descritos nele seguem a regra "todo bucket com criptografia", sem impedir a implantação. Qual recurso do Config atende?</p>
+  <button data-ok="0">Uma regra em modo detective com gatilho periódico de 24 horas.</button>
+  <button data-ok="1">Uma regra em modo proactive.</button>
+  <button data-ok="0">Remediação automática com Automation.</button>
+  <button data-ok="0">Um conformance pack com remediação automática.</button>
+  <div class="why">O modo proactive avalia recursos antes de serem criados e só informa o resultado, sem bloquear. O modo detective avalia o que já existe.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03-domain1.html">SCS-C03 exam guide, Content Domain 1: Detection</a> (início do guia: <a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03.html">exam guide</a>). Tarefa 1.1, habilidades 1.1.2 e 1.1.5.</li>
+  <li><a href="https://docs.aws.amazon.com/config/latest/developerguide/WhatIsConfig.html">What is AWS Config?</a> e <a href="https://docs.aws.amazon.com/config/latest/developerguide/evaluate-config.html">Evaluating resources with Config rules</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/config/latest/developerguide/conformance-packs.html">Conformance packs</a> e <a href="https://docs.aws.amazon.com/config/latest/developerguide/conformance-pack-organization-apis.html">organization APIs</a>. <span class="next">Leia a seguir</span></li>
+  <li><a href="https://docs.aws.amazon.com/config/latest/developerguide/remediation.html">Remediating noncompliant resources</a> e <a href="https://docs.aws.amazon.com/config/latest/developerguide/service-linked-awsconfig-rules.html">service-linked rules</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-state.html">AWS Systems Manager State Manager</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-standards.html">Security standards in Security Hub CSPM</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover.html">Route 53 health checks and DNS failover</a> e <a href="https://docs.aws.amazon.com/elasticloadbalancing/latest/application/target-group-health-checks.html">ALB target group health checks</a>.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>
