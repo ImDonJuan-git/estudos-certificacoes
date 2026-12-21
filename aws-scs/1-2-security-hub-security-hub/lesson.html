@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>1.2 Security Hub e Security Hub CSPM | SCS-C03</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; margin: 0 0 18px; }
+  pre .cm { color: #8C9BAB; } pre .kw { color: #9DB8E8; } pre .st { color: #E2C59A; }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  svg .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, pre, .box { break-inside: avoid; }
+  }
+.vid{position:relative;display:block;border:1px solid #E3E8ED;border-radius:4px;overflow:hidden;background:#000}.vid img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}.vid span{position:absolute;left:12px;bottom:12px;background:#fff;color:#1B2632;font-weight:500;font-size:14px;padding:6px 10px;border-radius:4px}@media print{.vid{display:none}}.vid{position:relative;display:block;border:1px solid #E3E8ED;border-radius:4px;overflow:hidden;background:#000;margin:16px 0}.vid img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}.vid span{position:absolute;left:12px;bottom:12px;background:#fff;color:#1B2632;font-weight:500;font-size:14px;padding:6px 10px;border-radius:4px}@media print{.vid{display:none}}</style>
+<style id="tl-css">.tempo-leitura{color:#5B6875;font-size:14px;margin:-4px 0 18px}</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">SCS-C03</a> / Domínio 1 / 1.2</p>
+<h1>1.2 AWS Security Hub e Security Hub CSPM</h1>
+<p class="tempo-leitura">Tempo de leitura: cerca de 16 min</p>
+<p class="promise">Como juntar num painel só os alertas de vários serviços, conferir a conta contra listas de boas práticas com uma nota de 0 a 100%, e por que hoje existem dois produtos com quase o mesmo nome.</p>
+
+<div class="box">
+  <strong>O que o guia oficial do exame pede aqui</strong>
+  <p>Domínio 1 (Detecção, 16% da prova), tarefa 1.1 "Design and implement monitoring and alerting solutions for an AWS account or organization". A habilidade 1.1.3 pede "Aggregate security and monitoring events" (agregar eventos de segurança e monitoramento) e a 1.1.4 cita o Security Hub pelo nome: "Create metrics, alerts, and dashboards to detect anomalous data and events (for example, ... AWS Security Hub ...)". A tarefa 1.2 também cita, na habilidade 1.2.4, analisar "Security Hub findings".</p>
+</div>
+
+<figure aria-label="Mapa da aula: serviços enviam findings ao Security Hub, que confere padrões e entrega ao EventBridge">
+<svg viewBox="0 0 720 280" role="img">
+  <defs>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#C9A96E"/></marker>
+  </defs>
+  <rect x="10" y="15" width="160" height="44" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="90" y="42" text-anchor="middle" font-size="13" fill="#263444">GuardDuty</text>
+  <rect x="10" y="79" width="160" height="44" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="90" y="106" text-anchor="middle" font-size="13" fill="#263444">Inspector</text>
+  <rect x="10" y="143" width="160" height="44" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="90" y="170" text-anchor="middle" font-size="13" fill="#263444">Macie</text>
+  <rect x="10" y="207" width="160" height="44" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="90" y="234" text-anchor="middle" font-size="13" fill="#263444">AWS Config</text>
+  <rect x="240" y="40" width="230" height="190" rx="4" fill="#FCFAF7" stroke="#E6D5C1" stroke-width="1.5"/>
+  <text x="355" y="66" text-anchor="middle" font-size="15" fill="#5B4630" font-weight="600">Security Hub</text>
+  <rect x="256" y="82" width="198" height="40" rx="4" fill="#FFFFFF" stroke="#C9A96E"/>
+  <text x="355" y="107" text-anchor="middle" font-size="12.5" fill="#5B4630">Findings num formato só</text>
+  <rect x="256" y="132" width="198" height="40" rx="4" fill="#FFFFFF" stroke="#C9A96E"/>
+  <text x="355" y="157" text-anchor="middle" font-size="12.5" fill="#5B4630">Padrões e controles (CSPM)</text>
+  <rect x="256" y="182" width="198" height="40" rx="4" fill="#FFFFFF" stroke="#C9A96E"/>
+  <text x="355" y="207" text-anchor="middle" font-size="12.5" fill="#5B4630">Exposure findings</text>
+  <rect x="540" y="60" width="170" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="625" y="90" text-anchor="middle" font-size="13" fill="#263444">Nota de segurança</text>
+  <rect x="540" y="160" width="170" height="50" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="625" y="190" text-anchor="middle" font-size="13" fill="#2F8A5B">EventBridge age</text>
+  <line x1="170" y1="37" x2="238" y2="90" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="170" y1="101" x2="238" y2="110" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="170" y1="165" x2="238" y2="140" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="170" y1="229" x2="238" y2="170" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="470" y1="120" x2="538" y2="90" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#ab)"/>
+  <line x1="470" y1="170" x2="538" y2="185" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#ab)"/>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 6 palavras</strong>
+  <dl>
+    <dt>Finding (achado)</dt>
+    <dd>Um alerta de segurança: "este servidor fala com um minerador" (GuardDuty, aula 1.1) ou "este bucket permite acesso público".</dd>
+    <dt>Postura de segurança</dt>
+    <dd>O quanto a conta está bem configurada, independente de haver ataque agora. CSPM (Cloud Security Posture Management) quer dizer "gestão da postura de segurança na nuvem".</dd>
+    <dt>Padrão (standard)</dt>
+    <dd>Uma lista de boas práticas publicada, como a CIS AWS Foundations Benchmark (do Center for Internet Security, uma organização sem fins lucrativos) ou a PCI DSS (Payment Card Industry Data Security Standard, a regra das bandeiras de cartão).</dd>
+    <dt>Controle</dt>
+    <dd>Uma verificação dentro de um padrão. Exemplo: <code>S3.1</code>, "S3 general purpose buckets should have block public access settings enabled".</dd>
+    <dt>AWS Config</dt>
+    <dd>O serviço que registra a configuração de cada recurso e avalia regras sobre ela. Detalhes na aula 6.5.</dd>
+    <dt>Administrador delegado</dt>
+    <dd>Uma conta da organização (AWS Organizations) que recebe o poder de administrar um serviço de segurança para todas as contas.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>A analogia</h2>
+<h3>A sala de controle de uma rede de lojas</h3>
+<p>Uma rede tem 8 lojas em 3 cidades. Cada loja tem empresas diferentes cuidando de alarme, incêndio e câmeras, e cada empresa escreve o relatório do seu jeito. A rede monta uma <strong>sala de controle</strong> que recebe tudo num <strong>formulário único</strong>. Lá, um <strong>vistoriador</strong> percorre cada loja com um <strong>checklist</strong> ("extintor na validade", "porta dos fundos trancada") e dá uma <strong>nota</strong>. Para isso ele precisa da <strong>planta atualizada</strong> de cada loja; sem planta, ele não sabe o que conferir. Uma <strong>sala regional</strong> junta as cidades. Há regras de triagem ("alarme da loja de treinamento vai direto para o arquivo"), um <strong>botão na mesa</strong> que chama a equipe de campo e <strong>pastas salvas</strong> como "lojas com mais ocorrências graves". E um <strong>analista</strong> cruza ocorrências: porta aberta, cofre sem tranca e dinheiro dentro, juntos, viram um risco crítico.</p>
+<table>
+  <tr><th>Na rede de lojas</th><th>No Security Hub</th></tr>
+  <tr><td>Formulário único</td><td>ASFF (no CSPM) ou OCSF (no Security Hub novo)</td></tr>
+  <tr><td>Vistoriador com checklist</td><td>Padrões e controles do Security Hub CSPM</td></tr>
+  <tr><td>Planta atualizada da loja</td><td>Gravação de recursos do AWS Config</td></tr>
+  <tr><td>Nota da vistoria</td><td>Security score (nota de segurança)</td></tr>
+  <tr><td>Sala regional que junta as cidades</td><td>Agregação entre Regiões (home Region)</td></tr>
+  <tr><td>Regra de triagem</td><td>Automation rule (regra de automação)</td></tr>
+  <tr><td>Botão que chama a equipe</td><td>Custom action (ação personalizada) para o EventBridge</td></tr>
+  <tr><td>Pastas salvas</td><td>Insights</td></tr>
+  <tr><td>Analista que cruza ocorrências</td><td>Exposure findings do Security Hub novo</td></tr>
+</table>
+
+<!-- CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>A Lumen e as 120 telas</h3>
+<p>A fintech fictícia Lumen (a mesma da aula 1.1) já tem GuardDuty, Inspector e Macie ligados nas 8 contas, e usa 3 Regiões: <code>sa-east-1</code>, <code>us-east-1</code> e <code>eu-west-1</code>. Para ver todos os alertas, a analista Renata abre 5 consoles em 8 contas e 3 Regiões: 120 combinações de tela. Na mesma semana:</p>
+<ol class="clean">
+  <li>O auditor pergunta: "quantos por cento das boas práticas da AWS vocês cumprem?". Ninguém sabe.</li>
+  <li>A conta <code>sandbox</code>, onde os desenvolvedores testam, gera centenas de findings Low que ninguém precisa ver.</li>
+  <li>A Renata quer, ao ver um finding grave, apertar um botão que isole o servidor, mas só depois de olhar o caso.</li>
+  <li>O servidor <code>relatorios-web</code> está aberto para a internet, tem uma falha conhecida e uma role com permissão de administrador. Cada serviço mostra só um pedaço disso.</li>
+</ol>
+
+<!-- O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></svg></span>O que quebra e por quê</h2>
+<table>
+  <tr><th>O que acontece</th><th>Por quê</th></tr>
+  <tr><td>Alertas espalhados em 120 telas</td><td>Cada serviço guarda os findings no próprio console, por conta e por Região, cada um com seu formato</td></tr>
+  <tr><td>Sem resposta para o auditor</td><td>GuardDuty, Inspector e Macie procuram ameaças, falhas e dados sensíveis. Nenhum deles confere configuração contra uma lista de boas práticas</td></tr>
+  <tr><td>Ruído da sandbox</td><td>Sem regra de triagem, todo finding chega com o mesmo peso</td></tr>
+  <tr><td>Risco do <code>relatorios-web</code> invisível</td><td>Três problemas médios, vistos separados, escondem um risco crítico quando somados</td></tr>
+</table>
+
+<!-- AS PEÇAS -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>As peças</h2>
+
+<h3>1. Dois produtos, quase o mesmo nome</h3>
+<p>O serviço que existia há anos se chama hoje <strong>AWS Security Hub CSPM</strong>. Em 2 de dezembro de 2025 a AWS lançou em disponibilidade geral um <strong>novo AWS Security Hub</strong>, que a documentação chama de "a unified cloud security solution" (uma solução unificada de segurança na nuvem). O novo recebe findings do Security Hub CSPM, do GuardDuty, do Inspector, do Macie e do IAM Access Analyzer.</p>
+<table>
+  <tr><th></th><th>Security Hub (novo)</th><th>Security Hub CSPM</th></tr>
+  <tr><td>Papel</td><td>Juntar e <strong>correlacionar</strong> findings para mostrar riscos reais</td><td>Conferir a <strong>postura</strong>: configurações contra padrões</td></tr>
+  <tr><td>Destaque</td><td>Exposure findings e caminho de ataque (attack path)</td><td>Padrões, controles e security score</td></tr>
+  <tr><td>Formato dos findings</td><td>OCSF (Open Cybersecurity Schema Framework)</td><td>ASFF (AWS Security Finding Format)</td></tr>
+  <tr><td>Resposta</td><td>Automation rules, tickets no Jira Cloud e no ServiceNow, EventBridge</td><td>Automation rules, custom actions, EventBridge</td></tr>
+</table>
+<p>A maior parte das questões ainda fala do CSPM, então ele vem primeiro.</p>
+
+<h3>2. Security Hub CSPM: padrões e controles</h3>
+<p>Ao ligar um padrão, todos os controles dele são ligados. Padrões disponíveis incluem:</p>
+<ul class="clean">
+  <li><strong>AWS Foundational Security Best Practices</strong> (FSBP, boas práticas fundamentais da AWS);</li>
+  <li><strong>CIS AWS Foundations Benchmark</strong>;</li>
+  <li><strong>PCI DSS</strong>;</li>
+  <li><strong>NIST SP 800-53 Revision 5</strong> e <strong>NIST SP 800-171 Revision 2</strong> (do instituto de padrões do governo dos Estados Unidos);</li>
+  <li><strong>AWS Resource Tagging</strong> (etiquetas nos recursos), entre outros.</li>
+</ul>
+<p>Os padrões ligados automaticamente, por padrão, são o FSBP e o CIS v1.2.0. Cada controle tem um ID com o serviço e um número: <code>S3.1</code> confere o bloqueio de acesso público na conta, <code>S3.8</code> no bucket, <code>IAM.6</code> pede MFA (Multi-Factor Authentication, segundo fator de login) de hardware no usuário root. Se o mesmo controle aparece em dois padrões ligados, o <strong>consolidated control findings</strong> gera um finding só por verificação (ligado automaticamente em contas habilitadas desde 23 de fevereiro de 2023).</p>
+<p><strong>Quando os controles rodam:</strong></p>
+<ul class="clean">
+  <li>Ao ligar, as verificações começam em até 2 horas (a maioria em até 25 minutos).</li>
+  <li><strong>Periódicos:</strong> rodam de novo em até 12 ou 24 horas; você não muda esse intervalo.</li>
+  <li><strong>Por mudança:</strong> rodam quando o recurso muda de estado, e no mínimo uma vez a cada 24 horas.</li>
+</ul>
+
+<h3>3. A dependência do AWS Config</h3>
+<p>Quase todos os controles do CSPM são regras do AWS Config gerenciadas pelo serviço. Por isso, quando só o CSPM está ligado, a documentação diz que "you must manually enable AWS Config and turn on resource recording" (você precisa ligar o Config e a gravação de recursos à mão), em <strong>cada Região</strong> e em cada conta. O CSPM não liga o Config por você. (Se o Security Hub novo também estiver ligado, ele cria e gerencia um gravador vinculado ao serviço, e aí não é preciso configurar o Config à mão.)</p>
+<p>O status de cada verificação aparece no campo <code>Compliance.Status</code>:</p>
+<table>
+  <tr><th>Status</th><th>Significado</th></tr>
+  <tr><td><code>PASSED</code></td><td>Passou</td></tr>
+  <tr><td><code>FAILED</code></td><td>Falhou</td></tr>
+  <tr><td><code>WARNING</code></td><td>Não deu para saber, por exemplo porque o Config não grava esse tipo de recurso</td></tr>
+  <tr><td><code>NOT_AVAILABLE</code></td><td>A verificação não completou (falha do servidor, recurso apagado)</td></tr>
+</table>
+<p>Na Lumen, se a conta <code>sandbox</code> não grava buckets no Config, os controles de S3 dela ficam em <code>WARNING</code> e o auditor vê buracos. Recursos globais (como IAM) devem ser gravados, de preferência em uma Região só.</p>
+
+<h3>4. Security score</h3>
+<p>A nota é a proporção de controles <code>Passed</code> sobre controles habilitados com dado (Passed, Failed e Unknown); controles "No data" ficam de fora. Ela é arredondada para um número inteiro e atualizada a cada 24 horas. Findings arquivados ou suprimidos não contam. Exemplo: dos 200 controles ligados com dado na Lumen, 150 passaram: nota 75%.</p>
+
+<h3>5. Várias contas e várias Regiões</h3>
+<p>O Security Hub CSPM é configurado por Região: a documentação diz que o administrador delegado é definido "in the current AWS Region only" (só na Região atual), e é preciso repetir nas outras. A AWS recomenda que a conta de gerenciamento da organização <strong>não</strong> seja a administradora delegada, porque quem cuida de cobrança e quem cuida de segurança são pessoas diferentes.</p>
+<p><strong>Agregação entre Regiões.</strong> Você escolhe uma <strong>home Region</strong> (antes chamada aggregation Region) e as <strong>linked Regions</strong>. A home Region recebe findings, atualizações, insights, status de controles e notas de todas as linked Regions. Atualizações viajam nos dois sentidos: mudou na linked, replica na home; mudou na home, volta para a linked. A agregação não liga o CSPM em Região nenhuma: ele precisa já estar ligado em cada uma. A replicação não é cobrada.</p>
+<p><strong>Configuração central.</strong> O administrador delegado pode ligar o serviço, os padrões e os controles para contas e OUs (Organizational Units, grupos de contas) a partir da home Region. Os detalhes de prova estão na aula 1.19. (O guia de estudo fala em configuration policies; a documentação atual diz que a configuração central é "a legacy feature" e que as <strong>declarative policies</strong> do Organizations, do tipo <code>SECURITYHUB_CSPM_POLICY</code>, são o jeito recomendado agora. As duas não funcionam ao mesmo tempo.)</p>
+
+<h3>6. Automation rules, custom actions e insights</h3>
+<table>
+  <tr><th></th><th>Automation rule</th><th>Custom action</th><th>Insight</th></tr>
+  <tr><td>O que faz</td><td>Muda findings sozinha quando casam com critérios: severidade, nota, status do workflow (por exemplo <code>SUPPRESSED</code>)</td><td>Botão no console que manda os findings escolhidos ao EventBridge</td><td>Agrupamento salvo de findings, com "group by" e filtros</td></tr>
+  <tr><td>Tem humano?</td><td>Não, é automática</td><td>Sim, alguém escolhe e aperta</td><td>Só leitura</td></tr>
+  <tr><td>Limites</td><td>Até 100 por administrador; vale só na Região onde foi criada; só a administradora cria</td><td>Até 50</td><td>Gerenciados (não editáveis) e personalizados</td></tr>
+  <tr><td>Na Lumen</td><td>Findings Low da <code>sandbox</code> viram <code>SUPPRESSED</code></td><td>Botão "Isolar servidor" que chama uma Lambda</td><td>"Recursos com mais findings críticos"</td></tr>
+</table>
+<p>As regras são aplicadas em ordem: a de número de ordem maior é aplicada por último e tem a palavra final. A documentação recomenda desligar um controle que não faz sentido para você em vez de suprimir os findings dele com uma regra.</p>
+
+<h3>7. EventBridge e retenção</h3>
+<p>O CSPM manda <strong>todos</strong> os findings novos e atualizados ao EventBridge, sem configurar nada. Três tipos de evento (<code>detail-type</code>):</p>
+<ul class="clean">
+  <li><code>Security Hub Findings - Imported</code>: cada finding novo ou atualizado, um por evento.</li>
+  <li><code>Security Hub Findings - Custom Action</code>: os findings que alguém mandou pelo botão, até 20 por vez.</li>
+  <li><code>Security Hub Insight Results</code>: resultados de um insight.</li>
+</ul>
+<p><strong>Retenção:</strong> um finding ativo sem atualização por 90 dias expira e é apagado; um finding arquivado é apagado depois de 30 dias. Para guardar mais, exporte para o S3 com uma regra do EventBridge. (O guia de estudo diz "findings com mais de 90 dias são apagados"; a documentação conta os 90 dias desde a última atualização e dá 30 dias aos arquivados.)</p>
+
+<h3>8. GuardDuty dentro do Security Hub</h3>
+<p>Os findings novos do GuardDuty chegam ao Security Hub CSPM em até 5 minutos, convertidos para ASFF. O tipo muda de cara: <code>Backdoor:EC2/C&amp;CActivity.B</code> vira <code>TTPs/Command and Control/Backdoor:EC2-C&amp;CActivity.B</code>. Pegadinha: quando você <strong>arquiva</strong> um finding no GuardDuty, ele não manda essa mudança ao Security Hub. O finding continua ativo lá até ser tratado no próprio Security Hub.</p>
+
+<h3>9. Exposure findings (Security Hub novo)</h3>
+<p>Um <strong>exposure finding</strong> (achado de exposição) é, nas palavras da documentação, "the correlation of multiple security signals" (a correlação de vários sinais de segurança). O Security Hub junta traços de um recurso:</p>
+<ul class="clean">
+  <li><strong>Reachability:</strong> dá para alcançar pela rede, como da internet;</li>
+  <li><strong>Vulnerability:</strong> tem falha conhecida (do Inspector);</li>
+  <li><strong>Misconfiguration:</strong> está mal configurado;</li>
+  <li><strong>Assumability:</strong> tem permissões que um invasor poderia assumir;</li>
+  <li><strong>Sensitive Data:</strong> guarda dados sensíveis (do Macie).</li>
+</ul>
+<p>A severidade (Critical, High, Medium ou Low) sai de uma matriz de probabilidade e impacto; findings só informativos não são publicados. Cada exposure traz um diagrama do caminho de ataque e do "blast radius" (o raio do estrago). Na Lumen, o <code>relatorios-web</code> público, com falha explorável e role de administrador, vira uma exposure crítica. O mesmo servidor sem a role perde o traço de permissão e cai de severidade. A correlação e o caminho de ataque fazem parte do plano pago <strong>Essentials</strong>, ligado por Região.</p>
+
+<div class="key">
+  <strong>Ideia central</strong>
+  O Security Hub CSPM junta findings num formato só (ASFF), confere a conta contra padrões com controles que dependem do AWS Config gravando, e dá uma nota. Ele não detecta ameaças por conta própria nem liga o Config. O Security Hub novo correlaciona os sinais em exposure findings, no formato OCSF. Os dois são regionais: administrador delegado e agregação numa home Region fecham a visão de organização.
+</div>
+
+<!-- COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<h3>A Lumen depois do ajuste</h3>
+<table>
+  <tr><th>Problema</th><th>Solução</th><th>Parte do problema que some</th></tr>
+  <tr><td>120 telas</td><td>Conta de segurança como administradora delegada; home Region <code>sa-east-1</code> com as outras 2 como linked</td><td>Uma tela para 8 contas e 3 Regiões</td></tr>
+  <tr><td>Pergunta do auditor</td><td>FSBP e CIS ligados, Config gravando em todas as contas e Regiões</td><td>A nota responde: 75%, com a lista do que falta</td></tr>
+  <tr><td>Ruído da sandbox</td><td>Automation rule: conta <code>sandbox</code> e severidade Low viram <code>SUPPRESSED</code></td><td>O plantão vê só o que importa</td></tr>
+  <tr><td>Isolar com um humano olhando</td><td>Custom action "Isolar servidor", regra do EventBridge e Lambda</td><td>Resposta em um clique, com decisão humana</td></tr>
+  <tr><td>Risco somado do <code>relatorios-web</code></td><td>Security Hub novo com Essentials</td><td>Os três pedaços viram uma exposure crítica</td></tr>
+</table>
+
+<h3>Consequências de fazer errado</h3>
+<table>
+  <tr><th>Erro</th><th>O que acontece</th></tr>
+  <tr><td>Ligar o CSPM sem o Config gravando</td><td>Controles em <code>WARNING</code> ou sem dado; a nota não reflete a conta</td></tr>
+  <tr><td>Ligar só em uma Região</td><td>As outras Regiões ficam sem verificação nem agregação</td></tr>
+  <tr><td>Achar que arquivar no GuardDuty limpa o Security Hub</td><td>O finding continua ativo no painel</td></tr>
+  <tr><td>Usar automation rule onde se queria um humano decidindo</td><td>A mudança acontece sem ninguém olhar; o certo seria custom action</td></tr>
+  <tr><td>Esperar que o Security Hub detecte ameaças sozinho</td><td>Sem GuardDuty, não há finding de ameaça para juntar</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>Security Hub CSPM</dt>
+  <dd>O serviço que junta findings em ASFF e confere a postura com padrões e controles. <span class="avoid">Evite: chamar de detector de ameaças; isso é o GuardDuty.</span></dd>
+  <dt>Security Hub (novo)</dt>
+  <dd>Solução unificada, em disponibilidade geral desde 2 de dezembro de 2025, que correlaciona findings em OCSF e gera exposure findings.</dd>
+  <dt>Padrão e controle</dt>
+  <dd>Padrão é a lista de boas práticas (FSBP, CIS, PCI DSS, NIST); controle é cada verificação dela, como <code>S3.1</code>.</dd>
+  <dt>Security score</dt>
+  <dd>Controles que passaram divididos pelos controles habilitados com dado, atualizado a cada 24 horas.</dd>
+  <dt>Home Region e linked Regions</dt>
+  <dd>A Região que agrega e as Regiões que mandam dados para ela, com atualizações nos dois sentidos.</dd>
+  <dt>Automation rule</dt>
+  <dd>Regra automática que altera findings que casam com critérios; até 100, por Região, criada pela administradora.</dd>
+  <dt>Custom action</dt>
+  <dd>Botão que envia findings escolhidos ao EventBridge com o tipo <code>Security Hub Findings - Custom Action</code>. <span class="avoid">Evite: confundir com automation rule, que não tem humano.</span></dd>
+  <dt>Exposure finding</dt>
+  <dd>Finding do Security Hub novo que soma traços (alcance, falha, configuração, permissão, dado sensível) de um recurso num risco só.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Uma empresa ligou o AWS Security Hub CSPM com o padrão FSBP em todas as contas. Semanas depois, vários controles de S3 e EC2 aparecem com status <code>WARNING</code> e a nota não muda. Qual é a causa mais provável?</p>
+  <button data-ok="0">O GuardDuty não está ligado nas contas.</button>
+  <button data-ok="0">Os controles periódicos só rodam uma vez por mês.</button>
+  <button data-ok="1">O AWS Config não está gravando esses tipos de recurso nas contas e Regiões.</button>
+  <button data-ok="0">Falta criar uma custom action para cada controle.</button>
+  <div class="why">Os controles do CSPM são regras do Config gerenciadas pelo serviço. Sem gravação do recurso, a verificação não sabe o estado e fica em <code>WARNING</code>. O CSPM não liga o Config sozinho.</div>
+</div>
+
+<div class="q">
+  <p>2. O time de segurança quer que, ao ver um finding grave no Security Hub, um analista escolha o finding e dispare, com um clique, uma Lambda que isola a instância. A isolação nunca deve acontecer sem um analista decidir. O que usar?</p>
+  <button data-ok="1">Uma custom action e uma regra do EventBridge com <code>detail-type</code> <code>Security Hub Findings - Custom Action</code> e alvo a Lambda.</button>
+  <button data-ok="0">Uma automation rule que muda o workflow para <code>NOTIFIED</code> e chama a Lambda.</button>
+  <button data-ok="0">Um insight gerenciado agrupando por instância.</button>
+  <button data-ok="0">Uma regra do EventBridge com <code>Security Hub Findings - Imported</code> e alvo a Lambda.</button>
+  <div class="why">A custom action é o botão com humano no meio. A automation rule e o evento <code>Imported</code> agem sozinhos em todo finding. O insight só agrupa.</div>
+</div>
+
+<div class="q">
+  <p>3. Uma organização usa 4 Regiões e quer ver findings, status de controles e notas de todas elas a partir de <code>us-east-1</code>, e que uma mudança de status feita lá apareça também na Região de origem. O que configurar?</p>
+  <button data-ok="0">Uma trilha do CloudTrail multi-Região entregando em <code>us-east-1</code>.</button>
+  <button data-ok="0">Exportar os findings de cada Região para um bucket S3 em <code>us-east-1</code>.</button>
+  <button data-ok="0">Ligar o Security Hub CSPM só em <code>us-east-1</code>, que passa a cobrir as outras Regiões.</button>
+  <button data-ok="1">Agregação entre Regiões com <code>us-east-1</code> como home Region e as outras 3 como linked Regions.</button>
+  <div class="why">A agregação replica findings, status e notas para a home Region, e as atualizações voltam para a linked Region. O CSPM precisa estar ligado em cada Região; a agregação não o liga.</div>
+</div>
+
+<div class="q">
+  <p>4. Um analista arquivou no console do GuardDuty um finding que era falso positivo. No dia seguinte, o mesmo finding continua ativo no painel do Security Hub CSPM. Por quê?</p>
+  <button data-ok="0">A integração entre os dois serviços está desligada.</button>
+  <button data-ok="1">O GuardDuty não envia ao Security Hub CSPM as mudanças de arquivamento; o finding precisa ser tratado no Security Hub.</button>
+  <button data-ok="0">O Security Hub CSPM só atualiza findings a cada 90 dias.</button>
+  <button data-ok="0">Findings do GuardDuty não são convertidos para ASFF.</button>
+  <div class="why">A documentação do GuardDuty diz que arquivar ou desarquivar não envia o finding ao Security Hub CSPM. A integração funciona (o finding chegou em até 5 minutos, em ASFF), mas o arquivamento não propaga.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03-domain1.html">SCS-C03 exam guide, Content Domain 1: Detection</a> (início do guia: <a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03.html">exam guide</a>). Tarefa 1.1, habilidades 1.1.3 e 1.1.4; tarefa 1.2, habilidade 1.2.4.</li>
+  <li><a href="https://docs.aws.amazon.com/securityhub/latest/userguide/what-is-securityhub-v2.html">What is AWS Security Hub?</a>, <a href="https://docs.aws.amazon.com/securityhub/latest/userguide/exposure-findings.html">Exposure findings</a>, <a href="https://docs.aws.amazon.com/securityhub/latest/userguide/exposure-findings-severity.html">exposure severity</a> e <a href="https://docs.aws.amazon.com/securityhub/latest/userguide/doc-history.html">document history</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/securityhub/latest/userguide/what-is-securityhub.html">What is AWS Security Hub CSPM?</a> e <a href="https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-setup-prereqs.html">Prerequisites: AWS Config</a>. <span class="next">Leia a seguir</span></li>
+  <li><a href="https://docs.aws.amazon.com/securityhub/latest/userguide/standards-reference.html">Standards reference</a>, <a href="https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-auto-enabled-standards.html">auto-enabled standards</a>, <a href="https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-standards-schedule.html">schedule for running checks</a>, <a href="https://docs.aws.amazon.com/securityhub/latest/userguide/controls-overall-status.html">control status</a> e <a href="https://docs.aws.amazon.com/securityhub/latest/userguide/controls-findings-create-update.html">consolidated control findings</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/securityhub/latest/userguide/standards-security-score.html">Calculating security scores</a>, <a href="https://docs.aws.amazon.com/securityhub/latest/userguide/s3-controls.html">S3 controls</a> e <a href="https://docs.aws.amazon.com/securityhub/latest/userguide/iam-controls.html">IAM controls</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/securityhub/latest/userguide/finding-aggregation.html">Cross-Region aggregation</a>, <a href="https://docs.aws.amazon.com/securityhub/latest/userguide/designate-orgs-admin-account.html">Designating a delegated administrator</a>, <a href="https://docs.aws.amazon.com/securityhub/latest/userguide/central-configuration-intro.html">central configuration</a> e <a href="https://docs.aws.amazon.com/securityhub/latest/userguide/accounts-orgs-policies.html">declarative policies</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/securityhub/latest/userguide/automation-rules.html">Automation rules</a>, <a href="https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-cwe-custom-actions.html">custom actions</a>, <a href="https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-cwe-integration-types.html">EventBridge event types</a> e <a href="https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-insights.html">insights</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-findings.html">Findings and retention</a>, <a href="https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-internal-providers.html">AWS service integrations</a> e, no GuardDuty, <a href="https://docs.aws.amazon.com/guardduty/latest/ug/securityhub-integration.html">integration with Security Hub CSPM</a>.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>
