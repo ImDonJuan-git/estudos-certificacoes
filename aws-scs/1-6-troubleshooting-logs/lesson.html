@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>1.6 Troubleshooting de logs | SCS-C03</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; margin: 0 0 18px; }
+  pre .cm { color: #8C9BAB; } pre .kw { color: #9DB8E8; } pre .st { color: #E2C59A; }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  svg .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, pre, .box { break-inside: avoid; }
+  }
+.vid{position:relative;display:block;border:1px solid #E3E8ED;border-radius:4px;overflow:hidden;background:#000}.vid img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}.vid span{position:absolute;left:12px;bottom:12px;background:#fff;color:#1B2632;font-weight:500;font-size:14px;padding:6px 10px;border-radius:4px}@media print{.vid{display:none}}.vid{position:relative;display:block;border:1px solid #E3E8ED;border-radius:4px;overflow:hidden;background:#000;margin:16px 0}.vid img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}.vid span{position:absolute;left:12px;bottom:12px;background:#fff;color:#1B2632;font-weight:500;font-size:14px;padding:6px 10px;border-radius:4px}@media print{.vid{display:none}}</style>
+<style id="tl-css">.tempo-leitura{color:#5B6875;font-size:14px;margin:-4px 0 18px}</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">SCS-C03</a> / Domínio 1 / 1.6</p>
+<h1>1.6 Troubleshooting de logs</h1>
+<p class="tempo-leitura">Tempo de leitura: cerca de 13 min</p>
+<p class="promise">Um log que deveria chegar e não chega quase sempre tem uma de três causas: falta permissão, falta caminho de rede ou está desligado. Esta aula ensina a ler o sintoma, achar qual das três é, e saber a correção exata de cada serviço que cai na prova.</p>
+
+<div class="box">
+  <strong>O que o guia oficial do exame pede aqui</strong>
+  <p>Domínio 1 (Detecção), tarefa 1.3 "Troubleshoot security monitoring, logging, and alerting solutions" (investigar e corrigir soluções de monitoramento, log e alerta). Habilidade 1.3.1: identificar e corrigir problemas de permissão e configuração de log (Lambda, API Gateway, health checks, CloudFront). Habilidade 1.3.2: corrigir configurações, como o CloudWatch Agent e logs ausentes.</p>
+</div>
+
+<figure aria-label="Mapa da aula: um log sai da fonte e precisa de configuração, rede e permissão para chegar ao destino">
+<svg viewBox="0 0 720 220" role="img">
+  <defs>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+  </defs>
+  <rect x="10" y="80" width="140" height="56" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="80" y="113" text-anchor="middle" font-size="13" fill="#263444">Fonte do log</text>
+  <rect x="190" y="80" width="140" height="56" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="260" y="104" text-anchor="middle" font-size="13" fill="#5B4630">1. Ligado e</text>
+  <text x="260" y="122" text-anchor="middle" font-size="13" fill="#5B4630">configurado?</text>
+  <rect x="370" y="80" width="140" height="56" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="440" y="104" text-anchor="middle" font-size="13" fill="#5B4630">2. Tem caminho</text>
+  <text x="440" y="122" text-anchor="middle" font-size="13" fill="#5B4630">de rede?</text>
+  <rect x="550" y="80" width="160" height="56" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="630" y="104" text-anchor="middle" font-size="13" fill="#5B4630">3. Tem permissão</text>
+  <text x="630" y="122" text-anchor="middle" font-size="13" fill="#5B4630">no destino?</text>
+  <rect x="550" y="165" width="160" height="44" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="630" y="192" text-anchor="middle" font-size="13" fill="#2F8A5B">Log no destino</text>
+  <rect x="190" y="10" width="320" height="44" rx="4" fill="#FBE6E3" stroke="#B83A31"/>
+  <text x="350" y="37" text-anchor="middle" font-size="12.5" fill="#B83A31">Um "não" em qualquer etapa: o log some</text>
+  <line x1="150" y1="108" x2="188" y2="108" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="330" y1="108" x2="368" y2="108" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="510" y1="108" x2="548" y2="108" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="630" y1="136" x2="630" y2="163" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 5 palavras</strong>
+  <dl>
+    <dt>Troubleshooting</dt>
+    <dd>Investigar um problema até a causa e corrigi-la.</dd>
+    <dt>Principal de serviço</dt>
+    <dd>A "identidade" de um serviço da AWS numa política, como <code>cloudtrail.amazonaws.com</code>. É quem a política autoriza quando o próprio serviço escreve.</dd>
+    <dt>Bucket policy e key policy</dt>
+    <dd>Políticas presas ao recurso: a do bucket S3 diz quem pode gravar nele; a da chave do KMS (Key Management Service, o cofre de chaves) diz quem pode usar a chave.</dd>
+    <dt>Role e trust policy</dt>
+    <dd>Uma role é um papel do IAM (Identity and Access Management) que um serviço assume. A trust policy diz <strong>quem</strong> pode assumi-la; a política de permissão diz <strong>o que</strong> ela pode fazer.</dd>
+    <dt>ACL (Access Control List)</dt>
+    <dd>O jeito antigo de dar acesso a um bucket ou objeto S3, por lista. O S3 Object Ownership "Bucket owner enforced" desliga as ACLs.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>A analogia</h2>
+<h3>A encomenda que não chegou</h3>
+<p>Uma loja manda uma encomenda todo dia para o arquivo central. Um dia, a encomenda não chega. Só pode ser uma de três coisas. Ou ninguém <strong>despachou</strong> (o funcionário não foi avisado, ou escreveu o endereço errado). Ou o caminhão <strong>não tem estrada</strong> até lá (a ponte caiu). Ou o caminhão chegou, mas a <strong>portaria</strong> do arquivo não tinha o nome da transportadora na lista e recusou a entrega. Às vezes o pacote ainda está num <strong>cofre</strong> cuja chave a portaria não tem.</p>
+<table>
+  <tr><th>Na entrega</th><th>No log</th><th>Exemplo</th></tr>
+  <tr><td>Ninguém despachou, endereço errado</td><td>Configuração: logging desligado, Região errada, nome de log group errado</td><td>Logs de execução não ligados no stage do API Gateway</td></tr>
+  <tr><td>Sem estrada</td><td>Rede: sem NAT, sem VPC endpoint, firewall bloqueando</td><td>CloudWatch Agent em sub-rede privada sem endpoint</td></tr>
+  <tr><td>Portaria sem o nome na lista</td><td>Permissão: bucket policy, role, trust policy</td><td>Bucket sem permissão para <code>cloudtrail.amazonaws.com</code></td></tr>
+  <tr><td>Cofre sem a chave</td><td>Key policy do KMS sem o serviço</td><td>Trilha com SSE-KMS e chave que não libera o CloudTrail</td></tr>
+</table>
+
+<!-- CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>A véspera da auditoria na Lumen</h3>
+<p>A fintech fictícia Lumen tem auditoria na sexta. Na quarta, a analista Bia confere se todo log exigido está chegando, e encontra seis buracos:</p>
+<ol class="clean">
+  <li>A trilha <code>trilha-org</code> parou de gravar no bucket <code>lumen-logs-auditoria</code> desde que alguém "arrumou" a bucket policy.</li>
+  <li>A função Lambda <code>gera-boleto</code> não tem nenhum log no CloudWatch.</li>
+  <li>A API REST <code>api-pagamentos</code> do API Gateway não mostra logs de execução.</li>
+  <li>Os VPC Flow Logs da VPC de produção estão configurados, mas o log group está vazio.</li>
+  <li>A distribuição do CloudFront deveria gravar logs num bucket novo, mas nada aparece.</li>
+  <li>O health check do Route 53 para o <code>relatorios-web</code> marca falha o tempo todo, embora o site responda.</li>
+</ol>
+
+<!-- O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></svg></span>Por que é difícil</h2>
+<p>Cada serviço entrega log de um jeito: uns gravam com o próprio principal de serviço, outros assumem uma role sua, outros dependem de ACL, e alguns exigem configuração na conta inteira, não só no recurso. Quase nenhum avisa em voz alta que falhou: o log simplesmente não aparece. Na prova, o enunciado dá o sintoma ("o bucket está vazio") e as alternativas misturam causas de rede, permissão e configuração. O método é perguntar, nesta ordem: está <strong>ligado</strong>? Tem <strong>caminho</strong>? Tem <strong>permissão</strong> em cada peça (role, bucket, chave)?</p>
+
+<!-- AS PEÇAS -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>Caso a caso</h2>
+
+<h3>1. CloudTrail que não grava no bucket</h3>
+<p>A trilha grava com o principal <code>cloudtrail.amazonaws.com</code>, e a bucket policy precisa de duas declarações:</p>
+<ul class="clean">
+  <li><code>s3:GetBucketAcl</code> no bucket (o CloudTrail confere o bucket antes de gravar);</li>
+  <li><code>s3:PutObject</code> no caminho <code>AWSLogs/&lt;conta&gt;/*</code>, com a condição <code>s3:x-amz-acl</code> igual a <code>bucket-owner-full-control</code>.</li>
+</ul>
+<p>As duas devem ter a condição <code>aws:SourceArn</code> com o ARN (Amazon Resource Name, o endereço único) da trilha. Para trilha de organização, há uma terceira declaração no caminho <code>AWSLogs/&lt;id-da-organização&gt;/*</code>. Causas comuns de falha, segundo a documentação:</p>
+<ul class="clean">
+  <li>alguém <strong>substituiu</strong> a bucket policy em vez de acrescentar as declarações (o caso 1 da Lumen);</li>
+  <li>o <strong>prefixo</strong> na política não bate com o prefixo configurado na trilha;</li>
+  <li>o bucket está como <strong>Requester Pays</strong> (quem lê paga), o que o CloudTrail não aceita.</li>
+</ul>
+<p>Com o bucket inacessível, o CloudTrail tenta entregar por 30 dias, e essas tentativas são cobradas.</p>
+
+<h3>2. Trilha cifrada com KMS</h3>
+<p>Se a trilha usa SSE-KMS (criptografia no servidor com chave do KMS), a <strong>key policy</strong> precisa liberar ao <code>cloudtrail.amazonaws.com</code> a ação <code>kms:GenerateDataKey*</code>, com a condição de contexto de criptografia <code>kms:EncryptionContext:aws:cloudtrail:arn</code>, e <code>kms:DescribeKey</code>. A documentação é direta: se a chave for <strong>desativada</strong> ou a key policy não estiver certa para o CloudTrail, ele "cannot deliver logs" (não consegue entregar). Outro sintoma: quem tem permissão de cifrar mas não de decifrar (<code>kms:Decrypt</code>) não consegue <strong>ler</strong> os logs.</p>
+
+<h3>3. CloudTrail para o CloudWatch Logs</h3>
+<p>Aqui o CloudTrail assume uma <strong>role</strong> sua: trust policy com <code>cloudtrail.amazonaws.com</code>, e permissão <code>logs:CreateLogStream</code> e <code>logs:PutLogEvents</code> no log group. O log group precisa existir na mesma conta. Eventos maiores que 256 KB não são enviados. A entrega leva em média cerca de 5 minutos, sem garantia. (O metric filter e o alarme sobre esse log estão na aula 1.5.)</p>
+
+<h3>4. Lambda sem logs</h3>
+<p>A Lambda grava logs com a <strong>execution role</strong> (a role da função). Ela precisa de <code>logs:CreateLogGroup</code>, <code>logs:CreateLogStream</code> e <code>logs:PutLogEvents</code>, que vêm prontos na política gerenciada <code>AWSLambdaBasicExecutionRole</code>. O log group padrão é <code>/aws/lambda/&lt;nome-da-função&gt;</code>, e os logs podem levar de 5 a 10 minutos para aparecer. No caso 2 da Lumen, a role do <code>gera-boleto</code> foi criada só com permissão no DynamoDB.</p>
+
+<h3>5. API Gateway sem logs de execução</h3>
+<p>Para APIs REST, são <strong>duas</strong> configurações, e a prova cobra a primeira:</p>
+<ol class="clean">
+  <li><strong>Na conta, por Região:</strong> uma role com trust em <code>apigateway.amazonaws.com</code> e a política gerenciada <code>AmazonAPIGatewayPushToCloudWatchLogs</code>, cujo ARN vai na configuração da conta do API Gateway (propriedade <code>cloudWatchRoleArn</code>). É preciso fazer isso "separately for each AWS Region".</li>
+  <li><strong>No stage:</strong> ligar o logging.</li>
+</ol>
+<table>
+  <tr><th></th><th>Execution logs</th><th>Access logs</th></tr>
+  <tr><td>O que registram</td><td>O processamento: erros, rastros da execução</td><td>Quem chamou o quê, no formato que você escolhe com variáveis <code>$context</code></td></tr>
+  <tr><td>Log group</td><td>Criado pelo API Gateway</td><td>Você cria</td></tr>
+</table>
+<p>Os dois são independentes: ligar um não liga o outro.</p>
+
+<h3>6. VPC Flow Logs vazios</h3>
+<table>
+  <tr><th>Destino</th><th>O que precisa</th></tr>
+  <tr><td>CloudWatch Logs</td><td>Uma role da sua conta com trust em <code>vpc-flow-logs.amazonaws.com</code> e permissão <code>logs:CreateLogGroup</code>, <code>logs:CreateLogStream</code>, <code>logs:PutLogEvents</code>, <code>logs:DescribeLogGroups</code> e <code>logs:DescribeLogStreams</code></td></tr>
+  <tr><td>Bucket S3</td><td>Bucket policy liberando <code>delivery.logs.amazonaws.com</code> com <code>s3:PutObject</code> (com <code>bucket-owner-full-control</code>) e <code>s3:GetBucketAcl</code>. Se quem cria o flow log não é dono do bucket, a criação falha até o dono pôr a política</td></tr>
+</table>
+<p>No caso 4 da Lumen, a trust policy da role apontava para <code>ec2.amazonaws.com</code>: o serviço de Flow Logs não conseguia assumi-la. Detalhes do conteúdo dos Flow Logs na aula 1.12.</p>
+
+<h3>7. CloudFront sem logs no S3</h3>
+<p>No <strong>standard logging legado</strong> para o S3, o bucket precisa ter <strong>ACLs habilitadas</strong>: o CloudFront dá à conta <code>awslogsdelivery</code> permissão <code>FULL_CONTROL</code> pela ACL. Um bucket com Object Ownership "Bucket owner enforced" desliga as ACLs e "prevents CloudFront from delivering log files" (impede a entrega). O bucket novo da Lumen (caso 5) foi criado com esse ajuste. Duas saídas:</p>
+<ul class="clean">
+  <li>habilitar ACLs no bucket de log; ou</li>
+  <li>usar o <strong>standard logging v2</strong>, que entrega para CloudWatch Logs, Data Firehose ou S3, e coloca sozinho a bucket policy necessária.</li>
+</ul>
+<p>Se o bucket usa SSE-KMS com chave gerenciada pelo cliente, a key policy precisa liberar <code>delivery.logs.amazonaws.com</code>.</p>
+
+<h3>8. Health check do Route 53 sempre em falha</h3>
+<p>Os health checkers do Route 53 testam o endpoint <strong>de fora</strong>, a partir de IPs da AWS. A documentação diz que o firewall e os security groups "must allow inbound traffic from the IP addresses that the Route 53 health checkers use". Duas formas:</p>
+<ul class="clean">
+  <li>a <strong>prefix list</strong> gerenciada pela AWS <code>com.amazonaws.&lt;região&gt;.route53-healthchecks</code> no security group (há uma versão IPv6);</li>
+  <li>as faixas de IP do arquivo <code>ip-ranges.json</code> com <code>"service": "ROUTE53_HEALTHCHECKS"</code>.</li>
+</ul>
+<p>No caso 6 da Lumen, o security group só aceitava o IP do escritório: o site respondia para as pessoas, e os health checkers eram barrados.</p>
+
+<h3>9. Outros que caem</h3>
+<table>
+  <tr><th>Sintoma</th><th>Causa provável</th><th>Correção</th></tr>
+  <tr><td>CloudWatch Agent não envia</td><td>Role sem <code>CloudWatchAgentServerPolicy</code>, configuração errada, sem rota ao endpoint, agente parado</td><td>Ver a tabela de diagnóstico da aula 1.5; um <code>i/o timeout</code> na porta 443 indica rede</td></tr>
+  <tr><td>Logs entre contas não chegam</td><td>A access policy do destination não libera <code>logs:PutSubscriptionFilter</code> à conta que envia, ou a role do destination não confia em <code>logs.amazonaws.com</code></td><td>Ajustar as políticas de recurso (aula 1.5)</td></tr>
+  <tr><td>S3 server access logs não aparecem</td><td>Bucket de destino em outra Região ou conta, sem a política para <code>logging.s3.amazonaws.com</code>, ou com Object Lock, Requester Pays ou SSE-KMS padrão</td><td>Bucket na mesma Região e conta, com a política; e lembrar que a entrega é de "best effort" (melhor esforço)</td></tr>
+  <tr><td>GuardDuty sem findings numa Região</td><td>Não está ligado lá</td><td>Ligar em todas as Regiões (aula 1.1)</td></tr>
+  <tr><td>Security Hub CSPM sem avaliar controles</td><td>AWS Config não grava os recursos</td><td>Ligar a gravação do Config (aula 1.2)</td></tr>
+</table>
+
+<div class="key">
+  <strong>Ideia central</strong>
+  Log que não chega: está ligado e configurado? Tem caminho de rede? Cada peça autoriza quem escreve? Lembre quem escreve em cada caso: o próprio serviço (CloudTrail no S3, <code>delivery.logs</code>, <code>logging.s3</code>), uma role sua (Lambda, API Gateway, Flow Logs para o CloudWatch, CloudTrail para o CloudWatch) ou uma ACL (CloudFront legado). E, se há KMS, a chave também precisa liberar esse mesmo escritor.
+</div>
+
+<!-- COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<table>
+  <tr><th>Buraco</th><th>Tipo</th><th>Correção</th></tr>
+  <tr><td>1. Trilha não grava</td><td>Permissão</td><td>Devolver à bucket policy as declarações <code>GetBucketAcl</code> e <code>PutObject</code> para <code>cloudtrail.amazonaws.com</code>, somadas às que já existiam</td></tr>
+  <tr><td>2. Lambda sem logs</td><td>Permissão</td><td>Anexar <code>AWSLambdaBasicExecutionRole</code> à execution role</td></tr>
+  <tr><td>3. API sem execution logs</td><td>Configuração</td><td>Role com <code>AmazonAPIGatewayPushToCloudWatchLogs</code> no <code>cloudWatchRoleArn</code> da conta e logging ligado no stage</td></tr>
+  <tr><td>4. Flow Logs vazios</td><td>Permissão (trust)</td><td>Trust policy com <code>vpc-flow-logs.amazonaws.com</code></td></tr>
+  <tr><td>5. CloudFront sem logs</td><td>Configuração</td><td>Standard logging v2, ou habilitar ACLs no bucket</td></tr>
+  <tr><td>6. Health check em falha</td><td>Rede</td><td>Prefix list <code>route53-healthchecks</code> no security group</td></tr>
+</table>
+
+<h3>Consequências de fazer errado</h3>
+<table>
+  <tr><th>Erro</th><th>O que acontece</th></tr>
+  <tr><td>Sobrescrever a bucket policy do bucket de logs</td><td>A trilha para de gravar e a auditoria fica com um buraco no período</td></tr>
+  <tr><td>Desativar a chave KMS da trilha</td><td>O CloudTrail não entrega mais nada</td></tr>
+  <tr><td>Abrir o security group para <code>0.0.0.0/0</code> para "consertar" o health check</td><td>Funciona, mas expõe o servidor à internet inteira; o certo é a prefix list</td></tr>
+  <tr><td>Dar <code>AdministratorAccess</code> à role da Lambda para ter logs</td><td>Privilégio demais; bastam três ações do CloudWatch Logs</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>Principal de serviço</dt>
+  <dd>Identidade de um serviço numa política, como <code>cloudtrail.amazonaws.com</code> ou <code>delivery.logs.amazonaws.com</code>.</dd>
+  <dt>Execution role</dt>
+  <dd>A role que a função Lambda usa; precisa das ações de log para gravar no CloudWatch.</dd>
+  <dt>cloudWatchRoleArn</dt>
+  <dd>Configuração da conta do API Gateway, por Região, com a role que grava logs de APIs REST. <span class="avoid">Evite: achar que basta ligar no stage.</span></dd>
+  <dt>Trust policy</dt>
+  <dd>Parte da role que diz qual principal pode assumi-la; errada, o serviço nem chega a usar as permissões.</dd>
+  <dt>Bucket owner enforced</dt>
+  <dd>Ajuste do S3 Object Ownership que desliga ACLs; impede o logging legado do CloudFront.</dd>
+  <dt>Prefix list route53-healthchecks</dt>
+  <dd>Lista gerenciada pela AWS com as faixas de IP dos health checkers, para usar em security groups.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Um engenheiro habilitou logs de execução no stage <code>prod</code> de uma API REST do API Gateway, mas nenhum log aparece no CloudWatch. As outras configurações da conta nunca foram mexidas. Qual é a causa mais provável?</p>
+  <button data-ok="0">A API precisa de um VPC endpoint para o CloudWatch Logs.</button>
+  <button data-ok="0">Os access logs precisam estar ligados para os execution logs funcionarem.</button>
+  <button data-ok="1">Falta configurar, nas configurações da conta do API Gateway naquela Região, o ARN de uma role com <code>AmazonAPIGatewayPushToCloudWatchLogs</code>.</button>
+  <button data-ok="0">O log group precisa ser cifrado com KMS.</button>
+  <div class="why">Logs de API REST exigem a role na configuração da conta (<code>cloudWatchRoleArn</code>), por Região, além do ajuste no stage. Execution e access logs são independentes.</div>
+</div>
+
+<div class="q">
+  <p>2. Uma trilha do CloudTrail parou de entregar logs logo depois que o time de segurança trocou a configuração da chave KMS usada pela trilha. O bucket não mudou. O que verificar primeiro?</p>
+  <button data-ok="1">Se a chave está ativada e se a key policy ainda libera <code>kms:GenerateDataKey*</code> para <code>cloudtrail.amazonaws.com</code>.</button>
+  <button data-ok="0">Se o bucket tem ACLs habilitadas.</button>
+  <button data-ok="0">Se existe NAT gateway na VPC da trilha.</button>
+  <button data-ok="0">Se a role da trilha tem <code>AWSLambdaBasicExecutionRole</code>.</button>
+  <div class="why">A documentação diz que, com a chave desativada ou a key policy errada para o CloudTrail, ele não entrega logs. Trilhas não dependem de VPC nem de ACL.</div>
+</div>
+
+<div class="q">
+  <p>3. Uma empresa criou um bucket S3 novo, com Object Ownership "Bucket owner enforced", para receber os standard logs legados de uma distribuição do CloudFront. Nenhum log chega. Qual solução resolve sem abrir permissões desnecessárias?</p>
+  <button data-ok="0">Tornar o bucket público para gravação.</button>
+  <button data-ok="0">Dar ao CloudFront uma role com <code>s3:*</code>.</button>
+  <button data-ok="0">Ligar o Requester Pays no bucket.</button>
+  <button data-ok="1">Habilitar ACLs no bucket de log (Object Ownership diferente de "Bucket owner enforced") ou passar a usar o standard logging v2.</button>
+  <div class="why">O logging legado entrega pela ACL da conta <code>awslogsdelivery</code>. "Bucket owner enforced" desliga as ACLs. O logging v2 coloca a bucket policy sozinho.</div>
+</div>
+
+<div class="q">
+  <p>4. Um health check do Route 53 marca como indisponível um servidor web que responde normalmente para os usuários da empresa. O security group do servidor só permite o IP da rede corporativa. Qual correção segue o menor privilégio?</p>
+  <button data-ok="0">Liberar a porta para <code>0.0.0.0/0</code> no security group.</button>
+  <button data-ok="1">Adicionar ao security group a prefix list gerenciada <code>com.amazonaws.&lt;região&gt;.route53-healthchecks</code>.</button>
+  <button data-ok="0">Trocar o health check por um alarme do CloudWatch na CPU.</button>
+  <button data-ok="0">Criar um VPC endpoint para o Route 53.</button>
+  <div class="why">Os health checkers testam de IPs da AWS; o security group precisa aceitá-los. A prefix list adiciona só essas faixas, sem abrir para a internet toda.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03-domain1.html">SCS-C03 exam guide, Content Domain 1: Detection</a> (início do guia: <a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03.html">exam guide</a>). Tarefa 1.3, habilidades 1.3.1 e 1.3.2.</li>
+  <li><a href="https://docs.aws.amazon.com/awscloudtrail/latest/userguide/create-s3-bucket-policy-for-cloudtrail.html">Amazon S3 bucket policy for CloudTrail</a>. <span class="next">Leia a seguir</span></li>
+  <li><a href="https://docs.aws.amazon.com/awscloudtrail/latest/userguide/create-kms-key-policy-for-cloudtrail.html">Configure AWS KMS key policies for CloudTrail</a> e <a href="https://docs.aws.amazon.com/awscloudtrail/latest/userguide/send-cloudtrail-events-to-cloudwatch-logs.html">Sending events to CloudWatch Logs</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/lambda/latest/dg/monitoring-cloudwatchlogs.html">Sending Lambda function logs to CloudWatch Logs</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/apigateway/latest/developerguide/set-up-logging.html">Set up CloudWatch logging for REST APIs in API Gateway</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs-iam-role.html">IAM role for publishing flow logs to CloudWatch Logs</a> e <a href="https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs-s3-permissions.html">permissions for flow logs to Amazon S3</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/standard-logging-legacy-s3.html">CloudFront standard logging (legacy)</a> e <a href="https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/standard-logging.html">standard logging (v2)</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover-router-firewall-rules.html">Configuring router and firewall rules for Route 53 health checks</a> e <a href="https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/route-53-ip-addresses.html">IP address ranges of Route 53 servers</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CrossAccountSubscriptions-Kinesis.html">Cross-account log data sharing</a> e <a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/troubleshooting-CloudWatch-Agent.html">Troubleshooting the CloudWatch agent</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/enable-server-access-logging.html">Enabling Amazon S3 server access logging</a> e <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/ServerLogs.html">server access logging overview</a>.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>
