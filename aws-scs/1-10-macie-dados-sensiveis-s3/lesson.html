@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>1.10 Amazon Macie: dados sensíveis no S3 | SCS-C03</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; margin: 0 0 18px; }
+  pre .cm { color: #8C9BAB; } pre .kw { color: #9DB8E8; } pre .st { color: #E2C59A; }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  svg .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, pre, .box { break-inside: avoid; }
+  }
+</style>
+<style id="tl-css">.tempo-leitura{color:#5B6875;font-size:14px;margin:-4px 0 18px}</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">SCS-C03</a> / Domínio 1 / 1.10</p>
+<h1>1.10 Amazon Macie: dados sensíveis no S3</h1>
+<p class="tempo-leitura">Tempo de leitura: cerca de 15 min</p>
+<p class="promise">Ninguém sabe ao certo o que tem dentro de milhares de buckets. O Macie abre os arquivos do S3 e procura o que não devia estar ali sem proteção, como CPF, cartão de crédito e chaves de acesso, e avisa quando um bucket fica público ou compartilhado. Esta aula ensina os dois tipos de achado, as duas formas de varredura e como ensinar o Macie a reconhecer os dados da sua empresa.</p>
+
+<div class="box">
+  <strong>O que o guia oficial do exame pede aqui</strong>
+  <p>Domínio 1 (Detecção), tarefa 1.1 "Design and implement monitoring and alerting solutions for an AWS account or organization" (projetar e implementar monitoramento e alertas para uma conta ou organização AWS). Habilidade 1.1.4: "Create metrics, alerts, and dashboards to detect anomalous data and events (for example, Amazon GuardDuty, Amazon Security Lake, AWS Security Hub, Amazon Macie)" (criar métricas, alertas e painéis para detectar dados e eventos anômalos, por exemplo com o Macie).</p>
+</div>
+
+<figure aria-label="Mapa da aula: o Macie avalia os buckets e os objetos do S3 e gera dois tipos de finding, que vão para o EventBridge e o Security Hub">
+<svg viewBox="0 0 720 230" role="img">
+  <defs>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+  </defs>
+  <rect x="10" y="86" width="140" height="60" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="80" y="112" text-anchor="middle" font-size="13" fill="#263444">Buckets S3</text>
+  <text x="80" y="130" text-anchor="middle" font-size="12" fill="#4A5D72">e seus objetos</text>
+  <rect x="200" y="86" width="130" height="60" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="265" y="121" text-anchor="middle" font-size="13" fill="#5B4630">Macie</text>
+  <rect x="380" y="24" width="170" height="60" rx="4" fill="#FBE6E3" stroke="#B83A31"/>
+  <text x="465" y="50" text-anchor="middle" font-size="13" fill="#B83A31">Policy finding</text>
+  <text x="465" y="68" text-anchor="middle" font-size="12" fill="#B83A31">o bucket ficou público</text>
+  <rect x="380" y="148" width="170" height="60" rx="4" fill="#FBE6E3" stroke="#B83A31"/>
+  <text x="465" y="174" text-anchor="middle" font-size="13" fill="#B83A31">Sensitive data finding</text>
+  <text x="465" y="192" text-anchor="middle" font-size="12" fill="#B83A31">o arquivo tem CPF</text>
+  <rect x="590" y="86" width="120" height="60" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="650" y="112" text-anchor="middle" font-size="13" fill="#2F8A5B">EventBridge e</text>
+  <text x="650" y="130" text-anchor="middle" font-size="13" fill="#2F8A5B">Security Hub</text>
+  <line x1="150" y1="116" x2="198" y2="116" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="330" y1="104" x2="378" y2="60" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="330" y1="128" x2="378" y2="172" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="550" y1="60" x2="588" y2="104" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="550" y1="172" x2="588" y2="128" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 6 palavras</strong>
+  <dl>
+    <dt>Dado sensível</dt>
+    <dd>Informação que causa dano se vazar: documentos pessoais, dados de saúde, números de cartão, senhas e chaves de acesso.</dd>
+    <dt>PII (Personally Identifiable Information)</dt>
+    <dd>Informação que identifica uma pessoa: nome, CPF, endereço, e-mail. É o que a LGPD (Lei Geral de Proteção de Dados) chama de dado pessoal.</dd>
+    <dt>Finding (achado)</dt>
+    <dd>O relatório que o Macie gera quando encontra um problema: o quê, onde, quão grave.</dd>
+    <dt>Machine learning e pattern matching</dt>
+    <dd>Aprendizado de máquina (um modelo treinado que reconhece o que parece um dado sensível) e casamento de padrões (regras que procuram formatos, como "11 dígitos com pontos e traço").</dd>
+    <dt>Regex (expressão regular)</dt>
+    <dd>Um padrão de texto, como <code>PAC-[0-9]{6}</code>, que descreve "PAC, um traço e seis números".</dd>
+    <dt>Administrador delegado</dt>
+    <dd>Uma conta da organização escolhida para administrar um serviço de segurança em nome de todas as contas, no lugar da management account.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>A analogia</h2>
+<h3>O fiscal do depósito de arquivos</h3>
+<p>Uma empresa aluga um depósito com centenas de armários de documentos. Ela contrata um fiscal que faz dois trabalhos. O primeiro é <strong>olhar os armários por fora</strong>: se algum ficou com a porta aberta para a rua ou com chave emprestada a outra empresa, ele anota. O segundo é <strong>abrir as pastas</strong> e ler os papéis procurando documentos pessoais, números de cartão, senhas. Como não dá para ler tudo todo dia, ele faz <strong>amostragem diária</strong>: abre algumas pastas de cada armário e dá a cada armário uma nota de risco. Quando a diretoria pede, ele faz uma <strong>varredura completa</strong> num armário específico. E ele carrega duas listas: a dos formatos que ele já conhece de fábrica e a dos formatos da própria empresa, que você ensina a ele. Também leva uma lista de coisas para ignorar, como o CPF de exemplo que aparece em todo manual.</p>
+<table>
+  <tr><th>No depósito</th><th>No Macie</th></tr>
+  <tr><td>Os armários e as pastas</td><td>Os buckets S3 e seus objetos</td></tr>
+  <tr><td>Olhar os armários por fora</td><td>Policy findings: bucket público, compartilhado, com bloqueio de acesso público desligado</td></tr>
+  <tr><td>Ler os papéis</td><td>Sensitive data findings: o objeto contém dado sensível</td></tr>
+  <tr><td>Amostragem diária com nota por armário</td><td>Automated sensitive data discovery, com sensitivity score por bucket</td></tr>
+  <tr><td>Varredura completa quando pedem</td><td>Sensitive data discovery job</td></tr>
+  <tr><td>Formatos conhecidos de fábrica</td><td>Managed data identifiers</td></tr>
+  <tr><td>Formatos da empresa que você ensina</td><td>Custom data identifiers</td></tr>
+  <tr><td>Coisas para ignorar</td><td>Allow lists</td></tr>
+</table>
+<p>O fiscal só trabalha nesse depósito. Arquivos guardados em outro prédio, como um banco de dados, ele não vê: o Macie analisa o S3, não o RDS nem o DynamoDB.</p>
+
+<!-- CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>A clínica que não sabia o que guardava</h3>
+<p>A rede de clínicas fictícia Ipê Saúde tem 8 contas AWS e 640 buckets. A encarregada de dados, Lívia, precisa responder ao jurídico: "em quais buckets há dados de pacientes?". Os números de prontuário da Ipê seguem o formato próprio <code>PAC-</code> mais seis dígitos, como <code>PAC-204817</code>. Há também um manual de treinamento que usa o CPF fictício <code>000.000.000-00</code> em todos os exemplos. E, na semana passada, alguém deixou o bucket <code>ipe-exportacoes</code> público para um parceiro baixar um arquivo.</p>
+
+<!-- O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></svg></span>Por que é difícil</h2>
+<p>Abrir 640 buckets à mão é impossível, e varrer todos os arquivos de todos os buckets toda semana custa caro. O Macie também não sabe sozinho o que é um "PAC-204817": esse formato só existe na Ipê. E, sem ajuste, ele vai acusar o CPF do manual milhares de vezes, enterrando os achados reais no barulho. Na prova, as questões pedem para escolher entre amostragem e varredura completa, entre identificador gerenciado e personalizado, e para lembrar o que o Macie não alcança.</p>
+
+<!-- AS PEÇAS -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>As peças</h2>
+
+<h3>1. O que o Macie é e onde ele olha</h3>
+<p>A documentação define o Macie como um serviço de segurança de dados que "discovers sensitive data by using machine learning and pattern matching" (descobre dados sensíveis usando aprendizado de máquina e casamento de padrões). Ele faz três coisas: mantém um <strong>inventário</strong> dos seus buckets S3 de uso geral, <strong>avalia a segurança e o controle de acesso</strong> deles e <strong>descobre dados sensíveis</strong> dentro dos objetos.</p>
+<p>Limites de alcance que caem:</p>
+<ul class="clean">
+  <li>só S3: dados em RDS ou DynamoDB não são analisados;</li>
+  <li>não analisa objetos nas classes S3 Glacier Deep Archive e S3 Express One Zone, nem em directory buckets;</li>
+  <li>não analisa imagens, áudio nem vídeo; lê texto, documentos (PDF, Word, Excel), e-mail, CSV, JSON, Parquet, Avro e arquivos compactados (até 1.000.000 de arquivos e 10 níveis dentro de um compactado).</li>
+</ul>
+<p>Para dados sensíveis que aparecem em <strong>logs</strong> do CloudWatch, a ferramenta é outra: as políticas de proteção de dados do CloudWatch Logs, que mascaram o dado (aula 5.12).</p>
+
+<h3>2. Os dois tipos de finding</h3>
+<table>
+  <tr><th></th><th>Policy findings (categoria POLICY)</th><th>Sensitive data findings (categoria CLASSIFICATION)</th></tr>
+  <tr><td>Sobre o quê</td><td>A configuração do bucket</td><td>O conteúdo de um objeto</td></tr>
+  <tr><td>Tipos</td><td><code>Policy:IAMUser/S3BlockPublicAccessDisabled</code>, <code>S3BucketPublic</code>, <code>S3BucketSharedExternally</code>, <code>S3BucketReplicatedExternally</code>, <code>S3BucketSharedWithCloudFront</code>, <code>S3BucketEncryptionDisabled</code></td><td><code>SensitiveData:S3Object/Credentials</code>, <code>Financial</code>, <code>Personal</code>, <code>CustomIdentifier</code>, <code>Multiple</code></td></tr>
+  <tr><td>Exemplo na Ipê</td><td>O bucket <code>ipe-exportacoes</code> ficou público</td><td>Um CSV com CPFs e prontuários</td></tr>
+  <tr><td>Repetição</td><td>Se a mesma situação acontece de novo, o finding existente é atualizado</td><td>Todo achado é tratado como novo</td></tr>
+</table>
+<p>Três pegadinhas:</p>
+<ul class="clean">
+  <li><strong>Policy finding só nasce de mudança depois de ligar.</strong> A documentação diz que o Macie "generates a policy finding only if the change occurs after you enable Macie" (só gera o policy finding se a mudança ocorrer depois que você liga o Macie). Um bucket que já estava público antes de ligar e continua assim não gera esse finding.</li>
+  <li><strong>Findings duram 90 dias.</strong> Para guardar mais, mande para outro lugar (EventBridge, Security Hub, item 6).</li>
+  <li>O tipo <code>S3BucketEncryptionDisabled</code> ainda aparece na documentação, mas desde 5 de janeiro de 2023 o S3 cifra todo objeto novo com SSE-S3 e não deixa mais desligar a criptografia padrão de um bucket.</li>
+</ul>
+
+<h3>3. Amostragem diária ou varredura completa</h3>
+<table>
+  <tr><th></th><th>Automated sensitive data discovery</th><th>Sensitive data discovery job</th></tr>
+  <tr><td>Como funciona</td><td>Avalia o inventário todo dia e, por amostragem, escolhe objetos representativos de cada bucket</td><td>Analisa os objetos dos buckets que você escolher</td></tr>
+  <tr><td>Alcance padrão</td><td>Todos os buckets de uso geral</td><td>Até 1.000 buckets escolhidos, ou buckets que batem com critérios (conta, nome, tags, acesso compartilhado)</td></tr>
+  <tr><td>Quando roda</td><td>Continuamente; os primeiros resultados aparecem em até 48 horas</td><td>Uma vez, ou de forma recorrente (diária, semanal ou mensal)</td></tr>
+  <tr><td>Resultado típico</td><td>Uma nota de sensibilidade por bucket</td><td>Findings de cada objeto com dado sensível</td></tr>
+  <tr><td>Use quando</td><td>Precisa de visão ampla de tudo, sem varrer tudo</td><td>Precisa analisar a fundo um bucket ou um conjunto específico</td></tr>
+</table>
+<p>O <strong>sensitivity score</strong> (nota de sensibilidade) vai de -1 a 100: -1 é erro de classificação; de 1 a 49, não sensível; 50, ainda não analisado; de 51 a 99, sensível; 100 só existe se você marcar à mão. Num job, a <strong>profundidade de amostragem</strong> define a porcentagem de objetos (não de bytes) analisados: 20% de 10.000 objetos são cerca de 2.000. Num job recorrente, as execuções seguintes analisam só os objetos criados ou alterados depois da anterior.</p>
+
+<h3>4. Ensinar o Macie: identificadores e allow lists</h3>
+<ul class="clean">
+  <li><strong>Managed data identifiers</strong> (identificadores gerenciados): os critérios prontos da AWS, nas categorias credenciais, informação financeira e informação pessoal (de saúde e PII). Exemplos: <code>AWS_CREDENTIALS</code>, <code>CREDIT_CARD_NUMBER</code>.</li>
+  <li><strong>Custom data identifiers</strong> (identificadores personalizados): critérios que você define para formatos da sua empresa. Componentes:
+    <ul class="clean">
+      <li>uma <strong>regex</strong> de até 512 caracteres;</li>
+      <li>até 50 <strong>palavras-chave</strong> (keywords) que precisam aparecer perto do padrão, como "prontuário";</li>
+      <li>até 10 <strong>palavras para ignorar</strong> (ignore words);</li>
+      <li>a <strong>distância máxima</strong> entre a palavra-chave e o padrão, de 1 a 300 caracteres, padrão de 50.</li>
+    </ul>
+    Os findings de um identificador personalizado saem com gravidade Medium por padrão, e o identificador não pode ser editado depois de criado (você cria outro).</li>
+  <li><strong>Allow lists</strong> (listas de permissão): textos que o Macie deve <strong>ignorar</strong>. Dois tipos: texto predefinido (ignora o que bate exatamente) e regex (ignora o que bate por inteiro com o padrão).</li>
+</ul>
+<p>Na Ipê: um identificador personalizado com a regex <code>PAC-[0-9]{6}</code> e a palavra-chave "prontuário"; e uma allow list com o texto <code>000.000.000-00</code>, para o CPF do manual parar de gerar alarme.</p>
+
+<h3>5. Guardar os resultados detalhados</h3>
+<p>Além dos findings, o Macie gera os <strong>sensitive data discovery results</strong>: um registro detalhado de cada objeto analisado, inclusive os que não tinham nada. Ele os guarda por 90 dias, e você não os vê no console nem pela API. Para acessar e guardar por mais tempo, configure um <strong>bucket S3 como repositório</strong>: o Macie grava arquivos JSON Lines comprimidos em gzip, cifrados com SSE-KMS usando uma chave do KMS gerenciada pelo cliente, simétrica e na mesma Região do bucket. A <strong>key policy</strong> precisa liberar ao principal <code>macie.amazonaws.com</code> as ações <code>kms:GenerateDataKey</code> e <code>kms:Encrypt</code>. Esses arquivos podem depois ser consultados com o Athena (aula 1.8). Essa configuração vale por Região.</p>
+
+<h3>6. Para onde vão os findings</h3>
+<ul class="clean">
+  <li><strong>EventBridge:</strong> o Macie publica todo finding novo e cada nova ocorrência de policy finding. Sensitive data findings saem na hora; atualizações de policy findings saem a cada 15 minutos por padrão (dá para mudar). Com uma regra do EventBridge, você aciona uma Lambda ou um aviso no SNS.</li>
+  <li><strong>Security Hub:</strong> por padrão, o Macie envia só os policy findings novos e atualizados; dá para incluir também os sensitive data findings (aula 1.2).</li>
+  <li>Findings suprimidos (arquivados por uma regra de supressão) não são publicados.</li>
+</ul>
+
+<h3>7. Várias contas</h3>
+<p>Numa organização, a management account designa uma conta como <strong>administrador delegado do Macie</strong>, que liga e gerencia o Macie para até 10.000 contas. As configurações valem por Região: ligue em cada Região onde há buckets. Só o administrador (ou uma conta sozinha) configura a descoberta automática. Quando liga o Macie pela primeira vez, a conta entra num período gratuito de 30 dias.</p>
+
+<div class="key">
+  <strong>Ideia central</strong>
+  O Macie olha só o S3. Policy findings falam da configuração do bucket (e só de mudanças depois de ligar); sensitive data findings falam do conteúdo do objeto. Para visão ampla e barata, a descoberta automática por amostragem dá uma nota por bucket; para analisar a fundo, um job. Formatos da sua empresa pedem custom data identifiers (regex, palavras-chave, distância); falsos alarmes pedem allow lists. Findings duram 90 dias e saem pelo EventBridge e pelo Security Hub; os resultados detalhados vão para um bucket cifrado com KMS.
+</div>
+
+<!-- COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<ol class="clean">
+  <li>A conta de segurança da Ipê vira <strong>administrador delegado do Macie</strong> e liga o serviço nas 8 contas, em cada Região usada.</li>
+  <li>Lívia cria o identificador personalizado <code>PAC-[0-9]{6}</code> com a palavra-chave "prontuário" e a allow list com <code>000.000.000-00</code>, e liga a <strong>descoberta automática</strong> com eles.</li>
+  <li>Em dois dias, os 640 buckets têm nota. Doze passam de 50. Para esses doze, ela cria um <strong>job</strong> único, com todos os objetos, e um job semanal para o bucket de exportações.</li>
+  <li>Configura o <strong>repositório de resultados</strong> num bucket da conta de segurança, com chave do KMS que libera o Macie.</li>
+  <li>Cria uma <strong>regra do EventBridge</strong> para <code>Policy:IAMUser/S3BucketPublic</code>, avisando o time no SNS. Na próxima vez que alguém tornar um bucket público, o aviso chega em minutos.</li>
+</ol>
+<p>O bucket <code>ipe-exportacoes</code> é a exceção que ensina: ele ficou público antes de o Macie ser ligado. Se continuar assim, o Macie não gera o policy finding por mudança, mas o inventário de buckets mostra que ele é público, e Lívia corrige pelo console do S3.</p>
+
+<h3>Consequências de fazer errado</h3>
+<table>
+  <tr><th>Erro</th><th>O que acontece</th></tr>
+  <tr><td>Ligar o Macie para procurar dados no RDS</td><td>Nada é analisado: o Macie só olha o S3</td></tr>
+  <tr><td>Job completo e diário em todos os 640 buckets</td><td>Custo alto para repetir a leitura de arquivos que não mudaram; a amostragem daria a visão ampla</td></tr>
+  <tr><td>Não criar o identificador do prontuário</td><td>Buckets cheios de prontuários aparecem como "não sensíveis"</td></tr>
+  <tr><td>Não usar allow list para o CPF do manual</td><td>Milhares de findings falsos escondem os verdadeiros</td></tr>
+  <tr><td>Contar com o console para auditoria de um ano</td><td>Findings e resultados somem depois de 90 dias</td></tr>
+  <tr><td>Key policy sem o <code>macie.amazonaws.com</code></td><td>O Macie não consegue gravar os resultados no repositório</td></tr>
+</table>
+
+<h3>Não confunda</h3>
+<table>
+  <tr><th>Serviço</th><th>Responde</th></tr>
+  <tr><td>Macie</td><td>Onde há dado sensível no S3, e qual bucket ficou exposto</td></tr>
+  <tr><td>GuardDuty (aula 1.1)</td><td>Há uma ameaça ativa, como acesso anormal aos dados?</td></tr>
+  <tr><td>Inspector (aula 1.4)</td><td>Há vulnerabilidade de software ou exposição de rede?</td></tr>
+  <tr><td>Security Hub (aula 1.2)</td><td>Qual a postura geral, juntando os findings de todos</td></tr>
+  <tr><td>Detective (aula 1.3)</td><td>O que aconteceu, para investigar um finding</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>Policy finding</dt>
+  <dd>Achado sobre a configuração de um bucket (público, compartilhado, bloqueio de acesso público desligado). <span class="avoid">Evite: esperar um policy finding para um bucket que já estava público antes de ligar o Macie.</span></dd>
+  <dt>Sensitive data finding</dt>
+  <dd>Achado sobre um objeto que contém dado sensível (credenciais, financeiro, pessoal, personalizado).</dd>
+  <dt>Automated sensitive data discovery</dt>
+  <dd>Amostragem diária de todos os buckets, com nota de sensibilidade de -1 a 100 por bucket.</dd>
+  <dt>Sensitive data discovery job</dt>
+  <dd>Análise dos objetos de buckets escolhidos, uma vez ou recorrente.</dd>
+  <dt>Custom data identifier</dt>
+  <dd>Regex, palavras-chave, palavras para ignorar e distância máxima, para formatos da sua empresa.</dd>
+  <dt>Allow list</dt>
+  <dd>Textos ou padrões que o Macie deve ignorar.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Uma empresa com 3.000 buckets S3 quer uma visão contínua de quais buckets provavelmente têm dados sensíveis, com o menor custo possível, sem analisar todos os objetos. Qual recurso do Macie usar?</p>
+  <button data-ok="1">Automated sensitive data discovery.</button>
+  <button data-ok="0">Um sensitive data discovery job diário com todos os objetos de todos os buckets.</button>
+  <button data-ok="0">Policy findings do Macie.</button>
+  <button data-ok="0">Um custom data identifier aplicado a todos os buckets.</button>
+  <div class="why">A descoberta automática avalia o inventário todo dia por amostragem e dá uma nota de sensibilidade por bucket. Um job completo diário lê tudo e custa mais; policy findings falam de configuração, não de conteúdo.</div>
+</div>
+
+<div class="q">
+  <p>2. Uma seguradora guarda no S3 documentos com o número de apólice no formato <code>APL-</code> seguido de oito dígitos. O Macie não está gerando findings para esses documentos. Como fazer o Macie reconhecer esse dado?</p>
+  <button data-ok="0">Criar uma allow list com o padrão <code>APL-[0-9]{8}</code>.</button>
+  <button data-ok="0">Aumentar a profundidade de amostragem para 100%.</button>
+  <button data-ok="1">Criar um custom data identifier com a regex <code>APL-[0-9]{8}</code> e a palavra-chave "apólice" perto do padrão.</button>
+  <button data-ok="0">Esperar a AWS adicionar um managed data identifier para apólices.</button>
+  <div class="why">Formatos próprios da empresa pedem um identificador personalizado. A allow list faz o contrário: manda o Macie ignorar o padrão.</div>
+</div>
+
+<div class="q">
+  <p>3. O time de segurança precisa guardar por 2 anos o registro detalhado de cada objeto que o Macie analisou, para auditoria. O que configurar?</p>
+  <button data-ok="0">Nada: o Macie guarda os resultados no console por tempo indeterminado.</button>
+  <button data-ok="1">O repositório de resultados de descoberta num bucket S3, com uma chave do KMS gerenciada pelo cliente cuja key policy libera o Macie.</button>
+  <button data-ok="0">Exportar os findings para o Security Hub, que guarda os resultados detalhados.</button>
+  <button data-ok="0">Ligar o CloudTrail data events no bucket analisado.</button>
+  <div class="why">Os resultados detalhados ficam só 90 dias e não aparecem no console nem na API. Para acessá-los e guardá-los, o Macie grava num bucket S3, cifrado com SSE-KMS, e a key policy precisa liberar <code>macie.amazonaws.com</code>.</div>
+</div>
+
+<div class="q">
+  <p>4. Uma empresa ligou o Macie hoje. Um bucket já estava público há um mês e continua público. Por que não há um policy finding <code>S3BucketPublic</code> para ele?</p>
+  <button data-ok="0">Porque o Macie só analisa buckets cifrados com KMS.</button>
+  <button data-ok="0">Porque policy findings só aparecem no Security Hub.</button>
+  <button data-ok="0">Porque é preciso rodar um job para gerar policy findings.</button>
+  <button data-ok="1">Porque o Macie só gera policy findings para mudanças que acontecem depois de ele ser ligado.</button>
+  <div class="why">A documentação diz que o policy finding só é gerado se a mudança ocorrer depois que o Macie foi ligado. O inventário de buckets do Macie ainda mostra que o bucket é público.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03-domain1.html">SCS-C03 exam guide, Content Domain 1: Detection</a> (início do guia: <a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03.html">exam guide</a>). Tarefa 1.1, habilidade 1.1.4.</li>
+  <li><a href="https://docs.aws.amazon.com/macie/latest/user/what-is-macie.html">What is Amazon Macie?</a> <span class="next">Leia a seguir</span></li>
+  <li><a href="https://docs.aws.amazon.com/macie/latest/user/findings.html">Analyzing findings</a> e <a href="https://docs.aws.amazon.com/macie/latest/user/findings-types.html">Types of findings</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/macie/latest/user/discovery-asdd.html">Automated sensitive data discovery</a>, <a href="https://docs.aws.amazon.com/macie/latest/user/discovery-scoring-s3.html">sensitivity scores</a> e <a href="https://docs.aws.amazon.com/macie/latest/user/discovery-asdd-settings-defaults.html">default settings</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/macie/latest/user/discovery-jobs.html">Sensitive data discovery jobs</a> e <a href="https://docs.aws.amazon.com/macie/latest/user/discovery-jobs-scope.html">job scope</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/macie/latest/user/managed-data-identifiers.html">Managed data identifiers</a>, <a href="https://docs.aws.amazon.com/macie/latest/user/custom-data-identifiers.html">custom data identifiers</a>, <a href="https://docs.aws.amazon.com/macie/latest/user/cdis-options.html">custom identifier options</a> e <a href="https://docs.aws.amazon.com/macie/latest/user/allow-lists.html">allow lists</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/macie/latest/user/discovery-results-repository-s3.html">Storing and retaining sensitive data discovery results</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/macie/latest/user/findings-publish-event-schemas.html">Publishing findings to EventBridge</a> e <a href="https://docs.aws.amazon.com/macie/latest/user/findings-publish-frequency.html">publication frequency</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/macie/latest/user/accounts-mgmt-ao.html">Managing multiple accounts with AWS Organizations</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/macie/latest/user/discovery-supported-storage.html">Supported storage classes and formats</a>.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>
