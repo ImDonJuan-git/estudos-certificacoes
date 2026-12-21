@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>1.14 Fontes de log por camada | SCS-C03</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; margin: 0 0 18px; }
+  pre .cm { color: #8C9BAB; } pre .kw { color: #9DB8E8; } pre .st { color: #E2C59A; }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  svg .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, pre, .box { break-inside: avoid; }
+  }
+</style>
+<style id="tl-css">.tempo-leitura{color:#5B6875;font-size:14px;margin:-4px 0 18px}</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">SCS-C03</a> / Domínio 1 / 1.14</p>
+<h1>1.14 Fontes de log por camada</h1>
+<p class="tempo-leitura">Tempo de leitura: cerca de 12 min</p>
+<p class="promise">Cada log da AWS responde a uma pergunta diferente: quem mexeu na configuração, quem falou com quem na rede, que nome foi procurado no DNS, que página foi pedida ao site. Esta aula junta as fontes numa tabela só, mostra o que cada uma não mostra, e ensina a escolher a certa pela pergunta, que é como a prova cobra.</p>
+
+<div class="box">
+  <strong>O que o guia oficial do exame pede aqui</strong>
+  <p>Domínio 1 (Detecção), tarefa 1.2 "Design and implement logging solutions" (projetar e implementar soluções de log). Habilidade 1.2.1: "Identify sources for log ingestion and storage based on requirements" (identificar fontes de log e onde guardá-las conforme os requisitos). A habilidade 1.2.6 pede escolher as fontes conforme o desenho da rede e a ameaça, com exemplos como VPC Flow Logs, Transit Gateway Flow Logs e logs do Route 53 Resolver.</p>
+</div>
+
+<figure aria-label="Mapa da aula: as camadas de uma aplicação, de cima para baixo, e o log de cada uma">
+<svg viewBox="0 0 720 250" role="img">
+  <rect x="10" y="10" width="300" height="38" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="160" y="34" text-anchor="middle" font-size="13" fill="#5B4630">Configuração da conta (APIs)</text>
+  <rect x="10" y="58" width="300" height="38" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="160" y="82" text-anchor="middle" font-size="13" fill="#5B4630">Borda e site (HTTP)</text>
+  <rect x="10" y="106" width="300" height="38" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="160" y="130" text-anchor="middle" font-size="13" fill="#5B4630">Nomes (DNS)</text>
+  <rect x="10" y="154" width="300" height="38" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="160" y="178" text-anchor="middle" font-size="13" fill="#5B4630">Rede (IP e portas)</text>
+  <rect x="10" y="202" width="300" height="38" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="160" y="226" text-anchor="middle" font-size="13" fill="#5B4630">Dados, banco e servidor</text>
+  <rect x="360" y="10" width="350" height="38" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="535" y="34" text-anchor="middle" font-size="13" fill="#2F8A5B">CloudTrail</text>
+  <rect x="360" y="58" width="350" height="38" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="535" y="82" text-anchor="middle" font-size="13" fill="#2F8A5B">CloudFront, WAF, ALB, API Gateway</text>
+  <rect x="360" y="106" width="350" height="38" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="535" y="130" text-anchor="middle" font-size="13" fill="#2F8A5B">Route 53 Resolver query logs</text>
+  <rect x="360" y="154" width="350" height="38" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="535" y="178" text-anchor="middle" font-size="13" fill="#2F8A5B">VPC Flow Logs, Transit Gateway Flow Logs</text>
+  <rect x="360" y="202" width="350" height="38" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="535" y="226" text-anchor="middle" font-size="13" fill="#2F8A5B">S3, RDS, EKS, agente do CloudWatch</text>
+  <line x1="310" y1="29" x2="358" y2="29" stroke="#3767A8" stroke-width="1.6"/>
+  <line x1="310" y1="77" x2="358" y2="77" stroke="#3767A8" stroke-width="1.6"/>
+  <line x1="310" y1="125" x2="358" y2="125" stroke="#3767A8" stroke-width="1.6"/>
+  <line x1="310" y1="173" x2="358" y2="173" stroke="#3767A8" stroke-width="1.6"/>
+  <line x1="310" y1="221" x2="358" y2="221" stroke="#3767A8" stroke-width="1.6"/>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 5 palavras</strong>
+  <dl>
+    <dt>Camada</dt>
+    <dd>Um "andar" do caminho de um pedido: a configuração da conta, a borda (onde o usuário chega), o DNS, a rede e, no fundo, os dados e servidores.</dd>
+    <dt>Requisição HTTP</dt>
+    <dd>Cada pedido que um navegador faz a um site: "me dê a página <code>/login</code>". HTTP é o protocolo da web.</dd>
+    <dt>Best effort (melhor esforço)</dt>
+    <dd>O serviço tenta entregar o log, mas não garante: um registro pode atrasar ou, raramente, nunca chegar.</dd>
+    <dt>Transit gateway (TGW)</dt>
+    <dd>Um "roteador central" que liga muitas VPCs e a rede do escritório entre si.</dd>
+    <dt>Plano de controle (control plane)</dt>
+    <dd>A parte que gerencia um serviço, como o servidor de API de um cluster Kubernetes no EKS (Elastic Kubernetes Service).</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>A analogia</h2>
+<h3>Os cadernos de um hotel</h3>
+<p>Um hotel tem vários cadernos, e cada funcionário anota só o que vê. A <strong>gerência</strong> anota quem mudou regras e quem pegou chave-mestra. A <strong>cancela do estacionamento</strong> anota cada placa que entrou ou foi barrada, mas não sabe o que havia no porta-malas. O <strong>portão entre as alas</strong> do hotel anota quem passou de um prédio para o outro. A <strong>telefonista</strong> anota para quais números cada quarto pediu para ligar. A <strong>recepção</strong> anota cada pedido feito no balcão, e o <strong>segurança da porta</strong> anota quem foi barrado e por qual regra. Para descobrir o que houve numa noite, o detetive escolhe o caderno pela pergunta. E sabe que alguns funcionários anotam tudo com cuidado, e outros anotam quando dá.</p>
+<table>
+  <tr><th>No hotel</th><th>Na AWS</th></tr>
+  <tr><td>Caderno da gerência</td><td>CloudTrail: quem chamou qual API</td></tr>
+  <tr><td>Cancela do estacionamento</td><td>VPC Flow Logs: quem falou com quem, porta, aceito ou recusado</td></tr>
+  <tr><td>Portão entre as alas</td><td>Transit Gateway Flow Logs: tráfego que passa pelo transit gateway</td></tr>
+  <tr><td>Telefonista</td><td>Route 53 Resolver query logs: que nomes os servidores procuraram</td></tr>
+  <tr><td>Recepção</td><td>Logs do ALB, CloudFront e API Gateway: cada requisição HTTP</td></tr>
+  <tr><td>Segurança da porta</td><td>Logs do AWS WAF: cada requisição avaliada e a regra que casou</td></tr>
+  <tr><td>Quem "anota quando dá"</td><td>Logs best effort, como S3 server access logs</td></tr>
+</table>
+
+<!-- CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>A noite de ataques na Cajueiro Viagens</h3>
+<p>A agência de viagens fictícia Cajueiro tem o site atrás do CloudFront, com AWS WAF, um Application Load Balancer (ALB), servidores EC2, um banco RDS for MySQL, um cluster EKS e um bucket S3 de vouchers. Suas três VPCs se ligam por um transit gateway. Depois de uma madrugada estranha, a coordenadora de segurança, Joana, tem seis perguntas:</p>
+<ol class="clean">
+  <li>Quem desligou a regra de bloqueio de país no WAF?</li>
+  <li>Quais IPs tentaram 5.000 logins em <code>/login</code>, e quantos foram barrados?</li>
+  <li>Um servidor da VPC de pagamentos falou com a VPC de testes?</li>
+  <li>Algum servidor procurou o domínio do atacante?</li>
+  <li>Quem baixou vouchers do bucket?</li>
+  <li>Alguém rodou consultas estranhas no banco ou criou permissões no Kubernetes?</li>
+</ol>
+
+<!-- O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></svg></span>Por que é difícil</h2>
+<p>Muitos desses logs vêm <strong>desligados por padrão</strong>, e nenhum é retroativo: se não estava ligado na madrugada, a resposta não existe. Cada fonte tem pontos cegos: o Flow Log não vê conteúdo, o log do Resolver não vê consultas a outros resolvedores, o log de acesso do S3 pode atrasar horas ou faltar. E cada log tem um destino e uma regra própria, como o nome que precisa começar com <code>aws-waf-logs-</code>. Na prova, o enunciado traz a pergunta, e as alternativas trazem fontes que parecem servir, mas olham a camada errada.</p>
+
+<!-- AS PEÇAS -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>As peças</h2>
+
+<h3>1. Configuração: CloudTrail</h3>
+<p>Quem chamou qual API, quando, de onde e com qual credencial (aula 1.9). Management events vêm ligados; data events, como leitura de objetos no S3, você precisa ligar.</p>
+
+<h3>2. Rede: VPC Flow Logs e Transit Gateway Flow Logs</h3>
+<table>
+  <tr><th>Fonte</th><th>Mostra</th><th>Não mostra, cuidado</th></tr>
+  <tr><td>VPC Flow Logs</td><td>IP de origem e destino, portas, protocolo, bytes, <code>ACCEPT</code> ou <code>REJECT</code>, das ENIs da VPC</td><td>Conteúdo dos pacotes. Não registram o tráfego para o DNS da Amazon, para <code>169.254.169.254</code> (metadados), DHCP nem a ativação de licença do Windows (aula 1.12)</td></tr>
+  <tr><td>Transit Gateway Flow Logs</td><td>O tráfego IP que entra e sai do transit gateway, com campos próprios como <code>tgw-attachment-id</code>, <code>tgw-src-vpc-id</code> e <code>tgw-dst-vpc-id</code></td><td>Só o que passa pelo transit gateway; para as ENIs dentro da VPC, use VPC Flow Logs. Destinos: CloudWatch Logs, S3 ou Firehose</td></tr>
+</table>
+
+<h3>3. Nomes: Route 53 Resolver query logs</h3>
+<p>As consultas de DNS que nascem nas VPCs, com o ID da instância (aula 1.13). Ponto cego: se o servidor usa outro resolvedor, como um DNS público de terceiros, a consulta não passa pelo Resolver. A documentação do GuardDuty diz o mesmo sobre a sua fonte de DNS: com outro resolvedor, "GuardDuty cannot access and process data from this data source" (o GuardDuty não consegue ler essa fonte).</p>
+
+<h3>4. Borda e site: CloudFront, WAF, ALB e API Gateway</h3>
+<table>
+  <tr><th>Fonte</th><th>Mostra</th><th>Cuidado</th></tr>
+  <tr><td>ALB access logs</td><td>Cada requisição: IP e porta do cliente, alvo, tempos de processamento, código de resposta do balanceador e do alvo, linha da requisição, user agent, cifra TLS</td><td>Desligados por padrão. Vão para o S3, um arquivo por nó a cada 5 minutos, em best effort. Sem custo de envio; você paga o armazenamento</td></tr>
+  <tr><td>CloudFront logs</td><td>Requisições na borda. Standard logs (o legado só para o S3; o v2 também para CloudWatch Logs e Firehose) e real-time logs, entregues em segundos no Kinesis Data Streams</td><td>Standard logs são best effort; real-time logs são cobrados</td></tr>
+  <tr><td>AWS WAF logs</td><td>Cada requisição avaliada pela web ACL (lista de regras do WAF): a ação (permitir, bloquear, CAPTCHA), a regra que encerrou a avaliação, rótulos e cabeçalhos</td><td>Destinos: CloudWatch Logs, S3 ou Firehose, com nome começando por <code>aws-waf-logs-</code>. Dá para esconder campos sensíveis (aparecem como <code>xxx</code>) e filtrar o que registrar</td></tr>
+  <tr><td>API Gateway</td><td>Execution logs (detalhe da execução) e access logs (formato que você escolhe)</td><td>Precisam da role do CloudWatch configurada na conta (aula 1.6)</td></tr>
+</table>
+
+<h3>5. Dados, banco e servidor</h3>
+<table>
+  <tr><th>Fonte</th><th>Mostra</th><th>Cuidado</th></tr>
+  <tr><td>S3 server access logs</td><td>Requisições ao bucket, inclusive as que falharam na autenticação</td><td>Best effort, entregues "within a few hours" (em algumas horas), sem garantia de completude. Para auditoria, a documentação recomenda o CloudTrail, que entrega data events a cada 5 minutos e tem validação de integridade</td></tr>
+  <tr><td>RDS e Aurora</td><td>Logs do motor exportados ao CloudWatch Logs. MySQL: <code>error</code> (ligado por padrão), <code>general</code>, <code>slowquery</code> e <code>audit</code>. PostgreSQL: <code>postgresql</code> e <code>upgrade</code></td><td>Precisa marcar a exportação. O audit do RDS for MySQL exige um option group com <code>MARIADB_AUDIT_PLUGIN</code>; general e slow query exigem parâmetros ligados. Logs antigos não são enviados, só os novos</td></tr>
+  <tr><td>Database Activity Streams</td><td>Um fluxo quase em tempo real da atividade do banco, num Kinesis data stream, sempre cifrado com KMS</td><td>Para monitoramento de atividade do banco, por exemplo RDS for Oracle e SQL Server</td></tr>
+  <tr><td>EKS control plane logs</td><td>Tipos <code>api</code>, <code>audit</code>, <code>authenticator</code>, <code>controllerManager</code> e <code>scheduler</code>, no log group <code>/aws/eks/&lt;cluster&gt;/cluster</code></td><td>Desligados por padrão; cada tipo é ligado separadamente. Best effort</td></tr>
+  <tr><td>Agente do CloudWatch</td><td>Logs e métricas de instâncias EC2, servidores locais e contêineres, levados ao CloudWatch Logs</td><td>Precisa ser instalado e configurado (aula 1.5)</td></tr>
+</table>
+
+<h3>6. A regra de bolso</h3>
+<table>
+  <tr><th>A pergunta fala de</th><th>A fonte</th></tr>
+  <tr><td>"Quem chamou a API", "quem mudou a configuração"</td><td>CloudTrail</td></tr>
+  <tr><td>"Quem falou com quem", "porta", "conexão recusada"</td><td>VPC Flow Logs</td></tr>
+  <tr><td>"Tráfego entre VPCs pelo transit gateway"</td><td>Transit Gateway Flow Logs</td></tr>
+  <tr><td>"Qual domínio foi consultado"</td><td>Route 53 Resolver query logs</td></tr>
+  <tr><td>"Qual requisição HTTP", "qual URL", "user agent"</td><td>Logs do ALB, CloudFront ou API Gateway</td></tr>
+  <tr><td>"Qual regra bloqueou a requisição"</td><td>Logs do WAF</td></tr>
+  <tr><td>"Quem leu o objeto", com garantia</td><td>CloudTrail data events</td></tr>
+  <tr><td>"O que rodou no banco"</td><td>Logs do RDS exportados ou Database Activity Streams</td></tr>
+  <tr><td>"Quem fez o quê no Kubernetes"</td><td>EKS control plane logs (audit)</td></tr>
+</table>
+
+<div class="key">
+  <strong>Ideia central</strong>
+  Escolha a fonte pela camada da pergunta: API (CloudTrail), rede (Flow Logs da VPC ou do transit gateway), nomes (Resolver), HTTP (ALB, CloudFront, API Gateway), regras de bloqueio (WAF), dados (CloudTrail data events, logs do RDS, EKS). Lembre o que vem desligado (data events, ALB, EKS, exportação do RDS), o que é best effort (ALB, CloudFront standard, S3 access logs, EKS) e que nenhum log é retroativo.
+</div>
+
+<!-- COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<table>
+  <tr><th>Pergunta de Joana</th><th>Fonte</th><th>O que ela encontra</th></tr>
+  <tr><td>1. Quem desligou a regra do WAF</td><td>CloudTrail</td><td>Um <code>UpdateWebACL</code> feito pela role de um prestador, às 01:40</td></tr>
+  <tr><td>2. IPs dos 5.000 logins</td><td>Logs do WAF (no log group <code>aws-waf-logs-cajueiro</code>) e do ALB</td><td>O WAF mostra 3.800 bloqueados pela regra de limite de taxa; o ALB mostra os 1.200 que passaram, com código 401</td></tr>
+  <tr><td>3. Pagamentos falou com testes</td><td>Transit Gateway Flow Logs</td><td>Fluxos com <code>tgw-src-vpc-id</code> da VPC de pagamentos e <code>tgw-dst-vpc-id</code> da de testes, porta 3306</td></tr>
+  <tr><td>4. Domínio do atacante</td><td>Resolver query logs</td><td>Nenhum registro; mas um servidor tem o DNS configurado para um resolvedor público, então a ausência não prova nada</td></tr>
+  <tr><td>5. Quem baixou vouchers</td><td>CloudTrail data events do bucket</td><td>Não estavam ligados; os S3 server access logs mostram parte dos <code>GET</code>, sem garantia de completude</td></tr>
+  <tr><td>6. Banco e Kubernetes</td><td>Log <code>audit</code> do RDS e log <code>audit</code> do EKS</td><td>Nenhum dos dois estava ligado: não há resposta</td></tr>
+</table>
+<p>Depois da noite, Joana liga data events no bucket de vouchers, o audit do RDS (com o option group), os logs <code>audit</code> e <code>authenticator</code> do EKS, e uma regra que impede servidores de usar outro resolvedor de DNS.</p>
+
+<h3>Consequências de fazer errado</h3>
+<table>
+  <tr><th>Erro</th><th>O que acontece</th></tr>
+  <tr><td>Procurar a URL pedida nos Flow Logs</td><td>Não está lá: Flow Logs não veem HTTP</td></tr>
+  <tr><td>Usar S3 server access logs como prova de auditoria</td><td>Registros podem faltar ou atrasar horas</td></tr>
+  <tr><td>Mandar os logs do WAF para <code>logs-waf-prod</code></td><td>O WAF não aceita: o nome precisa começar com <code>aws-waf-logs-</code></td></tr>
+  <tr><td>Esperar logs do ALB ou do EKS sem ter ligado</td><td>Vêm desligados por padrão; o período fica sem registro</td></tr>
+  <tr><td>Confiar no log do Resolver com servidores usando DNS de terceiros</td><td>As consultas não passam pelo Resolver nem pelo GuardDuty</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>Transit Gateway Flow Logs</dt>
+  <dd>Metadados do tráfego IP que passa pelo transit gateway, com os IDs das VPCs e anexos de origem e destino.</dd>
+  <dt>ALB access logs</dt>
+  <dd>Registro de cada requisição HTTP ao balanceador; desligado por padrão, no S3, best effort.</dd>
+  <dt>AWS WAF logs</dt>
+  <dd>Registro de cada requisição avaliada e da regra que decidiu; destino com prefixo <code>aws-waf-logs-</code>.</dd>
+  <dt>CloudFront real-time logs</dt>
+  <dd>Requisições da borda entregues em segundos no Kinesis Data Streams.</dd>
+  <dt>S3 server access logs</dt>
+  <dd>Requisições a um bucket, best effort e com horas de atraso. <span class="avoid">Evite: usá-los como trilha de auditoria completa.</span></dd>
+  <dt>EKS control plane logs</dt>
+  <dd>Logs do plano de controle do Kubernetes (api, audit, authenticator, controllerManager, scheduler), desligados por padrão.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. O time de segurança precisa saber quais URLs um IP suspeito pediu ao site, com o user agent e o código de resposta de cada pedido. O site fica atrás de um Application Load Balancer. Qual fonte usar?</p>
+  <button data-ok="0">VPC Flow Logs da sub-rede do balanceador.</button>
+  <button data-ok="1">Access logs do Application Load Balancer.</button>
+  <button data-ok="0">CloudTrail management events.</button>
+  <button data-ok="0">Route 53 Resolver query logs.</button>
+  <div class="why">Os access logs do ALB registram cada requisição, com a linha pedida, o user agent e os códigos de resposta. Flow Logs só têm IPs e portas; CloudTrail registra chamadas de API da AWS, não pedidos ao site.</div>
+</div>
+
+<div class="q">
+  <p>2. Uma empresa precisa de um registro confiável e completo de quem baixou objetos de um bucket com contratos, para auditoria. Hoje usa só S3 server access logs. O que recomendar?</p>
+  <button data-ok="0">Manter os server access logs e aumentar a retenção do bucket de logs.</button>
+  <button data-ok="0">Ligar os VPC Flow Logs da VPC que acessa o bucket.</button>
+  <button data-ok="1">Ligar CloudTrail data events para o bucket, numa trilha com validação de integridade.</button>
+  <button data-ok="0">Ligar o Macie no bucket.</button>
+  <div class="why">Server access logs são best effort, entregues em horas e sem garantia de completude. A documentação do S3 recomenda o CloudTrail para ações de objeto; ele entrega a cada 5 minutos e tem validação de integridade.</div>
+</div>
+
+<div class="q">
+  <p>3. Um engenheiro tenta configurar o log de uma web ACL do AWS WAF para um bucket S3 chamado <code>logs-waf-producao</code>, e a configuração é recusada. Qual é a correção?</p>
+  <button data-ok="0">Ligar o versionamento no bucket.</button>
+  <button data-ok="0">Mandar os logs para um Kinesis Data Stream.</button>
+  <button data-ok="0">Ligar os standard logs do CloudFront.</button>
+  <button data-ok="1">Usar um destino cujo nome comece com <code>aws-waf-logs-</code>, como <code>aws-waf-logs-producao</code>.</button>
+  <div class="why">O WAF só aceita destinos (log group, bucket ou Firehose) com nome começando por <code>aws-waf-logs-</code>.</div>
+</div>
+
+<div class="q">
+  <p>4. Uma empresa liga dezenas de VPCs por um transit gateway e precisa ver quais VPCs trocaram tráfego entre si pelo transit gateway, com os IDs das VPCs de origem e destino. Qual fonte atende melhor?</p>
+  <button data-ok="1">Transit Gateway Flow Logs.</button>
+  <button data-ok="0">VPC Flow Logs só na VPC de destino.</button>
+  <button data-ok="0">CloudTrail data events.</button>
+  <button data-ok="0">Access logs do Network Load Balancer.</button>
+  <div class="why">Os Transit Gateway Flow Logs registram o tráfego que passa pelo transit gateway e trazem campos como <code>tgw-src-vpc-id</code> e <code>tgw-dst-vpc-id</code>.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03-domain1.html">SCS-C03 exam guide, Content Domain 1: Detection</a> (início do guia: <a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03.html">exam guide</a>). Tarefa 1.2, habilidades 1.2.1 e 1.2.6.</li>
+  <li><a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/logging-with-S3.html">Logging options for Amazon S3</a> e <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/ServerLogs.html">server access logging</a>. <span class="next">Leia a seguir</span></li>
+  <li><a href="https://docs.aws.amazon.com/vpc/latest/tgw/tgw-flow-logs.html">Transit Gateway Flow Logs</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-access-logs.html">Access logs for your Application Load Balancer</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/logging.html">CloudFront logging</a> e <a href="https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/AccessLogs.html">access logs</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/waf/latest/developerguide/logging.html">Logging AWS WAF traffic</a>, <a href="https://docs.aws.amazon.com/waf/latest/developerguide/logging-destinations.html">destinations</a>, <a href="https://docs.aws.amazon.com/waf/latest/developerguide/logging-management-configure.html">configuring logging</a> e <a href="https://docs.aws.amazon.com/waf/latest/developerguide/logging-fields.html">log fields</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/eks/latest/userguide/control-plane-logs.html">EKS control plane logs</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_LogAccess.Procedural.UploadtoCloudWatch.html">Publishing database logs to CloudWatch Logs</a>, <a href="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_LogAccess.MySQLDB.PublishtoCloudWatchLogs.html">MySQL</a>, <a href="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_LogAccess.Concepts.PostgreSQL.html">PostgreSQL</a> e <a href="https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/AuroraMySQL.Integrating.CloudWatch.html">Aurora MySQL</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/DBActivityStreams.html">Database Activity Streams</a> e <a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/Install-CloudWatch-Agent.html">CloudWatch agent</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_data-sources.html">GuardDuty foundational data sources</a>.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>
