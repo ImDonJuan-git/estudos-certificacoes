@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>1.7 Analisar, parsear e correlacionar logs | SCS-C03</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; margin: 0 0 18px; }
+  pre .cm { color: #8C9BAB; } pre .kw { color: #9DB8E8; } pre .st { color: #E2C59A; }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  svg .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, pre, .box { break-inside: avoid; }
+  }
+</style>
+<style id="tl-css">.tempo-leitura{color:#5B6875;font-size:14px;margin:-4px 0 18px}</style>
+</head>
+<body>
+<main>
+
+
+<p class="crumb"><a href="../index.html">SCS-C03</a> / Domínio 1 / 1.7</p>
+<h1>1.7 Analisar, parsear e correlacionar logs</h1>
+<p class="tempo-leitura">Tempo de leitura: cerca de 20 min</p>
+<p class="promise">Ter logs guardados não responde pergunta nenhuma. Esta aula ensina a pesquisar neles: qual ferramenta da AWS usar para cada tipo de pergunta, como escrever uma consulta no CloudWatch Logs Insights, e como juntar pedaços de logs diferentes numa história só sem cair na armadilha do relógio.</p>
+
+<div class="box">
+  <strong>O que o guia oficial do exame pede aqui</strong>
+  <p>Domínio 1 (Detecção), tarefa 1.2 "Design and implement logging solutions" (projetar e implementar soluções de log). Habilidade 1.2.4: usar serviços da AWS para analisar logs (por exemplo, CloudWatch Logs Insights, Amazon Athena e findings do Security Hub). Habilidade 1.2.5: usar serviços da AWS para normalizar, parsear e correlacionar logs (por exemplo, Amazon OpenSearch Service, AWS Lambda e Amazon Managed Grafana).</p>
+</div>
+
+<figure aria-label="Mapa da aula: logs de várias fontes são parseados, normalizados e correlacionados até virar uma resposta">
+<svg viewBox="0 0 720 230" role="img">
+  <defs>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+  </defs>
+  <rect x="10" y="20" width="130" height="44" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="75" y="47" text-anchor="middle" font-size="13" fill="#263444">CloudTrail</text>
+  <rect x="10" y="92" width="130" height="44" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="75" y="119" text-anchor="middle" font-size="13" fill="#263444">Log da aplicação</text>
+  <rect x="10" y="164" width="130" height="44" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="75" y="191" text-anchor="middle" font-size="13" fill="#263444">VPC Flow Logs</text>
+  <rect x="190" y="80" width="130" height="68" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="255" y="108" text-anchor="middle" font-size="13" fill="#5B4630">1. Parsear</text>
+  <text x="255" y="128" text-anchor="middle" font-size="12" fill="#5B4630">texto vira campos</text>
+  <rect x="360" y="80" width="140" height="68" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="430" y="108" text-anchor="middle" font-size="13" fill="#5B4630">2. Normalizar</text>
+  <text x="430" y="128" text-anchor="middle" font-size="12" fill="#5B4630">mesmo formato e fuso</text>
+  <rect x="540" y="80" width="170" height="68" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="625" y="108" text-anchor="middle" font-size="13" fill="#5B4630">3. Correlacionar</text>
+  <text x="625" y="128" text-anchor="middle" font-size="12" fill="#5B4630">mesma identidade e recurso</text>
+  <rect x="540" y="172" width="170" height="44" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="625" y="199" text-anchor="middle" font-size="13" fill="#2F8A5B">Linha do tempo do ataque</text>
+  <line x1="140" y1="42" x2="188" y2="100" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="140" y1="114" x2="188" y2="114" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="140" y1="186" x2="188" y2="130" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="320" y1="114" x2="358" y2="114" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="500" y1="114" x2="538" y2="114" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="625" y1="148" x2="625" y2="170" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 7 palavras</strong>
+  <dl>
+    <dt>Log group</dt>
+    <dd>Uma "pasta" do CloudWatch Logs onde ficam os eventos de log de uma mesma origem, como <code>/aws/lambda/checkout</code>.</dd>
+    <dt>Consulta (query)</dt>
+    <dd>Uma pergunta escrita numa linguagem que o computador entende, como "mostre só os eventos com erro, contados por usuário".</dd>
+    <dt>SQL (Structured Query Language)</dt>
+    <dd>Linguagem de consulta estruturada, a linguagem clássica para perguntar coisas a bancos de dados com <code>SELECT ... FROM ... WHERE</code>.</dd>
+    <dt>Parsear</dt>
+    <dd>Separar o texto de uma linha de log em campos com nome: data, IP, usuário, status.</dd>
+    <dt>Normalizar</dt>
+    <dd>Deixar logs de fontes diferentes no mesmo formato: os mesmos nomes de campo, o mesmo jeito de escrever a data, o mesmo fuso horário.</dd>
+    <dt>Correlacionar</dt>
+    <dd>Ligar eventos de fontes diferentes que fazem parte da mesma história, por exemplo o login na aplicação e a chamada de API feita logo depois pela mesma pessoa.</dd>
+    <dt>SIEM (Security Information and Event Management)</dt>
+    <dd>Gerenciamento de informações e eventos de segurança: nome genérico de um sistema que junta logs de segurança de muitas fontes, pesquisa neles e liga um ao outro. Splunk e Datadog são exemplos de mercado.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>A analogia</h2>
+<h3>A delegada com depoimentos bagunçados</h3>
+<p>Uma delegada investiga um furto numa loja. Ela tem três depoimentos: o do segurança, escrito à mão em texto corrido; o do caixa, numa ficha com campos; e o do porteiro do prédio, que anota a hora pelo relógio dele, que está adiantado. Antes de achar o culpado, ela faz quatro coisas. Primeiro, passa cada depoimento para uma <strong>ficha padrão</strong> com nome, hora e local. Depois, acerta todas as horas para o <strong>mesmo relógio</strong>. Aí monta uma <strong>linha do tempo</strong> e liga os depoimentos que falam da mesma pessoa. E guarda tudo num <strong>arquivo de fichas</strong> onde dá para procurar por nome.</p>
+<table>
+  <tr><th>Na delegacia</th><th>Nos logs da AWS</th></tr>
+  <tr><td>Depoimentos de testemunhas diferentes</td><td>Logs de fontes diferentes: CloudTrail, aplicação, VPC Flow Logs</td></tr>
+  <tr><td>Passar o texto corrido para uma ficha com campos</td><td>Parsear: o comando <code>parse</code> do Logs Insights, uma função Lambda ou um transformador do CloudWatch Logs</td></tr>
+  <tr><td>Acertar todas as horas para o mesmo relógio</td><td>Normalizar: mesmo formato de data e mesmo fuso (UTC)</td></tr>
+  <tr><td>Ligar depoimentos que falam da mesma pessoa</td><td>Correlacionar por identidade, sessão e recurso, não só pela hora</td></tr>
+  <tr><td>O arquivo de fichas pesquisável</td><td>Um SIEM, como o Amazon OpenSearch Service</td></tr>
+  <tr><td>A pergunta rápida a um depoimento só</td><td>Uma consulta no CloudWatch Logs Insights</td></tr>
+</table>
+
+<!-- CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>A madrugada estranha da loja Tucano</h3>
+<p>A loja online fictícia Tucano recebe, numa sexta de manhã, um alerta: alguém criou um usuário do IAM (Identity and Access Management, o serviço de identidades da AWS) chamado <code>suporte-temp</code> de madrugada. O analista Rafa precisa responder três perguntas antes do almoço: quem fez, de onde, e o que mais essa pessoa fez. Ele tem três fontes:</p>
+<ol class="clean">
+  <li>O CloudTrail (o registro de chamadas de API, ver aula 1.9) entregue no log group <code>/trilha/tucano-org</code>, em JSON. O evento <code>CreateUser</code> tem <code>eventTime</code> igual a <code>2026-12-18T03:12:44Z</code>.</li>
+  <li>O log da aplicação de login, no log group <code>/app/login</code>, em texto puro e no horário de Brasília: <code>2026-12-18 00:12:40 -0300 POST /admin/login user=marcos ip=203.0.113.45 status=200</code>.</li>
+  <li>Os VPC Flow Logs (o registro do tráfego de rede, ver aula 1.12), em que o horário vem em segundos desde 1970, como <code>1797563560</code>.</li>
+</ol>
+<p>Olhando rápido, o login às 00:12 e o <code>CreateUser</code> às 03:12 parecem três horas distantes. Não são: <code>Z</code> quer dizer UTC (o horário universal), e <code>-0300</code> é o horário de Brasília, três horas atrás. Os dois aconteceram com 4 segundos de diferença.</p>
+
+<!-- O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></svg></span>Por que é difícil</h2>
+<p>Cada fonte fala uma "língua": uma é JSON com campos prontos, outra é uma frase de texto, outra é uma linha de números separados por espaço. Cada uma escreve a hora de um jeito. E cada ferramenta de pesquisa da AWS serve a um tipo de pergunta: uma é ótima para uma busca rápida num log group, outra para SQL sobre anos de arquivos no S3, outra para painéis. Na prova, o enunciado descreve a pergunta ("consulta rápida", "sem montar tabelas", "busca por texto e painéis", "transformar em trânsito") e as alternativas misturam as ferramentas. Errar a ferramenta custa caro ou simplesmente não funciona; errar o relógio leva a culpar a pessoa errada.</p>
+
+<!-- AS PEÇAS -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>As peças</h2>
+
+<h3>1. Qual ferramenta para qual pergunta</h3>
+<table>
+  <tr><th>Ferramenta</th><th>Use quando</th><th>Onde aprofunda</th></tr>
+  <tr><td>CloudWatch Logs Insights</td><td>Consulta rápida e interativa em log groups do CloudWatch Logs</td><td>Esta aula</td></tr>
+  <tr><td>Amazon Athena</td><td>SQL sem servidor sobre logs guardados no S3 (CloudTrail, ALB, VPC Flow Logs, S3 access logs); particionar por data baixa o custo</td><td>Aula 1.8</td></tr>
+  <tr><td>CloudTrail Lake</td><td>SQL sobre eventos do CloudTrail sem montar tabelas, guardados em "event data stores" (repositórios de eventos imutáveis)</td><td>Aula 1.9</td></tr>
+  <tr><td>Amazon OpenSearch Service</td><td>Busca por texto livre, correlação e painéis, como um SIEM montado em casa; recebe logs por subscription filter ou pelo Amazon Data Firehose</td><td>Aula 1.13</td></tr>
+  <tr><td>AWS Lambda</td><td>Parsear, enriquecer ou transformar logs no caminho, antes de chegarem ao destino</td><td>Item 4 abaixo</td></tr>
+  <tr><td>Amazon Managed Grafana</td><td>Painéis que juntam várias fontes ao mesmo tempo (CloudWatch, OpenSearch, Athena, Prometheus)</td><td>Item 5 abaixo</td></tr>
+  <tr><td>Security Hub</td><td>Visão consolidada e priorizada dos findings (achados) de vários serviços</td><td>Aula 1.2</td></tr>
+</table>
+<p>Uma nota sobre o CloudTrail Lake: a documentação atual diz que ele "will no longer be open to new customers starting May 31, 2026" (não aceita clientes novos a partir de 31 de maio de 2026); quem já usa continua usando. Ele ainda pode aparecer em questões. E uma pegadinha do domínio: se a pergunta pede reação em "tempo real" ou "em segundos", a resposta é o EventBridge (aula 1.5), não uma consulta a arquivos no S3.</p>
+
+<h3>2. CloudWatch Logs Insights na prática</h3>
+<p>O Logs Insights pesquisa de forma interativa os logs que já estão no CloudWatch Logs. Ele aceita três linguagens: a sua própria (Logs Insights QL), o PPL (Piped Processing Language) do OpenSearch e o SQL do OpenSearch. Na prova, a que aparece é a própria, escrita como uma esteira de comandos ligados por <code>|</code> (barra vertical, o "cano" que passa o resultado de um comando para o próximo):</p>
+<pre><span class="kw">fields</span> @timestamp, @ingestionTime, eventName, userIdentity.arn, errorCode
+| <span class="kw">filter</span> eventName = <span class="st">"PutBucketTagging"</span>
+| <span class="kw">stats</span> count(*) as total by userIdentity.arn
+| <span class="kw">sort</span> total desc
+| <span class="kw">limit</span> 20</pre>
+<table>
+  <tr><th>Comando</th><th>O que faz</th></tr>
+  <tr><td><code>fields</code></td><td>Escolhe quais campos aparecem no resultado (e pode criar campos novos com funções)</td></tr>
+  <tr><td><code>filter</code></td><td>Deixa passar só os eventos que atendem a uma ou mais condições: reduz linhas</td></tr>
+  <tr><td><code>stats</code></td><td>Agrega: conta, soma, média, máximo. Ex.: <code>count(*) by userIdentity.arn</code> conta eventos por pessoa. Uma consulta aceita no máximo 10 <code>stats</code></td></tr>
+  <tr><td><code>sort</code></td><td>Ordena, crescente (<code>asc</code>) ou decrescente (<code>desc</code>); com <code>limit</code> vira um "top N"</td></tr>
+  <tr><td><code>limit</code></td><td>Corta quantos eventos voltam. Sem ele, a consulta devolve até 10.000 eventos; o máximo é 100.000</td></tr>
+  <tr><td><code>parse</code></td><td>Extrai campos de um texto (o item 3 abaixo)</td></tr>
+</table>
+<p>Alguns campos começam com <code>@</code>: são os campos de sistema, que o CloudWatch Logs cria para todo evento.</p>
+<table>
+  <tr><th>Campo</th><th>O que guarda</th></tr>
+  <tr><td><code>@timestamp</code></td><td>A hora do evento, que veio no próprio evento de log (quando aconteceu)</td></tr>
+  <tr><td><code>@ingestionTime</code></td><td>A hora em que o CloudWatch Logs recebeu o evento (quando chegou)</td></tr>
+  <tr><td><code>@message</code></td><td>O texto bruto do evento, sem parsear</td></tr>
+  <tr><td><code>@logStream</code></td><td>O log stream (a "subpasta" dentro do log group) em que o evento entrou</td></tr>
+  <tr><td><code>@log</code></td><td>O log group, no formato <code>id-da-conta:nome-do-log-group</code></td></tr>
+</table>
+<p><code>@timestamp</code> e <code>@ingestionTime</code> podem ser bem diferentes: um agente que ficou sem rede por uma hora entrega tudo de uma vez, com <code>@timestamp</code> antigo e <code>@ingestionTime</code> recente. Para a linha do tempo do ataque, vale o <code>@timestamp</code>; para investigar atraso de entrega, compare os dois.</p>
+<p><strong>Campos descobertos.</strong> Em logs JSON, como os do CloudTrail, o Logs Insights descobre os campos sozinho, até 200 campos por evento, e você usa ponto para descer na estrutura: <code>userIdentity.arn</code>, <code>requestParameters.userName</code>. Para VPC Flow Logs, Route 53 e Lambda ele também cria campos prontos (como <code>srcAddr</code>, <code>dstPort</code>, <code>action</code> nos Flow Logs). Para um texto qualquer, como o log de login da Tucano, ele só oferece os campos <code>@</code>: o resto é com o <code>parse</code>.</p>
+<p>O guia diz que a descoberta de campos vale para log groups da classe <strong>Standard</strong>, e a página de campos descobertos da AWS diz o mesmo; a tabela de classes de log, porém, marca que a classe <strong>Essentials</strong> (o novo nome da antiga Infrequent Access, a classe mais barata) também tem campos descobertos. Na prova, Standard é a resposta segura. A Essentials roda o Logs Insights, mas não tem metric filters, subscription filters nem Live Tail, e a classe de um log group não muda depois de criado.</p>
+
+<h3>3. Parsear com o comando parse</h3>
+<p>O <code>parse</code> lê um campo (por padrão, o <code>@message</code>) e cria campos novos. Dos quatro modos que ele aceita (glob, expressão regular, logfmt e CSV), dois caem mais:</p>
+<p><strong>Glob</strong>, com <code>*</code> no lugar de cada pedaço que você quer, e um nome para cada <code>*</code> (o número de asteriscos tem que ser igual ao de nomes):</p>
+<pre><span class="kw">parse</span> @message <span class="st">"* * * * * user=* ip=* status=*"</span>
+  as dia, hora, fuso, metodo, rota, usuario, ip, status
+| <span class="kw">filter</span> status = <span class="st">"200"</span> and rota = <span class="st">"/admin/login"</span></pre>
+<p><strong>Expressão regular</strong> (um padrão de busca em texto), com grupos nomeados <code>(?&lt;nome&gt;...)</code>, útil para pescar um pedaço só:</p>
+<pre><span class="kw">parse</span> @message /ip=(?&lt;ip&gt;\S+)/
+| <span class="kw">stats</span> count(*) by ip</pre>
+<p>Um evento que não bate com o padrão continua no resultado, só que sem os campos extraídos. Por isso, uma coluna vazia no resultado costuma significar "o padrão não bateu", não "o valor não existe".</p>
+<p>Além do <code>parse</code>, que extrai na hora da consulta, o CloudWatch Logs tem os <strong>transformadores</strong> (log transformation): eles parseiam e normalizam no momento em que o log chega, com processadores prontos como <code>parseJSON</code>, <code>grok</code>, <code>parseVPC</code>, <code>parseCloudfront</code>, <code>parseWAF</code> e <code>parseToOCSF</code> (que converte para o OCSF, o formato aberto de eventos de segurança, ver aula 1.15). Só valem para log groups da classe Standard, só agem sobre logs que chegam depois de ligados, e o log original fica guardado junto com o transformado.</p>
+
+<h3>4. Lambda: parsear e enriquecer no caminho</h3>
+<p>Quando o log precisa sair do CloudWatch já arrumado para outro lugar, entra a Lambda. Dois caminhos comuns:</p>
+<ul class="clean">
+  <li><strong>Subscription filter</strong> (filtro de assinatura): manda os eventos de um log group, quase em tempo real, para Kinesis Data Streams, Lambda, Data Firehose, OpenSearch Service ou um endpoint HTTPS que aceite OTLP (o protocolo do OpenTelemetry). Os dados chegam comprimidos em gzip. O streaming para o OpenSearch só funciona em log groups da classe Standard.</li>
+  <li><strong>Transformação no Data Firehose</strong>: o Firehose junta os registros num lote (de 0,2 a 3 MB, padrão 1 MB, ou de 0 a 900 segundos, padrão 60) e chama a sua Lambda, que pode durar até 5 minutos. Se a chamada falha, o Firehose tenta de novo 3 vezes por padrão; o que não deu certo vai para a pasta <code>processing-failed</code> de um bucket S3, em vez de sumir.</li>
+</ul>
+<p>Na Lambda, você parseia o texto, converte a hora para UTC e acrescenta contexto (o nome do time dono da conta, o ambiente). Isso é parsear, normalizar e enriquecer antes de indexar no OpenSearch.</p>
+
+<h3>5. OpenSearch e Managed Grafana: onde a correlação aparece</h3>
+<p>O <strong>Amazon OpenSearch Service</strong> é o serviço gerenciado que cria e opera clusters OpenSearch (um motor de busca e análise). Com os logs indexados lá, você pesquisa por texto livre ("203.0.113.45" em todas as fontes de uma vez) e monta painéis: é o "Google interno" dos logs, usado como SIEM. Os detalhes de como montar ficam na aula 1.13.</p>
+<p>O <strong>Amazon Managed Grafana</strong> é o serviço gerenciado de visualização que consulta, correlaciona e mostra métricas, logs e rastros de várias fontes num painel só. Ele não guarda os logs: ele <strong>lê</strong> de onde eles estão. Entre as fontes que ele traz prontas estão CloudWatch, OpenSearch Service, Athena, Timestream, X-Ray e Prometheus. Cobra por usuário ativo no workspace (o servidor Grafana isolado de cada time).</p>
+
+<h3>6. Correlacionar sem cair na armadilha do relógio</h3>
+<p>Antes de dizer que dois eventos são da mesma história, normalize o tempo. Cada fonte da Tucano escreve a hora de um jeito:</p>
+<table>
+  <tr><th>Fonte</th><th>Como vem a hora</th></tr>
+  <tr><td>CloudTrail</td><td><code>eventTime</code> sempre em UTC (o <code>Z</code> no fim)</td></tr>
+  <tr><td>VPC Flow Logs</td><td><code>start</code> e <code>end</code> em segundos Unix (contados desde 1º de janeiro de 1970)</td></tr>
+  <tr><td>Aplicação da Tucano</td><td>Horário de Brasília, com <code>-0300</code></td></tr>
+</table>
+<p>Converta tudo para UTC, e desconfie de relógios fora de hora (o <em>clock drift</em>, o desvio de relógio de um servidor que atrasa ou adianta). Mesmo com tudo acertado, <strong>horário parecido é indício, não prova</strong>. Para ligar dois eventos, cruze também:</p>
+<ul class="clean">
+  <li><strong>Identidade:</strong> no CloudTrail, <code>userIdentity.arn</code> é o ARN (Amazon Resource Name, o endereço único) de quem chamou; <code>principalId</code>, em credenciais temporárias, carrega o nome da sessão.</li>
+  <li><strong>Sessão e chave:</strong> <code>userIdentity.accessKeyId</code> é a chave usada para assinar o pedido; <code>sessionContext</code> descreve a sessão de credenciais temporárias e quando ela foi criada.</li>
+  <li><strong>Origem e recurso:</strong> o <code>sourceIPAddress</code> do CloudTrail contra o IP do log da aplicação e o <code>srcAddr</code> do Flow Log; o mesmo bucket, a mesma instância.</li>
+  <li><strong>Identificadores do pedido:</strong> <code>eventID</code> (único por evento) e <code>requestID</code> (gerado pelo serviço chamado).</li>
+</ul>
+
+<h3>7. Resultado vazio não prova nada</h3>
+<p>Uma consulta que volta vazia só diz que <strong>naquele</strong> lugar, naquela janela, não havia o que você pediu. Antes de concluir "não aconteceu", confira:</p>
+<ul class="clean">
+  <li>a <strong>conta</strong> e a <strong>Região</strong> certas;</li>
+  <li>o <strong>log group</strong> certo (e se ele recebia logs naquela data);</li>
+  <li>a <strong>janela de tempo</strong>, lembrando que ela é aplicada no <code>@timestamp</code> e que o Logs Insights não enxerga eventos com hora anterior à criação do log group;</li>
+  <li>se o nome do campo está escrito igual ao do log (<code>eventName</code> não é <code>eventname</code>) e se o <code>parse</code> bateu.</li>
+</ul>
+
+<h3>8. Quanto custa e quais os limites</h3>
+<p>O Logs Insights cobra pelo volume de dados <strong>examinados</strong> (descomprimidos), qualquer que seja a linguagem, e não pelo número de linhas que volta. O <code>limit 20</code> encurta a tela, mas não necessariamente a conta. As boas práticas da documentação:</p>
+<ul class="clean">
+  <li>escolha só os log groups necessários;</li>
+  <li>use sempre a menor janela de tempo possível;</li>
+  <li>cancele consultas antes de fechar o console (senão elas rodam até o fim);</li>
+  <li>painéis com widget do Logs Insights fazem uma consulta nova a cada atualização: não deixe atualizando a toda hora.</li>
+</ul>
+<p>Outros números: uma consulta expira depois de 60 minutos; o resultado fica disponível por 7 dias; são até 100 consultas simultâneas na linguagem própria por conta (contando as de painéis). O comando <code>estimate</code> mostra quantos bytes a consulta vai examinar sem rodá-la, e <code>limit any N</code> para assim que achar N eventos.</p>
+
+<div class="key">
+  <strong>Ideia central</strong>
+  Escolha a ferramenta pela pergunta: Logs Insights para consulta rápida em log groups, Athena para SQL sobre o S3, OpenSearch para busca e correlação estilo SIEM, Lambda para transformar no caminho, Managed Grafana para painéis sobre várias fontes. Parseie o texto em campos, normalize a hora para UTC, e só ligue dois eventos quando, além da hora, batem identidade, sessão, origem ou recurso.
+</div>
+
+<!-- COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<p>Rafa faz quatro consultas no Logs Insights, cada uma num log group e numa janela curta (das 02:00 às 05:00 UTC do dia 18).</p>
+<p><strong>1. Quem criou o usuário</strong>, no <code>/trilha/tucano-org</code>:</p>
+<pre><span class="kw">filter</span> eventName = <span class="st">"CreateUser"</span>
+| <span class="kw">fields</span> @timestamp, userIdentity.arn, userIdentity.accessKeyId,
+         sourceIPAddress, requestParameters.userName</pre>
+<p>Resultado: o ARN é o do usuário <code>marcos</code>, vindo de <code>203.0.113.45</code>.</p>
+<p><strong>2. O login na aplicação</strong>, no <code>/app/login</code>, com o <code>parse</code> glob do item 3 e <code>filter ip = "203.0.113.45"</code>. Resultado: login de <code>marcos</code> às 00:12:40 de Brasília, que é 03:12:40 em UTC, 4 segundos antes do <code>CreateUser</code>.</p>
+<p><strong>3. O que mais essa chave fez</strong>, de volta no CloudTrail:</p>
+<pre><span class="kw">filter</span> userIdentity.accessKeyId = <span class="st">"ASIAEXEMPLOTUCANO7"</span>
+| <span class="kw">stats</span> count(*) as total by eventName
+| <span class="kw">sort</span> total desc</pre>
+<p>Resultado: além do <code>CreateUser</code>, um <code>CreateAccessKey</code> para o <code>suporte-temp</code> e dez <code>PutBucketTagging</code>.</p>
+<p><strong>4. A rede</strong>, nos Flow Logs: <code>filter srcAddr = "203.0.113.45"</code>, convertendo <code>start</code> de segundos Unix para UTC. O IP só falou com o balanceador do painel administrativo.</p>
+<p>Identidade, IP, chave e horário (já normalizado) batem: é a mesma história. A conta do <code>marcos</code> foi usada por outra pessoa, e o próximo passo é a resposta a incidente (domínio 2). Para não repetir isso à mão, o time passa a mandar as três fontes, já parseadas por uma Lambda no Firehose, para o OpenSearch, com um painel no Managed Grafana.</p>
+
+<h3>Consequências de fazer errado</h3>
+<table>
+  <tr><th>Erro</th><th>O que acontece</th></tr>
+  <tr><td>Comparar <code>eventTime</code> em UTC com o log da aplicação em horário de Brasília sem converter</td><td>Rafa concluiria que login e <code>CreateUser</code> estão três horas distantes e descartaria a ligação, ou ligaria eventos errados</td></tr>
+  <tr><td>Correlacionar só pela hora</td><td>Duas pessoas fazendo coisas no mesmo minuto viram "a mesma sessão", e alguém inocente vira suspeito</td></tr>
+  <tr><td>Consultar todos os log groups dos últimos 90 dias "para garantir"</td><td>A consulta examina muito mais dados e a conta vem alta, sem resposta melhor</td></tr>
+  <tr><td>Tratar resultado vazio como prova</td><td>Consulta na Região ou no log group errado faz o time fechar o incidente enquanto o invasor continua</td></tr>
+  <tr><td>Criar o log group na classe Essentials para economizar</td><td>Sem subscription filter, ele não alimenta o OpenSearch nem a Lambda; e a classe não muda depois</td></tr>
+</table>
+
+<h3>Não confunda</h3>
+<table>
+  <tr><th></th><th>Logs Insights</th><th>Athena</th><th>OpenSearch Service</th><th>Managed Grafana</th></tr>
+  <tr><td>Onde estão os dados</td><td>Log groups do CloudWatch Logs</td><td>Arquivos no S3</td><td>Índices do próprio cluster</td><td>Lê de outras fontes; não guarda logs</td></tr>
+  <tr><td>Linguagem</td><td>Logs Insights QL (também PPL e SQL do OpenSearch)</td><td>SQL</td><td>Busca por texto, PPL, SQL</td><td>Consultas de cada fonte</td></tr>
+  <tr><td>Melhor para</td><td>Pergunta rápida e interativa</td><td>SQL sobre grandes volumes guardados</td><td>Busca livre, correlação, SIEM</td><td>Painel juntando várias fontes</td></tr>
+  <tr><td>Cobra por</td><td>Dados examinados</td><td>Dados lidos (aula 1.8)</td><td>Cluster (aula 1.13)</td><td>Usuário ativo</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>CloudWatch Logs Insights</dt>
+  <dd>Consulta interativa sobre log groups do CloudWatch Logs; cobra por dados examinados.</dd>
+  <dt>@timestamp e @ingestionTime</dt>
+  <dd>Quando o evento aconteceu e quando chegou ao CloudWatch Logs. <span class="avoid">Evite: usar <code>@ingestionTime</code> para montar a linha do tempo do ataque.</span></dd>
+  <dt>parse</dt>
+  <dd>Comando que extrai campos de um texto, por glob (<code>*</code>) ou expressão regular com grupos nomeados.</dd>
+  <dt>Transformador do CloudWatch Logs</dt>
+  <dd>Parseia e normaliza os logs na chegada, com processadores como <code>parseJSON</code>, <code>grok</code> e <code>parseToOCSF</code>; só na classe Standard.</dd>
+  <dt>Subscription filter</dt>
+  <dd>Envia os eventos de um log group, quase em tempo real, para Lambda, Firehose, Kinesis, OpenSearch ou endpoint OTLP.</dd>
+  <dt>Normalizar</dt>
+  <dd>Mesmo formato, mesmos nomes de campo, mesmo fuso (UTC) para todas as fontes.</dd>
+  <dt>Correlacionar</dt>
+  <dd>Ligar eventos pela identidade, sessão, origem e recurso, não só pela hora. <span class="avoid">Evite: "aconteceu no mesmo minuto, então é a mesma pessoa".</span></dd>
+  <dt>SIEM</dt>
+  <dd>Sistema que junta, pesquisa e correlaciona logs de segurança; na AWS, o OpenSearch Service faz esse papel.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Um analista precisa descobrir, em poucos minutos, quais identidades chamaram <code>DeleteBucketPolicy</code> na última hora. A trilha do CloudTrail já entrega os eventos num log group do CloudWatch Logs. Qual é a forma mais rápida e com menos configuração?</p>
+  <button data-ok="0">Criar uma tabela no Athena sobre o bucket da trilha e rodar SQL.</button>
+  <button data-ok="1">Rodar no CloudWatch Logs Insights, só nesse log group e na última hora, um <code>filter eventName = "DeleteBucketPolicy"</code> com <code>stats count(*) by userIdentity.arn</code>.</button>
+  <button data-ok="0">Criar um domínio do OpenSearch Service e um subscription filter para indexar a trilha.</button>
+  <button data-ok="0">Criar um workspace do Managed Grafana com o CloudWatch como fonte.</button>
+  <div class="why">Os eventos já estão num log group: o Logs Insights consulta na hora, sem montar tabela nem cluster. Limitar o log group e a janela também reduz o custo, que é por dados examinados.</div>
+</div>
+
+<div class="q">
+  <p>2. Uma empresa quer pesquisar por texto livre e montar painéis de segurança juntando logs de aplicação, CloudTrail e VPC Flow Logs. Os logs da aplicação são texto puro e precisam virar campos, com a hora em UTC, antes de serem indexados. Qual arquitetura atende?</p>
+  <button data-ok="0">Ligar a descoberta de campos do Logs Insights e usar o resultado como SIEM.</button>
+  <button data-ok="0">Guardar os logs num log group da classe Essentials e criar subscription filters para o OpenSearch.</button>
+  <button data-ok="0">Mandar os logs para o Security Hub, que parseia texto puro sozinho.</button>
+  <button data-ok="1">Enviar os logs pelo Amazon Data Firehose com uma função Lambda de transformação que parseia e normaliza, e entregar no Amazon OpenSearch Service.</button>
+  <div class="why">A Lambda no Firehose parseia, converte a hora e enriquece no caminho; o OpenSearch faz a busca livre, a correlação e os painéis. A classe Essentials não tem subscription filter.</div>
+</div>
+
+<div class="q">
+  <p>3. Numa investigação, o CloudTrail mostra um <code>CreateAccessKey</code> às 14:05:10Z. O log de uma aplicação, que grava no horário de Brasília (<code>-0300</code>), mostra um login às 11:05:07. Um colega diz que os dois não têm relação porque estão três horas distantes. O que fazer?</p>
+  <button data-ok="1">Converter tudo para UTC (os eventos ficam a 3 segundos um do outro) e confirmar a ligação cruzando identidade, IP de origem e chave de acesso.</button>
+  <button data-ok="0">Concordar: horários diferentes descartam a correlação.</button>
+  <button data-ok="0">Considerar provado que é a mesma sessão, porque os horários batem depois da conversão.</button>
+  <button data-ok="0">Usar o <code>@ingestionTime</code> dos dois eventos para decidir.</button>
+  <div class="why">O <code>Z</code> é UTC e <code>-0300</code> está três horas atrás: são 3 segundos de diferença. Mas horário parecido é só indício; a prova vem de identidade, origem, sessão e recurso. <code>@ingestionTime</code> é a hora de chegada, não a do evento.</div>
+</div>
+
+<div class="q">
+  <p>4. Uma consulta do Logs Insights que procura <code>ConsoleLogin</code> de um usuário suspeito volta vazia. O que o analista deve fazer antes de concluir que o login não aconteceu?</p>
+  <button data-ok="0">Aumentar o <code>limit</code> para 100.000.</button>
+  <button data-ok="0">Trocar a consulta para <code>@ingestionTime</code>.</button>
+  <button data-ok="1">Conferir conta, Região, log group e janela de tempo, e se o nome do campo e do evento estão escritos como no log.</button>
+  <button data-ok="0">Concluir que não houve login, porque o Logs Insights examina todos os log groups da conta.</button>
+  <div class="why">Resultado vazio não prova ausência: a consulta só olha os log groups e a janela escolhidos. O <code>limit</code> corta resultados que existem; não cria os que faltam.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03-domain1.html">SCS-C03 exam guide, Content Domain 1: Detection</a> (início do guia: <a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03.html">exam guide</a>). Tarefa 1.2, habilidades 1.2.4 e 1.2.5.</li>
+  <li><a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/AnalyzingLogData.html">Analyzing log data with CloudWatch Logs Insights</a>. <span class="next">Leia a seguir</span></li>
+  <li><a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CWL_QuerySyntax.html">Logs Insights query syntax</a>, com <a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CWL_QuerySyntax-Parse.html">parse</a>, <a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CWL_QuerySyntax-Stats.html">stats</a>, <a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CWL_QuerySyntax-Sort.html">sort</a>, <a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CWL_QuerySyntax-Limit.html">limit</a> e <a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CWL_QuerySyntax-examples.html">sample queries</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CWL_AnalyzeLogData-discoverable-fields.html">Supported logs and discovered fields</a> e <a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch_Logs_Log_Classes.html">Log classes</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation.html">Transform logs during ingestion</a> e <a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation-Create.md">criação de transformadores</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/SubscriptionFilters.html">Real-time processing with subscriptions</a> e <a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CWL_OpenSearch_Stream.html">Streaming CloudWatch Logs data to OpenSearch Service</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/firehose/latest/dev/data-transformation.html">Transform source data in Amazon Data Firehose</a> e <a href="https://docs.aws.amazon.com/firehose/latest/dev/data-transformation-failure-handling.html">data transformation failure handling</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/opensearch-service/latest/developerguide/what-is.html">What is Amazon OpenSearch Service?</a></li>
+  <li><a href="https://docs.aws.amazon.com/grafana/latest/userguide/what-is-Amazon-Managed-Service-Grafana.html">What is Amazon Managed Grafana?</a> e <a href="https://docs.aws.amazon.com/grafana/latest/userguide/AMG-data-sources-builtin.html">built-in data sources</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-lake.html">Working with AWS CloudTrail Lake</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-event-reference-record-contents.html">CloudTrail record contents</a> e <a href="https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-event-reference-user-identity.html">CloudTrail userIdentity element</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/vpc/latest/userguide/flow-log-records.html">Flow log records</a>.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>
