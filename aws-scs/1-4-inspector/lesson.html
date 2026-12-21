@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>1.4 Amazon Inspector | SCS-C03</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; margin: 0 0 18px; }
+  pre .cm { color: #8C9BAB; } pre .kw { color: #9DB8E8; } pre .st { color: #E2C59A; }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  svg .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, pre, .box { break-inside: avoid; }
+  }
+.vid{position:relative;display:block;border:1px solid #E3E8ED;border-radius:4px;overflow:hidden;background:#000}.vid img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}.vid span{position:absolute;left:12px;bottom:12px;background:#fff;color:#1B2632;font-weight:500;font-size:14px;padding:6px 10px;border-radius:4px}@media print{.vid{display:none}}.vid{position:relative;display:block;border:1px solid #E3E8ED;border-radius:4px;overflow:hidden;background:#000;margin:16px 0}.vid img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}.vid span{position:absolute;left:12px;bottom:12px;background:#fff;color:#1B2632;font-weight:500;font-size:14px;padding:6px 10px;border-radius:4px}@media print{.vid{display:none}}</style>
+<style id="tl-css">.tempo-leitura{color:#5B6875;font-size:14px;margin:-4px 0 18px}</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">SCS-C03</a> / Domínio 1 / 1.4</p>
+<h1>1.4 Amazon Inspector</h1>
+<p class="tempo-leitura">Tempo de leitura: cerca de 15 min</p>
+<p class="promise">Como a AWS encontra, sozinha e de forma contínua, falhas conhecidas nos programas dos seus servidores, imagens de contêiner e funções Lambda, e portas abertas para a internet, e como ela decide qual falha corrigir primeiro.</p>
+
+<div class="box">
+  <strong>O que o guia oficial do exame pede aqui</strong>
+  <p>No Domínio 1 (Detecção), tarefa 1.1, habilidade 1.1.4: "Create metrics, alerts, and dashboards to detect anomalous data and events" (os findings do Inspector entram nos painéis e alertas). O Inspector é cobrado com mais detalhe no Domínio 3 (Segurança de Infraestrutura), habilidades 3.2.3 (varrer vulnerabilidades de contêineres e Lambda), 3.2.4 (patches com validação contínua) e 3.3.5 (achar acesso de rede desnecessário). O conteúdo do serviço fica todo nesta aula; a aula 3.9 trata de patches.</p>
+</div>
+
+<figure aria-label="Mapa da aula: o Inspector varre EC2, ECR e Lambda contra a base de CVEs e gera findings com nota">
+<svg viewBox="0 0 720 260" role="img">
+  <defs>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#C9A96E"/></marker>
+  </defs>
+  <rect x="10" y="20" width="160" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="90" y="50" text-anchor="middle" font-size="13" fill="#263444">Servidores EC2</text>
+  <rect x="10" y="105" width="160" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="90" y="135" text-anchor="middle" font-size="13" fill="#263444">Imagens no ECR</text>
+  <rect x="10" y="190" width="160" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="90" y="220" text-anchor="middle" font-size="13" fill="#263444">Funções Lambda</text>
+  <rect x="240" y="50" width="210" height="160" rx="4" fill="#FCFAF7" stroke="#E6D5C1" stroke-width="1.5"/>
+  <text x="345" y="80" text-anchor="middle" font-size="15" fill="#5B4630" font-weight="600">Inspector</text>
+  <rect x="256" y="96" width="178" height="44" rx="4" fill="#FFFFFF" stroke="#C9A96E"/>
+  <text x="345" y="123" text-anchor="middle" font-size="12.5" fill="#5B4630">Pacotes contra CVEs</text>
+  <rect x="256" y="150" width="178" height="44" rx="4" fill="#FFFFFF" stroke="#C9A96E"/>
+  <text x="345" y="177" text-anchor="middle" font-size="12.5" fill="#5B4630">Portas alcançáveis (EC2)</text>
+  <rect x="520" y="50" width="190" height="50" rx="4" fill="#FBE6E3" stroke="#B83A31"/>
+  <text x="615" y="80" text-anchor="middle" font-size="13" fill="#B83A31">Finding com nota</text>
+  <rect x="520" y="160" width="190" height="50" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="615" y="190" text-anchor="middle" font-size="13" fill="#2F8A5B">Security Hub, EventBridge</text>
+  <line x1="170" y1="45" x2="238" y2="100" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="170" y1="130" x2="238" y2="130" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="170" y1="215" x2="238" y2="165" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="450" y1="110" x2="518" y2="80" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#ab)"/>
+  <line x1="615" y1="100" x2="615" y2="158" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#ab)"/>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 6 palavras</strong>
+  <dl>
+    <dt>Vulnerabilidade</dt>
+    <dd>Uma falha conhecida num programa que um atacante pode usar, como um modelo de fechadura que todo ladrão sabe abrir.</dd>
+    <dt>CVE (Common Vulnerabilities and Exposures)</dt>
+    <dd>O código público de cada falha conhecida, como <code>CVE-2021-44228</code> (a falha Log4Shell, numa biblioteca de log muito usada em Java).</dd>
+    <dt>CVSS (Common Vulnerability Scoring System)</dt>
+    <dd>A nota de 0 a 10 que diz o quão grave é uma CVE, sem olhar o seu ambiente. A base pública com essas notas é a NVD (National Vulnerability Database, dos Estados Unidos).</dd>
+    <dt>Pacote</dt>
+    <dd>Um programa ou biblioteca instalado: o <code>openssl</code> do sistema operacional, o <code>log4j</code> de uma aplicação Java.</dd>
+    <dt>ECR (Elastic Container Registry)</dt>
+    <dd>O "depósito" onde ficam as imagens de contêiner, os pacotes prontos de onde os contêineres nascem.</dd>
+    <dt>SSM Agent</dt>
+    <dd>O programa do AWS Systems Manager instalado no servidor, que deixa a AWS ver o inventário e executar comandos nele (aula 2.6).</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>A analogia</h2>
+<h3>O vistoriador de recall do condomínio</h3>
+<p>Fabricantes de fechaduras publicam <strong>listas de recall</strong>: "o modelo X de 2019 abre com um grampo". O condomínio contrata um <strong>vistoriador</strong> que confere cada apartamento contra essas listas. Ele volta sozinho sempre que sai um recall novo ou alguém troca uma fechadura. Nos apartamentos em que tem a <strong>chave do zelador</strong>, ele entra e confere por dentro. Nos outros, tira uma <strong>cópia fiel</strong> do apartamento, confere a cópia e a joga fora. Ele também olha se a <strong>janela dá para a rua</strong>: uma fechadura ruim numa janela que dá para a avenida é mais urgente que a mesma fechadura num quarto interno. No fim, entrega uma <strong>lista com prioridades</strong>. Ele <strong>não</strong> vigia ladrões em ação: isso é o vigia (GuardDuty).</p>
+<table>
+  <tr><th>No condomínio</th><th>No Inspector</th></tr>
+  <tr><td>Lista de recall</td><td>Base de CVEs</td></tr>
+  <tr><td>Fechadura de cada apartamento</td><td>Pacotes no EC2, na imagem do ECR e na função Lambda</td></tr>
+  <tr><td>Volta a cada recall ou troca</td><td>Varredura contínua</td></tr>
+  <tr><td>Chave do zelador</td><td>Varredura com agente (SSM Agent)</td></tr>
+  <tr><td>Cópia fiel do apartamento</td><td>Varredura sem agente, por snapshot do volume EBS</td></tr>
+  <tr><td>Janela que dá para a rua</td><td>Network reachability (alcance pela rede)</td></tr>
+  <tr><td>Lista com prioridades</td><td>Inspector score ajustado ao ambiente</td></tr>
+</table>
+
+<!-- CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>A Lumen e a planilha de patches</h3>
+<p>A fintech fictícia Lumen tem 30 servidores EC2, 120 imagens no ECR e 45 funções Lambda. A cada mês, o analista Diego roda um scanner manual, exporta uma planilha com 4.000 linhas e manda para os times. Então:</p>
+<ol class="clean">
+  <li>Sai uma CVE crítica numa biblioteca Java. A planilha só vai ser refeita no dia 30. Por 3 semanas, ninguém sabe quais servidores estão expostos.</li>
+  <li>10 dos 30 servidores não têm o SSM Agent. O scanner manual nem os enxerga.</li>
+  <li>As 4.000 linhas vêm ordenadas só pela nota CVSS. O time corrige primeiro um servidor interno sem acesso de fora, enquanto o <code>relatorios-web</code>, aberto para a internet, espera.</li>
+  <li>Ninguém olha as imagens do ECR nem as Lambdas: só servidores.</li>
+</ol>
+
+<!-- O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></svg></span>O que quebra e por quê</h2>
+<table>
+  <tr><th>O que acontece</th><th>Por quê</th></tr>
+  <tr><td>3 semanas sem saber da CVE nova</td><td>Varredura agendada só enxerga o mundo no dia em que roda; CVEs novas saem todo dia</td></tr>
+  <tr><td>10 servidores invisíveis</td><td>A ferramenta depende de um agente que nem todo servidor tem</td></tr>
+  <tr><td>Ordem errada de correção</td><td>O CVSS mede a gravidade da falha em geral, não o seu ambiente: ignora se a porta está aberta para a internet</td></tr>
+  <tr><td>Contêineres e Lambdas fora</td><td>Cada tipo de recurso guarda pacotes num lugar diferente e precisa de um método próprio</td></tr>
+</table>
+
+<!-- AS PEÇAS -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>As peças</h2>
+
+<h3>1. O que o Inspector é</h3>
+<p>A documentação define o Inspector como "a vulnerability management service that automatically discovers workloads and continually scans them for software vulnerabilities and unintended network exposure" (um serviço de gestão de vulnerabilidades que descobre as cargas de trabalho sozinho e as varre continuamente atrás de falhas de software e exposição de rede não intencional). Ele cobre <strong>três</strong> tipos de recurso: servidores EC2, imagens no ECR e funções Lambda.</p>
+<p><strong>Contínuo</strong> quer dizer que ele varre de novo quando algo muda: um pacote novo é instalado, um patch é aplicado, ou sai uma <strong>CVE nova</strong> que afeta o recurso. Quando você corrige a falha, ele percebe e fecha o finding sozinho.</p>
+<table>
+  <tr><th></th><th>Inspector</th><th>GuardDuty (aula 1.1)</th></tr>
+  <tr><td>Pergunta</td><td>"O que está <strong>vulnerável</strong>?"</td><td>"O que está sendo <strong>atacado</strong> agora?"</td></tr>
+  <tr><td>Olha para</td><td>Estado: pacotes instalados e portas abertas</td><td>Comportamento: chamadas, tráfego, DNS</td></tr>
+  <tr><td>Exemplo</td><td><code>CVE-2021-44228</code> no <code>relatorios-web</code></td><td>O <code>relatorios-web</code> conversando com um minerador</td></tr>
+</table>
+
+<h3>2. EC2: com agente, sem agente ou híbrido</h3>
+<table>
+  <tr><th></th><th>Com agente</th><th>Sem agente (agentless)</th></tr>
+  <tr><td>Como funciona</td><td>Usa o SSM Agent e o inventário do Systems Manager</td><td>Cria snapshots dos volumes EBS (com a tag <code>InspectorScan</code>), lê e apaga</td></tr>
+  <tr><td>Requisito</td><td>Instância gerenciada pelo Systems Manager, com perfil de instância (de preferência a política <code>AmazonSSMManagedInstanceCore</code>)</td><td>Volume EBS com sistema de arquivos ext3, ext4, xfs ou ntfs; menos de 8 volumes somando até 1.200 GB</td></tr>
+  <tr><td>Quando roda</td><td>Ao lançar o servidor, ao instalar software novo e quando sai CVE relevante</td><td>A cada 24 horas no modo híbrido; servidores novos são detectados a cada hora</td></tr>
+</table>
+<p>No <strong>modo híbrido</strong>, o Inspector usa o agente onde ele existe e o método sem agente nos servidores que não são gerenciados pelo Systems Manager. É o que resolve os 10 servidores invisíveis da Lumen.</p>
+<p>O que é varrido: pacotes do sistema operacional (Linux, Windows e Mac) e, no Linux, pacotes de linguagens de programação (como bibliotecas Java ou Python). No método com agente, isso é a <strong>deep inspection</strong> (inspeção profunda), ligada automaticamente para contas ativadas depois de 17 de abril de 2023; ela olha caminhos padrão como <code>/usr/lib</code> e até 5 caminhos personalizados. No Windows e no Mac, só pacotes do sistema operacional. Um servidor com a tag <code>InspectorEc2Exclusion</code> fica fora da varredura e não é cobrado.</p>
+
+<h3>3. Network reachability: a janela para a rua</h3>
+<p>Só para EC2. A cada <strong>12 horas</strong>, o Inspector analisa a configuração de rede (security groups, NACLs, tabelas de rota, internet gateways, além de load balancers, peering e VPN) e aponta portas TCP e UDP alcançáveis a partir das bordas da VPC: internet gateway, peering ou VPN. A severidade depende da porta e do caminho: SSH ou RDP alcançável pela internet é Medium; Telnet pela internet é High. É um dos serviços que a habilidade 3.3.5 cita para achar acesso de rede desnecessário.</p>
+
+<h3>4. Imagens no ECR</h3>
+<p>Com o Inspector, o ECR passa a usar a <strong>enhanced scanning</strong> (varredura avançada) no nível do registro, que cobre pacotes do sistema operacional e de linguagens. A outra opção, a basic scanning, é do próprio ECR e cobrada por ele. Você escolhe por repositório:</p>
+<ul class="clean">
+  <li><strong>Só no push:</strong> a imagem é varrida apenas quando é enviada.</li>
+  <li><strong>Contínua:</strong> varre no push e de novo quando sai uma CVE relevante.</li>
+</ul>
+<p>A varredura contínua não dura para sempre. Uma imagem é acompanhada enquanto foi enviada dentro da <strong>duração por data de push</strong> (3, 7, 14, 30, 60, 90, 180 dias ou vitalícia) ou usada dentro da <strong>duração de nova varredura</strong>, contada pela data do último uso (padrão) ou do último pull (3 a 180 dias). O padrão atual para contas novas é <strong>7 dias</strong>. Quando o prazo vence, o status da imagem vira inativo com motivo "expired" e os findings dela são fechados. Por isso "sem findings" não prova "imagem limpa": confira a cobertura (aula 1.19). Imagens arquivadas no ECR não são varridas.</p>
+
+<h3>5. Funções Lambda</h3>
+<table>
+  <tr><th></th><th>Standard scanning</th><th>Code scanning</th></tr>
+  <tr><td>O que olha</td><td>Dependências da função e das layers (pacotes com CVE)</td><td>O código que você escreveu, atrás de falhas como injeção, criptografia fraca, vazamento de dados e credenciais escritas no código</td></tr>
+  <tr><td>Requisito</td><td>Padrão ao ativar Lambda</td><td>Precisa da standard ligada</td></tr>
+</table>
+<p>Ao ativar, ele varre as funções chamadas ou alteradas nos últimos 90 dias, e de novo a cada deploy, atualização ou CVE nova. Funções paradas há 90 dias saem da varredura até serem usadas de novo. Funções cifradas com chave gerenciada pelo cliente não são suportadas.</p>
+
+<h3>6. Outros recursos que caem</h3>
+<ul class="clean">
+  <li><strong>CIS scans:</strong> conferem a configuração do sistema operacional do EC2 contra os CIS Benchmarks, nível 1 ou 2, sob demanda ou agendados (diário, semanal ou mensal). Exigem instância gerenciada pelo Systems Manager.</li>
+  <li><strong>Code Security:</strong> varre código de repositórios (SAST, Static Application Security Testing, análise do código sem executá-lo), dependências declaradas (SCA, Software Composition Analysis) e IaC (Infrastructure as Code, infraestrutura descrita em arquivos). Pode abrir pull requests de correção. Ligação com GitHub e GitLab; detalhes de pipeline na aula 3.11.</li>
+  <li><strong>SBOM</strong> (Software Bill of Materials, a lista de tudo o que está instalado): exportável em CycloneDX 1.4 ou SPDX 2.3 para o S3, com a API <code>CreateSbomExport</code>.</li>
+</ul>
+
+<h3>7. A nota: CVSS ajustado ao seu ambiente</h3>
+<p>Cada finding de pacote tem uma severidade tirada da nota CVSS:</p>
+<table>
+  <tr><th>Severidade</th><th>Nota CVSS</th></tr>
+  <tr><td>Informational</td><td class="mono">0</td></tr>
+  <tr><td>Low</td><td class="mono">0.1 a 3.9</td></tr>
+  <tr><td>Medium</td><td class="mono">4.0 a 6.9</td></tr>
+  <tr><td>High</td><td class="mono">7.0 a 8.9</td></tr>
+  <tr><td>Critical</td><td class="mono">9.0 a 10.0</td></tr>
+  <tr><td>Untriaged</td><td>O fornecedor ainda não deu nota</td></tr>
+</table>
+<p>Nos findings de EC2, o Inspector calcula também o <strong>Inspector score</strong>, que cruza a nota CVSS com dados do seu ambiente, como alcance de rede e existência de exploit. Exemplo da documentação: uma falha explorável pela rede pode ter a nota <strong>rebaixada</strong> se não existe caminho aberto da internet até o servidor. Na Lumen, a mesma CVE 9.8 fica no topo no <code>relatorios-web</code> público e desce no servidor interno: é a ordem certa de correção.</p>
+
+<h3>8. Status, supressão e para onde vão os findings</h3>
+<table>
+  <tr><th>Status</th><th>Quando</th></tr>
+  <tr><td>Active</td><td>Ainda não foi corrigido</td></tr>
+  <tr><td>Suppressed</td><td>Casa com uma regra de supressão</td></tr>
+  <tr><td>Closed</td><td>Foi corrigido (o Inspector reabre se a falha voltar em até 7 dias). Se o recurso foi apagado, o finding fecha e é apagado após 3 dias; fechado por outro motivo, após 30 dias</td></tr>
+</table>
+<p><strong>Regras de supressão</strong> só escondem findings da visão padrão. A documentação diz que elas "don't have any impact on your findings" e que não dá para criar uma regra que feche ou corrija um finding. Podem levar até 24 horas para valer. Numa organização, só a administradora delegada cria. Uso típico: uma CVE de risco aceito, documentado, num ambiente de teste.</p>
+<p><strong>Destinos:</strong> todo finding vai ao EventBridge (<code>source</code> <code>aws.inspector2</code>, tipo <code>Inspector2 Finding</code>; há também eventos de cobertura, <code>Inspector2 Coverage</code>) e, com o Security Hub CSPM ligado, ao Security Hub em ASFF. Quando o finding fecha no Inspector, o Security Hub o arquiva. Relatórios completos saem em CSV ou JSON para um bucket S3, cifrados com uma chave KMS gerenciada pelo cliente, simétrica, na mesma Região do bucket.</p>
+
+<h3>9. Várias contas e Regiões</h3>
+<ul class="clean">
+  <li>O Inspector é <strong>regional</strong>: a documentação recomenda ativar em cada Região.</li>
+  <li>A conta de gerenciamento do Organizations designa uma <strong>administradora delegada</strong>, também por Região. Ela gerencia até <strong>10.000</strong> contas-membro e pode ativar o serviço automaticamente para contas novas.</li>
+  <li>Depois de ativado, só a administradora delegada desativa o Inspector numa conta-membro. Ela também define a duração da varredura do ECR para todos.</li>
+</ul>
+
+<div class="key">
+  <strong>Ideia central</strong>
+  O Inspector responde "o que está vulnerável" em EC2, ECR e Lambda, varrendo de novo a cada mudança ou CVE nova. No EC2, o modo híbrido cobre quem tem e quem não tem SSM Agent, e a análise de rede mostra portas abertas. A nota ajustada ao ambiente põe primeiro o que está exposto. Ele não vê ataques em andamento (isso é GuardDuty) e não corrige nada (isso é Patch Manager ou um novo deploy).
+</div>
+
+<!-- COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<table>
+  <tr><th>Problema</th><th>Solução</th><th>Parte do problema que some</th></tr>
+  <tr><td>CVE nova descoberta 3 semanas depois</td><td>Varredura contínua em EC2, ECR e Lambda</td><td>A CVE vira finding assim que é publicada</td></tr>
+  <tr><td>10 servidores sem agente</td><td>Modo híbrido: snapshot EBS onde não há SSM Agent</td><td>Nenhum servidor invisível</td></tr>
+  <tr><td>Ordem errada de correção</td><td>Ordenar pelo Inspector score</td><td>O <code>relatorios-web</code> exposto vem primeiro</td></tr>
+  <tr><td>Contêineres e Lambdas fora</td><td>Enhanced scanning contínua no ECR e standard scanning em Lambda</td><td>Os três tipos de recurso cobertos</td></tr>
+  <tr><td>Aviso ao time</td><td>Regra do EventBridge em <code>Inspector2 Finding</code> com severidade Critical, e Security Hub como painel</td><td>Fim da planilha mensal</td></tr>
+</table>
+
+<h3>Consequências de fazer errado</h3>
+<table>
+  <tr><th>Erro</th><th>O que acontece</th></tr>
+  <tr><td>Usar o Inspector para "detectar ataque em andamento"</td><td>Ele não vê comportamento; o ataque passa</td></tr>
+  <tr><td>Achar que a varredura do ECR é eterna</td><td>Imagens fora da duração ficam sem varredura e os findings fecham, parecendo limpas</td></tr>
+  <tr><td>Usar regra de supressão para "resolver" a falha</td><td>A falha continua lá; só sai da tela</td></tr>
+  <tr><td>Ativar só em uma Região</td><td>Recursos em outras Regiões nunca são varridos</td></tr>
+  <tr><td>Corrigir pela nota CVSS pura</td><td>O servidor exposto à internet espera atrás de um interno</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>Amazon Inspector</dt>
+  <dd>Serviço regional de gestão de vulnerabilidades com varredura contínua de EC2, ECR e Lambda. <span class="avoid">Evite: "detector de ameaças"; isso é o GuardDuty.</span></dd>
+  <dt>Varredura híbrida</dt>
+  <dd>Modo do EC2 que usa o SSM Agent onde existe e snapshot EBS (sem agente) onde não existe.</dd>
+  <dt>Network reachability</dt>
+  <dd>Finding de EC2 que aponta portas alcançáveis pela internet, peering ou VPN, calculado a cada 12 horas pela configuração de rede.</dd>
+  <dt>Enhanced scanning</dt>
+  <dd>Varredura de imagens do ECR feita pelo Inspector, no push ou contínua, limitada pelas durações configuradas.</dd>
+  <dt>Inspector score</dt>
+  <dd>Nota CVSS ajustada ao ambiente (alcance de rede, exploit disponível) para priorizar. <span class="avoid">Evite: tratar como igual ao CVSS.</span></dd>
+  <dt>Regra de supressão</dt>
+  <dd>Filtro que esconde findings da visão padrão com status Suppressed; não fecha nem corrige nada.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Uma empresa ativou o Amazon Inspector para EC2. Metade das instâncias não tem o SSM Agent e o time não pode instalá-lo agora. A empresa quer avaliar vulnerabilidades de pacotes em todas as instâncias com EBS. O que fazer?</p>
+  <button data-ok="0">Ativar o GuardDuty Runtime Monitoring nessas instâncias.</button>
+  <button data-ok="1">Usar o modo de varredura híbrido, que avalia por snapshot EBS as instâncias sem agente.</button>
+  <button data-ok="0">Criar uma regra de supressão para as instâncias sem agente.</button>
+  <button data-ok="0">Ativar a enhanced scanning do ECR.</button>
+  <div class="why">No modo híbrido, o Inspector usa o agente onde ele existe e o método sem agente (snapshot EBS) nas demais. Runtime Monitoring observa comportamento, não CVEs. Supressão só esconde. ECR é para imagens.</div>
+</div>
+
+<div class="q">
+  <p>2. Um time vê que uma imagem de contêiner enviada ao ECR há quatro meses não tem nenhum finding ativo, embora use uma biblioteca com CVE crítica recente. A enhanced scanning contínua está ligada. Qual é a explicação mais provável?</p>
+  <button data-ok="0">O Inspector não varre bibliotecas de linguagem em imagens.</button>
+  <button data-ok="0">A imagem precisa do SSM Agent para ser varrida.</button>
+  <button data-ok="1">A imagem saiu das durações de varredura configuradas (push e último uso), então a varredura expirou e os findings foram fechados.</button>
+  <button data-ok="0">O CVSS da CVE ainda não foi publicado.</button>
+  <div class="why">A varredura contínua só acompanha imagens dentro da duração por data de push ou de último uso. Fora dela, o status vira inativo com motivo "expired" e os findings fecham. Confira a cobertura antes de dizer que a imagem está limpa.</div>
+</div>
+
+<div class="q">
+  <p>3. A mesma CVE com nota CVSS 9.8 aparece em dois servidores: um atrás de um load balancer público com a porta da aplicação aberta para a internet, outro numa sub-rede privada sem caminho de entrada. O time quer priorizar o que tem mais risco real. O que usar?</p>
+  <button data-ok="1">O Inspector score, que ajusta a nota CVSS com dados de alcance de rede e exploit.</button>
+  <button data-ok="0">A severidade do GuardDuty para cada servidor.</button>
+  <button data-ok="0">A nota CVSS da NVD, que já considera o ambiente.</button>
+  <button data-ok="0">O security score do Security Hub CSPM.</button>
+  <div class="why">O CVSS da NVD não olha o seu ambiente. O Inspector score pode rebaixar a nota quando não há caminho aberto até o servidor, colocando o servidor exposto primeiro.</div>
+</div>
+
+<div class="q">
+  <p>4. Uma auditoria pede uma lista, por instância EC2, das portas abertas que podem ser alcançadas a partir da internet, levando em conta security groups, NACLs e rotas. Qual recurso atende?</p>
+  <button data-ok="0">GuardDuty com S3 Protection.</button>
+  <button data-ok="0">Inspector code scanning de Lambda.</button>
+  <button data-ok="0">Detective finding groups.</button>
+  <button data-ok="1">Findings de network reachability do Amazon Inspector.</button>
+  <div class="why">Network reachability analisa a configuração de rede de cada EC2 a cada 12 horas e aponta portas alcançáveis pela internet, peering ou VPN, a partir da configuração de security groups, NACLs, rotas e gateways.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03-domain1.html">SCS-C03 exam guide, Content Domain 1: Detection</a> (início do guia: <a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03.html">exam guide</a>). Habilidade 1.1.4; no Domínio 3, habilidades 3.2.3, 3.2.4 e 3.3.5.</li>
+  <li><a href="https://docs.aws.amazon.com/inspector/latest/user/what-is-inspector.html">What is Amazon Inspector?</a> <span class="next">Leia a seguir</span></li>
+  <li><a href="https://docs.aws.amazon.com/inspector/latest/user/scanning-ec2.html">Scanning Amazon EC2 instances</a> e <a href="https://docs.aws.amazon.com/inspector/latest/user/deep-inspection.html">deep inspection</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/inspector/latest/user/scanning-ecr.html">Scanning Amazon ECR container images</a> e <a href="https://docs.aws.amazon.com/inspector/latest/user/scanning_resources_configure_duration_setting_ecr.html">ECR re-scan duration</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/inspector/latest/user/scanning-lambda.html">Scanning AWS Lambda functions</a> e <a href="https://docs.aws.amazon.com/inspector/latest/user/scanning-cis.html">CIS scans</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/inspector/latest/user/findings-types.html">Finding types</a>, <a href="https://docs.aws.amazon.com/inspector/latest/user/findings-understanding-severity.html">severity</a>, <a href="https://docs.aws.amazon.com/inspector/latest/user/findings-understanding-score.html">Inspector score</a> e <a href="https://docs.aws.amazon.com/inspector/latest/user/findings-understanding.html">finding status</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/inspector/latest/user/findings-managing-supression-rules.html">Suppression rules</a> e <a href="https://docs.aws.amazon.com/inspector/latest/user/findings-managing-exporting-reports.html">exporting findings reports</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/inspector/latest/user/eventbridge-integration.html">EventBridge integration</a> e <a href="https://docs.aws.amazon.com/inspector/latest/user/securityhub-integration.html">Security Hub CSPM integration</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/inspector/latest/user/code-security-assessments.html">Code Security</a> e <a href="https://docs.aws.amazon.com/inspector/latest/user/sbom-export.html">SBOM export</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/inspector/latest/user/designating-admin.html">Delegated administrator</a>, <a href="https://docs.aws.amazon.com/inspector/latest/user/admin-member-relationship.html">administrator and member relationships</a> e <a href="https://docs.aws.amazon.com/inspector/latest/user/activate-scans.html">activating scans</a>.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>
