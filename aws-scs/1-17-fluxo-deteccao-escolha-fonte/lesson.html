@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>1.17 Fluxo de detecção e escolha da fonte | SCS-C03</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; margin: 0 0 18px; }
+  pre .cm { color: #8C9BAB; } pre .kw { color: #9DB8E8; } pre .st { color: #E2C59A; }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  svg .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, pre, .box { break-inside: avoid; }
+  }
+</style>
+<style id="tl-css">.tempo-leitura{color:#5B6875;font-size:14px;margin:-4px 0 18px}</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">SCS-C03</a> / Domínio 1 / 1.17</p>
+<h1>1.17 Fluxo de detecção e escolha da fonte</h1>
+<p class="tempo-leitura">Tempo de leitura: cerca de 11 min</p>
+<p class="promise">Detecção é uma fila de dominós: a atividade acontece, uma fonte registra, o registro é entregue, uma regra avalia, sai um alerta, alguém age. Se uma peça falta, as seguintes não caem. Esta aula junta o que o domínio 1 ensinou num fluxo só, mostra como achar a peça que faltou e como escolher a fonte certa pela pergunta do cenário.</p>
+
+<div class="box">
+  <strong>O que o guia oficial do exame pede aqui</strong>
+  <p>Domínio 1 (Detecção), tarefa 1.1 "Design and implement monitoring and alerting solutions for an AWS account or organization" (projetar e implementar monitoramento e alertas). Habilidade 1.1.1: "Analyze workloads to determine monitoring requirements" (analisar workloads para definir o que monitorar). E a tarefa 1.2, habilidade 1.2.1: "Identify sources for log ingestion and storage based on requirements" (identificar fontes de log conforme os requisitos).</p>
+</div>
+
+<figure aria-label="Mapa da aula: os sete dominós da detecção, da atividade à resposta">
+<svg viewBox="0 0 720 200" role="img">
+  <defs>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+  </defs>
+  <rect x="10" y="20" width="150" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="85" y="50" text-anchor="middle" font-size="13" fill="#263444">1. Atividade</text>
+  <rect x="190" y="20" width="150" height="50" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="265" y="50" text-anchor="middle" font-size="13" fill="#5B4630">2. Fonte registra</text>
+  <rect x="370" y="20" width="150" height="50" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="445" y="50" text-anchor="middle" font-size="13" fill="#5B4630">3. Entrega</text>
+  <rect x="550" y="20" width="160" height="50" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="630" y="50" text-anchor="middle" font-size="13" fill="#5B4630">4. Regra avalia</text>
+  <rect x="550" y="120" width="160" height="50" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="630" y="150" text-anchor="middle" font-size="13" fill="#5B4630">5. Finding ou métrica</text>
+  <rect x="370" y="120" width="150" height="50" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="445" y="150" text-anchor="middle" font-size="13" fill="#5B4630">6. Alerta ou ação</text>
+  <rect x="190" y="120" width="150" height="50" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="265" y="150" text-anchor="middle" font-size="13" fill="#2F8A5B">7. Investigação</text>
+  <line x1="160" y1="45" x2="188" y2="45" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="340" y1="45" x2="368" y2="45" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="520" y1="45" x2="548" y2="45" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="630" y1="70" x2="630" y2="118" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="550" y1="145" x2="522" y2="145" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="370" y1="145" x2="342" y2="145" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 5 palavras</strong>
+  <dl>
+    <dt>Workload</dt>
+    <dd>O conjunto de recursos que forma um sistema, como "o site da loja": servidores, banco, balanceador, buckets.</dd>
+    <dt>Fonte</dt>
+    <dd>O serviço que registra a atividade: CloudTrail, VPC Flow Logs, logs do Resolver, AWS Config, logs da aplicação.</dd>
+    <dt>Metric filter (filtro de métrica)</dt>
+    <dd>Uma regra do CloudWatch Logs que conta ocorrências de um padrão no log e vira um número, uma métrica.</dd>
+    <dt>Alarme do CloudWatch</dt>
+    <dd>Vigia uma métrica e muda de estado (<code>OK</code>, <code>ALARM</code>, <code>INSUFFICIENT_DATA</code>) quando ela passa de um limite.</dd>
+    <dt>Finding</dt>
+    <dd>Um achado de segurança produzido por um serviço como GuardDuty, Macie, Inspector ou Security Hub.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>A analogia</h2>
+<h3>O alarme de incêndio de um prédio</h3>
+<p>Para um incêndio virar caminhão de bombeiro na porta, sete coisas precisam funcionar. Começa com o fogo de verdade (a <strong>atividade</strong>). O <strong>detector de fumaça</strong> do andar precisa estar instalado e ligado (a fonte). O <strong>fio</strong> do detector precisa chegar à central (a entrega). A central precisa estar <strong>programada</strong> para tratar aquele sinal como incêndio (a regra). Aí ela <strong>dispara o sinal</strong> (o finding ou a métrica em alarme). A <strong>sirene</strong> toca e a ligação para os bombeiros sai (o alerta ou a automação). E por fim alguém <strong>vai até o andar</strong> ver o que houve (a investigação). Um detector só no térreo, um fio cortado, uma central desprogramada: qualquer falha e o prédio queima em silêncio.</p>
+<table>
+  <tr><th>No prédio</th><th>Na AWS</th></tr>
+  <tr><td>O fogo</td><td>A chamada de API, a conexão de rede, a consulta de DNS</td></tr>
+  <tr><td>O detector do andar</td><td>A fonte: CloudTrail, Flow Logs, Resolver, Config</td></tr>
+  <tr><td>O fio até a central</td><td>A entrega ao S3, ao CloudWatch Logs ou ao EventBridge</td></tr>
+  <tr><td>A central programada</td><td>A regra do EventBridge, o metric filter, a consulta, a regra do Config</td></tr>
+  <tr><td>O sinal disparado</td><td>O finding, a métrica em alarme, o evento</td></tr>
+  <tr><td>A sirene e a ligação</td><td>O tópico SNS, a Lambda de resposta</td></tr>
+  <tr><td>Alguém ir ver</td><td>A investigação (aula 1.3 e domínio 2)</td></tr>
+  <tr><td>Detector só no térreo</td><td>Fonte ligada numa Região e não nas outras</td></tr>
+</table>
+
+<!-- CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>O alerta que nunca tocou na Gralha Seguros</h3>
+<p>A seguradora fictícia Gralha tinha um alerta "quando alguém criar uma chave de acesso do IAM, avise o time". Numa madrugada, um invasor criou uma chave às 03:05, e ninguém foi avisado. Na segunda, o analista Otávio confirma que o evento <code>CreateAccessKey</code> está no CloudTrail. Mesmo assim, o alerta não tocou. Ele precisa achar qual dominó não caiu.</p>
+
+<!-- O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></svg></span>Por que é difícil</h2>
+<p>A presença do evento no CloudTrail engana: dá a impressão de que "a detecção funcionou". Mas ter o registro não cria sozinho um alerta nem uma correção. Cada dominó tem um jeito próprio de falhar sem avisar: a fonte desligada numa Região, a entrega indo só para o S3, o filtro criado depois do fato, a regra na Região errada. Na prova, o enunciado descreve o sintoma ("o evento está no CloudTrail, mas o alerta não chegou") e as alternativas apontam peças diferentes do fluxo.</p>
+
+<!-- AS PEÇAS -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>As peças</h2>
+
+<h3>1. Os sete dominós, com o que pode falhar em cada um</h3>
+<table>
+  <tr><th>Dominó</th><th>Exemplos</th><th>Como falha</th></tr>
+  <tr><td>1. Atividade</td><td>Chamada de API, conexão, consulta de DNS, mudança de configuração</td><td>Acontece numa conta ou Região que ninguém olha</td></tr>
+  <tr><td>2. Fonte registra</td><td>CloudTrail, VPC Flow Logs, Resolver query logs, AWS Config</td><td>A fonte não estava ligada (data events, Flow Logs, gravador do Config); nenhum log é retroativo</td></tr>
+  <tr><td>3. Entrega</td><td>S3, CloudWatch Logs, EventBridge</td><td>Falta permissão ou o destino é o errado (aula 1.6); a trilha entrega só no S3, e o alerta esperava o CloudWatch Logs</td></tr>
+  <tr><td>4. Regra avalia</td><td>Regra do EventBridge, metric filter, consulta agendada, regra do Config</td><td>O padrão não bate; a regra está em outra Região; o filtro foi criado depois do fato</td></tr>
+  <tr><td>5. Sai o sinal</td><td>Finding, métrica, evento</td><td>Finding suprimido não vai ao EventBridge; métrica sem dado fica em <code>INSUFFICIENT_DATA</code></td></tr>
+  <tr><td>6. Alerta ou ação</td><td>SNS, Lambda, OpsItem do Systems Manager</td><td>Sem ação configurada no alarme ou sem alvo na regra; o alvo sem permissão</td></tr>
+  <tr><td>7. Investigação</td><td>Detective, Logs Insights, Athena</td><td>Ninguém dono do alerta</td></tr>
+</table>
+
+<h3>2. Dois caminhos para o mesmo alerta</h3>
+<p>Um alerta sobre uma chamada de API pode seguir dois caminhos, e cada um tem a sua armadilha:</p>
+<ul class="clean">
+  <li><strong>Pelo EventBridge:</strong> o EventBridge recebe os eventos do CloudTrail quase em tempo real, desde que exista uma trilha gravando management ou data events (aula 1.9). A regra precisa estar <strong>na Região onde o evento nasce</strong>; para centralizar, uma regra em cada conta e Região manda ao barramento da conta de segurança.</li>
+  <li><strong>Pelo CloudWatch Logs:</strong> a trilha entrega no log group, um <strong>metric filter</strong> conta o padrão e um <strong>alarme</strong> dispara a ação (aula 1.5). A documentação avisa: "Filters do not retroactively filter data" (filtros não filtram dados antigos); eles só publicam pontos para eventos que acontecem depois de criados. Metric filters também só funcionam em log groups da classe Standard.</li>
+</ul>
+<p>Os serviços de detecção já mandam seus findings ao EventBridge sozinhos: o GuardDuty envia cada finding novo quase em tempo real (e as atualizações de um finding repetido a cada 6 horas por padrão, ou 15 minutos ou 1 hora, se o administrador mudar), e o Security Hub CSPM envia todo finding novo e toda atualização como eventos "Security Hub Findings - Imported".</p>
+
+<h3>3. Uma ação de alarme só roda quando o estado muda</h3>
+<p>Um alarme do CloudWatch "invokes actions only when the alarm changes state" (só aciona as ações quando muda de estado), com exceção das ações de Auto Scaling. As ações possíveis de um alarme de métrica: notificar um tópico SNS, uma ação do EC2 ou do EC2 Auto Scaling, abrir uma investigação no CloudWatch ou criar um OpsItem ou incidente no Systems Manager. O estado <code>INSUFFICIENT_DATA</code> pode só significar que o recurso está parado, não que há problema.</p>
+
+<h3>4. Qual fonte, para qual pergunta</h3>
+<table>
+  <tr><th>Pergunta do cenário</th><th>Fonte</th><th>Aula</th></tr>
+  <tr><td>Quem chamou a API, quando, de onde?</td><td>CloudTrail</td><td>1.9</td></tr>
+  <tr><td>A conexão de rede foi aceita ou recusada?</td><td>VPC Flow Logs (só metadados)</td><td>1.12</td></tr>
+  <tr><td>Qual domínio o servidor consultou?</td><td>Route 53 Resolver query logs</td><td>1.13</td></tr>
+  <tr><td>A CPU passou do limite?</td><td>Métrica e alarme do CloudWatch</td><td>1.5</td></tr>
+  <tr><td>O que a aplicação escreveu ao falhar?</td><td>Logs da aplicação, levados ao CloudWatch Logs pelo agente</td><td>1.5</td></tr>
+  <tr><td>Há sinal de ameaça ativa?</td><td>GuardDuty</td><td>1.1</td></tr>
+  <tr><td>O recurso está fora da regra de configuração?</td><td>AWS Config</td><td>1.16</td></tr>
+  <tr><td>Há dados sensíveis no S3?</td><td>Macie</td><td>1.10</td></tr>
+  <tr><td>Quem fez requisições ao bucket, em formato de servidor web?</td><td>S3 server access logs (best effort)</td><td>1.14</td></tr>
+  <tr><td>Qual requisição HTTP chegou ao site?</td><td>Logs do ALB, CloudFront ou WAF</td><td>1.14</td></tr>
+</table>
+
+<h3>5. Analisar o workload para decidir o que monitorar</h3>
+<p>A habilidade 1.1.1 pede o raciocínio inverso: olhar o sistema e listar o que precisa ser vigiado. Um roteiro simples:</p>
+<ol class="clean">
+  <li><strong>O que é valioso?</strong> Dados de clientes, chaves, o próprio site.</li>
+  <li><strong>O que pode dar errado?</strong> Credencial vazada, bucket público, servidor infectado, site fora do ar.</li>
+  <li><strong>Que atividade denuncia isso?</strong> <code>CreateAccessKey</code> estranho, <code>PutBucketPolicy</code>, consulta a domínio malicioso, health check falhando.</li>
+  <li><strong>Que fonte registra essa atividade?</strong> A tabela do item 4.</li>
+  <li><strong>Os sete dominós estão de pé</strong>, em todas as contas e Regiões?</li>
+</ol>
+
+<div class="key">
+  <strong>Ideia central</strong>
+  Detecção é uma corrente: atividade, fonte, entrega, regra, sinal, ação, investigação. O evento no CloudTrail é só o segundo dominó. Para achar a falha, ande pela corrente: a fonte estava ligada naquela conta e Região? A entrega chega ao destino que a regra lê? A regra está na Região certa e o padrão bate? Filtro e regra existiam antes do fato? A ação tem alvo e permissão? E escolha a fonte pela pergunta do cenário.
+</div>
+
+<!-- COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<p>Otávio anda pela corrente:</p>
+<ol class="clean">
+  <li><strong>Atividade:</strong> <code>CreateAccessKey</code> às 03:05. Confirmado.</li>
+  <li><strong>Fonte:</strong> o CloudTrail registrou. Confirmado.</li>
+  <li><strong>Entrega:</strong> a trilha da organização é multirregião e entrega no S3 e no EventBridge. Confirmado.</li>
+  <li><strong>Regra:</strong> a regra do EventBridge que procurava <code>CreateAccessKey</code> estava em Norte da Virgínia (<code>us-east-1</code>). Como o IAM é um serviço global, seus eventos ficam registrados em <code>us-east-1</code>: a Região estava certa. Mas o padrão da regra tinha <code>"eventName": ["CreateAccesKey"]</code>, com um "s" a menos. <strong>Este é o dominó que não caiu.</strong></li>
+</ol>
+<p>A correção: o padrão com o nome certo, um teste com um evento de exemplo, e uma segunda camada pelo CloudWatch Logs, com metric filter e alarme. Otávio também anota que o metric filter, criado agora, não vai contar a chave de 03:05: filtros não olham o passado. A investigação daquela chave segue pelo Logs Insights (aula 1.7).</p>
+
+<h3>Consequências de fazer errado</h3>
+<table>
+  <tr><th>Erro</th><th>O que acontece</th></tr>
+  <tr><td>Achar que "está no CloudTrail" é o mesmo que "está monitorado"</td><td>Nenhum alerta toca, e o time descobre dias depois</td></tr>
+  <tr><td>Regra do EventBridge numa Região só</td><td>Eventos de outras Regiões passam sem alerta</td></tr>
+  <tr><td>Criar o metric filter depois do incidente e esperar que ele mostre o passado</td><td>A métrica fica vazia para o período do ataque</td></tr>
+  <tr><td>Alarme sem ação configurada</td><td>Ele muda para <code>ALARM</code> e ninguém fica sabendo</td></tr>
+  <tr><td>Escolher Flow Logs para saber qual domínio foi consultado</td><td>A resposta não está lá; era o log do Resolver</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>Fluxo de detecção</dt>
+  <dd>A corrente atividade, fonte, entrega, regra, sinal, ação e investigação.</dd>
+  <dt>Metric filter</dt>
+  <dd>Transforma ocorrências num log em métrica; só conta eventos que chegam depois de criado. <span class="avoid">Evite: esperar resultados retroativos.</span></dd>
+  <dt>Alarme do CloudWatch</dt>
+  <dd>Vigia uma métrica e aciona ações quando muda de estado.</dd>
+  <dt>Regra do EventBridge</dt>
+  <dd>Casa eventos com um padrão e manda aos alvos; precisa existir onde o evento chega.</dd>
+  <dt>Security Hub Findings - Imported</dt>
+  <dd>Tipo de evento que o Security Hub CSPM manda ao EventBridge para cada finding novo ou atualizado.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Um time criou ontem um metric filter e um alarme para eventos <code>ConsoleLogin</code> com falha. Um ataque de força bruta aconteceu há três dias, e o time quer ver no alarme quantas tentativas houve. O alarme não mostra nada. Por quê?</p>
+  <button data-ok="0">O alarme precisa de uma ação SNS para mostrar dados.</button>
+  <button data-ok="1">Metric filters não filtram dados antigos; só contam eventos que chegam depois de criados.</button>
+  <button data-ok="0">O CloudTrail não registra <code>ConsoleLogin</code>.</button>
+  <button data-ok="0">O log group precisa estar na classe Essentials.</button>
+  <div class="why">A documentação diz que filtros não são retroativos. Para o passado, consulte o log com o Logs Insights ou o Athena. E metric filters exigem a classe Standard, não a Essentials.</div>
+</div>
+
+<div class="q">
+  <p>2. O evento <code>DeleteTrail</code> aparece no CloudTrail, mas a regra do EventBridge criada para alertar sobre ele não disparou. A trilha está ligada. O que verificar?</p>
+  <button data-ok="0">Se os data events do S3 estão ligados.</button>
+  <button data-ok="0">Se o Macie está ligado.</button>
+  <button data-ok="1">Se a regra existe na Região onde o evento aconteceu e se o padrão do evento bate exatamente.</button>
+  <button data-ok="0">Se o metric filter foi criado.</button>
+  <div class="why">Ter o evento no CloudTrail não cria o alerta. A regra precisa estar onde o evento chega e o padrão precisa casar. Data events e Macie não têm relação com esse evento.</div>
+</div>
+
+<div class="q">
+  <p>3. Um analista precisa descobrir se uma instância EC2 consultou o domínio de um servidor de comando e controle de atacantes. Qual fonte responde?</p>
+  <button data-ok="0">VPC Flow Logs.</button>
+  <button data-ok="0">CloudTrail management events.</button>
+  <button data-ok="0">AWS Config.</button>
+  <button data-ok="1">Route 53 Resolver query logs.</button>
+  <div class="why">A pergunta é "qual domínio foi consultado": é o log do Resolver. Flow Logs não registram o tráfego ao DNS da Amazon e não têm nomes; CloudTrail registra APIs da AWS; Config registra configuração.</div>
+</div>
+
+<div class="q">
+  <p>4. Um alarme do CloudWatch sobre uma métrica de erros entrou no estado <code>ALARM</code> há uma hora, mas ninguém foi notificado. O que é a causa mais provável?</p>
+  <button data-ok="1">O alarme não tem uma ação configurada, como a notificação de um tópico SNS.</button>
+  <button data-ok="0">Alarmes só notificam no estado <code>INSUFFICIENT_DATA</code>.</button>
+  <button data-ok="0">É preciso ligar o GuardDuty para alarmes notificarem.</button>
+  <button data-ok="0">O alarme precisa de uma regra do Config.</button>
+  <div class="why">O alarme só aciona ações quando muda de estado, e só as ações que foram configuradas nele, como notificar um tópico SNS. Sem ação, ele muda de estado em silêncio.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03-domain1.html">SCS-C03 exam guide, Content Domain 1: Detection</a> (início do guia: <a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03.html">exam guide</a>). Tarefa 1.1, habilidade 1.1.1; tarefa 1.2, habilidade 1.2.1.</li>
+  <li><a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/MonitoringLogData.html">Creating metrics from log events using filters</a>. <span class="next">Leia a seguir</span></li>
+  <li><a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/AlarmThatSendsEmail.html">Using Amazon CloudWatch alarms</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-rules.html">EventBridge rules</a> e <a href="https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-cross-account.html">sending events between accounts</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-aws-service-specific-topics.html">CloudTrail integration with EventBridge</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_findings_eventbridge.html">GuardDuty findings in EventBridge</a> e <a href="https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-cwe-integration-types.html">Security Hub CSPM event types</a>.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>
