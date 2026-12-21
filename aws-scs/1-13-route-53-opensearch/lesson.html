@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>1.13 Route 53 (logs de DNS) e OpenSearch | SCS-C03</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; margin: 0 0 18px; }
+  pre .cm { color: #8C9BAB; } pre .kw { color: #9DB8E8; } pre .st { color: #E2C59A; }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  svg .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, pre, .box { break-inside: avoid; }
+  }
+</style>
+<style id="tl-css">.tempo-leitura{color:#5B6875;font-size:14px;margin:-4px 0 18px}</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">SCS-C03</a> / Domínio 1 / 1.13</p>
+<h1>1.13 Route 53 (logs de DNS) e OpenSearch</h1>
+<p class="tempo-leitura">Tempo de leitura: cerca de 14 min</p>
+<p class="promise">Um servidor infectado quase sempre se denuncia pelo DNS: antes de falar com o atacante, ele pergunta o endereço de um nome estranho. Esta aula ensina os dois logs de DNS do Route 53, qual deles pega essa pergunta, e como montar no OpenSearch o lugar onde o time pesquisa esses logs sem deixar a porta aberta.</p>
+
+<div class="box">
+  <strong>O que o guia oficial do exame pede aqui</strong>
+  <p>Domínio 1 (Detecção), tarefa 1.2 "Design and implement logging solutions" (projetar e implementar soluções de log). Habilidade 1.2.5: "Use AWS services to normalize, parse, and correlate logs (for example, Amazon OpenSearch Service, AWS Lambda, Amazon Managed Grafana)" (usar serviços da AWS para normalizar, parsear e correlacionar logs, por exemplo o OpenSearch). A habilidade 1.2.6 trata das fontes de log conforme o desenho da rede e a ameaça, entre elas os logs do Route 53 Resolver.</p>
+</div>
+
+<figure aria-label="Mapa da aula: consultas de DNS de dentro da VPC vão para o Resolver query logging; consultas da internet para a zona pública vão para o query logging público; os dois alimentam o OpenSearch">
+<svg viewBox="0 0 720 230" role="img">
+  <defs>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+  </defs>
+  <rect x="10" y="24" width="170" height="56" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="95" y="48" text-anchor="middle" font-size="13" fill="#263444">Servidor na VPC</text>
+  <text x="95" y="66" text-anchor="middle" font-size="12" fill="#4A5D72">pergunta um nome</text>
+  <rect x="10" y="150" width="170" height="56" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="95" y="174" text-anchor="middle" font-size="13" fill="#263444">Resolvedor na internet</text>
+  <text x="95" y="192" text-anchor="middle" font-size="12" fill="#4A5D72">pergunta o seu site</text>
+  <rect x="240" y="24" width="190" height="56" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="335" y="48" text-anchor="middle" font-size="13" fill="#5B4630">Resolver query logging</text>
+  <text x="335" y="66" text-anchor="middle" font-size="12" fill="#5B4630">CloudWatch, S3 ou Firehose</text>
+  <rect x="240" y="150" width="190" height="56" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="335" y="174" text-anchor="middle" font-size="13" fill="#5B4630">Query logging público</text>
+  <text x="335" y="192" text-anchor="middle" font-size="12" fill="#5B4630">só CloudWatch, us-east-1</text>
+  <rect x="500" y="86" width="210" height="60" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="605" y="112" text-anchor="middle" font-size="13" fill="#2F8A5B">OpenSearch Service</text>
+  <text x="605" y="130" text-anchor="middle" font-size="12" fill="#2F8A5B">busca, painéis, detectores</text>
+  <line x1="180" y1="52" x2="238" y2="52" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="180" y1="178" x2="238" y2="178" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="430" y1="60" x2="498" y2="102" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="430" y1="170" x2="498" y2="132" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 7 palavras</strong>
+  <dl>
+    <dt>DNS (Domain Name System)</dt>
+    <dd>A "agenda telefônica" da internet: transforma um nome, como <code>loja.com.br</code>, no endereço IP do servidor.</dd>
+    <dt>Resolvedor (resolver)</dt>
+    <dd>Quem faz a pergunta de DNS em nome de um computador e devolve a resposta. Dentro da VPC, é o Route 53 Resolver.</dd>
+    <dt>Hosted zone (zona hospedada)</dt>
+    <dd>O conjunto de registros de DNS de um domínio no Route 53. A <strong>pública</strong> responde à internet; a <strong>privada</strong> só às suas VPCs.</dd>
+    <dt>Cache e TTL</dt>
+    <dd>O resolvedor guarda uma resposta por um tempo (o TTL, time to live, "tempo de vida") e responde de memória, sem perguntar de novo.</dd>
+    <dt>Exfiltração por DNS</dt>
+    <dd>Truque de atacante: esconder dados roubados dentro de nomes consultados, como <code>a8f3c1.atacante.net</code>, porque quase toda rede deixa o DNS passar.</dd>
+    <dt>Domínio do OpenSearch</dt>
+    <dd>O "cluster" do Amazon OpenSearch Service: as máquinas que guardam e pesquisam os seus dados. Não tem a ver com domínio de DNS.</dd>
+    <dt>Índice</dt>
+    <dd>Uma "gaveta" de documentos dentro do OpenSearch, como <code>dns-2026-12</code>.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>A analogia</h2>
+<h3>Os dois balcões de informações e a sala de arquivo</h3>
+<p>Uma empresa tem dois balcões de informações. O <strong>balcão interno</strong> atende os funcionários: "qual o telefone do fornecedor X?". O <strong>balcão externo</strong> atende o público que liga perguntando o telefone da própria empresa. Cada balcão tem seu caderno de anotações, e eles anotam coisas diferentes: o interno anota <strong>qual funcionário</strong> perguntou <strong>qual número</strong>; o externo anota as perguntas que chegam de fora. Se um funcionário vive pedindo o telefone de uma empresa estranha, quem percebe é o caderno do balcão interno. Os dois cadernos vão para uma <strong>sala de arquivo</strong> com fichário pesquisável, que fica num corredor interno com <strong>porta trancada</strong>, e cada pessoa só abre as gavetas que lhe cabem.</p>
+<table>
+  <tr><th>Na empresa</th><th>Na AWS</th></tr>
+  <tr><td>O balcão interno e seu caderno</td><td>Route 53 Resolver e o Resolver query logging</td></tr>
+  <tr><td>O balcão externo e seu caderno</td><td>A hosted zone pública e o query logging público</td></tr>
+  <tr><td>Funcionário que pergunta por empresa estranha</td><td>Servidor infectado consultando um domínio malicioso</td></tr>
+  <tr><td>A sala de arquivo com fichário</td><td>O domínio do OpenSearch Service</td></tr>
+  <tr><td>O corredor interno com porta trancada</td><td>O domínio dentro da VPC, protegido por security group</td></tr>
+  <tr><td>Cada pessoa abre só suas gavetas</td><td>Domain access policy e fine-grained access control por índice</td></tr>
+</table>
+
+<!-- CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>O servidor que perguntava demais na Bromélia</h3>
+<p>A varejista fictícia Bromélia tem a loja online <code>bromelia.com.br</code> numa hosted zone pública do Route 53, e 120 servidores em VPCs na Região de São Paulo. O GuardDuty (aula 1.1) avisa que algo na VPC de produção consulta domínios ligados a um grupo de ataque. A analista Helena precisa descobrir <strong>qual servidor</strong> faz isso e montar um lugar onde o time pesquise os logs de DNS dos próximos meses. Na primeira tentativa, ela liga o query logging da hosted zone <code>bromelia.com.br</code> e não encontra nada.</p>
+
+<!-- O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></svg></span>Por que é difícil</h2>
+<p>O Route 53 tem dois logs de DNS com nomes parecidos, e eles olham direções opostas. O log da hosted zone pública registra quem, na internet, pergunta pelo <strong>seu</strong> domínio; ele nunca vê o servidor da Bromélia perguntando por <code>atacante.net</code>. Além disso, nenhum dos dois logs registra respostas que saíram do cache. Do lado do OpenSearch, a tentação é criar um domínio público com política aberta "para o time conseguir entrar": exatamente o tipo de exposição que a prova cobra.</p>
+
+<!-- AS PEÇAS -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>As peças</h2>
+
+<h3>1. Os dois logs de DNS</h3>
+<table>
+  <tr><th></th><th>Query logging público</th><th>Resolver query logging</th></tr>
+  <tr><td>O que registra</td><td>As consultas públicas que o Route 53 recebe para as suas hosted zones públicas</td><td>Consultas que nascem nas VPCs escolhidas; de servidores locais via inbound endpoint; as que saem por outbound endpoint; e as que passam pelas regras do DNS Firewall</td></tr>
+  <tr><td>Pergunta que responde</td><td>Quem está procurando o meu site?</td><td>O que os meus servidores estão procurando?</td></tr>
+  <tr><td>Destino</td><td>Só CloudWatch Logs, num log group em <code>us-east-1</code> (Norte da Virgínia)</td><td>CloudWatch Logs, S3 ou Data Firehose, na mesma Região das VPCs</td></tr>
+  <tr><td>Quem aparece</td><td>O IP do resolvedor que perguntou e o ponto de presença do Route 53</td><td>O IP de origem (<code>srcaddr</code>) e o ID da instância (<code>srcids.instance</code>)</td></tr>
+</table>
+<p>Os dois têm o mesmo ponto cego: <strong>cache</strong>. No log público, "Query logs contain only the queries that DNS resolvers send to Route 53" (só as consultas que os resolvedores mandam ao Route 53): enquanto o TTL não vence, o resolvedor do provedor responde de memória e o Route 53 nem fica sabendo. No Resolver, o log registra "only unique queries, not queries that VPC Resolver is able to respond to from the cache" (só consultas únicas, não as respondidas do cache).</p>
+
+<h3>2. O que tem num registro do Resolver</h3>
+<table>
+  <tr><th>Campo</th><th>Significado</th></tr>
+  <tr><td><code>query_name</code>, <code>query_type</code></td><td>O nome perguntado e o tipo de registro (A, AAAA, TXT...)</td></tr>
+  <tr><td><code>rcode</code></td><td>O código de resposta que o Resolver devolveu, como <code>NOERROR</code></td></tr>
+  <tr><td><code>srcaddr</code>, <code>srcids.instance</code></td><td>Quem perguntou: o IP e o ID da instância</td></tr>
+  <tr><td><code>vpc_id</code>, <code>account_id</code>, <code>region</code></td><td>De onde veio</td></tr>
+  <tr><td><code>firewall_rule_action</code></td><td>A ação da regra do DNS Firewall que casou com o nome; preenchido só quando a ação era de alerta ou bloqueio</td></tr>
+</table>
+<p>O <strong>DNS Firewall</strong> do Resolver filtra as consultas de DNS que saem das VPCs, por listas de domínios: é uma das defesas contra exfiltração por DNS. O Resolver query logging mostra o que ele bloqueou ou alertou.</p>
+<p>Lembrete da aula 1.12: os VPC Flow Logs <strong>não</strong> registram o tráfego para o servidor de DNS da Amazon. Para saber o que um servidor perguntou ao DNS, o lugar é o Resolver query logging.</p>
+
+<h3>3. OpenSearch: onde os logs viram pesquisa</h3>
+<p>O <strong>Amazon OpenSearch Service</strong> é o serviço gerenciado que cria e opera clusters OpenSearch, um motor de busca e análise. Com os logs indexados, o time pesquisa por texto livre, monta painéis no OpenSearch Dashboards e correlaciona fontes (aula 1.7). Dois recursos que interessam à segurança:</p>
+<ul class="clean">
+  <li><strong>Security Analytics</strong> (a partir do OpenSearch 2.5): detectores que aplicam regras Sigma prontas ou suas, ligadas à MITRE ATT&amp;CK (o catálogo de técnicas de ataque), geram findings e mandam alertas para canais como e-mail ou Slack;</li>
+  <li><strong>audit logs</strong>: em domínios com fine-grained access control, registram logins com falha, acessos negados e leituras e escritas em índices, publicados no CloudWatch Logs.</li>
+</ul>
+
+<h3>4. Como os logs chegam ao OpenSearch</h3>
+<p>A documentação lista os caminhos de ingestão:</p>
+<ul class="clean">
+  <li><strong>Data Firehose</strong> e <strong>CloudWatch Logs</strong> têm suporte embutido ao OpenSearch. No CloudWatch, é um subscription filter que manda os eventos quase em tempo real, com uma função Lambda no meio; esse streaming só funciona em log groups da classe Standard (aula 1.7);</li>
+  <li><strong>S3</strong>, <strong>Kinesis Data Streams</strong> e <strong>DynamoDB</strong> usam uma função <strong>Lambda</strong> como tratadora de eventos: por exemplo, DynamoDB Streams chama uma Lambda que grava no OpenSearch;</li>
+  <li><strong>OpenSearch Ingestion</strong>: pipelines gerenciados que carregam dados direto no domínio, sem ferramenta de terceiros.</li>
+</ul>
+
+<h3>5. Proteger o domínio: rede</h3>
+<table>
+  <tr><th></th><th>Acesso público</th><th>Acesso em VPC</th></tr>
+  <tr><td>Quem alcança o endpoint</td><td>Qualquer dispositivo na internet</td><td>Só quem está na VPC: de fora, só por VPN, transit gateway, rede gerenciada ou proxy</td></tr>
+  <tr><td>Como restringir</td><td>Políticas de acesso, inclusive por IP</td><td>Security groups, mais as políticas de acesso. Política por IP <strong>não</strong> é permitida</td></tr>
+  <tr><td>Na rede</td><td>Endpoint <code>search-...</code></td><td>Endpoint <code>vpc-...</code> e uma ENI na VPC para cada nó de dados</td></tr>
+</table>
+<p>A escolha é definitiva: "Once created, you cannot switch from one to the other" (depois de criado, não dá para trocar). Para mudar, crie outro domínio e migre os dados, por exemplo com snapshots.</p>
+
+<h3>6. Proteger o domínio: quem faz o quê</h3>
+<p>Três camadas, na ordem em que o pedido passa:</p>
+<ol class="clean">
+  <li><strong>Rede</strong> (item 5).</li>
+  <li><strong>Políticas de acesso</strong>. Três tipos:
+    <ul class="clean">
+      <li><strong>resource-based</strong>, a <em>domain access policy</em>: diz que ações cada principal pode fazer nos subrecursos do domínio, como os índices (<code>arn:aws:es:sa-east-1:111122223333:domain/logs-seg/dns-*</code>);</li>
+      <li><strong>identity-based</strong>: presas a usuários e roles do IAM;</li>
+      <li><strong>IP-based</strong>: uma resource-based com principal anônimo e condição de IP; só em domínio público.</li>
+    </ul>
+    A regra de avaliação: tudo começa negado; um allow explícito libera; um deny explícito vence qualquer allow. Um <code>"Principal": "*"</code> sem condições dá acesso anônimo, e a documentação não recomenda.</li>
+  <li><strong>Fine-grained access control</strong> (FGAC, controle de acesso refinado): permissões por índice, por <strong>documento</strong> (o usuário só vê os documentos que batem com uma consulta) e por <strong>campo</strong> (esconder ou mascarar campos). Exige HTTPS, criptografia em repouso e criptografia entre nós, e não pode ser desligado depois de ligado. O usuário mestre (master user) pode ser um usuário com senha no banco interno ou um principal do IAM.</li>
+</ol>
+<p><strong>Criptografia.</strong> Em repouso, com chave do KMS (só simétrica) e AES-256: protege índices, logs do OpenSearch e snapshots automáticos, mas não os snapshots manuais. Se a chave for desativada ou apagada, o domínio fica inacessível. Entre nós, TLS 1.2 dentro da VPC do domínio. Os dois podem ser ligados depois da criação (com versões suportadas), mas não desligados.</p>
+
+<div class="key">
+  <strong>Ideia central</strong>
+  Para saber o que seus servidores perguntam ao DNS, use o Resolver query logging (CloudWatch, S3 ou Firehose, com <code>srcids.instance</code>). O query logging público só mostra quem pergunta pelo seu domínio, e vai só para o CloudWatch Logs em <code>us-east-1</code>. Nenhum registra respostas do cache. No OpenSearch: domínio em VPC (escolha definitiva, sem política por IP), domain access policy por índice, fine-grained access control para documento e campo, criptografia em repouso e entre nós.
+</div>
+
+<!-- COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<ol class="clean">
+  <li>Helena cria uma configuração de <strong>Resolver query logging</strong> na Região de São Paulo, associada às VPCs de produção, com destino num log group do CloudWatch Logs (classe Standard).</li>
+  <li>Em uma hora, uma consulta no Logs Insights (aula 1.7) acha centenas de <code>query_name</code> como <code>7f2a9c.cdn-atualiza.net</code>, todos com <code>srcids.instance</code> igual a <code>i-0c4e81</code>: o servidor <code>estoque-03</code>. Os nomes aleatórios são sinal de exfiltração por DNS.</li>
+  <li>Ela liga o <strong>DNS Firewall</strong> com uma regra de bloqueio para o domínio, e o log passa a mostrar <code>firewall_rule_action</code> de bloqueio.</li>
+  <li>Para os próximos meses, um <strong>subscription filter</strong> manda o log group para um domínio do <strong>OpenSearch em VPC</strong>, com criptografia em repouso, entre nós e FGAC. O time acessa pela VPN da empresa.</li>
+  <li>A <strong>domain access policy</strong> libera ao grupo de analistas só os índices <code>dns-*</code>, e o FGAC esconde o campo <code>srcaddr</code> para os estagiários.</li>
+  <li>Um <strong>detector</strong> do Security Analytics passa a gerar alertas para padrões conhecidos de ataque nos logs de DNS.</li>
+</ol>
+
+<h3>Consequências de fazer errado</h3>
+<table>
+  <tr><th>Erro</th><th>O que acontece</th></tr>
+  <tr><td>Procurar servidor infectado no query logging da hosted zone pública</td><td>Nada aparece: esse log só vê perguntas pelo seu domínio</td></tr>
+  <tr><td>Criar o log group do query logging público em São Paulo</td><td>A configuração não funciona: o log group precisa estar em <code>us-east-1</code></td></tr>
+  <tr><td>Concluir "o servidor não consultou o domínio" porque o log não mostra</td><td>A resposta pode ter vindo do cache, que não é registrado</td></tr>
+  <tr><td>Domínio OpenSearch público com <code>"Principal": "*"</code></td><td>Acesso anônimo aos logs de segurança pela internet</td></tr>
+  <tr><td>Planejar política por IP num domínio em VPC</td><td>Não é aceita; a restrição é por security group</td></tr>
+  <tr><td>Desativar a chave do KMS do domínio</td><td>O domínio fica inacessível</td></tr>
+</table>
+
+<h3>Não confunda</h3>
+<table>
+  <tr><th></th><th>Domain access policy</th><th>Fine-grained access control</th><th>Security group</th></tr>
+  <tr><td>Camada</td><td>IAM (quem pode chamar quais APIs e índices)</td><td>Dentro do OpenSearch (índice, documento, campo)</td><td>Rede (quem alcança o endpoint)</td></tr>
+  <tr><td>Vale para</td><td>Domínio público e em VPC</td><td>Domínio público e em VPC</td><td>Só domínio em VPC</td></tr>
+  <tr><td>Desliga depois?</td><td>Pode ser trocada</td><td>Não</td><td>Pode ser trocado</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>Query logging público</dt>
+  <dd>Log das consultas que o Route 53 recebe para hosted zones públicas; só CloudWatch Logs em <code>us-east-1</code>.</dd>
+  <dt>Resolver query logging</dt>
+  <dd>Log das consultas de DNS que nascem nas VPCs (e via endpoints do Resolver), com o ID da instância. <span class="avoid">Evite: confundir com o log da hosted zone pública.</span></dd>
+  <dt>DNS Firewall</dt>
+  <dd>Filtro das consultas de DNS que saem das VPCs, por listas de domínios.</dd>
+  <dt>Domínio em VPC</dt>
+  <dd>Domínio do OpenSearch acessível só de dentro da VPC, protegido por security groups; não vira público depois.</dd>
+  <dt>Domain access policy</dt>
+  <dd>Política de recurso do domínio, que libera ações por subrecurso, como índices.</dd>
+  <dt>Fine-grained access control</dt>
+  <dd>Permissões por índice, documento e campo dentro do OpenSearch; exige HTTPS e criptografia em repouso e entre nós.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. O time de segurança suspeita que uma instância EC2 está consultando domínios maliciosos usando o resolvedor padrão da VPC. Precisa identificar a instância e guardar os registros num bucket S3. O que configurar?</p>
+  <button data-ok="0">Query logging na hosted zone pública da empresa.</button>
+  <button data-ok="0">VPC Flow Logs filtrando a porta 53.</button>
+  <button data-ok="1">Route 53 Resolver query logging associado à VPC, com destino no bucket S3.</button>
+  <button data-ok="0">CloudTrail data events do Route 53.</button>
+  <div class="why">O Resolver query logging registra as consultas que nascem na VPC, com o ID da instância, e aceita S3 como destino. O log da hosted zone pública só vê perguntas pelo seu domínio, e os Flow Logs não registram o tráfego para o DNS da Amazon.</div>
+</div>
+
+<div class="q">
+  <p>2. Um engenheiro tenta ligar o query logging de uma hosted zone pública mandando os logs para um log group na Região sa-east-1, e não consegue. Qual é a correção?</p>
+  <button data-ok="1">Criar o log group em us-east-1 (Norte da Virgínia) e dar ao Route 53 permissão para gravar nele.</button>
+  <button data-ok="0">Mandar os logs para um bucket S3 em sa-east-1.</button>
+  <button data-ok="0">Transformar a hosted zone em privada.</button>
+  <button data-ok="0">Usar um Data Firehose em sa-east-1.</button>
+  <div class="why">O query logging público só entrega no CloudWatch Logs, e o log group precisa estar em us-east-1. S3 e Firehose são destinos do Resolver query logging, não do log público.</div>
+</div>
+
+<div class="q">
+  <p>3. Uma empresa vai criar um domínio do OpenSearch Service para logs de segurança. Ele não pode ser alcançável pela internet, e o time quer restringir o acesso por regras de rede. Mais tarde, alguém sugere liberar o acesso por uma lista de IPs na política do domínio. O que é verdade?</p>
+  <button data-ok="0">Dá para criar o domínio público e mudar para VPC depois.</button>
+  <button data-ok="0">A política por IP é a forma recomendada de restringir domínios em VPC.</button>
+  <button data-ok="0">Domínios em VPC não aceitam domain access policy.</button>
+  <button data-ok="1">O domínio deve ser criado em VPC e protegido por security groups; políticas por IP não são aceitas em domínios em VPC.</button>
+  <div class="why">Domínios em VPC são restritos por security groups e não aceitam políticas por IP. A escolha entre público e VPC não pode ser trocada depois. A domain access policy continua valendo nos dois.</div>
+</div>
+
+<div class="q">
+  <p>4. Num domínio do OpenSearch com logs de várias equipes, cada equipe deve ver só os documentos dela, no mesmo índice, e os estagiários não podem ver o campo de IP de origem. Qual recurso atende?</p>
+  <button data-ok="0">Uma domain access policy por equipe.</button>
+  <button data-ok="1">Fine-grained access control, com segurança por documento e por campo.</button>
+  <button data-ok="0">Security groups diferentes por equipe.</button>
+  <button data-ok="0">Criptografia em repouso com uma chave do KMS por equipe.</button>
+  <div class="why">Só o fine-grained access control controla acesso por documento e por campo. A domain access policy chega ao nível de índice e API, e security groups controlam a rede.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03-domain1.html">SCS-C03 exam guide, Content Domain 1: Detection</a> (início do guia: <a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03.html">exam guide</a>). Tarefa 1.2, habilidades 1.2.5 e 1.2.6.</li>
+  <li><a href="https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/query-logs.html">Public DNS query logging</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver-query-logs.html">Resolver query logging</a>, <a href="https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver-query-logging-configurations-managing.html">managing configurations</a> e <a href="https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver-query-logs-format.html">values in Resolver query logs</a>. <span class="next">Leia a seguir</span></li>
+  <li><a href="https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver-dns-firewall.html">Route 53 Resolver DNS Firewall</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/opensearch-service/latest/developerguide/integrations.html">Loading streaming data into OpenSearch Service</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/opensearch-service/latest/developerguide/vpc.html">Launching domains within a VPC</a> e <a href="https://docs.aws.amazon.com/opensearch-service/latest/developerguide/ac.html">Identity and Access Management</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/opensearch-service/latest/developerguide/fgac.html">Fine-grained access control</a>, <a href="https://docs.aws.amazon.com/opensearch-service/latest/developerguide/encryption-at-rest.html">encryption at rest</a> e <a href="https://docs.aws.amazon.com/opensearch-service/latest/developerguide/ntn.html">node-to-node encryption</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/opensearch-service/latest/developerguide/audit-logs.html">Audit logs</a> e <a href="https://docs.aws.amazon.com/opensearch-service/latest/developerguide/security-analytics.html">Security Analytics</a>.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>
