@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>1.1 Amazon GuardDuty | SCS-C03</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; margin: 0 0 18px; }
+  pre .cm { color: #8C9BAB; } pre .kw { color: #9DB8E8; } pre .st { color: #E2C59A; }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  svg .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, pre, .box { break-inside: avoid; }
+  }
+.vid{position:relative;display:block;border:1px solid #E3E8ED;border-radius:4px;overflow:hidden;background:#000}.vid img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}.vid span{position:absolute;left:12px;bottom:12px;background:#fff;color:#1B2632;font-weight:500;font-size:14px;padding:6px 10px;border-radius:4px}@media print{.vid{display:none}}.vid{position:relative;display:block;border:1px solid #E3E8ED;border-radius:4px;overflow:hidden;background:#000;margin:16px 0}.vid img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}.vid span{position:absolute;left:12px;bottom:12px;background:#fff;color:#1B2632;font-weight:500;font-size:14px;padding:6px 10px;border-radius:4px}@media print{.vid{display:none}}</style>
+<style id="tl-css">.tempo-leitura{color:#5B6875;font-size:14px;margin:-4px 0 18px}</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">SCS-C03</a> / Domínio 1 / 1.1</p>
+<h1>1.1 Amazon GuardDuty: detecção de ameaças</h1>
+<p class="tempo-leitura">Tempo de leitura: cerca de 20 min</p>
+<p class="promise">Como um vigia automático lê, sem você ligar nada, os registros que a AWS já tem, aponta um servidor invadido com nome e gravidade, e por que ele só avisa: quem bloqueia é a automação que você conecta a ele.</p>
+
+<div class="box">
+  <strong>O que o guia oficial do exame pede aqui</strong>
+  <p>Domínio 1 (Detecção, 16% da prova), tarefa 1.1 "Design and implement monitoring and alerting solutions for an AWS account or organization" (monitoramento e alertas para uma conta ou organização). A habilidade 1.1.4 cita o GuardDuty pelo nome: "Create metrics, alerts, and dashboards to detect anomalous data and events (for example, Amazon GuardDuty, ...)" (criar métricas, alertas e painéis para detectar dados e eventos anômalos). A aula também serve à 1.1.3, "Aggregate security and monitoring events" (agregar eventos de segurança), pela parte de várias contas.</p>
+</div>
+
+<figure aria-label="Mapa da aula: as fontes que o GuardDuty lê, o finding que ele gera e quem age">
+<svg viewBox="0 0 720 270" role="img">
+  <defs>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#C9A96E"/></marker>
+  </defs>
+  <rect x="10" y="20" width="170" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="95" y="50" text-anchor="middle" font-size="13" fill="#263444">CloudTrail (gestão)</text>
+  <rect x="10" y="110" width="170" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="95" y="140" text-anchor="middle" font-size="13" fill="#263444">VPC Flow Logs</text>
+  <rect x="10" y="200" width="170" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="95" y="230" text-anchor="middle" font-size="13" fill="#263444">Logs de DNS</text>
+  <rect x="250" y="80" width="200" height="110" rx="4" fill="#FCFAF7" stroke="#E6D5C1" stroke-width="1.5"/>
+  <text x="350" y="112" text-anchor="middle" font-size="15" fill="#5B4630" font-weight="600">GuardDuty</text>
+  <text x="350" y="138" text-anchor="middle" font-size="12" fill="#5B4630">listas de ameaça</text>
+  <text x="350" y="158" text-anchor="middle" font-size="12" fill="#5B4630">aprendizado de máquina</text>
+  <text x="350" y="178" text-anchor="middle" font-size="12" fill="#5B4630">anomalias</text>
+  <rect x="520" y="20" width="190" height="50" rx="4" fill="#FBE6E3" stroke="#B83A31"/>
+  <text x="615" y="50" text-anchor="middle" font-size="13" fill="#B83A31">Finding: tipo e gravidade</text>
+  <rect x="520" y="110" width="190" height="50" rx="4" fill="#FFFFFF" stroke="#C9A96E"/>
+  <text x="615" y="140" text-anchor="middle" font-size="13" fill="#5B4630">EventBridge</text>
+  <rect x="520" y="200" width="190" height="50" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="615" y="230" text-anchor="middle" font-size="13" fill="#2F8A5B">Lambda bloqueia, SNS avisa</text>
+  <line x1="180" y1="45" x2="248" y2="100" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="180" y1="135" x2="248" y2="135" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="180" y1="225" x2="248" y2="170" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="450" y1="100" x2="518" y2="50" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#ab)"/>
+  <line x1="615" y1="70" x2="615" y2="108" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#ab)"/>
+  <line x1="615" y1="160" x2="615" y2="198" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#ab)"/>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 6 palavras</strong>
+  <dl>
+    <dt>Ameaça</dt>
+    <dd>Alguém ou algo agindo contra você agora: um invasor usando uma senha roubada, um servidor minerando bitcoin para outra pessoa.</dd>
+    <dt>CloudTrail</dt>
+    <dd>O registro de quem chamou qual API (Application Programming Interface, o "botão" que cada serviço oferece) na conta. Detalhes na aula 1.9.</dd>
+    <dt>VPC Flow Logs</dt>
+    <dd>O registro de quem conversou com quem na rede: IP (Internet Protocol, o endereço na rede) de origem, IP de destino, porta, quantos bytes. Detalhes na aula 1.12.</dd>
+    <dt>DNS (Domain Name System)</dt>
+    <dd>A "lista telefônica" da internet: traduz um nome como <code>pool.minerador.example</code> num IP. O log de DNS mostra quais nomes cada servidor procurou.</dd>
+    <dt>Finding (achado)</dt>
+    <dd>O alerta que o GuardDuty gera: um tipo, uma gravidade, o recurso afetado e os detalhes do que foi visto.</dd>
+    <dt>Região</dt>
+    <dd>Um conjunto de data centers da AWS num lugar do mundo, como <code>sa-east-1</code> (São Paulo). Cada Região funciona separada das outras.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>A analogia</h2>
+<h3>O vigia da central de câmeras de um condomínio</h3>
+<p>O condomínio já tem câmeras na portaria, na garagem e nos corredores. A administradora contrata um <strong>vigia</strong> que recebe uma <strong>cópia</strong> de todas as imagens: ele não mexe nas câmeras nem no gravador do condomínio. O vigia tem um <strong>quadro de procurados</strong> da polícia, conhece a <strong>rotina</strong> dos moradores (o seu Jorge sai às 7h e volta às 18h) e estranha quando algo foge dela. Quando vê algo, ele escreve uma <strong>ocorrência</strong> com um título e uma <strong>gravidade</strong>. Ele <strong>não prende ninguém</strong>: passa a ocorrência por <strong>rádio</strong> à equipe de segurança, que decide trancar o portão. Ele tem uma <strong>lista de visitantes de confiança</strong> e um bilhete "o jardineiro passa toda terça, não precisa avisar". Cada <strong>bloco</strong> do condomínio tem seu próprio vigia, e uma <strong>central</strong> reúne as ocorrências de todos os blocos.</p>
+<table>
+  <tr><th>No condomínio</th><th>No GuardDuty</th></tr>
+  <tr><td>Cópia das imagens, sem mexer nas câmeras</td><td>Fluxo próprio e duplicado de CloudTrail, VPC Flow Logs e DNS</td></tr>
+  <tr><td>Quadro de procurados</td><td>Threat intelligence (inteligência de ameaças): listas de IPs e domínios maliciosos</td></tr>
+  <tr><td>Conhecer a rotina dos moradores</td><td>Aprendizado de máquina e detecção de anomalias</td></tr>
+  <tr><td>Ocorrência com título e gravidade</td><td>Finding com tipo e severidade</td></tr>
+  <tr><td>Rádio para a equipe de segurança</td><td>EventBridge levando o finding a uma Lambda ou ao SNS</td></tr>
+  <tr><td>Lista de visitantes de confiança</td><td>Trusted list (lista confiável)</td></tr>
+  <tr><td>Bilhete "o jardineiro passa terça"</td><td>Suppression rule (regra de supressão)</td></tr>
+  <tr><td>Um vigia por bloco</td><td>GuardDuty ligado em cada Região</td></tr>
+  <tr><td>Central que reúne os blocos</td><td>Conta de administrador delegado</td></tr>
+  <tr><td>Vigias especializados extras (garagem, elevadores)</td><td>Planos de proteção opcionais (S3, EKS, RDS, Lambda, Runtime Monitoring)</td></tr>
+</table>
+
+<!-- CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>A fintech Lumen e a conta de luz da nuvem</h3>
+<p>A empresa fictícia Lumen tem 8 contas AWS numa organização. A API de boletos roda no servidor EC2 (Elastic Compute Cloud, servidor virtual) <code>api-boletos</code>, na conta de produção <code>222222222222</code>, em <code>sa-east-1</code>. O GuardDuty foi ligado há um ano, só nessa conta e só nessa Região. Ninguém configurou aviso: os findings ficam no console esperando alguém abrir.</p>
+<p>Numa segunda-feira, a fatura chega 3 vezes maior. O time descobre três coisas:</p>
+<ol class="clean">
+  <li>Há 19 dias o <code>api-boletos</code> conversa com um servidor de mineração de bitcoin. O GuardDuty gerou o finding no primeiro dia, com severidade High. Ninguém viu.</li>
+  <li>Com uma chave de acesso roubada do servidor, o invasor criou 40 servidores grandes em <code>ap-southeast-1</code> (Singapura), uma Região que a Lumen nunca usou. Lá o GuardDuty estava desligado: nenhum finding.</li>
+  <li>Toda noite, o scanner de vulnerabilidades interno da Lumen gera dezenas de findings de varredura de portas. O time se acostumou a ignorar a tela inteira.</li>
+</ol>
+
+<!-- O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></svg></span>O que quebra e por quê</h2>
+<p>O GuardDuty viu o caso 1. Os problemas são de <strong>desenho</strong>, e cada um vem de uma regra do serviço:</p>
+<table>
+  <tr><th>O que aconteceu</th><th>Por quê</th></tr>
+  <tr><td>Finding High por 19 dias sem ninguém agir</td><td>O GuardDuty <strong>detecta, não bloqueia</strong>. Sem uma regra do EventBridge que leve o finding a alguém ou a uma automação, ele fica parado no console.</td></tr>
+  <tr><td>Nada em Singapura</td><td>O GuardDuty é <strong>regional</strong>. Ligado em <code>sa-east-1</code>, ele não vê o que acontece em outra Região.</td></tr>
+  <tr><td>As outras 7 contas sem proteção</td><td>Cada conta precisa do GuardDuty ligado. Sem uma conta central que ligue e administre todas, contas ficam de fora.</td></tr>
+  <tr><td>Alarme ignorado por causa do scanner</td><td>Findings esperados e repetidos, sem tratamento, enterram os verdadeiros. É o problema do ruído.</td></tr>
+</table>
+
+<!-- AS PEÇAS -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>As peças</h2>
+
+<h3>1. Como ele detecta e o que ele lê</h3>
+<p>O GuardDuty é um serviço gerenciado de detecção de ameaças. A documentação diz que ele usa listas de ameaças (IPs e domínios maliciosos, hashes de arquivos) e modelos de aprendizado de máquina, e que extrai campos dos logs "for profiling and anomaly detection" (para traçar perfis e detectar anomalias). São três jeitos de achar problema:</p>
+<ul class="clean">
+  <li><strong>Threat intelligence:</strong> o <code>api-boletos</code> conversou com um IP que está numa lista de servidores de mineração. É o quadro de procurados.</li>
+  <li><strong>Aprendizado de máquina:</strong> o modelo aprende o que é normal na conta e marca o que foge disso.</li>
+  <li><strong>Anomalia:</strong> uma usuária que sempre entra de Recife chama APIs, de madrugada, de um IP em outro continente.</li>
+</ul>
+<p>As <strong>fontes fundamentais</strong> são três, sempre ligadas, e sem custo extra pelo acesso a elas:</p>
+<table>
+  <tr><th>Fonte</th><th>O que entra</th><th>Detalhe que cai</th></tr>
+  <tr><td>CloudTrail</td><td><strong>Management events</strong> (eventos de gestão), como <code>CreateTrail</code> ou <code>AttachRolePolicy</code></td><td>Eventos de serviços globais (IAM, STS, CloudFront, Route 53) são processados em cada Região onde o GuardDuty está ligado; o finding pode mostrar <code>us-east-1</code></td></tr>
+  <tr><td>VPC Flow Logs</td><td>Tráfego dos servidores EC2</td><td>Você não precisa criar Flow Logs</td></tr>
+  <tr><td>Logs de DNS</td><td>Nomes que os servidores procuraram</td><td>Só quando a VPC usa o resolvedor DNS da AWS (o padrão)</td></tr>
+</table>
+<p>O ponto que mais cai: a documentação diz "You don't need to enable anything else" (você não precisa ligar mais nada). O GuardDuty lê um <strong>fluxo independente e duplicado</strong> de cada fonte. Sua trilha do CloudTrail e seus Flow Logs não mudam, e ele não depende deles. Ele também não guarda nem mostra esses logs para você: se você quer os Flow Logs para investigar depois, configure-os por conta própria. E não há agente para as fontes fundamentais; o único agente é o do plano Runtime Monitoring (item 3).</p>
+
+<h3>2. O finding: nome e severidade</h3>
+<p>O tipo do finding segue o formato:</p>
+<pre>ThreatPurpose:ResourceTypeAffected/ThreatFamilyName.DetectionMechanism!Artifact</pre>
+<table>
+  <tr><th>Parte</th><th>Significado</th><th>Em <code>CryptoCurrency:EC2/BitcoinTool.B!DNS</code></th></tr>
+  <tr><td>ThreatPurpose</td><td>O objetivo ou a etapa do ataque (são 18, como Backdoor, Recon, UnauthorizedAccess, Stealth, Policy, PenTest, CredentialAccess)</td><td><code>CryptoCurrency</code>: mineração</td></tr>
+  <tr><td>ResourceTypeAffected</td><td>O tipo de recurso alvo</td><td><code>EC2</code></td></tr>
+  <tr><td>ThreatFamilyName</td><td>A ameaça em si</td><td><code>BitcoinTool</code></td></tr>
+  <tr><td>DetectionMechanism</td><td>Como foi detectado (<code>.Custom</code> indica lista de ameaça sua)</td><td><code>B</code></td></tr>
+  <tr><td>Artifact (opcional)</td><td>O artefato usado</td><td><code>DNS</code>: visto pela consulta de DNS</td></tr>
+</table>
+<p>Exemplos reais que aparecem em questões: <code>UnauthorizedAccess:IAMUser/InstanceCredentialExfiltration.OutsideAWS</code> (credencial de um servidor sendo usada fora da AWS, o caso 2 da Lumen), <code>Recon:EC2/PortProbeUnprotectedPort</code>, <code>UnauthorizedAccess:EC2/SSHBruteForce</code>, <code>Stealth:IAMUser/CloudTrailLoggingDisabled</code>, <code>Policy:IAMUser/RootCredentialUsage</code> e <code>Backdoor:EC2/C&amp;CActivity.B</code> (servidor falando com um servidor de comando e controle).</p>
+<p>A <strong>severidade</strong> é um número de 1.0 a 10.0, agrupado em faixas:</p>
+<table>
+  <tr><th>Faixa</th><th>Valor</th><th>O que significa</th></tr>
+  <tr><td>Low</td><td class="mono">1.0 a 3.9</td><td>Tentativa que não comprometeu nada, como uma varredura de portas</td></tr>
+  <tr><td>Medium</td><td class="mono">4.0 a 6.9</td><td>Atividade suspeita, fora do comportamento normal</td></tr>
+  <tr><td>High</td><td class="mono">7.0 a 8.9</td><td>Recurso comprometido e sendo usado agora, como o minerador da Lumen</td></tr>
+  <tr><td>Critical</td><td class="mono">9.0 a 10.0</td><td>Uma sequência de ataque em andamento ou recente (item 4)</td></tr>
+</table>
+<p>O mesmo tipo pode ter severidades diferentes conforme o contexto. Na regra do EventBridge, filtre pelo número (por exemplo, 7 ou mais) para chamar alguém só no que importa.</p>
+
+<h3>3. Planos de proteção (opcionais)</h3>
+<p>Além das três fontes fundamentais, há planos que leem outras fontes. Ao ligar o GuardDuty pela primeira vez numa Região, a conta entra num teste grátis de 30 dias, e os planos disponíveis são ligados junto, exceto o Runtime Monitoring.</p>
+<table>
+  <tr><th>Plano</th><th>O que lê</th><th>Precisa de agente?</th></tr>
+  <tr><td>S3 Protection</td><td>Data events do S3 no CloudTrail (<code>GetObject</code>, <code>PutObject</code>, <code>DeleteObject</code>...). Você não precisa ligar data events na sua trilha.</td><td>Não</td></tr>
+  <tr><td>EKS Protection</td><td>Audit logs do Kubernetes no EKS, por fluxo próprio. O log do plano de controle do EKS não precisa estar ligado.</td><td>Não</td></tr>
+  <tr><td>Runtime Monitoring</td><td>Eventos do sistema operacional: processos, arquivos, conexões de rede. Vale para EKS, ECS no Fargate e EC2 (não para EKS no Fargate).</td><td><strong>Sim</strong>, o agente de segurança do GuardDuty, que ele pode instalar e atualizar sozinho</td></tr>
+  <tr><td>RDS Protection</td><td>Atividade de login no Aurora MySQL, Aurora PostgreSQL, RDS for MySQL, RDS for PostgreSQL e RDS for MariaDB. Aprende o normal em até duas semanas.</td><td>Não</td></tr>
+  <tr><td>Lambda Protection</td><td>Atividade de rede das funções Lambda, mesmo as que não estão numa VPC</td><td>Não</td></tr>
+  <tr><td>Malware Protection</td><td>Para EC2, S3 e AWS Backup: varre volumes, objetos e backups atrás de arquivo malicioso. Detalhes na aula 2.15.</td><td>Não (para EC2, varredura sem agente)</td></tr>
+</table>
+
+<h3>4. Extended Threat Detection: juntar os pontos</h3>
+<p>Um finding isolado conta uma parte da história. O <strong>Extended Threat Detection</strong> liga vários sinais de uma mesma campanha, numa janela móvel de <strong>24 horas</strong>, e gera um finding de <strong>sequência de ataque</strong>. Ele vem ligado por padrão, sem custo adicional, e todos os findings dele são <strong>Critical</strong>. Os tipos:</p>
+<ul class="clean">
+  <li><code>AttackSequence:IAM/CompromisedCredentials</code>: credenciais comprometidas usadas numa sequência de ações.</li>
+  <li><code>AttackSequence:S3/CompromisedData</code>: tentativa de roubar ou destruir dados no S3 (exige S3 Protection para os sinais de data events).</li>
+  <li><code>AttackSequence:EKS/CompromisedCluster</code> e <code>AttackSequence:ECS/CompromisedCluster</code>: cluster de contêineres comprometido (exigem EKS Protection ou Runtime Monitoring).</li>
+  <li><code>AttackSequence:EC2/CompromisedInstanceGroup</code>: grupo de servidores comprometido.</li>
+</ul>
+<p>Quanto mais planos ligados, mais sinais ele tem para ligar. Um cuidado: findings arquivados automaticamente por regra de supressão não entram como sinal, então suprimir demais esconde sequências.</p>
+
+<h3>5. Listas: confiáveis e de ameaça</h3>
+<p>Você pode dar ao GuardDuty suas próprias listas, guardadas num arquivo no S3:</p>
+<table>
+  <tr><th></th><th>Lista confiável (trusted)</th><th>Lista de ameaça (threat)</th></tr>
+  <tr><td>Efeito</td><td>O GuardDuty <strong>não gera findings</strong> para essas entradas</td><td>Gera finding quando há conversa com essas entradas</td></tr>
+  <tr><td>Quantas por conta e Região</td><td>1</td><td>Até 6</td></tr>
+</table>
+<ul class="clean">
+  <li>Valem só para endereços <strong>públicos</strong> (roteáveis na internet) e só IPv4. Um IP privado <code>10.0.3.15</code> na lista confiável não tem efeito.</li>
+  <li>Há dois formatos de lista: as <strong>entity lists</strong> (recomendadas, aceitam IP, domínio e, na lista de ameaça, hash de arquivo) e as <strong>IP lists</strong> (antigas, só IP). Formatos aceitos incluem TXT e STIX, até 35 MB por arquivo.</li>
+  <li>Se uma entrada está nas duas listas, vale a confiável.</li>
+  <li>A lista só vale com status Active; ativar leva em geral até 15 minutos (às vezes até 40). Mudou o arquivo no S3, precisa reativar.</li>
+  <li>Em várias contas, <strong>só a conta administradora</strong> gerencia as listas, e elas valem para as contas-membro.</li>
+</ul>
+
+<h3>6. Suppression rules: reduzir o ruído sem desligar nada</h3>
+<p>Uma <strong>suppression rule</strong> (regra de supressão) é um filtro: findings que casam com ele são <strong>arquivados automaticamente</strong>. O GuardDuty continua gerando o finding, mas:</p>
+<ul class="clean">
+  <li>findings suprimidos <strong>não vão</strong> para o Security Hub, o S3, o Detective nem o EventBridge;</li>
+  <li>continuam visíveis na aba <strong>Archived</strong> (arquivados) por 90 dias;</li>
+  <li>em várias contas, só a administradora cria regras de supressão.</li>
+</ul>
+<p>Na Lumen, a regra fica assim: tipo <code>Recon:EC2/Portscan</code> e ID da imagem (AMI) do servidor do scanner. Um servidor qualquer fazendo varredura continua gerando alerta; só o scanner conhecido some do aviso. Outro exemplo da documentação: <code>UnauthorizedAccess:EC2/SSHBruteForce</code> nos bastion hosts, marcados por tag. A AWS recomenda criar regras de supressão em reação a falsos positivos repetidos, não de antemão.</p>
+<table>
+  <tr><th></th><th>Lista confiável</th><th>Regra de supressão</th></tr>
+  <tr><td>Age sobre</td><td>Um endereço público (IP ou domínio)</td><td>Qualquer critério do finding: tipo, recurso, tag, AMI, IP</td></tr>
+  <tr><td>O finding existe?</td><td>Não é gerado</td><td>É gerado e arquivado</td></tr>
+  <tr><td>Serve para IP privado?</td><td>Não</td><td>Sim</td></tr>
+</table>
+
+<h3>7. Várias contas e todas as Regiões</h3>
+<p>O GuardDuty é <strong>regional</strong>: a configuração vale só para a Região onde foi feita, e a documentação manda repetir em cada Região que você quer monitorar. Ligue em todas, inclusive nas que você não usa: foi numa Região esquecida que o invasor da Lumen criou os 40 servidores.</p>
+<p>Para várias contas, use o AWS Organizations:</p>
+<ol class="clean">
+  <li>A conta de gerenciamento da organização designa uma conta-membro como <strong>administrador delegado</strong> do GuardDuty. A AWS não recomenda usar a própria conta de gerenciamento. A mesma conta precisa ser a administradora em todas as Regiões em que o GuardDuty está ligado.</li>
+  <li>Na conta administradora, em cada Região, ligue o <strong>auto-enable</strong> (habilitação automática): <code>ALL</code> (contas existentes e novas; pode levar até 24 horas), <code>NEW</code> (só contas que entrarem daqui em diante) ou <code>NONE</code> (nenhuma automática).</li>
+  <li>Uma administradora gerencia até <strong>50.000</strong> contas-membro.</li>
+</ol>
+<p>O que fica só com a administradora: habilitação da organização e dos planos, frequência de notificação, regras de supressão, listas e arquivamento de findings. Ela vê os findings de todas as contas. A conta-membro vê os próprios findings, escolhe o próprio destino de exportação no S3 e não consegue se desligar da organização sozinha. Para desligar o GuardDuty num membro, a administradora precisa primeiro desassociar a conta.</p>
+
+<h3>8. Para onde vão os findings</h3>
+<table>
+  <tr><th>Destino</th><th>Quando chega</th><th>Detalhe que cai</th></tr>
+  <tr><td>EventBridge (barramento default)</td><td>Finding novo: quase em tempo real. Novas ocorrências do mesmo finding: agrupadas a cada 6 horas (padrão), ou 15 minutos ou 1 hora se você mudar</td><td>Padrão do evento: <code>"source": ["aws.guardduty"]</code> e <code>"detail-type": ["GuardDuty Finding"]</code>. A administradora recebe os findings das contas-membro. Só ela muda a frequência</td></tr>
+  <tr><td>Security Hub</td><td>Em geral em até 5 minutos</td><td>Integração automática quando os dois estão ligados na mesma conta e Região. Arquivar no GuardDuty <strong>não</strong> atualiza o Security Hub (aula 1.2)</td></tr>
+  <tr><td>Bucket S3 (exportação)</td><td>Finding novo em cerca de 5 minutos; atualizações na mesma frequência do EventBridge</td><td>Exige uma chave do KMS (Key Management Service, o cofre de chaves) que libere <code>kms:GenerateDataKey</code> ao GuardDuty, na mesma Região do bucket. A configuração é por Região</td></tr>
+</table>
+<p>O GuardDuty guarda os findings por <strong>90 dias</strong>. Para guardar mais, exporte para o S3. A frequência escolhida vale ao mesmo tempo para EventBridge e S3. (O guia de estudo diz "novos em cerca de 5 minutos" para o EventBridge; a documentação atual diz "near real-time" para o EventBridge e cerca de 5 minutos para S3 e Security Hub.)</p>
+<p>Para testar a cadeia sem esperar um ataque, use <strong>Generate sample findings</strong> (em Settings) ou a API <code>CreateSampleFindings</code>. Os exemplos aparecem com o título começando por <code>[SAMPLE]</code>.</p>
+
+<h3>9. Suspender, desativar e quando ele não gera nada</h3>
+<table>
+  <tr><th></th><th>Suspender</th><th>Desativar</th></tr>
+  <tr><td>Monitoramento</td><td>Para; nenhum finding novo</td><td>Para</td></tr>
+  <tr><td>Findings e configuração</td><td>Ficam guardados</td><td><strong>Perdidos</strong> sem volta (exporte antes)</td></tr>
+  <tr><td>Cobrança</td><td>Para</td><td>Para</td></tr>
+</table>
+<p>Quando "o GuardDuty não mostra nada", confira nesta ordem:</p>
+<ul class="clean">
+  <li><strong>Está ligado nesta Região e nesta conta?</strong> E não está suspenso?</li>
+  <li><strong>O plano certo está ligado?</strong> Sem S3 Protection não há findings de data events do S3; sem Runtime Monitoring não há visão de processos.</li>
+  <li><strong>Faltam findings de DNS?</strong> Se a VPC usa outro resolvedor (OpenDNS, Google DNS ou um servidor DNS próprio), o GuardDuty não recebe os logs de DNS. Ele só lê o resolvedor da AWS.</li>
+  <li><strong>O finding foi suprimido?</strong> Procure em Archived.</li>
+</ul>
+<p>Ausência de finding não prova ausência de ameaça: pode ser só falta de cobertura.</p>
+
+<h3>10. Como responder: o GuardDuty avisa, a automação age</h3>
+<p>O desenho padrão de resposta:</p>
+<figure aria-label="Cadeia de resposta automática a um finding">
+<svg viewBox="0 0 720 110" role="img">
+  <defs><marker id="ac" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker></defs>
+  <rect x="5" y="30" width="155" height="50" rx="4" fill="#FBE6E3" stroke="#B83A31"/>
+  <text x="82" y="60" text-anchor="middle" font-size="12.5" fill="#B83A31">Finding High (8.0)</text>
+  <rect x="190" y="30" width="155" height="50" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="267" y="60" text-anchor="middle" font-size="12.5" fill="#5B4630">Regra: severidade 7+</text>
+  <rect x="375" y="30" width="155" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="452" y="60" text-anchor="middle" font-size="12.5" fill="#263444">Lambda</text>
+  <rect x="560" y="30" width="155" height="50" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="637" y="60" text-anchor="middle" font-size="12.5" fill="#2F8A5B">NACL ou WAF bloqueia</text>
+  <line x1="160" y1="55" x2="188" y2="55" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ac)"/>
+  <line x1="345" y1="55" x2="373" y2="55" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ac)"/>
+  <line x1="530" y1="55" x2="558" y2="55" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ac)"/>
+</svg>
+</figure>
+<ul class="clean">
+  <li>EventBridge com alvo <strong>Lambda</strong>, que coloca o IP do atacante numa regra de negação da <strong>NACL</strong> (Network ACL, a lista de acesso da sub-rede) ou num conjunto de IPs da <strong>web ACL do WAF</strong>.</li>
+  <li>EventBridge com alvo <strong>Step Functions</strong>, que confere o IP e adiciona uma regra no <strong>Network Firewall</strong>.</li>
+  <li>EventBridge com alvo <strong>SNS</strong>, para avisar pessoas.</li>
+</ul>
+<p>Os playbooks completos de contenção estão nas aulas 2.3 e 2.11; a regra do EventBridge, na aula 1.5.</p>
+
+<h3>11. Não confunda com os vizinhos</h3>
+<table>
+  <tr><th>Serviço</th><th>Pergunta que responde</th></tr>
+  <tr><td><strong>GuardDuty</strong></td><td>"O que está sendo atacado agora?" (comportamento ativo)</td></tr>
+  <tr><td>Inspector</td><td>"O que está vulnerável?" (falhas conhecidas nos programas, exposição de rede). Aula 1.4</td></tr>
+  <tr><td>Macie</td><td>"Onde estão os dados sensíveis no S3?" Aula 1.10</td></tr>
+  <tr><td>Security Hub</td><td>"Como juntar todos os alertas e ver a postura?" Aula 1.2</td></tr>
+  <tr><td>Detective</td><td>"Qual a causa raiz deste finding?" (investigação). Aula 1.3</td></tr>
+</table>
+
+<div class="key">
+  <strong>Ideia central</strong>
+  O GuardDuty lê, por conta própria, CloudTrail, Flow Logs e DNS, e escreve findings com tipo e severidade. Ele não bloqueia nada e só enxerga a Região e a conta onde está ligado. Por isso o desenho completo é: ligado em todas as Regiões e contas por um administrador delegado com auto-enable, ruído tratado com regra de supressão, e findings levados pelo EventBridge a quem age.
+</div>
+
+<!-- COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<h3>A Lumen depois do ajuste</h3>
+<table>
+  <tr><th>Problema</th><th>Solução</th><th>Parte do problema que some</th></tr>
+  <tr><td>Finding High parado 19 dias</td><td>Regra do EventBridge com severidade 7 ou mais: Lambda isola o servidor e SNS avisa o plantão</td><td>O tempo entre detectar e agir cai de dias para minutos</td></tr>
+  <tr><td>Singapura sem vigilância</td><td>GuardDuty ligado em todas as Regiões</td><td>Não há Região esquecida</td></tr>
+  <tr><td>7 contas de fora</td><td>Conta <code>333333333333</code> (segurança) como administrador delegado, auto-enable <code>ALL</code> em cada Região</td><td>Contas novas entram sozinhas</td></tr>
+  <tr><td>Ruído do scanner</td><td>Regra de supressão por tipo <code>Recon:EC2/Portscan</code> e AMI do scanner</td><td>Só o ruído conhecido sai do aviso</td></tr>
+  <tr><td>Findings somem em 90 dias</td><td>Exportação para S3 com chave KMS</td><td>Histórico para auditoria e investigação</td></tr>
+</table>
+
+<h3>Consequências de fazer errado</h3>
+<table>
+  <tr><th>Erro</th><th>O que acontece</th></tr>
+  <tr><td>Achar que o GuardDuty bloqueia</td><td>O ataque continua enquanto o finding espera no console</td></tr>
+  <tr><td>Ligar só nas Regiões usadas</td><td>O invasor usa outra Região e nada é detectado</td></tr>
+  <tr><td>"Ligar Flow Logs para o GuardDuty funcionar"</td><td>Custo à toa: ele já lê um fluxo próprio</td></tr>
+  <tr><td>Suprimir de forma ampla</td><td>Findings reais somem do EventBridge e sequências de ataque deixam de ser montadas</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>GuardDuty</dt>
+  <dd>Serviço gerenciado e regional que detecta ameaças ativas lendo CloudTrail, Flow Logs e DNS por fluxo próprio. <span class="avoid">Evite: "firewall" ou "bloqueador"; ele só avisa.</span></dd>
+  <dt>Fontes fundamentais</dt>
+  <dd>Management events do CloudTrail, VPC Flow Logs e logs de DNS do resolvedor da AWS, lidos sem você ligar nada.</dd>
+  <dt>Finding</dt>
+  <dd>Alerta com tipo <code>ThreatPurpose:ResourceTypeAffected/ThreatFamilyName.DetectionMechanism!Artifact</code> e severidade de 1.0 a 10.0. <span class="avoid">Evite: "log"; o finding é a conclusão, não o registro bruto.</span></dd>
+  <dt>Plano de proteção</dt>
+  <dd>Fonte extra opcional: S3, EKS, Runtime Monitoring (com agente), RDS, Lambda, Malware Protection.</dd>
+  <dt>Extended Threat Detection</dt>
+  <dd>Correlação de sinais numa janela de 24 horas que gera findings <code>AttackSequence</code>, sempre Critical; ligada por padrão e sem custo extra.</dd>
+  <dt>Lista confiável e lista de ameaça</dt>
+  <dd>Listas suas no S3, só para endereços públicos IPv4: a confiável impede findings, a de ameaça gera findings. Gerenciadas pela administradora.</dd>
+  <dt>Suppression rule</dt>
+  <dd>Filtro que arquiva findings esperados; eles não vão para Security Hub, S3, Detective nem EventBridge. <span class="avoid">Evite: confundir com lista confiável.</span></dd>
+  <dt>Administrador delegado</dt>
+  <dd>Conta-membro designada pelo Organizations para ligar e administrar o GuardDuty de todas as contas, com auto-enable <code>ALL</code>, <code>NEW</code> ou <code>NONE</code>.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Uma empresa vai ligar o Amazon GuardDuty em suas contas. Um engenheiro propõe, antes, criar VPC Flow Logs em todas as VPCs e uma trilha do CloudTrail em cada conta, "para o GuardDuty ter o que analisar". Qual é a avaliação correta?</p>
+  <button data-ok="1">Não é necessário: o GuardDuty consome fluxos próprios e duplicados de CloudTrail, VPC Flow Logs e DNS assim que é ligado.</button>
+  <button data-ok="0">É necessário criar os Flow Logs, mas a trilha do CloudTrail é opcional.</button>
+  <button data-ok="0">É necessário criar os dois e conceder ao GuardDuty leitura no bucket dos logs.</button>
+  <button data-ok="0">É necessário instalar o agente do GuardDuty em cada servidor EC2.</button>
+  <div class="why">A documentação diz que não é preciso ligar mais nada: o GuardDuty lê fluxos independentes das fontes fundamentais. O agente existe só para o Runtime Monitoring, que é opcional.</div>
+</div>
+
+<div class="q">
+  <p>2. Toda madrugada, um servidor de varredura de vulnerabilidades interno gera dezenas de findings <code>Recon:EC2/Portscan</code>, e o tópico SNS ligado ao EventBridge inunda o plantão. O time quer parar esses avisos sem perder a detecção de varreduras feitas por outros servidores. O que fazer?</p>
+  <button data-ok="0">Colocar o IP privado do servidor de varredura na lista confiável do GuardDuty.</button>
+  <button data-ok="0">Suspender o GuardDuty durante a janela da varredura.</button>
+  <button data-ok="1">Criar uma regra de supressão que case o tipo do finding com a AMI ou a tag do servidor de varredura.</button>
+  <button data-ok="0">Mudar a frequência de notificação do EventBridge para 6 horas.</button>
+  <div class="why">A regra de supressão arquiva só os findings que casam com o filtro, e eles não vão para o EventBridge. Listas confiáveis só valem para IPs públicos. Suspender cega o serviço. A frequência afeta só ocorrências repetidas, não findings novos.</div>
+</div>
+
+<div class="q">
+  <p>3. Uma organização com 40 contas cria contas novas toda semana. A segurança precisa do GuardDuty em todas as contas e Regiões, administrado de forma central, sem usar a conta de gerenciamento no dia a dia. Qual solução atende?</p>
+  <button data-ok="0">Ligar o GuardDuty manualmente em cada conta nova, só na Região principal.</button>
+  <button data-ok="0">Ligar o GuardDuty na conta de gerenciamento e convidar as contas por e-mail.</button>
+  <button data-ok="0">Criar uma trilha de organização no CloudTrail e ligar o GuardDuty só na conta de logs.</button>
+  <button data-ok="1">Designar a conta de segurança como administrador delegado do GuardDuty pelo Organizations e configurar auto-enable <code>ALL</code> em cada Região.</button>
+  <div class="why">Administrador delegado com auto-enable liga o GuardDuty nas contas existentes e novas. Como o serviço é regional, a configuração se repete em cada Região. A AWS não recomenda a conta de gerenciamento como administradora.</div>
+</div>
+
+<div class="q">
+  <p>4. Um finding <code>UnauthorizedAccess:EC2/SSHBruteForce</code> com severidade 8.0 mostra um IP externo atacando um servidor. A empresa quer que, a partir de agora, IPs em findings com severidade 7 ou mais sejam bloqueados na sub-rede em minutos, sem ação humana. Qual desenho atende?</p>
+  <button data-ok="0">Ativar a opção de bloqueio automático nas configurações do GuardDuty.</button>
+  <button data-ok="1">Regra do EventBridge com <code>source</code> <code>aws.guardduty</code> e severidade 7 ou mais, com alvo uma Lambda que adiciona uma regra de negação para o IP na NACL.</button>
+  <button data-ok="0">Adicionar o IP à lista de ameaça do GuardDuty.</button>
+  <button data-ok="0">Abrir o finding no Amazon Detective e marcá-lo como resolvido.</button>
+  <div class="why">O GuardDuty não bloqueia. A lista de ameaça só gera findings e o Detective só investiga. O bloqueio vem da automação: EventBridge filtra a severidade e a Lambda muda a NACL.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03-domain1.html">SCS-C03 exam guide, Content Domain 1: Detection</a> (início do guia: <a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03.html">exam guide</a>). Tarefa 1.1, habilidades 1.1.3 e 1.1.4.</li>
+  <li><a href="https://docs.aws.amazon.com/guardduty/latest/ug/what-is-guardduty.html">What is Amazon GuardDuty?</a> e <a href="https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_settingup.html">Getting started with GuardDuty</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_data-sources.html">GuardDuty foundational data sources</a>. <span class="next">Leia a seguir</span></li>
+  <li><a href="https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_finding-format.html">GuardDuty finding format</a>, <a href="https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_findings-severity.html">Severity levels of GuardDuty findings</a> e <a href="https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_finding-types-active.html">GuardDuty finding types</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/guardduty/latest/ug/s3-protection.html">S3 Protection</a>, <a href="https://docs.aws.amazon.com/guardduty/latest/ug/kubernetes-protection.html">EKS Protection</a>, <a href="https://docs.aws.amazon.com/guardduty/latest/ug/runtime-monitoring.html">Runtime Monitoring</a>, <a href="https://docs.aws.amazon.com/guardduty/latest/ug/rds-protection.html">RDS Protection</a>, <a href="https://docs.aws.amazon.com/guardduty/latest/ug/lambda-protection.html">Lambda Protection</a> e <a href="https://docs.aws.amazon.com/guardduty/latest/ug/malware-protection.html">Malware Protection for EC2</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/guardduty/latest/ug/guardduty-extended-threat-detection.html">GuardDuty Extended Threat Detection</a> e <a href="https://docs.aws.amazon.com/guardduty/latest/ug/guardduty-attack-sequence-finding-types.html">Attack sequence finding types</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_upload-lists.html">Entity lists and IP address lists</a> e <a href="https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_limits.html">GuardDuty quotas</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/guardduty/latest/ug/findings_suppression-rule.html">Suppression rules</a> e <a href="https://docs.aws.amazon.com/guardduty/latest/ug/sample_findings.html">Sample findings</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_organizations.html">Managing GuardDuty accounts with AWS Organizations</a>, <a href="https://docs.aws.amazon.com/guardduty/latest/ug/set-guardduty-auto-enable-preferences.html">auto-enable preferences</a> e <a href="https://docs.aws.amazon.com/guardduty/latest/ug/administrator_member_relationships.html">administrator and member relationships</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_findings_eventbridge.html">Processing GuardDuty findings with EventBridge</a>, <a href="https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_exportfindings.html">Exporting findings to S3</a> e <a href="https://docs.aws.amazon.com/guardduty/latest/ug/securityhub-integration.html">Integration with Security Hub</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_suspend-disable.html">Suspending or disabling GuardDuty</a> e <a href="https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_remediate.html">Remediating GuardDuty findings</a>.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>
