@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>1.5 CloudWatch e EventBridge | SCS-C03</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; margin: 0 0 18px; }
+  pre .cm { color: #8C9BAB; } pre .kw { color: #9DB8E8; } pre .st { color: #E2C59A; }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  svg .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, pre, .box { break-inside: avoid; }
+  }
+.vid{position:relative;display:block;border:1px solid #E3E8ED;border-radius:4px;overflow:hidden;background:#000}.vid img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}.vid span{position:absolute;left:12px;bottom:12px;background:#fff;color:#1B2632;font-weight:500;font-size:14px;padding:6px 10px;border-radius:4px}@media print{.vid{display:none}}.vid{position:relative;display:block;border:1px solid #E3E8ED;border-radius:4px;overflow:hidden;background:#000;margin:16px 0}.vid img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}.vid span{position:absolute;left:12px;bottom:12px;background:#fff;color:#1B2632;font-weight:500;font-size:14px;padding:6px 10px;border-radius:4px}@media print{.vid{display:none}}</style>
+<style id="tl-css">.tempo-leitura{color:#5B6875;font-size:14px;margin:-4px 0 18px}</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">SCS-C03</a> / Domínio 1 / 1.5</p>
+<h1>1.5 Amazon CloudWatch e EventBridge: métricas, logs e alertas</h1>
+<p class="tempo-leitura">Tempo de leitura: cerca de 20 min</p>
+<p class="promise">Como a AWS transforma números e textos de log em alarmes, leva os logs de várias contas para um lugar só, coleta o que vem de dentro do servidor e entrega cada evento a quem deve agir.</p>
+
+<div class="box">
+  <strong>O que o guia oficial do exame pede aqui</strong>
+  <p>Domínio 1 (Detecção), três tarefas: 1.1 "Design and implement monitoring and alerting solutions for an AWS account or organization" (monitoramento e alertas para uma conta ou organização), habilidades 1.1.1 a 1.1.4; 1.2 "Design and implement logging solutions" (soluções de log), habilidades 1.2.2 (conta dedicada de logs do CloudWatch, agente) e 1.2.4 (Logs Insights); e 1.3 "Troubleshoot security monitoring, logging, and alerting solutions", habilidade 1.3.2 (corrigir o CloudWatch Agent e logs ausentes).</p>
+</div>
+
+<figure aria-label="Mapa da aula: de onde vem o dado até quem é avisado">
+<svg viewBox="0 0 720 260" role="img">
+  <defs>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#C9A96E"/></marker>
+  </defs>
+  <rect x="10" y="20" width="160" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="90" y="50" text-anchor="middle" font-size="13" fill="#263444">Serviços da AWS</text>
+  <rect x="10" y="105" width="160" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="90" y="135" text-anchor="middle" font-size="13" fill="#263444">Agente no servidor</text>
+  <rect x="10" y="190" width="160" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="90" y="220" text-anchor="middle" font-size="13" fill="#263444">Eventos de API</text>
+  <rect x="240" y="20" width="220" height="135" rx="4" fill="#FCFAF7" stroke="#E6D5C1" stroke-width="1.5"/>
+  <text x="350" y="42" text-anchor="middle" font-size="14" fill="#5B4630" font-weight="600">CloudWatch</text>
+  <rect x="254" y="54" width="192" height="40" rx="4" fill="#FFFFFF" stroke="#C9A96E"/>
+  <text x="350" y="79" text-anchor="middle" font-size="12.5" fill="#5B4630">Logs + metric filter</text>
+  <rect x="254" y="102" width="192" height="40" rx="4" fill="#FFFFFF" stroke="#C9A96E"/>
+  <text x="350" y="127" text-anchor="middle" font-size="12.5" fill="#5B4630">Métricas + alarmes</text>
+  <rect x="240" y="190" width="220" height="50" rx="4" fill="#FFFFFF" stroke="#C9A96E" stroke-width="1.5"/>
+  <text x="350" y="220" text-anchor="middle" font-size="13.5" fill="#5B4630" font-weight="600">EventBridge</text>
+  <rect x="540" y="60" width="170" height="50" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="625" y="90" text-anchor="middle" font-size="13" fill="#2F8A5B">SNS: avisa pessoas</text>
+  <rect x="540" y="170" width="170" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="625" y="200" text-anchor="middle" font-size="13" fill="#263444">Lambda, SQS, outra conta</text>
+  <line x1="170" y1="45" x2="238" y2="70" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="170" y1="130" x2="238" y2="110" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="170" y1="215" x2="238" y2="215" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="460" y1="120" x2="538" y2="92" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#ab)"/>
+  <line x1="460" y1="210" x2="538" y2="200" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#ab)"/>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 5 palavras</strong>
+  <dl>
+    <dt>Métrica</dt>
+    <dd>Um número medido ao longo do tempo, como "uso de CPU (Central Processing Unit, o processador): 87%". Fica no <strong>CloudWatch</strong>, o serviço de monitoramento da AWS.</dd>
+    <dt>Log</dt>
+    <dd>Uma linha de texto que registra algo, como "login falhou para ana". Fica no <strong>CloudWatch Logs</strong>.</dd>
+    <dt>Alarme</dt>
+    <dd>Uma regra que olha uma métrica e muda de estado quando ela passa de um limite.</dd>
+    <dt>Evento</dt>
+    <dd>Aviso em JSON (texto em chaves e valores) de que algo aconteceu, como "o GuardDuty achou uma ameaça".</dd>
+    <dt>KMS (Key Management Service)</dt>
+    <dd>O serviço que guarda chaves de criptografia. Uma <strong>key policy</strong> (política da chave) diz quem pode usar a chave.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>A analogia</h2>
+<h3>A central de segurança de um condomínio com vários prédios</h3>
+<p>Cada prédio tem um <strong>livro de ocorrências</strong>. Um funcionário conta quantas vezes aparece "entrou sem crachá" e, se passar de 5 por hora, aciona a <strong>sirene</strong>. Uma cópia de cada página vai, por <strong>malote</strong>, para a <strong>central do condomínio</strong>, que guarda tudo e tem um <strong>pesquisador</strong> que responde perguntas como "qual apartamento mais recebeu visitas ontem?". Dentro dos apartamentos, onde o porteiro não enxerga, há um <strong>sensor instalado</strong>. E um <strong>carteiro interno</strong> entrega cada aviso a quem deve agir, conforme uma lista de regras.</p>
+<table>
+  <tr><th>No condomínio</th><th>Na AWS</th></tr>
+  <tr><td>Livro de ocorrências de um prédio</td><td>Log group (grupo de logs)</td></tr>
+  <tr><td>Funcionário que conta "sem crachá"</td><td>Metric filter (filtro de métrica)</td></tr>
+  <tr><td>Sirene quando passa de 5 por hora</td><td>Alarme do CloudWatch com ação no SNS</td></tr>
+  <tr><td>Malote com cópia de cada página</td><td>Subscription filter (filtro de assinatura)</td></tr>
+  <tr><td>Pesquisador da central</td><td>CloudWatch Logs Insights</td></tr>
+  <tr><td>Sensor dentro do apartamento</td><td>CloudWatch Agent</td></tr>
+  <tr><td>Carteiro interno com lista de regras</td><td>EventBridge</td></tr>
+</table>
+
+<!-- CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>A loja virtual Aurora</h3>
+<p>A empresa fictícia Aurora tem 12 contas AWS. A API de pagamento roda em 4 servidores EC2 (Elastic Compute Cloud, servidores virtuais) na conta de produção <code>111111111111</code>, em <code>sa-east-1</code> (São Paulo). O time de segurança trabalha na conta <code>999999999999</code>. O time pede:</p>
+<ol class="clean">
+  <li>Ser avisado quando houver mais de 5 logins com falha no console em 5 minutos.</li>
+  <li>Juntar os logs das 12 contas na conta de segurança, em tempo quase real.</li>
+  <li>Medir memória e disco dos servidores, que hoje ninguém vê.</li>
+  <li>Disparar uma resposta automática quando o GuardDuty encontrar algo.</li>
+</ol>
+
+<!-- CONCEITOS -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>As peças</h2>
+
+<h3>1. CloudWatch Logs: log group, metric filter e subscription filter</h3>
+<p>Um <strong>log stream</strong> é a sequência de linhas de uma mesma fonte; um <strong>log group</strong> junta streams com a mesma retenção e o mesmo controle de acesso.</p>
+<p>Um <strong>metric filter</strong> lê cada linha que chega e, quando ela casa com um <strong>filter pattern</strong> (padrão de busca), publica um número numa métrica. Você define o <strong>namespace</strong> (a "pasta" da métrica), o nome da métrica e o valor publicado a cada ocorrência (normalmente 1). Três detalhes caem em prova:</p>
+<ul class="clean">
+  <li>O filtro <strong>não é retroativo</strong>: só conta eventos que chegam depois de criado.</li>
+  <li>O <strong>default value</strong> (valor padrão, por exemplo 0) é publicado quando chegam logs mas nenhum casa. Sem ele, a métrica fica "com buracos". Se o filtro tiver dimensões, não aceita valor padrão.</li>
+</ul>
+<p>Na Aurora, a trilha do CloudTrail (o registro de chamadas de API, ver aula 1.9) entrega ao log group <code>cloudtrail-org</code>. Um metric filter casa com <code>ConsoleLogin</code> com falha e publica 1 na métrica <code>LoginsComFalha</code>, namespace <code>Seguranca</code>. O mesmo desenho serve aos alarmes clássicos de benchmark: uso da conta root, mudança de security group ou NACL, alteração do CloudTrail.</p>
+<p>Um <strong>subscription filter</strong> faz outra coisa: ele <strong>envia as próprias linhas</strong> que casam com o padrão, logo depois de chegarem (normalmente em menos de 3 minutos, comprimidas em gzip), para Kinesis Data Streams, Data Firehose, Lambda ou OpenSearch. Cada log group aceita até <strong>5</strong> subscription filters.</p>
+<table>
+  <tr><th></th><th>Metric filter</th><th>Subscription filter</th></tr>
+  <tr><td>O que sai</td><td>Um número numa métrica</td><td>As próprias linhas de log</td></tr>
+  <tr><td>Para onde</td><td>CloudWatch Metrics, onde um alarme pode olhar</td><td>Kinesis, Firehose, Lambda, OpenSearch</td></tr>
+  <tr><td>Pergunta que responde</td><td>"Quantas vezes aconteceu?"</td><td>"Leve tudo isso para outro lugar agora"</td></tr>
+</table>
+<p><strong>Subscription entre contas.</strong> Para mandar logs de uma conta para outra, a conta que <strong>recebe</strong> cria um <strong>destination</strong> (destino), que embrulha um stream do Kinesis ou do Firehose. O destination tem 4 partes: nome, ARN (Amazon Resource Name, o endereço único do recurso) do stream alvo, uma <strong>role</strong> (papel IAM) que dá ao CloudWatch Logs permissão de escrever no stream, e uma <strong>access policy</strong> (política de acesso) que diz quais contas podem mandar. A conta que <strong>envia</strong> cria o subscription filter apontando para o ARN do destination. A política pode liberar a organização inteira, mas cada conta cria seu filtro. O log group e o destination ficam na <strong>mesma Região</strong>; o stream para onde o destination aponta pode estar em outra.</p>
+
+<h3>2. CloudWatch Logs Insights</h3>
+<p>Logs Insights é o "pesquisador": você escreve uma consulta e ele procura nos log groups escolhidos, por exemplo "quais IPs geraram mais respostas 403 na última hora?". Pontos de prova:</p>
+<ul class="clean">
+  <li>É consulta para investigação, não alerta em tempo real.</li>
+  <li>Cobra pelo volume de log <strong>descomprimido</strong> examinado.</li>
+  <li>A consulta expira após 60 minutos, e o resultado fica disponível por 7 dias.</li>
+  <li>Numa conta de monitoramento (próximo item), consulta várias contas de uma vez.</li>
+</ul>
+
+<h3>3. Conta central de logs e observabilidade entre contas</h3>
+<p>O edital pede uma "conta dedicada de logs do CloudWatch". Há três caminhos, e a prova troca um pelo outro:</p>
+<table>
+  <tr><th>Caminho</th><th>Como funciona</th><th>Quando escolher</th></tr>
+  <tr><td>Observabilidade entre contas (cross-account observability)</td><td>Uma conta de <strong>monitoramento</strong> enxerga métricas, logs e traces de contas de <strong>origem</strong>, na mesma Região. A ligação é um <strong>sink</strong> na conta de monitoramento e um <strong>link</strong> em cada origem (Observability Access Manager); vinculando a organização, contas novas entram sozinhas.</td><td>Ver e consultar tudo de um lugar, sem copiar os dados</td></tr>
+  <tr><td>Subscription filter para um destination</td><td>Cópia em tempo quase real para um stream na conta central</td><td>Processar ou mandar para ferramenta própria (SIEM, OpenSearch)</td></tr>
+  <tr><td>Centralização de logs do CloudWatch Logs</td><td>Replica log groups de contas e Regiões da organização para uma conta central</td><td>Ter uma cópia consolidada dentro do próprio CloudWatch Logs</td></tr>
+</table>
+<p>Na Aurora, a conta <code>999999999999</code> é conta de monitoramento e também recebe cópia dos logs por subscription filter. A agregação de achados do Security Hub entre Regiões é outro assunto: ver aula 1.2.</p>
+
+<h3>4. Retenção e criptografia do log group</h3>
+<p>Por padrão, um log group guarda os dados <strong>para sempre</strong> ("Never Expire"). Você escolhe a retenção por grupo, de 1 dia a 3.653 dias (cerca de 10 anos), em valores fixos.</p>
+<p>Os logs são <strong>sempre criptografados</strong> em repouso, com AES-GCM de 256 bits por padrão. Se a empresa exige chave própria, você associa uma chave do KMS ao log group, na criação ou depois com <code>associate-kms-key</code> (pelo console não dá para associar a um grupo já existente). Regras:</p>
+<ul class="clean">
+  <li>A key policy precisa liberar o principal de serviço <code>logs.&lt;região&gt;.amazonaws.com</code>, na mesma Região da chave. Para restringir a um grupo, use a condição <code>kms:EncryptionContext:aws:logs:arn</code> com o ARN do log group.</li>
+  <li>Só chaves <strong>simétricas</strong>. A associação leva até 5 minutos para valer e só cifra dados novos.</li>
+  <li>Se a chave for desativada ou apagada, ou o acesso do CloudWatch Logs for revogado, os dados cifrados com ela deixam de poder ser lidos.</li>
+</ul>
+
+<h3>5. Anomaly detection e Contributor Insights</h3>
+<p>São duas formas de achar o "fora do normal" sem escrever um limite à mão:</p>
+<table>
+  <tr><th></th><th>Anomaly detection</th><th>Contributor Insights</th></tr>
+  <tr><td>Pergunta</td><td>"Isto está diferente do padrão de sempre?"</td><td>"Quem são os 10 que mais fazem isso?" (top N)</td></tr>
+  <tr><td>Em métricas</td><td>Alarme de anomalia: o CloudWatch aprende com até duas semanas de histórico e desenha uma banda de valores esperados. O alarme dispara acima, abaixo ou fora da banda.</td><td>Regras próprias e regras prontas da AWS para outros serviços</td></tr>
+  <tr><td>Em logs</td><td>Log anomaly detector: treina com as duas últimas semanas do log group e marca padrões novos ou mudanças grandes. Funciona melhor em logs de aplicação que em CloudTrail ou Flow Logs.</td><td>Regra que lê um campo do log, como o IP de origem, em tempo real</td></tr>
+  <tr><td>Exemplo</td><td>Latência da API fora da banda às 3h</td><td>Os 10 IPs com mais tráfego rejeitado nos Flow Logs</td></tr>
+</table>
+
+<h3>6. CloudWatch Agent</h3>
+<p>O EC2 manda ao CloudWatch, sozinho, métricas que o hipervisor enxerga de fora: CPU, rede, operações de disco e verificações de status. <strong>Memória, espaço usado em disco, processos e arquivos de log do sistema operacional</strong> ficam dentro da máquina, e só chegam ao CloudWatch com o <strong>CloudWatch Agent</strong> instalado. O que ele precisa:</p>
+<ol class="clean">
+  <li><strong>Permissão:</strong> uma role na instância com a política gerenciada <code>CloudWatchAgentServerPolicy</code> (ou um usuário IAM, em servidor fora da AWS).</li>
+  <li><strong>Configuração:</strong> um arquivo JSON. Pode ficar no SSM Parameter Store, mas o nome do parâmetro tem de começar com <code>AmazonCloudWatch-</code>, porque a política só libera <code>ssm:GetParameter</code> com esse prefixo.</li>
+  <li><strong>Caminho de rede:</strong> HTTPS (porta 443) até os endpoints <code>monitoring</code> (métricas), <code>logs</code> (logs) e <code>ec2</code> da Região. Em sub-rede privada sem NAT, use VPC endpoints de interface com DNS privado ligado (e endpoint de gateway para o S3).</li>
+</ol>
+<p>As métricas do agente caem, por padrão, no namespace <strong><code>CWAgent</code></strong>. O plugin <strong>procstat</strong> mede processos específicos, escolhidos por <code>pid_file</code>, <code>exe</code> (nome do processo) ou <code>pattern</code> (linha de comando); as métricas ganham o prefixo <code>procstat_</code>, como <code>procstat_cpu_usage</code>.</p>
+<p><strong>Quando dá errado</strong> (skill 1.3.2):</p>
+<table>
+  <tr><th>Sintoma</th><th>Onde olhar ou o que fazer</th></tr>
+  <tr><td>Agente não inicia</td><td>Erro de configuração: leia <code>configuration-validation.log</code> (no Linux, em <code>/opt/aws/amazon-cloudwatch-agent/logs/</code>)</td></tr>
+  <tr><td>Roda, mas nada chega</td><td>Leia <code>amazon-cloudwatch-agent.log</code> (mesma pasta); confira log group e Região da configuração; teste a rede até o endpoint <code>monitoring</code> com <code>curl</code></td></tr>
+  <tr><td><code>AccessDeniedException</code> em <code>PutMetricData</code> ou <code>PutLogEvents</code></td><td>Falta <code>CloudWatchAgentServerPolicy</code> na role</td></tr>
+  <tr><td><code>AccessDeniedException</code> em <code>GetParameter</code></td><td>O parâmetro não começa com <code>AmazonCloudWatch-</code></td></tr>
+  <tr><td>"Cadê as métricas?"</td><td>Procure no namespace <code>CWAgent</code> (ou no definido em <code>namespace</code>)</td></tr>
+  <tr><td>Configuração mudou e nada mudou</td><td>Reinicie com a opção <code>fetch-config</code></td></tr>
+  <tr><td>Relógio da máquina errado</td><td>O CloudWatch Logs rejeita eventos com horário mais de 14 dias no passado ou 2 horas no futuro, então um relógio desajustado faz linhas sumirem</td></tr>
+</table>
+
+<h3>7. Amazon EventBridge</h3>
+<p>O EventBridge recebe eventos num <strong>event bus</strong> (barramento). Cada conta tem um barramento <strong>default</strong>, que recebe os eventos dos serviços da AWS. Uma <strong>regra</strong> tem um padrão em JSON ("source é aws.guardduty e severidade acima de 7") e até <strong>5 alvos</strong>: Lambda, SNS, SQS, Step Functions, SSM Automation e outros. É a peça de quase toda resposta automática da prova (os playbooks ficam na aula 2.11).</p>
+<p><strong>Barramento central.</strong> Para juntar eventos de 12 contas, em ordem:</p>
+<ol class="clean">
+  <li>A conta receptora (<code>999999999999</code>) coloca uma <strong>resource policy</strong> (política de recurso) no barramento, liberando contas específicas ou a organização inteira com <code>aws:PrincipalOrgID</code>.</li>
+  <li>Cada conta remetente cria uma regra cujo alvo é o ARN desse barramento, com uma role IAM (obrigatória para alvos entre contas criados depois de 2 de março de 2023).</li>
+  <li>A conta receptora cria regras que casam com os eventos recebidos e acionam os alvos.</li>
+</ol>
+<p>Cuidado: a conta receptora não repassa o evento a uma terceira conta (a entrega não encadeia).</p>
+<p><strong>Archive e replay.</strong> Um <strong>archive</strong> guarda eventos de um barramento (todos ou só os que casam com um padrão), por quantos dias você quiser ou para sempre (o padrão). O <strong>replay</strong> reenvia eventos de um intervalo de tempo para o <strong>mesmo</strong> barramento de origem, com o campo <code>replay-name</code> marcando cada evento reenviado. Serve para reprocessar depois de um erro ou testar uma regra nova com eventos reais.</p>
+<p><strong>Schema registry.</strong> Um <strong>schema</strong> descreve o formato de um evento. O registro traz os schemas dos eventos da AWS, os <strong>descobertos</strong> automaticamente pelo schema discovery e os seus próprios.</p>
+
+<h3>8. AWS User Notifications</h3>
+<p>É uma central para receber avisos sem montar SNS à mão. Você cria uma <strong>notification configuration</strong> e escolhe os canais: central de notificações do console (padrão), e-mail, chat pelo Amazon Q Developer in chat applications e o app móvel do console. Por baixo, as notificações configuradas por você usam eventos do EventBridge.</p>
+
+<h3>9. Export para o S3 ou subscription?</h3>
+<table>
+  <tr><th></th><th>Export task (<code>CreateExportTask</code>)</th><th>Subscription filter</th></tr>
+  <tr><td>Velocidade</td><td>Os dados podem levar até <strong>12 horas</strong> para ficar disponíveis; a tarefa expira em 24 horas</td><td>Em geral menos de 3 minutos</td></tr>
+  <tr><td>Uso</td><td>Cópia pontual de um intervalo de tempo</td><td>Fluxo contínuo</td></tr>
+  <tr><td>Recomendação da AWS</td><td>Não usar como arquivamento contínuo</td><td>Usar para arquivamento contínuo e tempo real</td></tr>
+</table>
+<p>Se a questão diz "tempo real" ou "segundos", a resposta não é export.</p>
+
+<h3>10. Alarmes</h3>
+<p>Um alarme tem 3 estados: <code>OK</code>, <code>ALARM</code> e <code>INSUFFICIENT_DATA</code> (dados insuficientes). Três ajustes decidem quando muda:</p>
+<ul class="clean">
+  <li><strong>Período:</strong> quantos segundos formam cada ponto. Alarmes de <strong>alta resolução</strong> aceitam 10, 20 ou 30 segundos, com preço maior. (O guia de estudo cita 10 e 30 s; a documentação lista também 20 s.)</li>
+  <li><strong>Períodos de avaliação (N):</strong> quantos pontos recentes o alarme olha.</li>
+  <li><strong>Pontos para alarmar (M):</strong> quantos desses N precisam passar do limite. "3 de 5" ignora um pico isolado.</li>
+</ul>
+<p><strong>Ações.</strong> O alarme age quando o estado <em>muda</em>: notificar um tópico SNS, ajustar um grupo do Auto Scaling, ou ações de EC2 (parar, encerrar, reiniciar, <strong>recuperar</strong>). A ação <strong>recover</strong> só vale para a métrica <code>StatusCheckFailed_System</code> (falha do hardware ou da rede do host): a instância recuperada mantém o ID, os IPs privados, os Elastic IPs e todos os metadados, mas perde o que estava em memória. Para <code>StatusCheckFailed_Instance</code>, use reiniciar.</p>
+<p><strong>Alarme composto.</strong> Combina o <em>estado</em> de outros alarmes com <code>AND</code>, <code>OR</code> e <code>NOT</code>, por exemplo <code>ALARM("erros-5xx") AND ALARM("latencia-alta")</code>. Serve para reduzir barulho. Ele não executa ações de EC2 nem de Auto Scaling e não junta alarmes de contas diferentes.</p>
+<p><strong>Testar.</strong> <code>aws cloudwatch set-alarm-state --state-value ALARM</code> muda o estado por alguns segundos e dispara a ação de verdade (o e-mail chega). Depois o alarme volta ao estado real. Use para provar que a cadeia até o SNS funciona.</p>
+
+<h3>11. Monitoramento básico x detalhado do EC2</h3>
+<table>
+  <tr><th></th><th>Básico (padrão)</th><th>Detalhado</th></tr>
+  <tr><td>Intervalo</td><td>5 minutos (verificações de status: 1 minuto)</td><td>1 minuto</td></tr>
+  <tr><td>Custo</td><td>Sem cobrança</td><td>Cobrado por métrica</td></tr>
+</table>
+<p>O detalhado só muda a <strong>granularidade</strong> das métricas do hipervisor. Ele não traz memória nem disco usado (isso é o agente) e não liga logs de API nem auditoria.</p>
+
+<h3>12. A cadeia metric filter, alarme e SNS, e como diagnosticar</h3>
+<figure aria-label="Cadeia de um log até o aviso">
+<svg viewBox="0 0 720 110" role="img">
+  <defs><marker id="ac" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker></defs>
+  <rect x="5" y="30" width="125" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="67" y="60" text-anchor="middle" font-size="12.5" fill="#263444">Trilha entrega</text>
+  <rect x="150" y="30" width="125" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="212" y="60" text-anchor="middle" font-size="12.5" fill="#263444">Log group</text>
+  <rect x="295" y="30" width="125" height="50" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="357" y="60" text-anchor="middle" font-size="12.5" fill="#5B4630">Metric filter</text>
+  <rect x="440" y="30" width="125" height="50" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="502" y="60" text-anchor="middle" font-size="12.5" fill="#5B4630">Métrica + alarme</text>
+  <rect x="585" y="30" width="125" height="50" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="647" y="60" text-anchor="middle" font-size="12.5" fill="#2F8A5B">Tópico SNS</text>
+  <line x1="130" y1="55" x2="148" y2="55" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ac)"/>
+  <line x1="275" y1="55" x2="293" y2="55" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ac)"/>
+  <line x1="420" y1="55" x2="438" y2="55" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ac)"/>
+  <line x1="565" y1="55" x2="583" y2="55" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ac)"/>
+</svg>
+</figure>
+<p>Na Aurora, o alarme <code>logins-falhos</code> olha <code>Seguranca/LoginsComFalha</code> (Soma, 5 minutos, maior que 5) e notifica <code>aurora-seguranca</code>. Se 9 falhas não geram aviso, siga a cadeia:</p>
+<ol class="clean">
+  <li><strong>O log chega ao grupo?</strong> Se o log group está vazio, a trilha não entrega a ele (falta configurar a entrega ao CloudWatch Logs e a role). Isso é da aula 1.9.</li>
+  <li><strong>O filtro casa?</strong> O padrão precisa bater com o JSON real do evento. E lembre: o filtro não conta o passado.</li>
+  <li><strong>O alarme olha a métrica certa?</strong> Confira namespace, nome, dimensões, estatística, período, limite e pontos de avaliação. Um alarme no namespace <code>Security</code> nunca vê <code>Seguranca</code>.</li>
+  <li><strong>O aviso sai?</strong> A inscrição de e-mail no SNS só recebe depois de confirmada; o tópico precisa permitir a publicação (próximo item). Teste com <code>set-alarm-state</code>.</li>
+</ol>
+<p><strong>Dados ausentes.</strong> O alarme decide o que fazer com pontos que não chegaram:</p>
+<table>
+  <tr><th>Opção</th><th>Efeito</th><th>Quando usar</th></tr>
+  <tr><td><code>missing</code> (padrão)</td><td>Se todos os pontos da janela faltam, vai para <code>INSUFFICIENT_DATA</code></td><td>Recomendado em alarmes de EC2 com ação de parar, encerrar, reiniciar ou recuperar</td></tr>
+  <tr><td><code>notBreaching</code></td><td>Ausente conta como "bom"</td><td>Métrica que só aparece quando há erro, como <code>LoginsComFalha</code> sem default value</td></tr>
+  <tr><td><code>breaching</code></td><td>Ausente conta como "ruim"</td><td>Heartbeat, um sinal que deveria chegar sempre: se parou, algo quebrou</td></tr>
+  <tr><td><code>ignore</code></td><td>Mantém o estado atual</td><td>Quando a falta não deve mudar nada</td></tr>
+</table>
+<p>Errar a escolha gera alarme falso constante ou esconde uma queda real.</p>
+
+<h3>13. CloudWatch Synthetics</h3>
+<p>Um <strong>canary</strong> é um robô que finge ser cliente: um script (Node.js, Python ou Java, executado como Lambda) que roda em horário marcado, até uma vez por minuto, abre a página, faz login ou chama a API, e mede disponibilidade e tempo de resposta. As métricas vão para o namespace <code>CloudWatchSynthetics</code>, onde você põe alarmes. Um canary pode rodar <strong>dentro da VPC</strong> para testar endpoints privados; sem internet, ele precisa de VPC endpoint do CloudWatch (<code>monitoring</code>) e de endpoint de gateway do S3 para entregar métricas e artefatos. Canary verde prova que a jornada funciona, não que não há vulnerabilidade.</p>
+<p>Health checks do Route 53 também sondam de fora, mas não são tema desta seção.</p>
+
+<h3>14. SNS x SQS</h3>
+<table>
+  <tr><th></th><th>SNS (Simple Notification Service)</th><th>SQS (Simple Queue Service)</th></tr>
+  <tr><td>Modelo</td><td>Publicar e assinar: empurra (push) para todos os inscritos</td><td>Fila: o consumidor busca (pull)</td></tr>
+  <tr><td>Uso típico</td><td>Avisar várias pessoas e sistemas de uma vez (fan-out)</td><td>Desacoplar quem produz de quem processa; guardar para depois</td></tr>
+  <tr><td>Falha</td><td>Novas tentativas conforme o protocolo</td><td>Depois de <code>maxReceiveCount</code> recebimentos sem exclusão, a mensagem vai para a <strong>DLQ</strong> (dead-letter queue, fila de mensagens mortas), que fica na mesma conta e Região</td></tr>
+</table>
+<p>Os dois têm <strong>política de acesso</strong> própria: para um alarme ou uma regra do EventBridge publicar, a política libera o serviço, de preferência com a condição <code>aws:SourceArn</code> ou <code>aws:SourceAccount</code>. Os dois aceitam <strong>SSE-KMS</strong> (criptografia no servidor com chave do KMS). Se o tópico usa chave gerenciada pelo cliente, a <strong>key policy</strong> precisa dar <code>kms:GenerateDataKey*</code> e <code>kms:Decrypt</code> ao serviço que publica: <code>cloudwatch.amazonaws.com</code> para alarmes e <code>events.amazonaws.com</code> para o EventBridge. Sem isso, o aviso se perde.</p>
+
+<div class="key">
+  <strong>Ideia central</strong>
+  Metric filter conta, subscription filter copia, Logs Insights pergunta, o agente traz o que está dentro da máquina, o alarme decide quando avisar e o EventBridge decide quem age. Quando algo não chega, siga a cadeia peça por peça: entrega, filtro, métrica, alarme, permissão do tópico e da chave.
+</div>
+
+<!-- COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<h3>A Aurora depois do ajuste</h3>
+<table>
+  <tr><th>Pedido</th><th>Solução</th></tr>
+  <tr><td>Mais de 5 logins falhos em 5 minutos</td><td>Metric filter, alarme <code>logins-falhos</code> com <code>notBreaching</code>, tópico SNS cuja chave libera <code>cloudwatch.amazonaws.com</code></td></tr>
+  <tr><td>Logs das 12 contas juntos</td><td>Destination na conta <code>999999999999</code> e um subscription filter por conta; observabilidade entre contas para consultar</td></tr>
+  <tr><td>Memória e disco</td><td>Agente com <code>CloudWatchAgentServerPolicy</code>, configuração em <code>AmazonCloudWatch-pagamentos</code></td></tr>
+  <tr><td>Resposta ao GuardDuty</td><td>Regras enviando ao barramento central, regra com alvo Lambda e archive para replay</td></tr>
+</table>
+
+<h3>Consequências de fazer errado</h3>
+<table>
+  <tr><th>Erro</th><th>O que acontece</th></tr>
+  <tr><td>Usar export para o S3 como "tempo real"</td><td>O dado pode levar até 12 horas</td></tr>
+  <tr><td>Retenção no padrão</td><td>Logs guardados (e pagos) para sempre</td></tr>
+  <tr><td>Desativar a chave KMS do log group</td><td>Os logs cifrados com ela ficam ilegíveis</td></tr>
+  <tr><td>Ação de recuperar no alarme composto</td><td>Não existe; a instância não é recuperada</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>Metric filter</dt>
+  <dd>Transforma linhas que casam com um padrão em número numa métrica. Não é retroativo. <span class="avoid">Evite: confundir com subscription filter, que copia as linhas.</span></dd>
+  <dt>Subscription filter e destination</dt>
+  <dd>Envia linhas em tempo quase real para Kinesis, Firehose, Lambda ou OpenSearch; até 5 por log group. Entre contas, aponta para um destination criado pela conta receptora, com role e access policy.</dd>
+  <dt>Observabilidade entre contas</dt>
+  <dd>Conta de monitoramento que enxerga métricas, logs e traces de contas de origem na mesma Região, ligadas por sink e link.</dd>
+  <dt>CloudWatch Agent e CWAgent</dt>
+  <dd>Agente que coleta métricas internas e arquivos de log do servidor; publica no namespace <code>CWAgent</code> por padrão.</dd>
+  <dt>Event bus, regra e alvo</dt>
+  <dd>O barramento recebe eventos; a regra casa um padrão e entrega a até 5 alvos.</dd>
+  <dt>Alarme composto</dt>
+  <dd>Combina estados de outros alarmes com AND, OR e NOT. Sem ações de EC2 ou Auto Scaling.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Um time de segurança precisa receber, em uma conta central, os logs de aplicação de 20 contas da organização, em tempo quase real, para alimentar uma ferramenta de análise própria. Qual solução atende?</p>
+  <button data-ok="0">Criar em cada conta uma export task diária do CloudWatch Logs para um bucket S3 da conta central.</button>
+  <button data-ok="0">Criar metric filters em cada conta e um alarme na conta central.</button>
+  <button data-ok="1">Na conta central, criar um destination com Kinesis Data Streams e uma access policy liberando a organização; em cada conta, criar um subscription filter apontando para o destination.</button>
+  <button data-ok="0">Executar consultas do Logs Insights a cada minuto na conta central.</button>
+  <div class="why">Subscription filter entrega as linhas em geral em menos de 3 minutos. A conta receptora cria o destination (stream, role e access policy) e cada conta remetente cria seu filtro. Export pode levar até 12 horas; metric filter só gera números; Logs Insights só consulta.</div>
+</div>
+
+<div class="q">
+  <p>2. Um CloudWatch Agent foi instalado numa instância em sub-rede privada sem NAT. O arquivo de log do agente mostra <code>AccessDeniedException</code> ao chamar <code>GetParameter</code>. A role da instância tem <code>CloudWatchAgentServerPolicy</code>. Qual é a causa mais provável?</p>
+  <button data-ok="0">Falta o VPC endpoint de <code>logs</code>.</button>
+  <button data-ok="1">O parâmetro de configuração no Parameter Store não começa com <code>AmazonCloudWatch-</code>.</button>
+  <button data-ok="0">O monitoramento detalhado da instância está desligado.</button>
+  <button data-ok="0">O namespace das métricas deveria ser <code>AWS/EC2</code>.</button>
+  <div class="why">A política gerenciada só libera <code>ssm:GetParameter</code> em parâmetros com o prefixo <code>AmazonCloudWatch-</code>. Falta de endpoint gera timeout, não acesso negado.</div>
+</div>
+
+<div class="q">
+  <p>3. Um alarme sobre uma métrica criada por metric filter (logins com falha no console) nunca dispara, embora o CloudTrail mostre 12 falhas na última hora. Qual é a ordem correta de verificação, do começo da cadeia ao fim?</p>
+  <button data-ok="0">Tópico SNS, alarme, metric filter, entrega da trilha ao log group.</button>
+  <button data-ok="0">Alarme, entrega da trilha ao log group, tópico SNS, metric filter.</button>
+  <button data-ok="0">Metric filter, tópico SNS, entrega da trilha ao log group, alarme.</button>
+  <button data-ok="1">Entrega da trilha ao log group, padrão do metric filter, namespace e nome da métrica no alarme, permissão e inscrição do tópico SNS.</button>
+  <div class="why">A cadeia é trilha, log group, metric filter, métrica, alarme, SNS. Cada elo depende do anterior, então se começa pela entrega.</div>
+</div>
+
+<div class="q">
+  <p>4. Uma empresa quer que uma instância EC2 volte sozinha quando o host físico falhar, e quer ser avisada só quando dois alarmes de aplicação estiverem em <code>ALARM</code> ao mesmo tempo. Qual combinação atende?</p>
+  <button data-ok="1">Alarme de métrica em <code>StatusCheckFailed_System</code> com a ação recover, e um alarme composto com <code>AND</code> ligado ao tópico SNS.</button>
+  <button data-ok="0">Alarme composto com a ação recover e um alarme de métrica para o SNS.</button>
+  <button data-ok="0">Alarme de métrica em <code>StatusCheckFailed_Instance</code> com a ação recover.</button>
+  <button data-ok="0">Ativar monitoramento detalhado, que recupera a instância automaticamente.</button>
+  <div class="why">Recover só vale com <code>StatusCheckFailed_System</code> e num alarme de métrica; o composto não executa ações de EC2. O composto com <code>AND</code> reduz o barulho.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03-domain1.html">SCS-C03 exam guide, Content Domain 1: Detection</a> (início do guia: <a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03.html">exam guide</a>). Tarefas 1.1, 1.2 e 1.3. <span class="next">Leia a seguir</span></li>
+  <li><a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/Working-with-log-groups-and-streams.html">Working with log groups and log streams</a> e <a href="https://docs.aws.amazon.com/AmazonCloudWatchLogs/latest/APIReference/API_PutRetentionPolicy.html">PutRetentionPolicy</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/MonitoringLogData.html">Creating metrics from log events using filters</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/Subscriptions.html">Real-time processing of log data with subscriptions</a>, <a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CrossAccountSubscriptions.html">Cross-account cross-Region subscriptions</a> e <a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CrossAccountSubscriptions-Kinesis.html">log data sharing using Kinesis Data Streams</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/AnalyzingLogData.html">Analyzing log data with CloudWatch Logs Insights</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch-Unified-Cross-Account.html">CloudWatch cross-account observability</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/encrypt-log-data-kms.html">Encrypt log data in CloudWatch Logs using AWS KMS</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/LogsAnomalyDetection.html">Log anomaly detection</a>, <a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Anomaly_Detection.html">Using CloudWatch anomaly detection</a> e <a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/ContributorInsights.html">Contributor Insights</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/create-iam-roles-for-cloudwatch-agent-commandline.html">CloudWatch agent prerequisites</a>, <a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/troubleshooting-CloudWatch-Agent.html">Troubleshooting the CloudWatch agent</a> e <a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch-Agent-procstat-process-metrics.html">procstat plugin</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-cross-account.html">Sending and receiving events between AWS accounts</a>, <a href="https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-archive.html">Archiving and replaying events</a>, <a href="https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-schema-registry.html">Schema registries</a> e <a href="https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-quota.html">EventBridge quotas</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/notifications/latest/userguide/what-is-service.html">What is AWS User Notifications?</a></li>
+  <li><a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/S3Export.html">Exporting log data to Amazon S3</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/alarm-evaluation.html">Alarm evaluation</a>, <a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/alarms-and-missing-data.html">alarms and missing data</a>, <a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/Create_Composite_Alarm.html">Create a composite alarm</a>, <a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/UsingAlarmActions.html">Stop, terminate, reboot, or recover an EC2 instance</a> e <a href="https://docs.aws.amazon.com/cli/latest/reference/cloudwatch/set-alarm-state.html">set-alarm-state</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/manage-detailed-monitoring.html">Manage detailed monitoring for your EC2 instances</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Synthetics_Canaries.html">Synthetic monitoring (canaries)</a> e <a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Synthetics_Canaries_VPC.html">Running a canary on a VPC</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html">Using dead-letter queues in Amazon SQS</a>, <a href="https://docs.aws.amazon.com/sns/latest/dg/sns-access-policy-use-cases.html">Example cases for Amazon SNS access control</a> e <a href="https://docs.aws.amazon.com/sns/latest/dg/sns-key-management.html">Managing Amazon SNS encryption keys</a>.</li>
+  <li>Resumo de revisão (complementar).</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>
