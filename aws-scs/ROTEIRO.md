@@ -1,9 +1,9 @@
 # AWS Certified Security, Specialty (SCS-C03)
 
-Fontes:
-- Guia oficial do exame e página da certificação na AWS: https://aws.amazon.com/certification/certified-security-specialty/
-- Resumos de revisão por serviço, mapeados item a item no guia: https://jhermesn.dev/easyreview/pt-br/scs-c03/ (cobertura: /coverage/). Cada tópico de serviço fica em https://jhermesn.dev/easyreview/pt-br/scs-c03/<slug do tópico>. Os slugs estão na coluna "Tópicos".
-- Documentação oficial da AWS de cada serviço, que vale mais que o resumo em caso de dúvida.
+Fontes, nesta ordem de prioridade:
+1. Guia oficial do exame SCS-C03 (tarefas e habilidades de cada domínio), a partir da página da certificação: https://aws.amazon.com/certification/certified-security-specialty/
+2. Documentação oficial da AWS de cada serviço (docs.aws.amazon.com): guia do usuário, capítulo de segurança, boas práticas e FAQ. Todo número, limite e regra das aulas precisa estar confirmado aqui.
+3. Complemento: resumos de revisão em https://jhermesn.dev/easyreview/pt-br/scs-c03/<slug do tópico>, usados só para achar pegadinhas e conferir lacunas. A coluna "Tópicos" lista os slugs. Fato que aparece só lá não entra sem confirmação na documentação oficial.
 
 Prova: 65 questões (50 pontuadas, 15 não pontuadas), múltipla escolha ou múltipla resposta, 170 min, nota de corte 750 (escala 100 a 1000), US$ 300.
 Aviso: a prova em português (Brasil) será aposentada depois de 31/12/2026. Quem for fazer depois disso faz em inglês.

@@ -81,7 +81,20 @@
 
 <p class="crumb"><a href="../index.html">SCS-C03</a> / Domínio 1 / 1.1</p>
 <h1>Monitorar e alertar: o alarme certo, avisando a pessoa certa, vindo de qualquer conta</h1>
-<p class="promise">Esta aula é sobre como a AWS percebe que algo saiu do normal e avisa alguém: métricas e alarmes do CloudWatch, o alarme composto que corta o barulho, o health check do Route 53, e o caminho que leva os eventos de várias contas e Regiões até um lugar só.</p>
+<p class="promise">Esta aula é sobre como a AWS percebe que algo saiu do normal e avisa alguém: métricas e alarmes do CloudWatch (inclusive o que o alarme faz quando o dado some), o alarme composto que corta o barulho, o alarme de anomalia, o health check do Route 53, e o caminho que leva os eventos de várias contas e Regiões até um lugar só.</p>
+
+<div class="box">
+  <strong>O que o guia oficial do exame pede nesta tarefa</strong>
+  <p>Domínio 1 (Detecção), tarefa 1.1: "Design and implement monitoring and alerting solutions for an AWS account or organization" (projetar e implementar soluções de monitoramento e alerta para uma conta ou uma organização). Habilidades da tarefa:</p>
+  <table>
+    <tr><th>Habilidade oficial</th><th>Onde esta aula cobre</th></tr>
+    <tr><td>1.1.1 Analisar cargas de trabalho para determinar requisitos de monitoramento</td><td>Cenário da Aurora, "Peça 0" (alarmes recomendados) e a escolha de período, limite e dado ausente</td></tr>
+    <tr><td>1.1.2 Projetar e implementar estratégias de monitoramento de carga de trabalho (por exemplo, health checks de recursos)</td><td>Peça 2 (health check do Route 53) e Peça 1 (alarmes)</td></tr>
+    <tr><td>1.1.3 Agregar eventos de segurança e de monitoramento</td><td>Peça 4 (EventBridge entre contas e Regiões), observabilidade entre contas do CloudWatch e agregação entre Regiões do Security Hub</td></tr>
+    <tr><td>1.1.4 Criar métricas, alertas e painéis para detectar dados e eventos anômalos (por exemplo, GuardDuty, Security Lake, Security Hub, Macie)</td><td>Alarme de anomalia e alarme composto aqui. GuardDuty, Macie e Security Hub em detalhe ficam na aula 1.2, e Security Lake na 1.6</td></tr>
+    <tr><td>1.1.5 Criar e gerenciar automações de avaliações e investigações regulares (Config conformance packs, Security Hub, State Manager)</td><td>Fica na aula 1.3</td></tr>
+  </table>
+</div>
 
 <!-- MAPA -->
 <figure aria-label="Mapa: do sensor ao aviso">
@@ -140,7 +153,7 @@
 <!-- ANALOGIA -->
 <h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>A analogia</h2>
 <h3>A central de segurança de um shopping com várias torres</h3>
-<p>Imagine um shopping com várias torres. Cada loja tem um <strong>sensor de fumaça</strong> que apita sozinho. Se cada apito soasse no andar inteiro, ninguém conseguiria saber qual é incêndio de verdade e qual é torradeira queimando pão. Então existe uma <strong>sala de controle</strong> com uma regra: "só toque a sirene geral se o sensor de fumaça <em>e</em> o sensor de calor da mesma loja dispararem". A sirene não fala sozinha: ela passa por um <strong>sistema de som com lista de contatos</strong>, que liga para o chefe dos bombeiros, manda mensagem ao gerente e acende a luz da portaria. Além disso, cada torre manda suas ocorrências por <strong>malote</strong> para a <strong>central de segurança da matriz</strong>, que tem o regulamento de quem pode entregar malote ali. Por fim, um <strong>fiscal de rua</strong> passa de 10 em 10 segundos na porta do shopping e confirma que dá para entrar.</p>
+<p>Imagine um shopping com várias torres. Cada loja tem um <strong>sensor de fumaça</strong> que apita sozinho. Se cada apito soasse no andar inteiro, ninguém conseguiria saber qual é incêndio de verdade e qual é torradeira queimando pão. Então existe uma <strong>sala de controle</strong> com uma regra: "só toque a sirene geral se o sensor de fumaça <em>e</em> o sensor de calor da mesma loja dispararem". A sirene não fala sozinha: ela passa por um <strong>sistema de som com lista de contatos</strong>, que liga para o chefe dos bombeiros, manda mensagem ao gerente e acende a luz da portaria. Além disso, cada torre manda suas ocorrências por <strong>malote</strong> para a <strong>central de segurança da matriz</strong>, que tem o regulamento de quem pode entregar malote ali. Por fim, um <strong>fiscal de rua</strong> passa de 30 em 30 segundos na porta do shopping e confirma que dá para entrar.</p>
 <table>
   <tr><th>No shopping</th><th>Na AWS</th></tr>
   <tr><td>Sensor de fumaça de uma loja</td><td>Alarme de métrica do CloudWatch</td></tr>
@@ -191,8 +204,27 @@
 <h3>Alarme composto, health check e barramento entre contas</h3>
 <p>Cada solução tem um nome. Veja as quatro peças e o que cada uma resolve.</p>
 
+<h3>Peça 0: descobrir o que precisa ser vigiado</h3>
+<p>Antes de criar alarme, você analisa a carga de trabalho e decide quais métricas contam a história de saúde dela (habilidade 1.1.1). O CloudWatch ajuda com os <strong>alarmes recomendados</strong> (alarm recommendations): para métricas publicadas por outros serviços da AWS, ele sugere quais alarmes criar e, às vezes, o limite. No console, em Métricas, você liga o filtro "Alarm recommendations", e pode baixar a definição pronta como código (CloudFormation, CLI ou Terraform). Usar a recomendação não custa nada a mais: você paga só pelos alarmes criados, como qualquer outro.</p>
+
 <h3>Peça 1: os alarmes e o alarme composto</h3>
-<p>Um <strong>alarme de métrica</strong> vigia uma métrica (ou o resultado de uma conta com métricas) e compara com um limite ao longo de alguns períodos. O <strong>período de avaliação</strong> total é o tamanho do período do alarme multiplicado pelo número de períodos avaliados. Quando o dado some, você escolhe como o alarme trata o dado ausente, e o estado pode virar <code>INSUFFICIENT_DATA</code>. Isso nem sempre é problema: um volume EBS (Elastic Block Store, disco virtual) desligado não manda métrica.</p>
+<p>Um <strong>alarme de métrica</strong> vigia uma única métrica (ou o resultado de uma expressão matemática sobre métricas) e compara com um limite ao longo de alguns períodos. Três ajustes definem quando ele muda de estado:</p>
+<ul class="clean">
+  <li><strong>Período</strong> (period): quantos segundos formam cada ponto de dado.</li>
+  <li><strong>Períodos de avaliação</strong> (evaluation periods, "N"): quantos dos pontos mais recentes o alarme olha.</li>
+  <li><strong>Pontos para alarmar</strong> (datapoints to alarm, "M"): quantos desses N precisam estar acima do limite para o estado virar <code>ALARM</code>. Não precisam ser seguidos, mas todos têm de estar dentro dos N mais recentes. Se M e N são diferentes, é um alarme "M de N".</li>
+</ul>
+<p>Exemplo da documentação: 4 de 5 pontos com período de 1 minuto avaliam uma janela de 5 minutos. A <strong>janela de avaliação</strong> é período multiplicado por N, e a documentação fixa o máximo em 7 dias para período de 1 hora ou mais, e em 1 dia para períodos menores. Com período de 1 minuto ou mais, o alarme é reavaliado a cada minuto. Um alarme de alta resolução aceita período de 10, 20 ou 30 segundos, com preço maior.</p>
+<p><strong>Dado ausente.</strong> Cada ponto cai em uma de três categorias: dentro do limite, acima do limite, ou ausente. Você escolhe como o alarme trata o ausente:</p>
+<table>
+  <tr><th>Opção</th><th>O que faz</th><th>Quando usar</th></tr>
+  <tr><td><code>missing</code> (padrão)</td><td>Se todos os pontos da janela somem, o alarme vai para <code>INSUFFICIENT_DATA</code></td><td>Recomendado para alarmes de métricas do EC2 com ação de parar, encerrar, reiniciar ou recuperar</td></tr>
+  <tr><td><code>notBreaching</code></td><td>Ausente conta como "bom", dentro do limite</td><td>Métrica que só aparece quando há erro, como <code>ThrottledRequests</code> do DynamoDB</td></tr>
+  <tr><td><code>breaching</code></td><td>Ausente conta como "ruim", acima do limite</td><td>Métrica que deveria chegar sempre: se parou de chegar, algo está errado</td></tr>
+  <tr><td><code>ignore</code></td><td>Mantém o estado atual</td><td>Quando a falta de dado não deve mudar nada</td></tr>
+</table>
+<p>Só entra em jogo se faltarem pontos reais suficientes: se os pontos existentes na janela alcançam o número de períodos de avaliação, a escolha é ignorada. Isso nem sempre é problema: o <code>INSUFFICIENT_DATA</code> pode só indicar um recurso inativo, como um volume EBS (Elastic Block Store, disco virtual) solto, que não manda métrica. Um alarme só dispara as ações quando o estado <em>muda</em> (a exceção é Auto Scaling, em que a ação se repete a cada minuto enquanto o estado persiste). O CloudWatch também não testa se a ação que você configurou existe: confira o ARN do tópico.</p>
+<p><strong>Alarme de anomalia.</strong> Quando não dá para fixar um limite à mão, o CloudWatch treina um modelo de aprendizado de máquina com o histórico da métrica (até duas semanas) e desenha uma <strong>banda de valores esperados</strong>, que considera padrões por hora, dia e semana. Você escolhe o <strong>limite de anomalia</strong> (número maior, banda mais larga e mais tolerante) e se o alarme dispara acima, abaixo ou fora da banda em qualquer direção. Um modelo novo pode levar até 2 semanas para ficar preciso. A documentação recomenda excluir do treino períodos incomuns, como quedas e deploys. Usar modelos de anomalia gera cobrança, e apagar o modelo sem apagar o alarme faz o alarme recriá-lo: apague o alarme primeiro.</p>
 <p>Um <strong>alarme composto</strong> tem uma <strong>expressão de regra</strong> que junta o estado de outros alarmes com <code>AND</code> (e), <code>OR</code> (ou) e <code>NOT</code> (não), com parênteses. Só entra em <code>ALARM</code> se toda a regra for verdadeira. Exemplo da documentação:</p>
 <pre>(ALARM(<span class="st">"CPUUtilizationTooHigh"</span>) <span class="kw">OR</span> ALARM(<span class="st">"DiskReadOpsTooHigh"</span>)) <span class="kw">AND</span> OK(<span class="st">"NetworkOutTooHigh"</span>)</pre>
 <p>Na Aurora, a regra fica:</p>
@@ -227,34 +259,36 @@
   <tr><td>O que ele olha</td><td>Uma métrica (ou conta com métricas)</td><td>O estado de outros alarmes</td></tr>
   <tr><td>Ações de EC2 (parar, reiniciar, recuperar) e de Auto Scaling</td><td>Pode</td><td>Não pode</td></tr>
   <tr><td>Notificação SNS, Lambda, Systems Manager, investigação</td><td>Pode</td><td>Pode</td></tr>
-  <tr><td>Entre contas</td><td>Pode olhar métrica de outra conta, se ativado no console</td><td>Não existe composto entre contas</td></tr>
+  <tr><td>Entre contas</td><td>A página de alarmes diz que pode olhar métrica de outra conta, se ativado no console</td><td>Não existe composto entre contas</td></tr>
   <tr><td>Para que serve</td><td>Detectar um sintoma</td><td>Reduzir barulho</td></tr>
 </table>
 
 <h3>Peça 2: o health check do Route 53</h3>
-<p>Route 53 é o serviço de DNS (Domain Name System, o "catálogo" que traduz <code>loja.aurora.example</code> em endereço de servidor) da AWS. Um <strong>health check</strong> é um fiscal de rua: vários verificadores espalhados fora da sua rede acessam o endereço e a porta que você configurou, por HTTP, HTTPS ou TCP (Transmission Control Protocol, conexão simples), a cada 30 ou 10 segundos (10 segundos custa a mais). Para um endpoint público, ele é considerado saudável quando mais de 18% dos verificadores dizem que está. Isso pega o que as métricas internas não pegam: o site fora do ar para o público.</p>
+<p>Route 53 é o serviço de DNS (Domain Name System, o "catálogo" que traduz <code>loja.aurora.example</code> em endereço de servidor) da AWS. Um <strong>health check</strong> é um fiscal de rua: vários verificadores (health checkers) espalhados em locais pelo mundo acessam o endereço e a porta que você configurou, por HTTP, HTTPS ou TCP (Transmission Control Protocol, conexão simples). O intervalo é de 30 segundos (padrão) ou 10 segundos (rápido, com cobrança adicional), e você não pode mudá-lo depois de criar o check. Para um endpoint público, a documentação diz que o Route 53 o considera saudável se <strong>mais de 18%</strong> dos verificadores o reportam saudável, e não saudável se 18% ou menos. Isso evita marcar o site como fora do ar só porque um pedaço da internet está isolado dele, e a própria documentação avisa que o valor pode mudar no futuro. Um verificador individual decide assim: em HTTP e HTTPS, abrir a conexão TCP em até 4 segundos e receber status 2xx ou 3xx em até 2 segundos depois; em TCP, abrir a conexão em até 10 segundos. Ele só troca de estado depois do número de falhas seguidas definido no <strong>limite de falhas</strong> (failure threshold). Isso pega o que as métricas internas não pegam: o site fora do ar para o público.</p>
+<p>Também há checagem por <strong>texto na resposta</strong> (string matching): o texto precisa aparecer inteiro nos primeiros 5.120 bytes do corpo, e a busca diferencia maiúsculas de minúsculas. E há o <strong>health check de endpoint privado</strong>, em que a sondagem sai de uma origem dentro da sua VPC (Virtual Private Cloud, rede privada virtual), para alvos que o Route 53 público não alcança.</p>
 <p>São três tipos que valem conhecer:</p>
 <table>
   <tr><th>Tipo</th><th>O que monitora</th><th>Detalhe de prova</th></tr>
-  <tr><td>De endpoint</td><td>Um endereço e uma porta</td><td>O check HTTPS <strong>não valida o certificado</strong>: um certificado expirado pode passar.</td></tr>
-  <tr><td>Calculado</td><td>Os resultados de outros checks, comparados com um limite (todos, um ou mais, ou uma quantidade)</td><td>Não pode monitorar outro check calculado.</td></tr>
-  <tr><td>Baseado em alarme do CloudWatch</td><td>O fluxo de dados da métrica do alarme</td><td>Olha os dados da métrica, não o estado do alarme: <code>SetAlarmState</code> não muda o resultado.</td></tr>
+  <tr><td>De endpoint</td><td>Um endereço (IP ou nome de domínio) e uma porta</td><td>"HTTPS health checks don't validate SSL/TLS certificates": o check HTTPS <strong>não valida o certificado</strong>, então um certificado inválido ou expirado não faz o check falhar.</td></tr>
+  <tr><td>Calculado</td><td>O status de outros checks (filhos), com a regra: todos saudáveis (AND), ao menos um (OR), ou ao menos X de Y</td><td>Não pode monitorar outros checks calculados. Um check desativado conta como saudável, a menos que você inverta o status.</td></tr>
+  <tr><td>Baseado em alarme do CloudWatch</td><td>O fluxo de dados da métrica do alarme</td><td>Olha os dados da métrica, não o estado do alarme: <code>SetAlarmState</code> não muda o resultado. O alarme tem de estar na mesma conta, usar métrica de resolução padrão, e não pode ser "M de N" nem usar métrica math. Se faltar dado, o status segue a opção que você escolheu: saudável, não saudável ou último status conhecido.</td></tr>
 </table>
-<p>O console pode criar um alarme do CloudWatch para o health check, que notifica um tópico SNS quando o endpoint fica não saudável por um minuto. O resumo de revisão alerta: esse tópico SNS precisa ficar em <code>us-east-1</code>. Associar um health check a um registro DNS também não faz o Route 53 sondar o endereço <em>do registro</em>: a sondagem usa o endpoint do próprio check, e o resultado só influencia qual registro é devolvido (o failover).</p>
+<p><strong>Como alarmar sobre um health check.</strong> Ao criar o check no console, você pode marcar "Create alarm": o CloudWatch envia uma notificação SNS quando o Route 53 considera o endpoint não saudável por um minuto. A documentação diz que o tópico SNS existente <strong>precisa estar na Região US East (N. Virginia)</strong>, e que um tópico novo criado por esse fluxo também fica lá. Além disso, as métricas do Route 53 (por exemplo, status do health check, que vale 1 para saudável e 0 para não saudável) só aparecem no console do CloudWatch com a Região <code>us-east-1</code> selecionada. Para outro limite de tempo, ou para ser avisado quando voltar ao normal, você cria o alarme à parte, depois de criar o check. A documentação também lembra que pode passar alguns minutos entre a falha e a notificação.</p>
+<p>Uma observação sobre registros DNS: cada registro pode ser ligado a um health check, e o resultado decide qual registro é devolvido (o failover). A documentação recomenda criar um check separado para cada endpoint, apontando para o nome do servidor e não para o nome do registro. Associar um check a um registro cujo nome é igual ao do check deixa o resultado imprevisível.</p>
 
 <h3>Peça 3: SNS, o alto-falante</h3>
-<p>O alarme não manda e-mail: ele publica no tópico SNS, e o tópico entrega a todos os inscritos (<strong>fan-out</strong>, uma publicação para vários destinos). Quem recebe por e-mail precisa <strong>confirmar</strong> a inscrição antes. Dois pontos que caem em prova:</p>
+<p>O alarme não manda e-mail: ele publica no tópico SNS, e o tópico entrega a todos os inscritos (<strong>fan-out</strong>, uma publicação para vários destinos: Lambda, SQS, HTTP(S), e-mail, SMS, Firehose e outros). Endpoints de e-mail, HTTP(S) e recursos de outras contas AWS precisam <strong>confirmar</strong> a inscrição antes de receber. Por padrão, só o dono do tópico pode publicar e se inscrever, e o SNS não cria política que libere outros serviços ou contas: você escreve a <strong>política de acesso do tópico</strong>. Pontos que caem em prova:</p>
 <ul class="clean">
-  <li>A política de acesso do tópico pode autorizar outra conta AWS a publicar nele.</li>
-  <li>A criptografia do SNS com chave KMS (Key Management Service, serviço de chaves de criptografia) cobre só o <strong>corpo</strong> da mensagem. Assunto, atributos e metadados do tópico seguem sem criptografia.</li>
+  <li><strong>Outra conta publicando.</strong> A política pode autorizar contas específicas (<code>AddPermission</code> gera a declaração) ou todas as contas de uma organização, com a condição <code>aws:PrincipalOrgID</code> (ID da organização). Para um alarme do CloudWatch da conta A notificar um tópico da conta B, a documentação mostra usar o ARN do tópico no alarme e liberar, na política do tópico da conta B, a publicação com a condição <code>aws:SourceArn</code> apontando para os alarmes da conta A.</li>
+  <li><strong>Serviço publicando.</strong> Serviços como CloudWatch e EventBridge publicam em nome do cliente. Para limitar quem pode usar o tópico, a documentação usa as condições <code>aws:SourceAccount</code> ou <code>aws:SourceArn</code> (a chave <code>aws:SourceOwner</code> é antiga, mantida só por compatibilidade).</li>
+  <li><strong>Criptografia.</strong> A criptografia do lado do servidor (SSE) do SNS, com chave do KMS (Key Management Service, serviço de chaves de criptografia), protege o <strong>corpo</strong> da mensagem. Ela não cobre o nome e os atributos do tópico, nem os metadados da mensagem (assunto, ID, horário e atributos). Só vale para mensagens enviadas depois de ligar a criptografia. O SNS só aceita chave simétrica.</li>
+  <li><strong>Tópico criptografado recebendo de serviço da AWS.</strong> Use uma <strong>chave gerenciada pelo cliente</strong> e, na política da chave, dê ao serviço as permissões <code>kms:GenerateDataKey*</code> e <code>kms:Decrypt</code>. O principal de serviço do CloudWatch (alarmes) é <code>cloudwatch.amazonaws.com</code> e o do EventBridge (CloudWatch Events) é <code>events.amazonaws.com</code>. Sem isso, o serviço não consegue publicar e o aviso se perde. A documentação também sugere condições <code>aws:SourceAccount</code> e <code>aws:SourceArn</code> na política da chave contra o ataque do "deputado confuso", mas diz que isso <strong>não é suportado</strong> para EventBridge publicando em tópico criptografado.</li>
 </ul>
-<p>Um tópico Standard entrega pelo menos uma vez (pode repetir) e a ordem é de melhor esforço. Quem consome precisa aguentar mensagem duplicada.</p>
-
 <h3>Peça 4: juntar eventos de várias contas e Regiões</h3>
 <p>O EventBridge de cada conta tem um <strong>barramento padrão</strong> (default) que recebe os eventos dos serviços AWS daquela conta. Para centralizar, são 3 passos, nesta ordem:</p>
 <ol class="clean">
   <li><strong>Conta receptora</strong> (a de segurança, <code>999999999999</code>): edita a política de recurso do barramento, permitindo contas específicas, uma organização inteira (pelo ID da organização) ou todas as contas.</li>
-  <li><strong>Conta remetente</strong> (cada uma das 12): cria uma regra cujo <strong>alvo</strong> é o ARN (Amazon Resource Name, o "endereço" único de um recurso) do barramento da conta receptora. Se a permissão veio de uma organização, a conta remetente também precisa de um papel IAM (Identity and Access Management, controle de acesso) que a autorize. Pelo console, o papel é criado sozinho. Pela linha de comando (CLI), você cria à mão.</li>
+  <li><strong>Conta remetente</strong> (cada uma das 12): cria uma regra cujo <strong>alvo</strong> é o ARN (Amazon Resource Name, o "endereço" único de um recurso) do barramento da conta receptora. Se a permissão veio de uma organização, a conta remetente também precisa de um papel IAM (Identity and Access Management, controle de acesso) que a autorize. A documentação acrescenta que todo alvo novo de barramento entre contas criado depois de 2 de março de 2023 exige papel IAM, e recomenda usá-lo sempre, porque assim as SCPs (políticas de controle de serviço) da organização passam a valer sobre quem envia e recebe. Pelo console, o papel é criado sozinho. Pela linha de comando (CLI), você cria à mão.</li>
   <li><strong>Conta receptora</strong>: cria regras que casam com os eventos que chegaram e mandam para o SNS, uma função Lambda ou outro alvo.</li>
 </ol>
 <figure aria-label="Contas mandam eventos para o barramento da conta de segurança">
@@ -292,8 +326,12 @@
   <li>Quem manda é cobrado como evento customizado, na conta <strong>remetente</strong>. A conta receptora não paga.</li>
   <li>Se a conta receptora recebeu um evento de fora e tem uma regra que o repassaria a uma <em>terceira</em> conta, ele <strong>não</strong> é repassado. A entrega entre contas não encadeia.</li>
   <li>Quando você aceita eventos de todas as contas, ponha o campo <code>account</code> no padrão de cada regra. Sem ele, as regras da conta receptora também disparam com eventos de contas desconhecidas. Escrever <code>*</code> em <code>account</code> não casa nada: para casar com todas as permitidas, deixe o campo de fora.</li>
-  <li>Entre Regiões é igual: o alvo é o barramento da outra Região. Um barramento personalizado do tipo novo (com <code>event-busv2</code> no ARN) <strong>não</strong> pode ser alvo em outra Região, a AWS rejeita.</li>
+  <li>Entre Regiões é igual: o alvo é o barramento da outra Região (e a Região de destino precisa ser uma das suportadas para isso). Um barramento personalizado do tipo novo (com <code>event-busv2</code> no ARN) <strong>não</strong> pode ser alvo em outra Região, a AWS rejeita.</li>
+  <li>A permissão do barramento é uma política de recurso. Por padrão, o barramento padrão só aceita eventos da própria conta. Com a política você libera <code>PutEvents</code> de outra conta, ou de uma organização inteira com <code>aws:PrincipalOrgID</code>. Cada regra tem no máximo 5 alvos.</li>
 </ul>
+
+<h3>Segurança e monitoramento entre Regiões: o Security Hub</h3>
+<p>Para achados de segurança, o AWS Security Hub tem agregação própria. A <strong>agregação entre Regiões</strong> (cross-Region aggregation) replica, das <strong>Regiões vinculadas</strong> (linked Regions) para uma <strong>Região principal</strong> (home Region, antes chamada Região de agregação), os achados e suas atualizações, os insights, os status de conformidade dos controles e as notas de segurança. Atualizações feitas na Região principal voltam para a vinculada, e em conflito vale a mais recente. Pontos da documentação: só agrega Regiões em que a conta já habilitou o Security Hub, não gera custo extra de replicação, e para ver tudo é preciso estar logado na Região principal. A conta administradora (inclusive o administrador delegado de uma organização) define a configuração, e as contas membro herdam. Os detalhes de tipos de achado ficam na aula 1.2.</p>
 
 <div class="key">
   <strong>Ideia central</strong>
@@ -301,16 +339,23 @@
 </div>
 
 <h3>Vários alarmes, uma tela: a observabilidade entre contas</h3>
-<p>Alarmes compostos não cruzam contas, mas o CloudWatch tem outra peça para olhar várias contas: a <strong>observabilidade entre contas</strong>. Uma conta de <strong>monitoramento</strong> central enxerga métricas, logs e traces (rastros de uma requisição passando pelos serviços) de contas de <strong>origem</strong> vinculadas, dentro de uma mesma Região. O console entre contas e entre Regiões monta dashboards (painéis) com dados de várias contas e Regiões, e exige o papel <code>CloudWatch-CrossAccountSharingRole</code> nas contas que compartilham. A AWS não junta dados de Regiões diferentes sozinha.</p>
+<p>Alarmes compostos não cruzam contas, mas o CloudWatch tem outra peça para olhar várias contas: a <strong>observabilidade entre contas</strong> (cross-account observability). Uma conta de <strong>monitoramento</strong> central enxerga métricas, logs (grupos de log), traces (rastros de uma requisição passando pelos serviços, do X-Ray) e outros dados de contas de <strong>origem</strong> vinculadas, <strong>dentro de uma mesma Região</strong>. Quem faz a ligação é o <strong>Observability Access Manager</strong> (OAM):</p>
+<ul class="clean">
+  <li>O <strong>sink</strong> (ralo, ponto de ligação) é criado na conta de monitoramento: cada conta pode ter um sink por Região, gerenciado por ela.</li>
+  <li>O <strong>link</strong> (vínculo) é criado em cada conta de origem e gerenciado por ela. Para desfazer a ligação, remova o link na conta de origem. Para apagar o sink, primeiro remova todos os links.</li>
+  <li>A conta de monitoramento define quais tipos de telemetria aceita, e a de origem, quais quer compartilhar. Só os tipos escolhidos nos dois lados são compartilhados. Se a origem escolher mais tipos que o monitoramento aceita, a criação do link falha.</li>
+  <li>Você pode vincular contas uma a uma ou, o que a AWS recomenda, uma organização ou unidade organizacional inteira pelo AWS Organizations, para que contas novas entrem sozinhas. Limites da documentação: uma conta de monitoramento aceita até 100.000 contas de origem, e uma conta de origem compartilha com até 5 contas de monitoramento. Sem custo extra para logs e métricas.</li>
+</ul>
+<p>Há ainda o <strong>console entre contas e entre Regiões</strong>, mais antigo: ele troca de conta e Região por seletores e monta dashboards (painéis) com métricas de várias contas e Regiões. Ele exige, em cada conta que compartilha, o papel IAM <code>CloudWatch-CrossAccountSharingRole</code>, e, na conta de monitoramento, o papel <code>ServiceRoleForCloudWatchCrossAccountV2</code>. A documentação recomenda preferir a observabilidade entre contas, e avisa que esse console não dá visibilidade entre contas e Regiões para logs. Sobre alarmes, a documentação diz que o recurso entre Regiões não é suportado: <strong>você não cria um alarme em uma Região que vigie uma métrica de outra Região</strong>. (As páginas oficiais lidas divergem sobre alarmes de métrica de outra <em>conta</em>: a página de alarmes diz que é possível com o recurso ativado no console, e a página do console entre contas diz que não há criação de alarmes entre contas a partir da conta de monitoramento. Para a prova, guarde o que é firme: alarme composto entre contas não existe, e alarme entre Regiões não existe.)</p>
 
 <!-- 5. COMO RESOLVE -->
 <h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
 <h3>A Aurora depois do ajuste</h3>
 <table>
   <tr><th>Problema</th><th>O que remove</th></tr>
-  <tr><td>140 e-mails em 30 dias, 4 incidentes</td><td>Alarme composto <code>incidente-pagamentos</code> com a regra "5xx E latência". Só ele tem ação ligada ao tópico SNS <code>aurora-incidentes</code>.</td></tr>
+  <tr><td>140 e-mails em 30 dias, 4 incidentes</td><td>Alarme composto <code>incidente-pagamentos</code> com a regra "5xx E latência". Só ele tem ação ligada ao tópico SNS <code>aurora-incidentes</code>. O <code>erros-5xx</code> usa período de 1 minuto e "3 de 5 pontos" (para ignorar um erro isolado), com dado ausente tratado como <code>notBreaching</code>, porque a métrica de erro só aparece quando há erro. O <code>latencia-alta</code> usa um alarme de anomalia, para acompanhar o padrão de cada hora do dia sem fixar limite à mão.</td></tr>
   <tr><td>Aviso some no meio do barulho</td><td>O tópico tem 3 inscritos: e-mail do time, função Lambda que abre um chamado e fila SQS para o histórico. Uma publicação, três destinos.</td></tr>
-  <tr><td>Site fora do ar sem métrica interna mudar</td><td>Health check do Route 53 em <code>https://loja.aurora.example/saude</code>, a cada 30 segundos, com alarme no tópico SNS. Para pegar certificado vencido, o time acrescenta outra checagem, já que o check HTTPS não valida o certificado.</td></tr>
+  <tr><td>Site fora do ar sem métrica interna mudar</td><td>Health check do Route 53 em <code>https://loja.aurora.example/saude</code>, a cada 30 segundos, com alarme que notifica um tópico SNS criado em <code>us-east-1</code> (onde ficam as métricas do Route 53). Para pegar certificado vencido, o time acrescenta outra checagem, já que o check HTTPS não valida o certificado.</td></tr>
   <tr><td>12 consoles para abrir</td><td>Cada conta tem uma regra que manda eventos ao barramento da conta de segurança. A política do barramento permite a organização inteira. Na conta de segurança, uma regra com <code>account</code> no padrão manda os achados para o SNS.</td></tr>
 </table>
 <p>Na noite do incidente das 02h10: erros foram a 400 por minuto e a latência a 3,1 segundos. Os dois alarmes pequenos entraram em <code>ALARM</code>, o composto também, e o time recebeu <strong>1</strong> aviso. Na mesma noite, o pico de CPU de 23h40 não avisou ninguém.</p>
@@ -327,6 +372,9 @@
   <tr><td>Esperar que a conta receptora repasse o evento a uma terceira conta</td><td>Não repassa: a entrega entre contas não encadeia.</td></tr>
   <tr><td>Confiar que health check HTTPS verde significa certificado válido</td><td>O check não valida o certificado: o site pode estar com aviso de segurança no navegador.</td></tr>
   <tr><td>Inscrição por e-mail no SNS sem confirmar</td><td>Ninguém recebe nada, e o alarme parece funcionar.</td></tr>
+  <tr><td>Tópico SNS criptografado com a chave gerenciada pela AWS, recebendo alarme do CloudWatch</td><td>A documentação manda usar chave gerenciada pelo cliente e liberar <code>cloudwatch.amazonaws.com</code> na política da chave. Sem isso, o serviço não consegue publicar.</td></tr>
+  <tr><td>Esquecer que o alarme trata dado ausente do jeito padrão (<code>missing</code>)</td><td>Se a métrica para de chegar, o alarme vai para <code>INSUFFICIENT_DATA</code> e não avisa. Para uma métrica que deveria chegar sempre, considere <code>breaching</code>.</td></tr>
+  <tr><td>Procurar métricas do Route 53 em <code>sa-east-1</code></td><td>Elas só aparecem no CloudWatch com <code>us-east-1</code> selecionada.</td></tr>
 </table>
 
 <!-- TERMOS -->
@@ -338,20 +386,28 @@
   <dd>Regra que compara uma métrica com um limite ao longo de períodos e dispara ações quando o estado muda. Estados: <code>OK</code>, <code>ALARM</code>, <code>INSUFFICIENT_DATA</code>.</dd>
   <dt>Alarme composto</dt>
   <dd>Alarme cuja regra combina o estado de outros alarmes com <code>AND</code>, <code>OR</code> e <code>NOT</code>. Serve para reduzir barulho. Não executa ações de EC2 nem de Auto Scaling e não existe entre contas. <span class="avoid">Evite: "alarme que olha várias métricas" (ele olha estados de alarmes).</span></dd>
+  <dt>Períodos de avaliação e pontos para alarmar</dt>
+  <dd>N é quantos pontos recentes o alarme olha, M é quantos precisam estar acima do limite (não precisam ser seguidos). Se M e N diferem, é um alarme "M de N".</dd>
+  <dt>Tratamento de dado ausente</dt>
+  <dd>Escolha do alarme para pontos que não chegaram: <code>missing</code> (padrão, pode levar a <code>INSUFFICIENT_DATA</code>), <code>notBreaching</code>, <code>breaching</code> ou <code>ignore</code> (mantém o estado).</dd>
+  <dt>Alarme de anomalia</dt>
+  <dd>Alarme que compara a métrica com uma banda de valores esperados, aprendida do histórico (até duas semanas), em vez de um limite fixo. Dispara acima, abaixo ou fora da banda.</dd>
   <dt>Ação do alarme</dt>
   <dd>O que acontece quando o estado muda: notificação SNS, Lambda, Systems Manager, investigação. Alarme de métrica também faz ações de EC2 e Auto Scaling.</dd>
   <dt>Filtro de métrica</dt>
   <dd>Regra num grupo de logs que transforma linhas de log que casam com um padrão em uma métrica contada. Só vale para eventos novos, depois da criação do filtro.</dd>
   <dt>Observabilidade entre contas</dt>
-  <dd>Recurso do CloudWatch em que uma conta de monitoramento enxerga métricas, logs e traces de contas de origem vinculadas, na mesma Região.</dd>
+  <dd>Recurso do CloudWatch em que uma conta de monitoramento enxerga métricas, logs e traces de contas de origem vinculadas, na mesma Região. A ligação usa o Observability Access Manager: um sink na conta de monitoramento e um link em cada conta de origem.</dd>
+  <dt>Região principal (home Region) do Security Hub</dt>
+  <dd>Região para onde a agregação entre Regiões replica achados, insights, status de controles e notas de segurança das Regiões vinculadas.</dd>
   <dt>SNS e tópico</dt>
   <dd>Serviço de publicação e inscrição. Um tópico recebe a mensagem e entrega a todos os inscritos (fan-out).</dd>
   <dt>EventBridge, barramento e regra</dt>
-  <dd>Serviço que recebe eventos num barramento e os encaminha, por regras com padrão em JSON, a até 5 alvos por regra. Cada conta tem um barramento padrão.</dd>
+  <dd>Serviço que recebe eventos num barramento e os encaminha, por regras com padrão em JSON, a até 5 alvos por regra (limite fixo). Cada conta tem um barramento padrão.</dd>
   <dt>Política de recurso do barramento</dt>
   <dd>A permissão colada no barramento receptor que diz quais contas, qual organização ou se todas as contas podem mandar eventos.</dd>
   <dt>Health check do Route 53</dt>
-  <dd>Sondagem periódica, vinda de fora, de um endereço e porta por HTTP, HTTPS ou TCP. Tipos: endpoint, calculado e baseado em alarme do CloudWatch.</dd>
+  <dd>Sondagem periódica, vinda de verificadores fora da sua rede (ou de uma origem na sua VPC, no check de endpoint privado), de um endereço e porta por HTTP, HTTPS ou TCP. Tipos: endpoint, calculado e baseado em alarme do CloudWatch. Intervalo de 30 s (padrão) ou 10 s (rápido, pago à parte).</dd>
   <dt>Failover</dt>
   <dd>Trocar o registro DNS devolvido quando o principal está não saudável, usando o health check para decidir.</dd>
 </dl>
@@ -392,20 +448,32 @@
   <button data-ok="0">Um health check do Route 53 do tipo HTTPS. Se estiver saudável, o certificado também está válido.</button>
   <button data-ok="0">Um alarme composto sobre as métricas de CPU, erros e latência.</button>
   <button data-ok="1">Um health check do Route 53 sobre o endpoint público, com alarme e notificação SNS. O check HTTPS não valida o certificado, então um certificado vencido pode passar.</button>
-  <div class="why">O health check sonda de fora, por verificadores fora da sua rede. O check HTTPS não valida o certificado. O alarme padrão criado pelo console notifica um tópico SNS que, segundo o resumo de revisão, deve estar em <code>us-east-1</code>.</div>
+  <div class="why">O health check sonda de fora, por verificadores fora da sua rede. O check HTTPS não valida o certificado. Ao criar o alarme padrão pelo console do Route 53, a documentação exige que o tópico SNS esteja na Região US East (N. Virginia), onde também ficam as métricas do Route 53.</div>
 </div>
 
 <!-- FONTES -->
 <h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
 <ul class="src">
-  <li><a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/AlarmThatSendsEmail.html">Using Amazon CloudWatch alarms</a>, AWS. Tipos de alarme, estados, ações, regra de entre contas, período de avaliação. <span class="next">Leia a seguir</span></li>
+  <li><a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03-domain1.html">AWS Certified Security - Specialty (SCS-C03) exam guide, Content Domain 1: Detection</a>, AWS. Tarefa 1.1 e suas habilidades 1.1.1 a 1.1.5 (página inicial do guia: <a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03.html">exam guide</a>, ligada a partir da <a href="https://aws.amazon.com/certification/certified-security-specialty/">página oficial da certificação</a>). <span class="next">Leia a seguir</span></li>
+  <li><a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/AlarmThatSendsEmail.html">Using Amazon CloudWatch alarms</a>, AWS. Tipos de alarme, ações, quando as ações disparam, regra de entre contas, janela de avaliação.</li>
+  <li><a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/alarm-evaluation.html">Alarm evaluation</a>, AWS. Estados, período, períodos de avaliação, pontos para alarmar (M de N), alta resolução.</li>
+  <li><a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/alarms-and-missing-data.html">Configuring how CloudWatch alarms treat missing data</a>, AWS. As quatro opções, o padrão <code>missing</code> e exemplos de avaliação.</li>
   <li><a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/Create_Composite_Alarm.html">Create a composite alarm</a>, AWS. Expressão de regra com <code>AND</code>, <code>OR</code> e <code>NOT</code>, ações suportadas, ciclo entre compostos.</li>
-  <li><a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch-Unified-Cross-Account.html">CloudWatch cross-account observability</a>, AWS. Conta de monitoramento e contas de origem.</li>
-  <li><a href="https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-cross-account.html">Sending and receiving events between AWS accounts</a>, AWS. Política do barramento, regra com barramento como alvo, papel IAM, cobrança, sem encadeamento.</li>
-  <li><a href="https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-cross-region.html">Sending and receiving events between AWS Regions</a>, AWS. Barramento de outra Região como alvo e a restrição do <code>event-busv2</code>.</li>
-  <li><a href="https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/health-checks-creating-values.html">Values that you specify when you create or update health checks</a>, AWS. Tipos de health check, intervalos, check calculado e baseado em alarme.</li>
-  <li><a href="https://docs.aws.amazon.com/sns/latest/dg/sns-server-side-encryption.html">Encryption at rest, Amazon SNS</a>, AWS. Criptografia que cobre só o corpo da mensagem.</li>
-  <li>Resumo de revisão do exame SCS-C03, tópicos cloudwatch, observability-strategy, eventbridge, sns e route53. Usado como mapa do que costuma cair, conferido com as páginas oficiais acima. Onde as páginas oficiais não foram abertas (limite de 18% dos verificadores, tópico SNS em <code>us-east-1</code>, <code>CloudWatch-CrossAccountSharingRole</code>), o dado vem só do resumo.</li>
+  <li><a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Anomaly_Detection.html">Using CloudWatch anomaly detection</a> e <a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/Create_Anomaly_Detection_Alarm.html">Create a CloudWatch alarm based on anomaly detection</a>, AWS. Modelo, banda, treino de até duas semanas, opções do alarme.</li>
+  <li><a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/Best-Practice-Alarms.html">Best practice alarm recommendations for AWS services</a>, AWS. Alarmes recomendados.</li>
+  <li><a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/MonitoringLogData.html">Creating metrics from log events using filters</a>, AWS. Filtro de métrica, sem efeito retroativo.</li>
+  <li><a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch-Unified-Cross-Account.html">CloudWatch cross-account observability</a>, AWS. Conta de monitoramento e de origem, sink e link (Observability Access Manager), limites, Organizations.</li>
+  <li><a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/Cross-Account-Cross-Region.html">Cross-account cross-Region CloudWatch console</a>, AWS. Papéis <code>CloudWatch-CrossAccountSharingRole</code> e <code>ServiceRoleForCloudWatchCrossAccountV2</code>, limites para alarmes e logs.</li>
+  <li><a href="https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover-determining-health-of-endpoints.html">How Route 53 determines whether a health check is healthy</a>, AWS. Regra dos 18%, intervalos, tempos de resposta, HTTPS sem validação de certificado, check calculado e por alarme.</li>
+  <li><a href="https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/health-checks-creating-values.html">Values that you specify when you create or update health checks</a>, AWS. Tipos, limite de falhas, texto na resposta, restrições do check por alarme, criar alarme e tópico SNS em US East (N. Virginia).</li>
+  <li><a href="https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/monitoring-health-checks.html">Monitoring health checks using CloudWatch</a>, AWS. Métricas do Route 53 só na Região US East (N. Virginia).</li>
+  <li><a href="https://docs.aws.amazon.com/sns/latest/dg/welcome.html">What is Amazon SNS?</a> e <a href="https://docs.aws.amazon.com/sns/latest/dg/sns-create-subscribe-endpoint-to-topic.html">Creating a subscription to an Amazon SNS topic</a>, AWS. Fan-out, destinos, confirmação de inscrição.</li>
+  <li><a href="https://docs.aws.amazon.com/sns/latest/dg/sns-access-policy-use-cases.html">Example cases for Amazon SNS access control</a>, AWS. Política do tópico: outra conta, organização, alarme do CloudWatch de outra conta, condições <code>aws:SourceAccount</code> e <code>aws:SourceArn</code>.</li>
+  <li><a href="https://docs.aws.amazon.com/sns/latest/dg/sns-server-side-encryption.html">Securing Amazon SNS data with server-side encryption</a> e <a href="https://docs.aws.amazon.com/sns/latest/dg/sns-key-management.html">Managing Amazon SNS encryption keys and costs</a>, AWS. A criptografia cobre o corpo da mensagem, política da chave para CloudWatch e EventBridge.</li>
+  <li><a href="https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-cross-account.html">Sending and receiving events between AWS accounts</a>, <a href="https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-event-bus-perms.html">Permissions for event buses</a> e <a href="https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-cross-region.html">Sending and receiving events between AWS Regions</a>, AWS. Política do barramento, regra com barramento como alvo, papel IAM, cobrança, sem encadeamento, campo <code>account</code>, restrição do <code>event-busv2</code>.</li>
+  <li><a href="https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-quota.html">Amazon EventBridge quotas</a>, AWS. Máximo de 5 alvos por regra.</li>
+  <li><a href="https://docs.aws.amazon.com/securityhub/latest/userguide/finding-aggregation.html">Understanding cross-Region aggregation in Security Hub CSPM</a>, AWS. Região principal e Regiões vinculadas, o que é replicado, administrador e membros.</li>
+  <li>Resumo de revisão do exame SCS-C03 (tópicos cloudwatch, observability-strategy, eventbridge, sns e route53), resumo de revisão (complementar). Usado só como mapa de pegadinhas e conferido nas páginas oficiais acima.</li>
 </ul>
 
 </main>
