@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>1.9 AWS CloudTrail: a trilha de auditoria | SCS-C03</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; margin: 0 0 18px; }
+  pre .cm { color: #8C9BAB; } pre .kw { color: #9DB8E8; } pre .st { color: #E2C59A; }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  svg .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, pre, .box { break-inside: avoid; }
+  }
+</style>
+<style id="tl-css">.tempo-leitura{color:#5B6875;font-size:14px;margin:-4px 0 18px}</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">SCS-C03</a> / Domínio 1 / 1.9</p>
+<h1>1.9 AWS CloudTrail: a trilha de auditoria</h1>
+<p class="tempo-leitura">Tempo de leitura: cerca de 19 min</p>
+<p class="promise">O CloudTrail é a caixa-preta da conta AWS: anota quem fez o quê, quando, de onde e se deu certo. Esta aula ensina o que ele grava sozinho e o que você precisa ligar, como montar uma trilha que cobre a empresa inteira e que um invasor não consegue apagar, e por que "ligar agora" nunca recupera o passado.</p>
+
+<div class="box">
+  <strong>O que o guia oficial do exame pede aqui</strong>
+  <p>Domínio 1 (Detecção), tarefa 1.2 "Design and implement logging solutions" (projetar e implementar soluções de log). Habilidade 1.2.1: "Identify sources for log ingestion and storage based on requirements" (identificar fontes de log e onde guardá-las conforme os requisitos). Habilidade 1.2.2: configurar logs de serviços e aplicações, "for example, by configuring an AWS CloudTrail trail for an organization" (por exemplo, criando uma trilha do CloudTrail para a organização). Habilidade 1.2.4: analisar logs.</p>
+</div>
+
+<figure aria-label="Mapa da aula: chamadas de API de todas as contas viram eventos, a trilha entrega no bucket protegido, e o digest prova que nada foi alterado">
+<svg viewBox="0 0 720 240" role="img">
+  <defs>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+  </defs>
+  <rect x="10" y="30" width="140" height="44" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="80" y="57" text-anchor="middle" font-size="13" fill="#263444">Conta Produção</text>
+  <rect x="10" y="98" width="140" height="44" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="80" y="125" text-anchor="middle" font-size="13" fill="#263444">Conta Dados</text>
+  <rect x="10" y="166" width="140" height="44" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="80" y="193" text-anchor="middle" font-size="13" fill="#263444">Conta Testes</text>
+  <rect x="200" y="86" width="160" height="68" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="280" y="114" text-anchor="middle" font-size="13" fill="#5B4630">Trilha da organização</text>
+  <text x="280" y="134" text-anchor="middle" font-size="12" fill="#5B4630">todas as Regiões</text>
+  <rect x="410" y="86" width="150" height="68" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="485" y="114" text-anchor="middle" font-size="13" fill="#2F8A5B">Bucket na conta</text>
+  <text x="485" y="134" text-anchor="middle" font-size="13" fill="#2F8A5B">de logs</text>
+  <rect x="600" y="30" width="110" height="44" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="655" y="57" text-anchor="middle" font-size="13" fill="#5B4630">Digest a cada hora</text>
+  <rect x="600" y="166" width="110" height="44" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="655" y="193" text-anchor="middle" font-size="13" fill="#5B4630">EventBridge</text>
+  <line x1="150" y1="52" x2="198" y2="104" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="150" y1="120" x2="198" y2="120" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="150" y1="188" x2="198" y2="136" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="360" y1="120" x2="408" y2="120" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="560" y1="104" x2="598" y2="60" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="360" y1="140" x2="598" y2="186" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 6 palavras</strong>
+  <dl>
+    <dt>Chamada de API</dt>
+    <dd>Cada pedido feito à AWS, seja pelo console, pela linha de comando ou por um programa: "crie este servidor", "apague este arquivo". API é Application Programming Interface, a porta pela qual programas pedem coisas a um serviço.</dd>
+    <dt>Evento</dt>
+    <dd>O registro de uma chamada de API: quem pediu, o quê, quando, de qual IP, com qual credencial e se deu certo.</dd>
+    <dt>Trilha (trail)</dt>
+    <dd>A configuração que manda os eventos de forma contínua para um bucket S3 (e, se quiser, para o CloudWatch Logs), guardados pelo tempo que você decidir.</dd>
+    <dt>Organização (AWS Organizations)</dt>
+    <dd>O serviço que junta todas as contas AWS de uma empresa sob uma conta principal, a management account (conta de gerenciamento).</dd>
+    <dt>SCP (Service Control Policy)</dt>
+    <dd>Política de controle de serviço: uma regra da organização que limita o que as contas podem fazer, mesmo os administradores delas.</dd>
+    <dt>Hash</dt>
+    <dd>Uma "impressão digital" de um arquivo, calculada por matemática. Se um único caractere do arquivo muda, o hash muda por completo.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>A analogia</h2>
+<h3>O livro de ocorrências da portaria</h3>
+<p>Um condomínio tem portaria em vários prédios. Em cada uma, o porteiro anota no livro quem entrou, em que apartamento, a que horas. Esse livro de cada portaria só guarda as folhas dos últimos 90 dias e só anota as entradas, não o que cada pessoa fez dentro do apartamento. Para guardar anos, a administração manda <strong>cópias das folhas</strong> para um <strong>cofre na sede</strong>, numa sala onde só ela entra. Uma <strong>regra do condomínio</strong> proíbe qualquer porteiro de parar de anotar. E, toda hora, a sede carimba um <strong>lacre</strong> com a impressão digital das folhas recebidas: se alguém arrancar ou mudar uma folha, o lacre denuncia.</p>
+<table>
+  <tr><th>No condomínio</th><th>No CloudTrail</th></tr>
+  <tr><td>O livro de cada portaria, 90 dias, só entradas</td><td>O Event history: 90 dias de management events, por Região</td></tr>
+  <tr><td>Anotar o que se fez dentro do apartamento</td><td>Data events (ler ou gravar o conteúdo), que você precisa ligar</td></tr>
+  <tr><td>As cópias das folhas indo para a sede</td><td>A trilha entregando no bucket S3</td></tr>
+  <tr><td>Uma cópia única que cobre todos os prédios</td><td>A trilha da organização, em todas as Regiões</td></tr>
+  <tr><td>A sala do cofre onde só a administração entra</td><td>O bucket numa conta separada de logs</td></tr>
+  <tr><td>A regra que proíbe parar de anotar</td><td>Uma SCP que nega <code>StopLogging</code> e <code>DeleteTrail</code></td></tr>
+  <tr><td>O lacre com a impressão digital a cada hora</td><td>Os digest files da validação de integridade</td></tr>
+</table>
+
+<!-- CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>O rastro apagado na Pinhão Saúde</h3>
+<p>A healthtech fictícia Pinhão Saúde tem 12 contas AWS numa organização. Cada time criou a própria trilha, do seu jeito. Num sábado, a chave de acesso de um desenvolvedor vaza num repositório público. A analista Tati investiga na segunda e encontra quatro problemas:</p>
+<ol class="clean">
+  <li>Na conta Testes, o invasor rodou <code>StopLogging</code> na trilha local às 02:10 e, a partir daí, nada mais foi gravado no bucket.</li>
+  <li>No bucket da conta Dados, alguns arquivos de log de sábado sumiram. A pergunta é se outros foram alterados.</li>
+  <li>A auditoria quer saber quem leu os PDFs de exames do bucket <code>pinhao-exames</code> há 120 dias. Data events nunca foram ligados.</li>
+  <li>Ninguém foi avisado no sábado: o time só viu na segunda, nos arquivos do S3.</li>
+</ol>
+
+<!-- O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></svg></span>Por que é difícil</h2>
+<p>A primeira coisa que um invasor faz é apagar os rastros. Se a trilha mora na mesma conta que ele invadiu, com as mesmas permissões, ele desliga ou apaga o registro. Além disso, o CloudTrail só grava por padrão uma parte do que acontece: o que não foi ligado antes do incidente não existe, e ligar depois não traz o passado de volta. E os arquivos no S3 chegam a cada poucos minutos: servem para investigar, não para avisar na hora. Na prova, as questões mais comuns giram em torno disso: qual tipo de evento grava o quê, como impedir que as contas desliguem a trilha, como provar que um log não foi alterado, e onde procurar algo que aconteceu há mais de 90 dias.</p>
+
+<!-- AS PEÇAS -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>As peças</h2>
+
+<h3>1. Os quatro tipos de evento</h3>
+<p>A documentação é clara: "By default, trails and event data stores log management events, but not data or Insights events" (por padrão, trilhas gravam eventos de gerenciamento, mas não de dados nem de Insights). Os de atividade de rede também vêm desligados.</p>
+<table>
+  <tr><th>Tipo</th><th>O que registra</th><th>Padrão</th><th>Exemplos</th></tr>
+  <tr><td><strong>Management events</strong> (gerenciamento)</td><td>Operações que criam, mudam ou apagam recursos e configurações: o "plano de controle"</td><td>Ligado</td><td><code>CreateUser</code>, <code>PutBucketPolicy</code>, <code>RunInstances</code></td></tr>
+  <tr><td><strong>Data events</strong> (dados)</td><td>Operações sobre o conteúdo dos recursos, em alto volume: o "plano de dados"</td><td>Desligado, cobrado à parte</td><td>S3 <code>GetObject</code>, <code>PutObject</code>, <code>DeleteObject</code>; Lambda <code>Invoke</code>; DynamoDB</td></tr>
+  <tr><td><strong>Network activity events</strong> (atividade de rede)</td><td>Chamadas de API feitas através dos seus VPC endpoints (as portas privadas da VPC para os serviços da AWS)</td><td>Desligado, cobrado à parte</td><td>Erro <code>VpceAccessDenied</code>: alguém tentou usar seu endpoint e foi barrado pela política</td></tr>
+  <tr><td><strong>Insights events</strong></td><td>Picos fora do normal na taxa de chamadas ou na taxa de erros de API, comparados a uma linha de base</td><td>Desligado, cobrado à parte</td><td>Rajada de <code>DeleteObject</code> ou de <code>AccessDenied</code></td></tr>
+</table>
+<p>Detalhes que caem:</p>
+<ul class="clean">
+  <li>Management events e data events podem ser filtrados em <strong>leitura</strong> (read) e <strong>escrita</strong> (write).</li>
+  <li>Para gravar data events de <strong>um só bucket</strong>, basta acrescentar à trilha existente um seletor de eventos (os <em>advanced event selectors</em>) com o ARN daquele bucket. Não precisa criar outra trilha.</li>
+  <li>Insights tem dois tipos: <strong>taxa de chamadas</strong>, que olha só as chamadas de escrita (a trilha precisa gravar management events de write), e <strong>taxa de erros</strong>, que olha leitura, escrita ou ambas. O guia diz que o Insights analisa só os eventos de escrita; pela documentação atual, isso vale para a taxa de chamadas. Na trilha, os Insights vão para a pasta <code>/CloudTrail-Insight</code> do bucket e aparecem no console; o primeiro pode levar até 36 horas depois de ligar.</li>
+  <li>A partir de 18 de janeiro de 2027, o CloudTrail passa a entregar dois tipos novos de data events do S3 (do ciclo de vida e de falha de autenticação), cobrados como data events.</li>
+</ul>
+
+<h3>2. Event history: os 90 dias de graça</h3>
+<p>Sem configurar nada, toda conta tem o <strong>Event history</strong>: "an immutable record of the past 90 days of CloudTrail management events in an AWS Region" (um registro imutável dos últimos 90 dias de eventos de gerenciamento, numa Região). Três limites que a prova cobra:</p>
+<ul class="clean">
+  <li>só <strong>management events</strong>: data events não aparecem;</li>
+  <li>só <strong>90 dias</strong> e por <strong>Região</strong> (cada Região tem o seu);</li>
+  <li>só a <strong>conta</strong> em que você entrou: os eventos das contas-membro não aparecem no Event history da management account.</li>
+</ul>
+<p>Dá para filtrar por um atributo de cada vez, mais o intervalo de tempo: AWS access key, Event ID, Event name, Event source, Read only, Resource name, Resource type ou User name. Para guardar mais de 90 dias, ou data events, é preciso uma trilha (ou um event data store, item 7).</p>
+
+<h3>3. A trilha: para onde, de quais Regiões, com que atraso</h3>
+<ul class="clean">
+  <li><strong>Multirregião:</strong> toda trilha criada pelo console já é multirregião, e é a recomendação. Pela linha de comando ou pela API, o padrão é uma Região só.</li>
+  <li><strong>Serviços globais</strong> (IAM, STS, CloudFront): seus eventos ficam registrados em <code>us-east-1</code> (Norte da Virgínia), e a trilha multirregião os inclui.</li>
+  <li><strong>Atraso:</strong> o CloudTrail publica arquivos "about every 5 minutes" (a cada cerca de 5 minutos) e entrega em média em cerca de 5 minutos depois da chamada, sem garantia. Não é tempo real.</li>
+  <li><strong>Custo:</strong> uma cópia dos management events entregue no S3 por uma trilha não é cobrada pelo CloudTrail (o S3 cobra o armazenamento). Cópias extras, data events, atividade de rede e Insights são cobrados.</li>
+  <li><strong>CloudWatch Logs:</strong> a trilha também pode mandar os eventos a um log group, para metric filters e alarmes (aula 1.5) e para o Logs Insights (aula 1.7).</li>
+</ul>
+
+<h3>4. A trilha da organização</h3>
+<p>Uma <strong>organization trail</strong> é criada na management account ou numa conta de administrador delegado e grava todas as contas da organização. Uma cópia da trilha, com o mesmo nome, aparece em cada conta-membro, e a documentação diz que "Member accounts can see the organization trail, but cannot modify or delete it" (as contas-membro veem a trilha, mas não podem mudá-la nem apagá-la), nem ligar ou desligar o registro. No bucket, os logs ficam numa pasta com o ID da organização e subpastas com o ID de cada conta; por padrão, as contas-membro não têm acesso a esses arquivos.</p>
+<p>É a resposta padrão para "auditar todas as contas sem que elas possam desligar". No caso 1 da Pinhão, o invasor parou a trilha local da conta Testes; ele não conseguiria parar uma trilha da organização.</p>
+
+<h3>5. Proteger o bucket e a trilha</h3>
+<p>As boas práticas de segurança da documentação do CloudTrail, mais o que a prova cobra:</p>
+<ul class="clean">
+  <li><strong>Bucket dedicado e central</strong>, numa conta separada só de logs (a Log Archive), com acesso de menor privilégio.</li>
+  <li><strong>Bucket policy</strong> liberando só o serviço <code>cloudtrail.amazonaws.com</code>, com a condição <code>aws:SourceArn</code> apontando para a trilha (os detalhes da política estão na aula 1.6).</li>
+  <li><strong>MFA Delete</strong> no bucket: exige o código do MFA (autenticação de múltiplos fatores) para apagar de vez uma versão de objeto. Só o dono do bucket (o usuário root) liga, e só pela linha de comando ou API.</li>
+  <li><strong>S3 Object Lock</strong> em modo <strong>Compliance</strong>: durante a retenção, nenhuma pessoa, nem o root, sobrescreve ou apaga a versão do objeto. No modo Governance, quem tiver a permissão especial <code>s3:BypassGovernanceRetention</code> consegue. Object Lock exige versionamento ligado.</li>
+  <li><strong>SCP</strong> negando as ações que desligam ou mudam a trilha. O controle do AWS Control Tower "Disallow Configuration Changes to CloudTrail" nega exatamente <code>cloudtrail:DeleteTrail</code>, <code>cloudtrail:PutEventSelectors</code>, <code>cloudtrail:StopLogging</code> e <code>cloudtrail:UpdateTrail</code>.</li>
+</ul>
+<p><strong>Criptografia.</strong> O guia diz que o padrão é SSE-S3 (chave gerenciada pelo S3). A página atual da documentação abre dizendo que o padrão é SSE-KMS, mas logo depois explica que, se você não ligar o SSE-KMS, os arquivos ficam com SSE-S3. O ponto seguro para a prova: os logs sempre chegam cifrados, e o SSE-KMS com uma chave sua dá controle extra. A chave do KMS precisa estar na mesma Região do bucket, a key policy precisa liberar o CloudTrail (aula 1.6) e quem for ler os logs precisa de <code>kms:Decrypt</code>.</p>
+
+<h3>6. Validação de integridade: provar que ninguém mexeu</h3>
+<p>Com a <strong>log file integrity validation</strong> ligada, "every hour, CloudTrail also creates and delivers a file" (a cada hora o CloudTrail cria e entrega um arquivo), o <strong>digest file</strong>, que lista os arquivos de log da última hora com o hash de cada um. Os algoritmos: SHA-256 para o hash e SHA-256 com RSA para a assinatura digital. O digest fica no mesmo bucket, numa pasta separada (<code>CloudTrail-Digest</code>), e cada digest aponta para o anterior, formando uma corrente.</p>
+<p>Três pegadinhas:</p>
+<ul class="clean">
+  <li><strong>Ligar não é validar.</strong> A documentação diz que ligar faz o CloudTrail entregar os digests, mas "does not validate the integrity of the files" (não valida os arquivos). Alguém precisa rodar <code>aws cloudtrail validate-logs --trail-arn ... --start-time ...</code> (com <code>--account-id</code> numa trilha de organização).</li>
+  <li><strong>Lacuna não se recupera.</strong> Se a validação ficar desligada de 2 a 10 de janeiro, o CloudTrail "will not create digest files" (não vai criar digests) para os logs entregues nesse período, nem depois.</li>
+  <li>O comando valida apenas os arquivos citados nos digests e que estão no bucket; uma cópia baixada para o seu computador não dá para validar com ele.</li>
+</ul>
+<p>No caso 2 da Pinhão, rodar o <code>validate-logs</code> mostra quais arquivos sumiram e se algum foi alterado: o hash não bate.</p>
+
+<h3>7. CloudTrail Lake: SQL sem montar tabelas</h3>
+<p>O <strong>CloudTrail Lake</strong> guarda os eventos em <strong>event data stores</strong> (repositórios de eventos imutáveis), convertidos para o formato colunar Apache ORC, e deixa consultar com SQL direto, sem montar tabela no Athena (aula 1.8). Ele aceita eventos do CloudTrail (management, data e network activity), Insights, itens de configuração do AWS Config, evidências do AWS Audit Manager e eventos de fora da AWS, por integrações. Retenção: no plano de um ano extensível, até 3.653 dias (cerca de 10 anos); no plano de sete anos, 2.557 dias. A proteção contra exclusão (termination protection) vem ligada por padrão, e há painéis prontos.</p>
+<p>Atenção: a documentação diz que ele "will no longer be open to new customers starting May 31, 2026" (não aceita clientes novos desde 31 de maio de 2026); quem já usava continua. Na prova, ele ainda é a resposta para "consultar eventos do CloudTrail com SQL, com retenção longa, sem montar Athena e Glue".</p>
+
+<h3>8. Reagir na hora: EventBridge</h3>
+<p>Arquivo no S3 a cada 5 minutos serve para investigar. Para reagir em segundos, use o <strong>Amazon EventBridge</strong>, que recebe os eventos do CloudTrail num fluxo "near real-time" (quase em tempo real), com o tipo de detalhe "AWS API Call via CloudTrail". Para isso, é preciso ter uma trilha gravando management ou data events. O guia fala em entrega ao EventBridge "em até 15 minutos"; a documentação lida nesta aula fala só em quase tempo real, sem prazo.</p>
+<p>Para um alerta central com várias contas: crie uma regra <strong>em cada conta e em cada Região</strong> onde o evento nasce, com destino no event bus (barramento de eventos) da conta de segurança, e autorize o envio na <strong>política de recurso</strong> desse barramento. Os eventos enviados entre contas são cobrados da conta que envia. Se um evento não chegou ao fluxo central, confira: existe regra na Região onde ele nasceu? O padrão bate? O destino e a política do barramento estão certos? Os detalhes das regras estão na aula 1.5.</p>
+
+<h3>9. Onde procurar, conforme a pergunta</h3>
+<table>
+  <tr><th>Pergunta</th><th>Onde</th></tr>
+  <tr><td>Quem mudou algo nos últimos 90 dias, nesta conta e Região?</td><td>Event history, filtrando por usuário, access key ou recurso</td></tr>
+  <tr><td>Quem mudou algo há 120 dias?</td><td>Uma fonte que já guardava: trilha no S3 (Athena, aula 1.8), log group (Logs Insights, aula 1.7) ou event data store do Lake</td></tr>
+  <tr><td>Quem leu um objeto do S3?</td><td>Data events, se já estavam ligados antes</td></tr>
+  <tr><td>Como estava a configuração do recurso em tal dia?</td><td>Histórico de configuração do AWS Config, se o gravador estava ligado</td></tr>
+  <tr><td>Avisar em segundos quando alguém chamar <code>StopLogging</code></td><td>Regra do EventBridge</td></tr>
+</table>
+<p>Nada é retroativo: ligar data events hoje não recupera os <code>GetObject</code> de 120 dias atrás. Foi o caso 3 da Pinhão.</p>
+
+<div class="key">
+  <strong>Ideia central</strong>
+  O CloudTrail grava sozinho só management events, e o Event history guarda só 90 dias, por conta e Região. Para a empresa inteira: trilha da organização, multirregião, entregando num bucket de uma conta de logs protegido por bucket policy, Object Lock ou MFA Delete, com SCP negando <code>StopLogging</code> e <code>DeleteTrail</code>, e validação de integridade ligada e de fato executada. Data events, rede e Insights você precisa ligar antes, porque nada é retroativo. Para reagir em segundos, EventBridge, não o S3.
+</div>
+
+<!-- COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<table>
+  <tr><th>Problema</th><th>Correção</th></tr>
+  <tr><td>1. Trilha local desligada pelo invasor</td><td>Uma trilha da organização, multirregião, criada pela conta de administrador delegado; SCP negando <code>StopLogging</code>, <code>DeleteTrail</code>, <code>UpdateTrail</code> e <code>PutEventSelectors</code></td></tr>
+  <tr><td>2. Arquivos de log apagados</td><td>Bucket na conta de logs, com Object Lock em modo Compliance; validação de integridade ligada e <code>validate-logs</code> rodando com frequência</td></tr>
+  <tr><td>3. Ninguém sabe quem leu os exames</td><td>Advanced event selectors com data events do bucket <code>pinhao-exames</code> na trilha da organização. O passado não volta: a auditoria recebe a resposta honesta de que não há registro</td></tr>
+  <tr><td>4. Ninguém foi avisado</td><td>Regra do EventBridge para <code>StopLogging</code>, <code>DeleteTrail</code> e <code>CreateAccessKey</code> em cada conta e Região, enviando ao barramento da conta de segurança</td></tr>
+</table>
+
+<h3>Consequências de fazer errado</h3>
+<table>
+  <tr><th>Erro</th><th>O que acontece</th></tr>
+  <tr><td>Trilha só na conta, sem SCP</td><td>O invasor com permissão de administrador desliga a trilha e some do registro</td></tr>
+  <tr><td>Trilha de uma Região só</td><td>Um ataque em outra Região não é gravado</td></tr>
+  <tr><td>Contar com o Event history para auditoria anual</td><td>Depois de 90 dias o evento some; data events nunca estiveram lá</td></tr>
+  <tr><td>Ligar a validação e nunca rodar <code>validate-logs</code></td><td>Os digests existem, mas ninguém percebe a alteração</td></tr>
+  <tr><td>Desligar a validação "por uns dias"</td><td>Fica uma lacuna permanente: não há digests desse período</td></tr>
+  <tr><td>Esperar o arquivo no S3 para alertar</td><td>O aviso chega minutos depois, tarde para conter</td></tr>
+</table>
+
+<h3>Não confunda</h3>
+<table>
+  <tr><th></th><th>Event history</th><th>Trilha</th><th>CloudTrail Lake</th></tr>
+  <tr><td>Precisa criar</td><td>Não, já vem</td><td>Sim</td><td>Sim (event data store)</td></tr>
+  <tr><td>Tempo</td><td>90 dias</td><td>O que você guardar no S3</td><td>Até 3.653 dias</td></tr>
+  <tr><td>Eventos</td><td>Só management</td><td>Os que você escolher</td><td>Os que você escolher, mais Config, Audit Manager e externos</td></tr>
+  <tr><td>Alcance</td><td>Uma conta, uma Região</td><td>Até a organização inteira, todas as Regiões</td><td>Até a organização inteira</td></tr>
+  <tr><td>Como consultar</td><td>Console, um filtro por vez</td><td>Athena ou Logs Insights</td><td>SQL direto</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>Management events</dt>
+  <dd>Operações de criar, mudar ou apagar recursos e configurações; gravados por padrão.</dd>
+  <dt>Data events</dt>
+  <dd>Operações sobre o conteúdo (como <code>GetObject</code>); desligados por padrão e cobrados. <span class="avoid">Evite: achar que o Event history mostra quem leu um arquivo.</span></dd>
+  <dt>Event history</dt>
+  <dd>Os 90 dias de management events de uma conta e Região, sem configurar nada.</dd>
+  <dt>Organization trail</dt>
+  <dd>Trilha criada na management account ou no administrador delegado que grava todas as contas; as contas-membro não podem mudá-la nem desligá-la.</dd>
+  <dt>Digest file</dt>
+  <dd>Arquivo de hora em hora com os hashes (SHA-256) dos logs, assinado (SHA-256 com RSA), usado pelo <code>validate-logs</code>. <span class="avoid">Evite: "o digest existe, então está validado".</span></dd>
+  <dt>Event data store</dt>
+  <dd>O repositório imutável do CloudTrail Lake, consultável por SQL.</dd>
+  <dt>Insights events</dt>
+  <dd>Avisos de pico anormal na taxa de chamadas ou de erros de API.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Uma empresa com 40 contas no AWS Organizations precisa registrar a atividade de API de todas as contas e Regiões, e as equipes das contas-membro não podem desligar nem alterar esse registro. Qual solução atende com menos esforço operacional?</p>
+  <button data-ok="0">Criar uma trilha em cada conta e dar aos administradores locais a política <code>AWSCloudTrail_ReadOnlyAccess</code>.</button>
+  <button data-ok="1">Criar uma trilha da organização, multirregião, na management account ou no administrador delegado, entregando num bucket de uma conta de logs.</button>
+  <button data-ok="0">Usar o Event history de cada conta e exportar para CSV toda semana.</button>
+  <button data-ok="0">Ligar o CloudTrail Insights em todas as contas.</button>
+  <div class="why">A trilha da organização grava todas as contas, e as contas-membro veem a trilha mas não podem mudá-la, apagá-la nem desligar o registro. Trilhas locais podem ser desligadas por quem administra a conta.</div>
+</div>
+
+<div class="q">
+  <p>2. Um auditor pergunta quem baixou um arquivo específico de um bucket S3 há 4 meses. A empresa tem uma trilha multirregião com as configurações padrão desde o ano passado. O que o time de segurança consegue responder?</p>
+  <button data-ok="0">Basta procurar <code>GetObject</code> no Event history.</button>
+  <button data-ok="0">Ligar os data events do bucket agora e consultar o período pedido.</button>
+  <button data-ok="0">Consultar a trilha no Athena filtrando por <code>GetObject</code>.</button>
+  <button data-ok="1">Não há registro dessa leitura: a trilha padrão não grava data events, e ligar agora não recupera o passado.</button>
+  <div class="why">Por padrão, trilhas gravam management events, não data events. O Event history também só tem management events e só 90 dias. Nada é retroativo.</div>
+</div>
+
+<div class="q">
+  <p>3. A validação de integridade dos logs do CloudTrail está ligada há um ano. Depois de um incidente, o time quer provar que nenhum arquivo de log da semana passada foi alterado ou apagado. O que fazer?</p>
+  <button data-ok="1">Rodar <code>aws cloudtrail validate-logs</code> para a trilha e o período, que confere os arquivos contra os digests.</button>
+  <button data-ok="0">Nada: com a validação ligada, o CloudTrail já bloqueia qualquer alteração.</button>
+  <button data-ok="0">Comparar o tamanho dos arquivos com o da semana anterior.</button>
+  <button data-ok="0">Ligar o Object Lock no bucket agora, o que protege os arquivos da semana passada.</button>
+  <div class="why">Ligar a validação só faz o CloudTrail entregar os digests; alguém precisa executar a validação. Ela não bloqueia alterações; para impedir, use Object Lock, MFA Delete e conta separada.</div>
+</div>
+
+<div class="q">
+  <p>4. O time de segurança quer ser avisado em menos de um minuto sempre que alguém, em qualquer conta e Região da organização, chamar <code>StopLogging</code>. Qual abordagem atende?</p>
+  <button data-ok="0">Uma consulta agendada do Athena sobre o bucket da trilha, a cada hora.</button>
+  <button data-ok="0">Ligar o CloudTrail Insights na trilha da organização.</button>
+  <button data-ok="1">Regras do EventBridge para o evento <code>StopLogging</code> em cada conta e Região, com destino no event bus da conta de segurança, autorizado pela política do barramento.</button>
+  <button data-ok="0">Procurar o evento no Event history da management account.</button>
+  <div class="why">O EventBridge recebe os eventos do CloudTrail quase em tempo real; os arquivos no S3 chegam a cada cerca de 5 minutos. A regra precisa existir onde o evento nasce, e o barramento central precisa autorizar o envio.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03-domain1.html">SCS-C03 exam guide, Content Domain 1: Detection</a> (início do guia: <a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03.html">exam guide</a>). Tarefa 1.2, habilidades 1.2.1, 1.2.2 e 1.2.4.</li>
+  <li><a href="https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-concepts.html">CloudTrail concepts</a> e <a href="https://docs.aws.amazon.com/awscloudtrail/latest/userguide/how-cloudtrail-works.html">How CloudTrail works</a>. <span class="next">Leia a seguir</span></li>
+  <li><a href="https://docs.aws.amazon.com/awscloudtrail/latest/userguide/logging-data-events-with-cloudtrail.html">Logging data events</a>, <a href="https://docs.aws.amazon.com/awscloudtrail/latest/userguide/logging-network-events-with-cloudtrail.html">Logging network activity events</a>, <a href="https://docs.aws.amazon.com/awscloudtrail/latest/userguide/logging-insights-events-with-cloudtrail.html">Working with Insights</a> e <a href="https://docs.aws.amazon.com/awscloudtrail/latest/userguide/insights-events-understanding.html">delivery of Insights events</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/awscloudtrail/latest/userguide/view-cloudtrail-events.html">Working with CloudTrail Event history</a> e <a href="https://docs.aws.amazon.com/awscloudtrail/latest/userguide/view-cloudtrail-events-console.html">viewing events in the console</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-trails.html">Working with trails</a> e <a href="https://docs.aws.amazon.com/awscloudtrail/latest/userguide/creating-trail-organization.html">Creating a trail for an organization</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/awscloudtrail/latest/userguide/best-practices-security.html">Security best practices in CloudTrail</a> e <a href="https://docs.aws.amazon.com/awscloudtrail/latest/userguide/encrypting-cloudtrail-log-files-with-aws-kms.html">encrypting log files with KMS</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-log-file-validation-intro.html">Validating log file integrity</a>, <a href="https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-log-file-validation-cli.html">with the AWS CLI</a> e <a href="https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-log-file-validation-digest-file-structure.html">digest file structure</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-lake.html">Working with CloudTrail Lake</a>, <a href="https://docs.aws.amazon.com/awscloudtrail/latest/userguide/query-event-data-store.html">event data stores</a> e <a href="https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-lake-manage-costs.html">managing Lake costs</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/controltower/latest/controlreference/mandatory-controls.html">AWS Control Tower mandatory controls</a> ("Disallow Configuration Changes to CloudTrail").</li>
+  <li><a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html">S3 Object Lock</a> e <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/MultiFactorAuthenticationDelete.html">MFA delete</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-aws-service-specific-topics.html">CloudTrail integration with other services</a> (EventBridge), <a href="https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-service-event.html">events from AWS services</a> e <a href="https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-cross-account.html">sending events between accounts</a>.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>
