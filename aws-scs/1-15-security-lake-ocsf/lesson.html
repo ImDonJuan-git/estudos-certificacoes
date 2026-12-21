@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>1.15 Amazon Security Lake e OCSF | SCS-C03</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; margin: 0 0 18px; }
+  pre .cm { color: #8C9BAB; } pre .kw { color: #9DB8E8; } pre .st { color: #E2C59A; }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  svg .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, pre, .box { break-inside: avoid; }
+  }
+</style>
+<style id="tl-css">.tempo-leitura{color:#5B6875;font-size:14px;margin:-4px 0 18px}</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">SCS-C03</a> / Domínio 1 / 1.15</p>
+<h1>1.15 Amazon Security Lake e OCSF</h1>
+<p class="tempo-leitura">Tempo de leitura: cerca de 12 min</p>
+<p class="promise">Juntar os logs de segurança de dezenas de contas e Regiões, cada um num formato, dá um trabalho enorme. O Security Lake faz isso de forma gerenciada: coleta, converte tudo para um formato padrão chamado OCSF e guarda no S3 da sua conta, pronto para o Athena ou para o SIEM de outra empresa. Esta aula ensina como ele funciona e quando a prova quer ele.</p>
+
+<div class="box">
+  <strong>O que o guia oficial do exame pede aqui</strong>
+  <p>Domínio 1 (Detecção), tarefa 1.2 "Design and implement logging solutions" (projetar e implementar soluções de log). Habilidade 1.2.3: "Implement log storage and log data lakes (for example, Security Lake) and integrate with third-party security tools" (implementar armazenamento de logs e data lakes de logs, por exemplo o Security Lake, e integrar com ferramentas de segurança de terceiros).</p>
+</div>
+
+<figure aria-label="Mapa da aula: fontes da AWS e fontes personalizadas entram no Security Lake, viram OCSF em Parquet no S3 da sua conta e são lidas por assinantes">
+<svg viewBox="0 0 720 230" role="img">
+  <defs>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+  </defs>
+  <rect x="10" y="20" width="160" height="44" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="90" y="47" text-anchor="middle" font-size="13" fill="#263444">CloudTrail, Flow Logs</text>
+  <rect x="10" y="92" width="160" height="44" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="90" y="119" text-anchor="middle" font-size="13" fill="#263444">DNS, WAF, EKS, findings</text>
+  <rect x="10" y="164" width="160" height="44" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="90" y="191" text-anchor="middle" font-size="13" fill="#263444">Fonte personalizada</text>
+  <rect x="220" y="80" width="200" height="68" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="320" y="106" text-anchor="middle" font-size="13" fill="#5B4630">Security Lake</text>
+  <text x="320" y="126" text-anchor="middle" font-size="12" fill="#5B4630">OCSF em Parquet, no seu S3</text>
+  <rect x="480" y="40" width="230" height="56" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="595" y="64" text-anchor="middle" font-size="13" fill="#2F8A5B">Assinante de dados</text>
+  <text x="595" y="82" text-anchor="middle" font-size="12" fill="#2F8A5B">lê os objetos (SIEM externo)</text>
+  <rect x="480" y="132" width="230" height="56" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="595" y="156" text-anchor="middle" font-size="13" fill="#2F8A5B">Assinante de consulta</text>
+  <text x="595" y="174" text-anchor="middle" font-size="12" fill="#2F8A5B">Athena via Lake Formation</text>
+  <line x1="170" y1="42" x2="218" y2="96" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="170" y1="114" x2="218" y2="114" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="170" y1="186" x2="218" y2="132" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="420" y1="104" x2="478" y2="70" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="420" y1="124" x2="478" y2="158" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 6 palavras</strong>
+  <dl>
+    <dt>Data lake</dt>
+    <dd>Um grande repositório de dados, normalmente arquivos no S3, guardados para análise posterior.</dd>
+    <dt>Schema (esquema)</dt>
+    <dd>O "molde" dos dados: quais campos existem, com que nome e de que tipo.</dd>
+    <dt>OCSF (Open Cybersecurity Schema Framework)</dt>
+    <dd>Estrutura aberta de esquema para cibersegurança: um esquema padrão, de código aberto, para eventos de segurança comuns, criado pela AWS com empresas do setor.</dd>
+    <dt>Apache Parquet</dt>
+    <dd>Formato de arquivo colunar, que deixa as consultas lerem só as colunas necessárias (aula 1.8).</dd>
+    <dt>AWS Lake Formation</dt>
+    <dd>Serviço que controla quem pode consultar quais tabelas de um data lake.</dd>
+    <dt>Assinante (subscriber)</dt>
+    <dd>A ferramenta ou conta que consome os dados do Security Lake, como um SIEM de outra empresa.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>A analogia</h2>
+<h3>A biblioteca que traduz tudo para uma língua</h3>
+<p>Uma empresa recebe relatórios de filiais do mundo todo, em português, inglês, japonês, cada um com um formato. Ela monta uma <strong>biblioteca própria</strong>, no prédio dela, com um <strong>tradutor</strong> que passa cada relatório para a mesma língua e o mesmo modelo de ficha. As fichas ficam em <strong>estantes por filial e por dia</strong>. Filiais de outros países mandam cópias para a <strong>sede regional</strong>. E há dois tipos de leitor: o que recebe um <strong>aviso</strong> a cada ficha nova e leva cópia para o escritório dele, e o que vem à biblioteca e <strong>consulta</strong> no catálogo, só nas estantes que o bibliotecário liberou.</p>
+<table>
+  <tr><th>Na biblioteca</th><th>No Security Lake</th></tr>
+  <tr><td>Relatórios das filiais em várias línguas</td><td>Logs das fontes da AWS e de fontes personalizadas</td></tr>
+  <tr><td>O prédio da própria empresa</td><td>Os buckets S3 na sua conta (o dado continua seu)</td></tr>
+  <tr><td>O tradutor para uma língua e um modelo</td><td>A conversão para OCSF em Parquet</td></tr>
+  <tr><td>A sede regional que junta as filiais</td><td>A rollup Region</td></tr>
+  <tr><td>O leitor que recebe aviso e leva cópia</td><td>O assinante de acesso a dados (lê os objetos no S3)</td></tr>
+  <tr><td>O leitor que consulta no catálogo</td><td>O assinante de acesso a consultas (Athena, via Lake Formation)</td></tr>
+  <tr><td>O bibliotecário que libera estantes</td><td>O Lake Formation</td></tr>
+</table>
+
+<!-- CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>Trinta contas e um SIEM de fora na Araucária Energia</h3>
+<p>A geradora de energia fictícia Araucária tem 30 contas AWS em três Regiões (São Paulo, Norte da Virgínia e Irlanda). O time de segurança usa um SIEM de outra empresa, contratado à parte. Hoje, cada time manda seus logs para o SIEM de um jeito: uns por script, outros por Lambda, cada um num formato. Os analistas também querem consultar tudo com SQL. A regulação pede que os dados de segurança fiquem guardados numa Região só, São Paulo. O engenheiro Davi tem a missão de arrumar isso "com o mínimo de esforço operacional".</p>
+
+<!-- O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></svg></span>Por que é difícil</h2>
+<p>Cada log tem seu formato: o CloudTrail chama o IP de <code>sourceIPAddress</code>, o Flow Log de <code>srcaddr</code>, o WAF guarda o IP dentro de <code>httpRequest</code>. Para correlacionar (aula 1.7), alguém precisa traduzir tudo, e manter essa tradução cada vez que um formato muda. Multiplique por 30 contas e três Regiões, e some a exigência de guardar numa Região só. Na prova, as palavras-chave são "normalizar em formato padrão", "OCSF", "data lake de segurança", "integrar com SIEM de terceiros" e "mínimo esforço".</p>
+
+<!-- AS PEÇAS -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>As peças</h2>
+
+<h3>1. O que o Security Lake é</h3>
+<p>A documentação define: "Amazon Security Lake is a fully managed security data lake service" (um serviço de data lake de segurança totalmente gerenciado). Os pontos que caem:</p>
+<ul class="clean">
+  <li>o data lake fica em <strong>buckets S3 da sua conta</strong>, e você continua dono dos dados;</li>
+  <li>ele converte o que recebe para <strong>Apache Parquet</strong> e para o esquema <strong>OCSF</strong>;</li>
+  <li>usa <strong>crawlers do AWS Glue</strong> para criar as tabelas do catálogo, uma tabela do <strong>Lake Formation</strong> por fonte, e funções Lambda para a conversão e o registro de partições;</li>
+  <li>é <strong>regional</strong>: cada Região guarda os dados num bucket diferente;</li>
+  <li>cobra pelo volume <strong>ingerido</strong> e pelo volume <strong>convertido</strong> para OCSF; S3, Glue e outros serviços usados são cobrados à parte. A conta ganha 15 dias de teste.</li>
+</ul>
+
+<h3>2. OCSF: uma língua para todos</h3>
+<p>O OCSF é "a collaborative, open-source effort by AWS and leading partners in the cybersecurity industry" (um esforço colaborativo e de código aberto da AWS com parceiros do setor) que oferece um esquema padrão para eventos de segurança comuns. Depois da conversão, o IP de origem, o usuário e a hora estão nos mesmos campos, venham do CloudTrail ou do WAF. Qualquer ferramenta que entende OCSF lê tudo sem adaptação.</p>
+<p>O OCSF aparece em outros lugares: o transformador <code>parseToOCSF</code> do CloudWatch Logs também converte logs para OCSF na chegada (aula 1.7).</p>
+
+<h3>3. As fontes</h3>
+<p><strong>Fontes nativas da AWS</strong>, que o Security Lake coleta sem você precisar ligar o log em cada serviço (a exceção são os management events do CloudTrail):</p>
+<ul class="clean">
+  <li>CloudTrail: management events e data events do S3 e do Lambda;</li>
+  <li>VPC Flow Logs;</li>
+  <li>Route 53 Resolver query logs;</li>
+  <li>findings do Security Hub CSPM;</li>
+  <li>logs de auditoria do EKS e logs do AWS WAF v2 (só na versão 2 das fontes, que é a padrão).</li>
+</ul>
+<p><strong>Fontes personalizadas</strong> (de terceiros ou suas): você mesmo precisa entregar os dados <strong>já em OCSF</strong> (até a versão 1.3) e em <strong>Parquet</strong>, particionados por Região, conta e dia. O Security Lake cria um crawler do Glue para elas. Até 50 fontes personalizadas por conta.</p>
+
+<h3>4. Várias contas e várias Regiões</h3>
+<ul class="clean">
+  <li><strong>Administrador delegado:</strong> a management account da organização designa uma conta como administradora do Security Lake. Só pode haver uma, e não pode ser a própria management account; a documentação recomenda a conta de <strong>Log Archive</strong>. Dá para ligar automaticamente o Security Lake nas contas novas que entram na organização (só nas novas). Cuidado: remover o administrador delegado apaga o data lake e desliga o serviço nas contas.</li>
+  <li><strong>Rollup Region:</strong> "consolidates data from one or more contributing Regions" (consolida dados de uma ou mais Regiões contribuintes), o que ajuda a cumprir exigências de residência de dados. As Regiões contribuintes replicam seus dados para ela.</li>
+</ul>
+
+<h3>5. Assinantes: como os dados saem</h3>
+<table>
+  <tr><th></th><th>Acesso a dados</th><th>Acesso a consultas</th></tr>
+  <tr><td>Como lê</td><td>Lê os objetos direto no S3</td><td>Consulta as tabelas do Lake Formation com Athena, Redshift Spectrum ou Spark SQL</td></tr>
+  <tr><td>Como sabe que há dado novo</td><td>Recebe aviso num endpoint HTTPS dele (padrão) ou consulta uma fila SQS</td><td>Não precisa: consulta quando quiser</td></tr>
+  <tr><td>Uso típico</td><td>SIEM de terceiros que importa os dados</td><td>Analistas fazendo SQL sem copiar os dados</td></tr>
+</table>
+<p>Cada assinante enxerga só os dados da Região em que foi criado (por isso, crie-o na rollup Region) e pode receber até 10 fontes.</p>
+
+<h3>6. Quanto tempo guardar</h3>
+<p>A retenção é definida <strong>por Região</strong>. Sem configurar, vale o padrão do S3: guardar <strong>para sempre</strong> na classe S3 Standard. Você define transições (por exemplo, para uma classe mais barata depois de 60 dias) e expiração (apagar depois de 365 dias). Atenção: o S3 Object Lock com retenção padrão <strong>interrompe</strong> a entrega dos dados normalizados ao data lake; a documentação diz que ele não é suportado ali.</p>
+
+<div class="key">
+  <strong>Ideia central</strong>
+  Security Lake é o data lake de segurança gerenciado: coleta fontes nativas (CloudTrail, Flow Logs, Resolver, findings do Security Hub CSPM, EKS, WAF) e personalizadas, converte para OCSF em Parquet e guarda em buckets S3 da sua conta, com Glue e Lake Formation. Administrador delegado para a organização, rollup Region para juntar Regiões, assinantes de dados (SIEM de terceiros lendo o S3) ou de consulta (Athena via Lake Formation).
+</div>
+
+<!-- COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<ol class="clean">
+  <li>A management account designa a conta de <strong>Log Archive</strong> como administradora delegada do Security Lake, com ativação automática para contas novas.</li>
+  <li>Davi liga as fontes nativas nas três Regiões e nas 30 contas, e define <strong>São Paulo como rollup Region</strong>, com Norte da Virgínia e Irlanda como contribuintes.</li>
+  <li>O firewall do escritório, que não é da AWS, vira <strong>fonte personalizada</strong>: um job converte os logs para OCSF em Parquet antes de entregar.</li>
+  <li>O SIEM de terceiros vira <strong>assinante de acesso a dados</strong> em São Paulo, avisado por HTTPS a cada objeto novo.</li>
+  <li>Os analistas usam um <strong>assinante de acesso a consultas</strong>: SQL no Athena, com permissões do Lake Formation só nas tabelas que lhes cabem.</li>
+  <li>Retenção em São Paulo: 90 dias no S3 Standard, depois classe mais barata, e expiração em 2 anos.</li>
+</ol>
+<p>Os scripts e Lambdas de cada time são desligados: a coleta e a tradução agora são do serviço.</p>
+
+<h3>Consequências de fazer errado</h3>
+<table>
+  <tr><th>Erro</th><th>O que acontece</th></tr>
+  <tr><td>Mandar uma fonte personalizada em JSON comum</td><td>Não serve: fontes personalizadas precisam chegar em OCSF e Parquet</td></tr>
+  <tr><td>Criar o assinante do SIEM na Irlanda</td><td>Ele só vê os dados da Irlanda; o certo é criá-lo na rollup Region</td></tr>
+  <tr><td>Ligar Object Lock com retenção padrão no bucket do lake</td><td>A entrega dos dados normalizados ao data lake é interrompida</td></tr>
+  <tr><td>Remover o administrador delegado "para trocar de conta"</td><td>O data lake é apagado e o serviço é desligado nas contas</td></tr>
+  <tr><td>Construir à mão a tradução de cada log com Lambdas</td><td>Funciona, mas é o oposto de "mínimo esforço operacional"</td></tr>
+</table>
+
+<h3>Não confunda</h3>
+<table>
+  <tr><th></th><th>Security Lake</th><th>Security Hub (aula 1.2)</th><th>OpenSearch (aula 1.13)</th></tr>
+  <tr><td>Guarda</td><td>Logs e findings brutos em OCSF, no seu S3</td><td>Findings e postura</td><td>Índices para busca</td></tr>
+  <tr><td>Serve para</td><td>Data lake de longo prazo e entrega a ferramentas</td><td>Priorizar e agir sobre findings</td><td>Busca livre, painéis, detectores</td></tr>
+  <tr><td>Formato padrão</td><td>OCSF</td><td>Formato próprio de findings</td><td>O que você indexar</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>Amazon Security Lake</dt>
+  <dd>Data lake de segurança gerenciado, em buckets S3 da sua conta, com dados em OCSF e Parquet.</dd>
+  <dt>OCSF</dt>
+  <dd>Esquema aberto e padrão para eventos de segurança. <span class="avoid">Evite: confundir com um serviço da AWS; é um formato.</span></dd>
+  <dt>Fonte personalizada</dt>
+  <dd>Fonte que não é nativa; precisa chegar já em OCSF e Parquet, particionada por Região, conta e dia.</dd>
+  <dt>Rollup Region</dt>
+  <dd>Região que consolida os dados das Regiões contribuintes.</dd>
+  <dt>Assinante de acesso a dados</dt>
+  <dd>Lê os objetos no S3, avisado por HTTPS ou SQS; típico de SIEM de terceiros.</dd>
+  <dt>Assinante de acesso a consultas</dt>
+  <dd>Consulta as tabelas do Lake Formation com Athena e afins, sem copiar os dados.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Uma empresa com 50 contas quer centralizar CloudTrail, VPC Flow Logs e Route 53 Resolver query logs num formato padrão e aberto, em armazenamento que ela controla, com o mínimo de esforço operacional. Qual solução atende?</p>
+  <button data-ok="0">Funções Lambda em cada conta convertendo os logs para um JSON próprio e gravando num bucket central.</button>
+  <button data-ok="1">Amazon Security Lake com administrador delegado, coletando as fontes nativas em OCSF.</button>
+  <button data-ok="0">Mandar todos os logs para o Security Hub.</button>
+  <button data-ok="0">Exportar o Event history do CloudTrail de cada conta para CSV.</button>
+  <div class="why">O Security Lake coleta essas fontes nativamente, converte para OCSF em Parquet e guarda em buckets S3 da sua conta, para a organização inteira via administrador delegado.</div>
+</div>
+
+<div class="q">
+  <p>2. O time de segurança usa um SIEM de outra empresa que precisa receber os novos dados do Security Lake assim que forem gravados, copiando os objetos. Qual tipo de assinante configurar?</p>
+  <button data-ok="0">Assinante de acesso a consultas, com Athena.</button>
+  <button data-ok="0">Uma fonte personalizada apontando para o SIEM.</button>
+  <button data-ok="1">Assinante de acesso a dados, notificado por endpoint HTTPS ou fila SQS.</button>
+  <button data-ok="0">Uma rollup Region apontando para o SIEM.</button>
+  <div class="why">O assinante de acesso a dados lê os objetos no S3 e é avisado dos novos por HTTPS ou SQS. O de consulta usa Athena via Lake Formation, sem copiar.</div>
+</div>
+
+<div class="q">
+  <p>3. Uma empresa quer enviar ao Security Lake os logs de um firewall local, que gera JSON próprio. O que precisa ser feito?</p>
+  <button data-ok="1">Converter os logs para OCSF em Apache Parquet e entregá-los como fonte personalizada.</button>
+  <button data-ok="0">Nada: o Security Lake converte qualquer JSON para OCSF sozinho.</button>
+  <button data-ok="0">Mandar os logs para o CloudTrail com PutAuditEvents.</button>
+  <button data-ok="0">Criar um assinante de dados para o firewall.</button>
+  <div class="why">Fontes personalizadas precisam chegar já em OCSF e em Parquet, particionadas por Região, conta e dia. A conversão automática vale para as fontes nativas da AWS.</div>
+</div>
+
+<div class="q">
+  <p>4. Uma regulação exige que todos os dados de segurança de uma empresa, coletados em quatro Regiões, fiquem consolidados numa Região única. Como configurar o Security Lake?</p>
+  <button data-ok="0">Criar quatro data lakes e copiar os dados à mão.</button>
+  <button data-ok="0">Ligar o Security Lake só na Região escolhida.</button>
+  <button data-ok="0">Criar um assinante em cada Região.</button>
+  <button data-ok="1">Definir a Região escolhida como rollup Region e as outras três como contribuintes.</button>
+  <div class="why">A rollup Region consolida os dados das Regiões contribuintes, o que ajuda a cumprir exigências de residência de dados. Ligar só numa Região deixaria as outras sem coleta.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03-domain1.html">SCS-C03 exam guide, Content Domain 1: Detection</a> (início do guia: <a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03.html">exam guide</a>). Tarefa 1.2, habilidade 1.2.3.</li>
+  <li><a href="https://docs.aws.amazon.com/security-lake/latest/userguide/what-is-security-lake.html">What is Amazon Security Lake?</a> <span class="next">Leia a seguir</span></li>
+  <li><a href="https://docs.aws.amazon.com/security-lake/latest/userguide/open-cybersecurity-schema-framework.html">Open Cybersecurity Schema Framework (OCSF)</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/security-lake/latest/userguide/internal-sources.html">Natively supported AWS services</a> e <a href="https://docs.aws.amazon.com/security-lake/latest/userguide/custom-sources.html">custom sources</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/security-lake/latest/userguide/manage-regions.html">Managing Regions</a> e <a href="https://docs.aws.amazon.com/security-lake/latest/userguide/multi-account-management.html">managing multiple accounts</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/security-lake/latest/userguide/subscriber-management.html">Subscriber management</a>, <a href="https://docs.aws.amazon.com/security-lake/latest/userguide/subscriber-data-access.html">data access</a> e <a href="https://docs.aws.amazon.com/security-lake/latest/userguide/subscriber-query-access.html">query access</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/security-lake/latest/userguide/lifecycle-management.html">Lifecycle management</a> e <a href="https://docs.aws.amazon.com/security-lake/latest/userguide/estimating-costs.html">estimating costs</a>.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>
