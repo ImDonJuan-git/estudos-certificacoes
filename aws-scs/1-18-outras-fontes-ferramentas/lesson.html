@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>1.18 Outras fontes e ferramentas | SCS-C03</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; margin: 0 0 18px; }
+  pre .cm { color: #8C9BAB; } pre .kw { color: #9DB8E8; } pre .st { color: #E2C59A; }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  svg .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, pre, .box { break-inside: avoid; }
+  }
+</style>
+<style id="tl-css">.tempo-leitura{color:#5B6875;font-size:14px;margin:-4px 0 18px}</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">SCS-C03</a> / Domínio 1 / 1.18</p>
+<h1>1.18 Outras fontes e ferramentas</h1>
+<p class="tempo-leitura">Tempo de leitura: cerca de 10 min</p>
+<p class="promise">Quatro ferramentas aparecem nas alternativas da prova como "quase certas": os S3 server access logs, o Amazon Managed Service for Prometheus, o S3 Inventory e o OpenSearch. Esta aula mostra o que cada uma faz bem, o que ela não faz, e o tropeço que a prova cobra em cada uma.</p>
+
+<div class="box">
+  <strong>O que o guia oficial do exame pede aqui</strong>
+  <p>Domínio 1 (Detecção), tarefa 1.2 "Design and implement logging solutions" (projetar e implementar soluções de log). Habilidade 1.2.1: "Identify sources for log ingestion and storage based on requirements" (identificar fontes de log e onde guardá-las conforme os requisitos).</p>
+</div>
+
+<figure aria-label="Mapa da aula: quatro ferramentas e a pergunta que cada uma responde">
+<svg viewBox="0 0 720 200" role="img">
+  <rect x="10" y="10" width="340" height="80" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="180" y="42" text-anchor="middle" font-size="13" fill="#5B4630">S3 server access logs</text>
+  <text x="180" y="64" text-anchor="middle" font-size="12" fill="#5B4630">pedidos ao bucket, quando der</text>
+  <rect x="370" y="10" width="340" height="80" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="540" y="42" text-anchor="middle" font-size="13" fill="#5B4630">Managed Service for Prometheus</text>
+  <text x="540" y="64" text-anchor="middle" font-size="12" fill="#5B4630">métricas de contêineres</text>
+  <rect x="10" y="110" width="340" height="80" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="180" y="142" text-anchor="middle" font-size="13" fill="#5B4630">S3 Inventory</text>
+  <text x="180" y="164" text-anchor="middle" font-size="12" fill="#5B4630">lista diária ou semanal dos objetos</text>
+  <rect x="370" y="110" width="340" height="80" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="540" y="142" text-anchor="middle" font-size="13" fill="#5B4630">OpenSearch Service</text>
+  <text x="540" y="164" text-anchor="middle" font-size="12" fill="#5B4630">pesquisa no que foi coletado</text>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 4 palavras</strong>
+  <dl>
+    <dt>Métrica de série temporal</dt>
+    <dd>Um número medido de tempos em tempos, como "uso de CPU do contêiner a cada 15 segundos".</dd>
+    <dt>Prometheus e PromQL</dt>
+    <dd>Prometheus é uma ferramenta de monitoramento de código aberto muito usada com contêineres; PromQL é a linguagem de consulta dela.</dd>
+    <dt>Inventário</dt>
+    <dd>Uma lista de tudo o que existe num lugar, com as características de cada item.</dd>
+    <dt>Eventualmente consistente</dt>
+    <dd>Pode demorar um pouco para refletir as últimas mudanças: a lista de hoje pode não ter o objeto criado agora há pouco.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>A analogia</h2>
+<h3>O depósito e seus quatro registros</h3>
+<p>Um depósito tem quatro registros. O <strong>porteiro</strong> anota no caderno cada pedido no balcão, quando tem tempo, às vezes horas depois, e uma ou outra anotação se perde. O <strong>painel de sensores</strong> mostra temperatura e consumo das máquinas a cada instante, mas não diz quem pegou o quê. O <strong>inventário de domingo</strong> lista cada caixa da prateleira, com etiqueta, lacre e validade, mas é uma foto da semana, não um filme. E o <strong>arquivista</strong> pesquisa rapidinho em tudo o que já foi arquivado, mas não consegue inventar uma ficha que ninguém preencheu.</p>
+<table>
+  <tr><th>No depósito</th><th>Na AWS</th></tr>
+  <tr><td>O caderno do porteiro</td><td>S3 server access logs (best effort)</td></tr>
+  <tr><td>O painel de sensores das máquinas</td><td>Amazon Managed Service for Prometheus</td></tr>
+  <tr><td>O inventário de domingo</td><td>S3 Inventory (diário ou semanal)</td></tr>
+  <tr><td>O arquivista</td><td>OpenSearch Service</td></tr>
+  <tr><td>O livro oficial de quem pegou a chave</td><td>CloudTrail (para auditoria, aula 1.9)</td></tr>
+</table>
+
+<!-- CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>Quatro pedidos na Jatobá Educação</h3>
+<p>A plataforma de cursos fictícia Jatobá guarda 2 milhões de vídeos e PDFs no bucket <code>jatoba-conteudo</code> e roda a aplicação em contêineres no EKS. O analista Pedro recebe quatro pedidos:</p>
+<ol class="clean">
+  <li>Registrar os pedidos ao bucket <code>jatoba-conteudo</code> em formato de log de servidor web. Ele configura o próprio bucket como destino dos logs.</li>
+  <li>Descobrir quais dos 2 milhões de objetos estão sem criptografia do lado do servidor e corrigi-los.</li>
+  <li>Acompanhar CPU, memória e erros dos contêineres com painéis.</li>
+  <li>Responder "quem baixou o PDF da prova final na terça?", usando o OpenSearch que o time montou na semana passada.</li>
+</ol>
+
+<!-- O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></svg></span>Por que é difícil</h2>
+<p>Cada ferramenta parece responder mais do que responde. O log de acesso no próprio bucket cria um ciclo de logs. Listar 2 milhões de objetos pela API, um por um, é lento e caro, quando existe um relatório pronto. Métricas de contêiner dizem se o sistema está saudável, não quem fez o quê. E o OpenSearch só pesquisa o que alguém coletou: se os data events do CloudTrail não estavam ligados na terça, nenhuma busca vai achar o download.</p>
+
+<!-- AS PEÇAS -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>As peças</h2>
+
+<h3>1. S3 server access logs</h3>
+<p>Registram os pedidos feitos ao bucket, em formato de log de servidor web, inclusive os que falharam na autenticação. Regras do destino que a prova cobra:</p>
+<ul class="clean">
+  <li>o bucket de destino precisa estar <strong>na mesma Região e na mesma conta</strong> do bucket de origem;</li>
+  <li>a bucket policy do destino libera <code>s3:PutObject</code> ao principal <code>logging.s3.amazonaws.com</code>;</li>
+  <li>o destino não pode ter <strong>Object Lock</strong> nem retenção padrão, nem <strong>Requester Pays</strong>, e precisa usar <strong>SSE-S3</strong>, não SSE-KMS, como criptografia padrão;</li>
+  <li>mandar os logs para o <strong>próprio bucket</strong> "will cause an infinite loop of logs" (causa um ciclo infinito de logs): cada log gravado é um novo pedido, que gera outro log. Use outro bucket, que não tenha ele mesmo o log de acesso ligado.</li>
+</ul>
+<p>A entrega é best effort, em algumas horas, sem garantia de completude (aula 1.14). Ligar não custa nada; você paga o armazenamento dos arquivos. Para auditoria de quem acessou, com a identidade do IAM e validação de integridade, a resposta é <strong>CloudTrail data events</strong>.</p>
+
+<h3>2. Amazon Managed Service for Prometheus</h3>
+<p>A documentação o define como "a serverless, Prometheus-compatible monitoring service for container metrics" (um serviço de monitoramento sem servidor, compatível com Prometheus, para métricas de contêineres). Ele usa o modelo de dados e a linguagem <strong>PromQL</strong> do Prometheus, guarda as métricas num <strong>workspace</strong> por 150 dias por padrão (configurável até 1.095 dias, três anos) e funciona com clusters do EKS e Kubernetes autogerenciado. Os dados ficam replicados em três zonas de disponibilidade da Região.</p>
+<p>Serve para saúde e desempenho: CPU, memória, latência, taxa de erros. <strong>Não</strong> é trilha de auditoria: uma métrica diz que houve 300 erros por minuto, não quem os causou.</p>
+
+<h3>3. S3 Inventory</h3>
+<p>O S3 Inventory gera, de forma <strong>diária ou semanal</strong>, um relatório dos objetos de um bucket com seus metadados. Campos que interessam à segurança: <strong>status de criptografia</strong> (SSE-S3, SSE-KMS, DSSE-KMS, SSE-C ou <code>NOT-SSE</code>), <strong>status de replicação</strong>, modo e data de retenção do <strong>Object Lock</strong>, classe de armazenamento e tamanho.</p>
+<ul class="clean">
+  <li>Formatos: CSV, ORC ou Parquet. O bucket de destino precisa estar na mesma Região (pode ser de outra conta) e ter uma bucket policy.</li>
+  <li>É uma alternativa agendada à listagem pela API, e a lista é eventualmente consistente. O primeiro relatório pode levar até 48 horas.</li>
+  <li>Dá para consultar com o <strong>Athena</strong> (aula 1.8).</li>
+  <li>A documentação cita o uso para "audit and report on the replication and encryption status of your objects" (auditar e relatar o status de replicação e criptografia dos objetos).</li>
+</ul>
+<p>O inventário não é visão em tempo real e não registra <strong>quem</strong> acessou nada. Para agir sobre a lista, o <strong>S3 Batch Operations</strong> roda uma operação sobre uma lista de objetos, que pode vir de um relatório do Inventory, como copiar objetos ou atualizar a criptografia do lado do servidor, e entrega um relatório de conclusão.</p>
+
+<h3>4. OpenSearch: só pesquisa o que foi coletado</h3>
+<p>O OpenSearch Service busca e analisa logs em escala, com painéis e detectores (aula 1.13). Mas ele não cria registros: se uma fonte não estava ligada, não há o que indexar. "Ter um SIEM" não substitui ligar as fontes certas antes do incidente.</p>
+
+<div class="key">
+  <strong>Ideia central</strong>
+  S3 server access logs: pedidos ao bucket, best effort, destino em outro bucket da mesma Região e conta, com SSE-S3, sem Object Lock nem Requester Pays; para auditoria, CloudTrail data events. Managed Service for Prometheus: métricas de contêineres em PromQL, não auditoria. S3 Inventory: relatório diário ou semanal com criptografia, replicação e Object Lock de cada objeto, consultável no Athena, sem dizer quem acessou. OpenSearch: só pesquisa o que já foi coletado.
+</div>
+
+<!-- COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<table>
+  <tr><th>Pedido</th><th>Solução</th></tr>
+  <tr><td>1. Logs de acesso</td><td>Destino trocado para o bucket <code>jatoba-logs-acesso</code>, na mesma Região e conta, com SSE-S3 e a política para <code>logging.s3.amazonaws.com</code>. Fim do ciclo de logs</td></tr>
+  <tr><td>2. Objetos sem criptografia</td><td>S3 Inventory diário em Parquet com o campo de criptografia; consulta no Athena filtrando <code>NOT-SSE</code>; a lista resultante alimenta um job do S3 Batch Operations que copia os objetos com criptografia</td></tr>
+  <tr><td>3. Saúde dos contêineres</td><td>Workspace do Managed Service for Prometheus recebendo as métricas do EKS, com painéis</td></tr>
+  <tr><td>4. Quem baixou o PDF</td><td>Não há resposta para a terça: os data events não estavam ligados. Pedro liga os data events do CloudTrail para o bucket a partir de agora</td></tr>
+</table>
+
+<h3>Consequências de fazer errado</h3>
+<table>
+  <tr><th>Erro</th><th>O que acontece</th></tr>
+  <tr><td>Logs de acesso gravados no próprio bucket</td><td>Ciclo infinito de logs e custo crescendo</td></tr>
+  <tr><td>Destino dos logs com SSE-KMS como padrão ou Object Lock</td><td>Os logs não são entregues</td></tr>
+  <tr><td>Usar server access logs como prova de auditoria</td><td>Registros podem faltar; não têm validação de integridade</td></tr>
+  <tr><td>Listar milhões de objetos pela API para conferir criptografia</td><td>Lento e caro; o Inventory dá a lista pronta</td></tr>
+  <tr><td>Esperar do Prometheus a identidade de quem causou um erro</td><td>Métricas não registram identidade</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>S3 server access logs</dt>
+  <dd>Pedidos a um bucket em formato de servidor web, entregues em best effort noutro bucket da mesma Região e conta. <span class="avoid">Evite: apontar o destino para o próprio bucket.</span></dd>
+  <dt>Amazon Managed Service for Prometheus</dt>
+  <dd>Monitoramento de métricas de contêineres, compatível com Prometheus, consultado em PromQL.</dd>
+  <dt>S3 Inventory</dt>
+  <dd>Relatório diário ou semanal dos objetos e metadados, como criptografia, replicação e Object Lock.</dd>
+  <dt>S3 Batch Operations</dt>
+  <dd>Executa uma operação sobre uma lista de objetos, por exemplo vinda do Inventory.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Uma empresa precisa descobrir quais dos 30 milhões de objetos de um bucket não têm criptografia do lado do servidor e depois corrigi-los, com o mínimo de esforço. O que usar?</p>
+  <button data-ok="0">CloudTrail data events e uma consulta no Event history.</button>
+  <button data-ok="1">S3 Inventory com o campo de status de criptografia, consulta no Athena e S3 Batch Operations sobre a lista.</button>
+  <button data-ok="0">S3 server access logs filtrando os objetos sem criptografia.</button>
+  <button data-ok="0">Um painel no Managed Service for Prometheus.</button>
+  <div class="why">O Inventory lista cada objeto com o status de criptografia; o Athena filtra; o Batch Operations age sobre a lista. Logs de acesso e de API registram pedidos, não o estado dos objetos.</div>
+</div>
+
+<div class="q">
+  <p>2. Um engenheiro liga os server access logs de um bucket e escolhe como destino um bucket na mesma conta, com criptografia padrão SSE-KMS. Nenhum log chega. Qual é a causa?</p>
+  <button data-ok="0">O destino precisa estar em outra Região.</button>
+  <button data-ok="0">O destino precisa ter Object Lock.</button>
+  <button data-ok="1">O bucket de destino precisa usar SSE-S3 como criptografia padrão.</button>
+  <button data-ok="0">Server access logs exigem CloudTrail ligado.</button>
+  <div class="why">A documentação exige que o destino use chaves gerenciadas pelo S3 (SSE-S3), esteja na mesma Região e conta, e não tenha Object Lock nem Requester Pays.</div>
+</div>
+
+<div class="q">
+  <p>3. Um auditor quer um registro confiável, com a identidade do IAM, de quem leu objetos de um bucket com dados financeiros. Qual fonte recomendar?</p>
+  <button data-ok="0">S3 server access logs.</button>
+  <button data-ok="0">S3 Inventory semanal.</button>
+  <button data-ok="0">Métricas do Managed Service for Prometheus.</button>
+  <button data-ok="1">CloudTrail data events do bucket.</button>
+  <div class="why">CloudTrail data events registram a chamada com a identidade e podem ter validação de integridade. Server access logs são best effort; o Inventory não registra acessos; métricas não têm identidade.</div>
+</div>
+
+<div class="q">
+  <p>4. Depois de um incidente, o time monta um domínio do OpenSearch e indexa todos os logs disponíveis, mas não encontra os downloads feitos no bucket na semana anterior. Os data events do CloudTrail nunca foram ligados. O que é verdade?</p>
+  <button data-ok="1">O OpenSearch só pesquisa o que foi coletado; sem data events naquele período, não há registro para encontrar.</button>
+  <button data-ok="0">É preciso reindexar com outro analisador para achar os downloads.</button>
+  <button data-ok="0">O Security Analytics do OpenSearch recria os eventos que faltam.</button>
+  <button data-ok="0">Ligar os data events agora traz os registros da semana anterior.</button>
+  <div class="why">Ferramentas de pesquisa não criam registros que não foram coletados, e nenhuma fonte é retroativa.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03-domain1.html">SCS-C03 exam guide, Content Domain 1: Detection</a> (início do guia: <a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03.html">exam guide</a>). Tarefa 1.2, habilidade 1.2.1.</li>
+  <li><a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/enable-server-access-logging.html">Enabling Amazon S3 server access logging</a> e <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/logging-with-S3.html">Logging options for Amazon S3</a>. <span class="next">Leia a seguir</span></li>
+  <li><a href="https://docs.aws.amazon.com/prometheus/latest/userguide/what-is-Amazon-Managed-Service-Prometheus.html">What is Amazon Managed Service for Prometheus?</a></li>
+  <li><a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-inventory.html">Cataloging and analyzing your data with S3 Inventory</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/batch-ops.html">Performing object operations in bulk with Batch Operations</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/opensearch-service/latest/developerguide/what-is.html">What is Amazon OpenSearch Service?</a></li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>
