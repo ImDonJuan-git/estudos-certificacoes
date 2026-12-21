@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>1.11 S3 Event Notifications | SCS-C03</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; margin: 0 0 18px; }
+  pre .cm { color: #8C9BAB; } pre .kw { color: #9DB8E8; } pre .st { color: #E2C59A; }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  svg .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, pre, .box { break-inside: avoid; }
+  }
+</style>
+<style id="tl-css">.tempo-leitura{color:#5B6875;font-size:14px;margin:-4px 0 18px}</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">SCS-C03</a> / Domínio 1 / 1.11</p>
+<h1>1.11 S3 Event Notifications</h1>
+<p class="tempo-leitura">Tempo de leitura: cerca de 13 min</p>
+<p class="promise">O S3 pode avisar outro serviço sempre que um arquivo chega, é apagado ou muda num bucket. Esta aula ensina os dois jeitos de receber esse aviso, as notificações diretas para SNS, SQS e Lambda, e o envio para o EventBridge, quando usar cada um, e as permissões que fazem a configuração falhar.</p>
+
+<div class="box">
+  <strong>O que o guia oficial do exame pede aqui</strong>
+  <p>Domínio 1 (Detecção), tarefa 1.1 "Design and implement monitoring and alerting solutions for an AWS account or organization" (projetar e implementar monitoramento e alertas para uma conta ou organização AWS). Habilidade 1.1.3: "Aggregate security and monitoring events" (agregar eventos de segurança e de monitoramento). As notificações do S3 são uma das fontes de evento que alimentam alertas e automações.</p>
+</div>
+
+<figure aria-label="Mapa da aula: um objeto chega ao bucket; o S3 avisa SNS, SQS ou Lambda diretamente, ou manda tudo ao EventBridge, que distribui por regras">
+<svg viewBox="0 0 720 240" role="img">
+  <defs>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+  </defs>
+  <rect x="10" y="92" width="140" height="56" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="80" y="116" text-anchor="middle" font-size="13" fill="#263444">Arquivo chega</text>
+  <text x="80" y="134" text-anchor="middle" font-size="12" fill="#4A5D72">no bucket</text>
+  <rect x="200" y="92" width="120" height="56" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="260" y="125" text-anchor="middle" font-size="13" fill="#5B4630">Amazon S3</text>
+  <rect x="380" y="14" width="150" height="44" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="455" y="41" text-anchor="middle" font-size="13" fill="#263444">SNS, SQS ou Lambda</text>
+  <rect x="380" y="164" width="150" height="56" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="455" y="188" text-anchor="middle" font-size="13" fill="#5B4630">EventBridge</text>
+  <text x="455" y="206" text-anchor="middle" font-size="12" fill="#5B4630">todos os eventos</text>
+  <rect x="580" y="130" width="130" height="44" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="645" y="157" text-anchor="middle" font-size="13" fill="#2F8A5B">Regra A: alerta</text>
+  <rect x="580" y="186" width="130" height="44" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="645" y="213" text-anchor="middle" font-size="13" fill="#2F8A5B">Regra B: fila</text>
+  <line x1="150" y1="120" x2="198" y2="120" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="320" y1="108" x2="378" y2="40" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="320" y1="134" x2="378" y2="186" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="530" y1="186" x2="578" y2="154" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="530" y1="200" x2="578" y2="206" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <text x="350" y="78" font-size="12" fill="#4A5D72">direto</text>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 6 palavras</strong>
+  <dl>
+    <dt>Evento</dt>
+    <dd>Um fato que aconteceu, como "o arquivo <code>doc-1234.pdf</code> foi criado às 10:02".</dd>
+    <dt>Amazon SNS (Simple Notification Service)</dt>
+    <dd>Serviço de notificação: recebe uma mensagem num tópico e entrega a todos os assinantes (e-mail, fila, função).</dd>
+    <dt>Amazon SQS (Simple Queue Service)</dt>
+    <dd>Serviço de fila: guarda mensagens até um programa vir buscá-las, uma por uma.</dd>
+    <dt>AWS Lambda</dt>
+    <dd>Serviço que roda um pedaço de código quando algo o chama, sem servidor para administrar.</dd>
+    <dt>Amazon EventBridge</dt>
+    <dd>Um "barramento de eventos": recebe eventos de muitas fontes e, por regras, manda cada um para os destinos certos (veja a aula 1.5).</dd>
+    <dt>Resource policy (política de recurso)</dt>
+    <dd>Política presa ao próprio recurso (a fila, o tópico, a função) que diz quem pode usá-lo. Aqui, ela precisa deixar o S3 entregar.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>A analogia</h2>
+<h3>A portaria que avisa quando chega encomenda</h3>
+<p>Num prédio, a portaria recebe encomendas. Ela pode avisar de dois jeitos. No primeiro, cada morador deixa um <strong>bilhete com um único contato</strong>: "encomenda da loja X, interfone para o apartamento 12". É rápido, mas cada tipo de encomenda só pode ter um contato, e o morador precisa ter <strong>autorizado a portaria</strong> a interfonar. No segundo, a portaria anota <strong>toda encomenda</strong> num quadro central da administração, e lá uma secretária, com regras detalhadas, decide quem avisar: o síndico, o zelador, os dois. A secretária ainda guarda uma <strong>cópia do quadro</strong> para reavisar depois, se alguém perder o recado.</p>
+<table>
+  <tr><th>No prédio</th><th>No S3</th></tr>
+  <tr><td>A encomenda que chega</td><td>O objeto criado, apagado ou alterado</td></tr>
+  <tr><td>O bilhete com um único contato</td><td>A notificação direta: uma configuração, um destino (SNS, SQS ou Lambda)</td></tr>
+  <tr><td>O morador autorizar a portaria a interfonar</td><td>A resource policy do destino liberando o S3</td></tr>
+  <tr><td>O quadro central com toda encomenda</td><td>O envio de todos os eventos do bucket ao EventBridge</td></tr>
+  <tr><td>A secretária com regras detalhadas</td><td>As regras do EventBridge, com padrões de evento e até 5 alvos cada</td></tr>
+  <tr><td>A cópia do quadro para reavisar</td><td>O archive e o replay do EventBridge</td></tr>
+</table>
+
+<!-- CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>O portal de documentos da Jacarandá Seguros</h3>
+<p>A seguradora fictícia Jacarandá recebe, pelo site, documentos de clientes no bucket <code>jacaranda-uploads</code>, na pasta <code>entrada/</code>: uns 4.000 PDFs por dia. O engenheiro Caio quer três coisas:</p>
+<ol class="clean">
+  <li>cada PDF novo chama a Lambda <code>verifica-arquivo</code>, que confere o arquivo e grava o resultado;</li>
+  <li>o mesmo PDF novo entra na fila SQS <code>fila-indexacao</code>, cifrada com uma chave do KMS da empresa, para o sistema de busca;</li>
+  <li>o time de segurança recebe um aviso sempre que alguém apaga um documento.</li>
+</ol>
+<p>Na primeira tentativa, nada funciona direito.</p>
+
+<!-- O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></svg></span>Por que é difícil</h2>
+<p>Caio cria a notificação para a fila e o console recusa: a fila não deixa o S3 entregar. Ele arruma a política da fila, e as mensagens ainda não chegam: a chave do KMS não libera o S3. Depois tenta mandar o mesmo evento, da mesma pasta, para a Lambda e para a fila, e o S3 recusa por regras sobrepostas. Para piorar, a Lambda grava o resultado na mesma pasta <code>entrada/</code>, o que gera um evento novo, que chama a Lambda de novo, num ciclo sem fim. Cada um desses tropeços é uma questão de prova.</p>
+
+<!-- AS PEÇAS -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>As peças</h2>
+
+<h3>1. O que o S3 avisa</h3>
+<p>Os tipos de evento mais cobrados:</p>
+<table>
+  <tr><th>Tipo</th><th>Quando</th></tr>
+  <tr><td><code>s3:ObjectCreated:*</code></td><td>Objeto criado (Put, Post, Copy, fim de upload em partes)</td></tr>
+  <tr><td><code>s3:ObjectRemoved:*</code></td><td>Objeto apagado (Delete, ou marcador de exclusão criado num bucket versionado)</td></tr>
+  <tr><td><code>s3:LifecycleExpiration:*</code></td><td>Objeto apagado por regra de ciclo de vida</td></tr>
+  <tr><td><code>s3:ObjectRestore:*</code></td><td>Restauração de objeto arquivado</td></tr>
+  <tr><td><code>s3:Replication:*</code></td><td>Problemas e atrasos de replicação</td></tr>
+  <tr><td><code>s3:ObjectTagging:*</code>, <code>s3:ObjectAcl:Put</code>, <code>s3:ObjectRetention:Put</code></td><td>Mudança de tags, ACL ou retenção do objeto</td></tr>
+</table>
+<p>Atenção: as notificações de <code>ObjectRemoved</code> não avisam exclusões automáticas do ciclo de vida; para essas, use <code>LifecycleExpiration</code>. Quando você liga uma notificação, o S3 manda um <code>s3:TestEvent</code> para confirmar que o destino existe e aceita a entrega.</p>
+
+<h3>2. Notificação direta: SNS, SQS ou Lambda</h3>
+<p>A configuração fica no próprio bucket. Regras que a prova cobra:</p>
+<ul class="clean">
+  <li><strong>Um destino por configuração.</strong> Cada notificação aponta para um único destino.</li>
+  <li><strong>Mesma Região.</strong> O tópico, a fila ou a função precisam estar na mesma Região do bucket.</li>
+  <li><strong>Sem fila FIFO.</strong> Filas SQS FIFO (as que garantem ordem) não são aceitas como destino direto; a documentação manda usar o EventBridge para chegar a elas.</li>
+  <li><strong>Filtros por prefixo e sufixo</strong> do nome do objeto, como prefixo <code>entrada/</code> e sufixo <code>.pdf</code>, sem asterisco. Para o <strong>mesmo tipo de evento</strong>, as regras não podem ter prefixos ou sufixos sobrepostos. Com tipos de evento diferentes, pode.</li>
+  <li><strong>Entrega "at least once"</strong> (pelo menos uma vez): normalmente em segundos, às vezes um minuto ou mais. A ordem não é garantida, e, raramente, uma notificação chega duplicada. O código que recebe precisa aguentar repetição.</li>
+  <li>Cada mensagem tem até 64 KB.</li>
+</ul>
+
+<h3>3. As permissões do destino</h3>
+<p>O S3 entrega com o principal de serviço <code>s3.amazonaws.com</code>, e o destino precisa autorizá-lo:</p>
+<table>
+  <tr><th>Destino</th><th>O que precisa</th></tr>
+  <tr><td>Tópico SNS</td><td>Política do tópico liberando <code>SNS:Publish</code> para <code>s3.amazonaws.com</code></td></tr>
+  <tr><td>Fila SQS</td><td>Política da fila liberando <code>SQS:SendMessage</code> para <code>s3.amazonaws.com</code></td></tr>
+  <tr><td>Função Lambda</td><td>Permissão na função para o S3 chamá-la; o console do S3 configura sozinho</td></tr>
+  <tr><td>Fila ou tópico cifrado com chave do KMS gerenciada pelo cliente</td><td>Também a key policy liberando <code>kms:GenerateDataKey</code> e <code>kms:Decrypt</code> para <code>s3.amazonaws.com</code></td></tr>
+</table>
+<p>Nas políticas da fila e do tópico, use as condições <code>aws:SourceArn</code> (o ARN do bucket) e <code>aws:SourceAccount</code> (a conta dona): sem elas, qualquer bucket de qualquer conta poderia mandar mensagens para o seu destino.</p>
+
+<h3>4. Mandar ao EventBridge</h3>
+<p>A outra opção é ligar, nas propriedades do bucket, "Send notifications to Amazon EventBridge for all events in this bucket" (enviar ao EventBridge todos os eventos deste bucket). Diferenças:</p>
+<ul class="clean">
+  <li>é <strong>tudo ou nada</strong>: você não escolhe tipos de evento no bucket; todos vão ao barramento padrão, e as <strong>regras</strong> do EventBridge decidem o que fazer;</li>
+  <li>cada regra filtra por qualquer campo do evento (o padrão de evento tem a mesma estrutura do evento) e manda para até <strong>5 alvos</strong>; o mesmo evento pode casar com várias regras;</li>
+  <li>a lista de alvos possíveis é bem maior: além de SNS, SQS e Lambda, Step Functions, Kinesis, Firehose, ECS, Systems Manager, outro event bus, filas FIFO e outros. O guia fala em "18+ destinos"; a lista atual de alvos do console tem mais de 20;</li>
+  <li><strong>archive e replay</strong>: um arquivo de eventos guarda o que passou pelo barramento (por padrão, sem prazo) e permite reenviar depois, "to recover from errors" (para se recuperar de erros);</li>
+  <li>a mudança leva cerca de 5 minutos para valer depois de ligada.</li>
+</ul>
+
+<h3>5. Qual escolher</h3>
+<table>
+  <tr><th>Situação</th><th>Escolha</th></tr>
+  <tr><td>Um tipo de evento, um destino (SNS, SQS padrão ou Lambda), filtro simples por pasta</td><td>Notificação direta</td></tr>
+  <tr><td>O mesmo evento para vários destinos</td><td>EventBridge (várias regras ou até 5 alvos por regra), ou notificação direta para um tópico SNS que distribui aos assinantes</td></tr>
+  <tr><td>Fila FIFO, Step Functions ou outro alvo que a notificação direta não aceita</td><td>EventBridge</td></tr>
+  <tr><td>Filtro por campos além de prefixo e sufixo</td><td>EventBridge</td></tr>
+  <tr><td>Reprocessar eventos de ontem depois de corrigir um bug</td><td>EventBridge com archive e replay</td></tr>
+</table>
+
+<h3>6. O ciclo sem fim</h3>
+<p>A documentação avisa: se o destino grava de volta no bucket que dispara a notificação, "it could cause an execution loop" (pode causar um ciclo de execuções). A saída é gravar em <strong>outro bucket</strong> ou em <strong>outro prefixo</strong>, fora do filtro da notificação. No caso da Jacarandá: notificação no prefixo <code>entrada/</code> e resultados gravados em <code>verificados/</code>.</p>
+
+<div class="key">
+  <strong>Ideia central</strong>
+  Notificação direta: um destino por configuração (SNS, SQS padrão ou Lambda, na mesma Região), filtro por prefixo e sufixo sem sobreposição para o mesmo evento, e resource policy do destino liberando <code>s3.amazonaws.com</code> com <code>aws:SourceArn</code> (mais a key policy, se o destino for cifrado com chave sua). EventBridge: todos os eventos do bucket, regras com filtros mais ricos, vários alvos, FIFO, archive e replay. Entrega pelo menos uma vez, sem ordem garantida. Não grave de volta no prefixo que dispara.
+</div>
+
+<!-- COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<ol class="clean">
+  <li>Caio liga o envio ao <strong>EventBridge</strong> no bucket <code>jacaranda-uploads</code>.</li>
+  <li><strong>Regra 1:</strong> evento "Object Created" com chave começando em <code>entrada/</code>, com dois alvos: a Lambda <code>verifica-arquivo</code> e a fila <code>fila-indexacao</code>. O mesmo evento chega aos dois, sem a sobreposição que a notificação direta proíbe.</li>
+  <li>Caio revê as permissões da fila e da chave dela para o novo remetente, o EventBridge. (O EventBridge não aceita filas cifradas com chave de propriedade da AWS; a fila da Jacarandá usa chave da empresa.)</li>
+  <li><strong>Regra 2:</strong> evento "Object Deleted", com alvo num tópico SNS do time de segurança.</li>
+  <li>A Lambda passa a gravar os resultados em <code>verificados/</code>, fora do filtro da regra 1.</li>
+  <li>Um <strong>archive</strong> do barramento guarda 30 dias de eventos: quando a Lambda teve um bug na terça, Caio corrigiu e fez replay dos eventos daquele dia.</li>
+</ol>
+<p>Se Caio preferisse ficar só com a notificação direta, ainda daria: uma notificação de <code>ObjectCreated</code> no prefixo <code>entrada/</code> para um <strong>tópico SNS</strong>, com a Lambda e a fila assinando o tópico, e uma de <code>ObjectRemoved</code> para outro tópico. Em todos os casos, as políticas precisam liberar quem entrega.</p>
+
+<h3>Consequências de fazer errado</h3>
+<table>
+  <tr><th>Erro</th><th>O que acontece</th></tr>
+  <tr><td>Fila sem política para <code>s3.amazonaws.com</code></td><td>A configuração da notificação falha e o <code>s3:TestEvent</code> não chega</td></tr>
+  <tr><td>Política da fila sem <code>aws:SourceArn</code></td><td>Qualquer bucket, de qualquer conta, consegue encher sua fila de mensagens</td></tr>
+  <tr><td>Fila cifrada com chave sua sem liberar o S3 na key policy</td><td>As mensagens não chegam</td></tr>
+  <tr><td>Destino gravando no prefixo que dispara</td><td>Ciclo sem fim de execuções e custo disparando</td></tr>
+  <tr><td>Código que assume uma mensagem por evento, em ordem</td><td>Duplicatas raras e ordem trocada geram processamento errado</td></tr>
+  <tr><td>Esperar <code>ObjectRemoved</code> para exclusões do ciclo de vida</td><td>O aviso não vem; era <code>LifecycleExpiration</code></td></tr>
+</table>
+
+<h3>Não confunda</h3>
+<table>
+  <tr><th></th><th>Notificação direta</th><th>Envio ao EventBridge</th></tr>
+  <tr><td>Destinos</td><td>SNS, SQS padrão, Lambda</td><td>Mais de 20 tipos de alvo, inclusive FIFO e Step Functions</td></tr>
+  <tr><td>Escolha de eventos</td><td>Por tipo, no bucket</td><td>Tudo vai; as regras escolhem</td></tr>
+  <tr><td>Filtro</td><td>Prefixo e sufixo do nome</td><td>Padrões sobre os campos do evento</td></tr>
+  <tr><td>Mesmo evento para vários destinos</td><td>Não diretamente (use SNS para distribuir)</td><td>Sim, várias regras ou vários alvos</td></tr>
+  <tr><td>Guardar e reenviar eventos</td><td>Não</td><td>Archive e replay</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>S3 Event Notifications</dt>
+  <dd>Avisos que o S3 manda quando objetos são criados, apagados, restaurados, replicados ou alterados.</dd>
+  <dt>s3:TestEvent</dt>
+  <dd>Mensagem de teste enviada ao ligar uma notificação, para confirmar destino e permissão.</dd>
+  <dt>Sobreposição de filtros</dt>
+  <dd>Duas regras do mesmo tipo de evento cujos prefixos ou sufixos podem pegar o mesmo objeto; o S3 recusa. <span class="avoid">Evite: tentar mandar o mesmo evento a dois destinos diretos com o mesmo prefixo.</span></dd>
+  <dt>At least once</dt>
+  <dd>Entrega pelo menos uma vez: pode, raramente, chegar repetida.</dd>
+  <dt>Archive e replay</dt>
+  <dd>Guardar os eventos de um barramento do EventBridge e reenviá-los depois.</dd>
+  <dt>aws:SourceArn</dt>
+  <dd>Condição que limita a permissão ao recurso de origem certo, como o seu bucket.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Um engenheiro tenta configurar uma notificação de <code>s3:ObjectCreated:*</code> de um bucket para uma fila SQS padrão na mesma Região, e a configuração falha. A fila usa a criptografia padrão do SQS. Qual é a causa mais provável?</p>
+  <button data-ok="0">O bucket precisa ter versionamento ligado.</button>
+  <button data-ok="1">A política de acesso da fila não permite <code>SQS:SendMessage</code> ao principal <code>s3.amazonaws.com</code>.</button>
+  <button data-ok="0">Notificações do S3 só funcionam com filas FIFO.</button>
+  <button data-ok="0">É preciso ligar antes o envio ao EventBridge.</button>
+  <div class="why">O destino precisa autorizar o S3 na sua resource policy; ao configurar, o S3 manda um evento de teste e falha se não puder entregar. Filas FIFO, aliás, não são aceitas como destino direto.</div>
+</div>
+
+<div class="q">
+  <p>2. Uma empresa precisa que cada novo objeto no prefixo <code>faturas/</code> chegue a uma função Lambda e a uma fila SQS FIFO, e quer poder reprocessar os eventos de um dia inteiro depois de corrigir um bug. Qual solução atende?</p>
+  <button data-ok="0">Duas notificações diretas do S3 com o mesmo prefixo, uma para a Lambda e outra para a fila.</button>
+  <button data-ok="0">Uma notificação direta para a fila FIFO e uma assinatura da Lambda na fila.</button>
+  <button data-ok="0">Uma trilha do CloudTrail com data events e uma consulta diária no Athena.</button>
+  <button data-ok="1">Ligar o envio ao EventBridge no bucket, criar uma regra para "Object Created" em <code>faturas/</code> com os dois alvos, e um archive no barramento.</button>
+  <div class="why">Notificações diretas não aceitam fila FIFO nem filtros sobrepostos para o mesmo evento. O EventBridge aceita vários alvos por regra, inclusive FIFO, e o archive permite replay.</div>
+</div>
+
+<div class="q">
+  <p>3. Depois de configurar uma notificação que chama uma Lambda para cada objeto criado no bucket, a conta passa a ter milhões de execuções da Lambda por hora. A função grava um arquivo de resultado no mesmo bucket, na mesma pasta. O que corrigir?</p>
+  <button data-ok="1">Gravar os resultados em outro bucket ou em um prefixo fora do filtro da notificação.</button>
+  <button data-ok="0">Trocar a notificação direta pelo EventBridge, que impede ciclos sozinho.</button>
+  <button data-ok="0">Reduzir a concorrência reservada da Lambda para 1.</button>
+  <button data-ok="0">Ligar o versionamento no bucket.</button>
+  <div class="why">Cada gravação da Lambda cria um evento novo, que chama a Lambda de novo: um ciclo. A documentação avisa do risco; a saída é gravar fora do que a notificação observa.</div>
+</div>
+
+<div class="q">
+  <p>4. Um time de segurança configura uma notificação do S3 para um tópico SNS e quer garantir que só o bucket <code>contabil-prod</code>, da própria conta, consiga publicar no tópico. Qual política de tópico atende?</p>
+  <button data-ok="0">Permitir <code>SNS:Publish</code> para <code>"Principal": "*"</code>, sem condições.</button>
+  <button data-ok="0">Permitir <code>SNS:Subscribe</code> para <code>s3.amazonaws.com</code>.</button>
+  <button data-ok="1">Permitir <code>SNS:Publish</code> para <code>s3.amazonaws.com</code>, com <code>aws:SourceArn</code> igual ao ARN do bucket e <code>aws:SourceAccount</code> igual à conta.</button>
+  <button data-ok="0">Permitir <code>SNS:Publish</code> para <code>s3.amazonaws.com</code> sem condições, porque o S3 só publica dos buckets da mesma conta.</button>
+  <div class="why">O principal de serviço do S3 é o mesmo para todos os buckets de todas as contas; as condições <code>aws:SourceArn</code> e <code>aws:SourceAccount</code> limitam a permissão ao seu bucket.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03-domain1.html">SCS-C03 exam guide, Content Domain 1: Detection</a> (início do guia: <a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03.html">exam guide</a>). Tarefa 1.1, habilidade 1.1.3.</li>
+  <li><a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/EventNotifications.html">Amazon S3 Event Notifications</a>. <span class="next">Leia a seguir</span></li>
+  <li><a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/notification-how-to-event-types-and-destinations.html">Event notification types and destinations</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/grant-destinations-permissions-to-s3.html">Granting permissions to publish event notification messages to a destination</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/notification-how-to-filtering.html">Configuring event notifications using object key name filtering</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/EventBridge.html">Using EventBridge</a> e <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/enable-event-notifications-eventbridge.html">Enabling Amazon EventBridge</a> (S3).</li>
+  <li><a href="https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-targets.html">EventBridge targets</a>, <a href="https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-event-patterns.html">event patterns</a> e <a href="https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-archive.html">archiving and replaying events</a>.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>
