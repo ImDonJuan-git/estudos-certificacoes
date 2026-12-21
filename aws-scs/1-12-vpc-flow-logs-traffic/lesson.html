@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>1.12 VPC Flow Logs, Traffic Mirroring e Network Access Analyzer | SCS-C03</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; margin: 0 0 18px; }
+  pre .cm { color: #8C9BAB; } pre .kw { color: #9DB8E8; } pre .st { color: #E2C59A; }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  svg .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, pre, .box { break-inside: avoid; }
+  }
+</style>
+<style id="tl-css">.tempo-leitura{color:#5B6875;font-size:14px;margin:-4px 0 18px}</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">SCS-C03</a> / Domínio 1 / 1.12</p>
+<h1>1.12 VPC Flow Logs, Traffic Mirroring e Network Access Analyzer</h1>
+<p class="tempo-leitura">Tempo de leitura: cerca de 15 min</p>
+<p class="promise">Três ferramentas olham a rede de jeitos diferentes: uma anota quem conversou com quem, outra grava a conversa inteira, e a terceira confere, sem mandar um pacote sequer, se existe um caminho que não deveria existir. Esta aula ensina o que cada uma mostra, como ler um registro de Flow Log para achar o culpado de um bloqueio, e quando a prova quer cada uma.</p>
+
+<div class="box">
+  <strong>O que o guia oficial do exame pede aqui</strong>
+  <p>Domínio 1 (Detecção), tarefa 1.2 "Design and implement logging solutions" (projetar e implementar soluções de log). Habilidade 1.2.1: "Identify sources for log ingestion and storage based on requirements" (identificar fontes de log conforme os requisitos). O guia do exame cita, entre as fontes de log por desenho de rede, os VPC Flow Logs.</p>
+</div>
+
+<figure aria-label="Mapa da aula: Flow Logs anotam metadados, Traffic Mirroring copia os pacotes e Network Access Analyzer analisa a configuração">
+<svg viewBox="0 0 720 220" role="img">
+  <defs>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+  </defs>
+  <rect x="10" y="80" width="150" height="60" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="85" y="106" text-anchor="middle" font-size="13" fill="#263444">Interface de rede</text>
+  <text x="85" y="124" text-anchor="middle" font-size="12" fill="#4A5D72">(ENI) na VPC</text>
+  <rect x="230" y="14" width="210" height="56" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="335" y="38" text-anchor="middle" font-size="13" fill="#5B4630">VPC Flow Logs</text>
+  <text x="335" y="56" text-anchor="middle" font-size="12" fill="#5B4630">quem, para quem, aceito?</text>
+  <rect x="230" y="82" width="210" height="56" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="335" y="106" text-anchor="middle" font-size="13" fill="#5B4630">Traffic Mirroring</text>
+  <text x="335" y="124" text-anchor="middle" font-size="12" fill="#5B4630">cópia dos pacotes inteiros</text>
+  <rect x="230" y="150" width="210" height="56" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="335" y="174" text-anchor="middle" font-size="13" fill="#5B4630">Network Access Analyzer</text>
+  <text x="335" y="192" text-anchor="middle" font-size="12" fill="#5B4630">lê a configuração, sem pacotes</text>
+  <rect x="500" y="14" width="210" height="56" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="605" y="47" text-anchor="middle" font-size="13" fill="#2F8A5B">S3, CloudWatch Logs, Firehose</text>
+  <rect x="500" y="82" width="210" height="56" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="605" y="115" text-anchor="middle" font-size="13" fill="#2F8A5B">Ferramenta de análise (IDS)</text>
+  <rect x="500" y="150" width="210" height="56" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="605" y="183" text-anchor="middle" font-size="13" fill="#2F8A5B">Findings: caminhos indevidos</text>
+  <line x1="160" y1="100" x2="228" y2="44" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="160" y1="110" x2="228" y2="110" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="440" y1="42" x2="498" y2="42" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="440" y1="110" x2="498" y2="110" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="440" y1="178" x2="498" y2="178" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 7 palavras</strong>
+  <dl>
+    <dt>ENI (Elastic Network Interface)</dt>
+    <dd>A "placa de rede" virtual de um recurso na VPC (a rede privada da sua conta). Servidores, balanceadores e bancos de dados se ligam à rede por ENIs.</dd>
+    <dt>Metadados</dt>
+    <dd>Dados sobre a conversa, não a conversa: origem, destino, porta, quantidade de bytes, horário.</dd>
+    <dt>Payload (conteúdo)</dt>
+    <dd>O que vai dentro do pacote: a página pedida, a senha digitada, o arquivo enviado.</dd>
+    <dt>Security group (SG)</dt>
+    <dd>Firewall preso à ENI. É <strong>stateful</strong> (com estado): se a entrada foi permitida, a resposta sai sozinha.</dd>
+    <dt>Network ACL (NACL)</dt>
+    <dd>Lista de controle de acesso da sub-rede. É <strong>stateless</strong> (sem estado): entrada e saída são conferidas cada uma por sua regra.</dd>
+    <dt>IDS (Intrusion Detection System)</dt>
+    <dd>Sistema de detecção de intrusão: um programa que lê o conteúdo dos pacotes procurando sinais de ataque.</dd>
+    <dt>NAT gateway</dt>
+    <dd>O "intermediário" que deixa servidores privados saírem para a internet usando o endereço dele.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>A analogia</h2>
+<h3>A conta de telefone, o grampo e a planta do prédio</h3>
+<p>Pense numa empresa com uma central telefônica. A <strong>conta detalhada</strong> lista cada ligação: de qual ramal, para qual número, quanto tempo, se completou ou não. Ela não diz o que foi falado. Um <strong>grampo autorizado</strong> grava a conversa inteira de um ramal e manda a gravação para um especialista ouvir. E a <strong>planta do prédio</strong>, analisada por um engenheiro, mostra se existe alguma porta que leva da rua direto ao cofre, sem ninguém precisar andar pelos corredores para descobrir.</p>
+<table>
+  <tr><th>Na empresa</th><th>Na VPC</th></tr>
+  <tr><td>A conta detalhada de ligações</td><td>VPC Flow Logs: metadados de cada fluxo, ACCEPT ou REJECT</td></tr>
+  <tr><td>O grampo de um ramal</td><td>Traffic Mirroring: cópia dos pacotes de uma ENI</td></tr>
+  <tr><td>O especialista que ouve a gravação</td><td>O appliance de análise (IDS) no destino do espelhamento</td></tr>
+  <tr><td>O engenheiro lendo a planta</td><td>Network Access Analyzer: análise da configuração, sem enviar pacotes</td></tr>
+  <tr><td>A pergunta "existe porta da rua até o cofre?"</td><td>O Network Access Scope, por exemplo "da internet até os bancos de dados"</td></tr>
+</table>
+
+<!-- CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>A semana agitada da rede da Mandacaru Pagamentos</h3>
+<p>A fintech fictícia Mandacaru tem uma VPC de produção com servidores web numa sub-rede pública e bancos de dados numa sub-rede privada. O analista de redes Bruno recebe três pedidos na mesma semana:</p>
+<ol class="clean">
+  <li>O monitor externo diz que o servidor <code>web-01</code> (IP privado <code>10.0.1.25</code>) não responde ao teste de ping vindo de <code>198.51.100.7</code>. O security group libera o ping.</li>
+  <li>O GuardDuty (aula 1.1) acusa que o servidor <code>app-07</code> conversa com um IP suspeito. O time quer ver o <strong>conteúdo</strong> dessa conversa.</li>
+  <li>A auditoria pergunta: "existe algum caminho da internet até qualquer banco de dados?". São 300 ENIs na conta.</li>
+</ol>
+
+<!-- O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></svg></span>Por que é difícil</h2>
+<p>Cada pedido pede uma ferramenta diferente, e as três têm nomes parecidos de "olhar a rede". Os Flow Logs não mostram conteúdo, então não respondem ao pedido 2. O espelhamento grava conteúdo, mas só do que passa, então não responde ao pedido 3 (um caminho pode existir sem ninguém ter usado). E ler um Flow Log exige saber a diferença entre um firewall com estado e um sem estado. Na prova, a pergunta costuma vir disfarçada: "inspecionar o conteúdo dos pacotes", "identificar caminhos de rede não intencionais", "descobrir por que o tráfego é recusado".</p>
+
+<!-- AS PEÇAS -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>As peças</h2>
+
+<h3>1. VPC Flow Logs: onde ligar e para onde vai</h3>
+<p>Os Flow Logs capturam "information about the IP traffic going to and from network interfaces in your VPC" (informações sobre o tráfego IP de e para as interfaces de rede da VPC). Eles são coletados fora do caminho do tráfego, sem afetar velocidade nem latência.</p>
+<ul class="clean">
+  <li><strong>Níveis:</strong> VPC, sub-rede ou interface de rede. Num Flow Log de VPC ou sub-rede, toda ENI ali dentro é monitorada, inclusive as que forem criadas depois.</li>
+  <li><strong>Interfaces de outros serviços</strong> também entram, como as do Elastic Load Balancing, RDS, ElastiCache, Redshift, WorkSpaces, NAT gateways e transit gateways.</li>
+  <li><strong>Destinos:</strong> CloudWatch Logs, S3 ou Data Firehose. Para o CloudWatch, uma role com trust em <code>vpc-flow-logs.amazonaws.com</code>; para o S3, a bucket policy liberando <code>delivery.logs.amazonaws.com</code> (os detalhes de permissão estão na aula 1.6). No S3, dá para gravar em Parquet, que a documentação diz deixar as consultas de 10 a 100 vezes mais rápidas que texto, e com pastas no estilo Hive (bom para o Athena, aula 1.8).</li>
+  <li><strong>Não muda depois de criado:</strong> "you can't change its configuration or the flow log record format" (não dá para mudar a configuração nem o formato). Para mudar, apague e crie outro. Apagar o Flow Log não apaga os dados já gravados.</li>
+  <li><strong>Atraso:</strong> os registros são agregados numa janela de até <strong>10 minutos</strong> por padrão, ou de 1 minuto se você escolher (em instâncias Nitro, sempre 1 minuto ou menos). A entrega leva cerca de 5 minutos no CloudWatch Logs e 10 no S3, em melhor esforço. Não é tempo real, e o horário do registro não é o instante exato de cada pacote.</li>
+</ul>
+
+<h3>2. O que tem num registro</h3>
+<p>O formato padrão (versão 2) tem, nesta ordem:</p>
+<pre>version account-id interface-id srcaddr dstaddr srcport dstport protocol packets bytes start end action log-status</pre>
+<table>
+  <tr><th>Campo</th><th>Significado</th></tr>
+  <tr><td><code>srcaddr</code>, <code>dstaddr</code></td><td>IP de origem e de destino vistos pela interface</td></tr>
+  <tr><td><code>srcport</code>, <code>dstport</code>, <code>protocol</code></td><td>Portas e protocolo (6 é TCP; 1 é ICMP, o do ping)</td></tr>
+  <tr><td><code>start</code>, <code>end</code></td><td>Começo e fim da janela, em segundos Unix</td></tr>
+  <tr><td><code>action</code></td><td><code>ACCEPT</code> (aceito) ou <code>REJECT</code> (recusado por security group, NACL ou porque o pacote chegou depois de a conexão fechar)</td></tr>
+  <tr><td><code>log-status</code></td><td><code>OK</code>; <code>NODATA</code> (não houve tráfego na janela); <code>SKIPDATA</code> (registros foram pulados por limite ou erro interno)</td></tr>
+</table>
+<p>No <strong>formato personalizado</strong>, você escolhe outros campos, como <code>vpc-id</code>, <code>subnet-id</code>, <code>instance-id</code>, <code>tcp-flags</code> (SYN é 2, RST é 4), <code>pkt-srcaddr</code>, <code>pkt-dstaddr</code>, <code>flow-direction</code> (entrada ou saída) e <code>traffic-path</code> (por onde a saída foi: internet gateway, peering, gateway endpoint).</p>
+<p><strong>O intermediário esconde a origem.</strong> Quando o tráfego passa por uma camada no meio, como um NAT gateway, o <code>srcaddr</code> ou o <code>dstaddr</code> mostra o IP da interface do intermediário. Os campos <code>pkt-srcaddr</code> e <code>pkt-dstaddr</code> mostram o IP original do pacote. Para descobrir qual servidor de fato falou com o IP suspeito, use o formato personalizado com esses campos.</p>
+
+<h3>3. Ler ACCEPT e REJECT: SG ou NACL?</h3>
+<p>A documentação explica: "Security groups are stateful... Conversely, network ACLs are stateless" (security groups têm estado; NACLs não). Se o SG permitiu a entrada, a resposta sai sem regra de saída. A NACL confere a resposta de novo. Daí a regra de leitura:</p>
+<table>
+  <tr><th>O que aparece</th><th>Quem bloqueou</th></tr>
+  <tr><td>Entrada <code>REJECT</code></td><td>Security group ou NACL de entrada</td></tr>
+  <tr><td>Entrada <code>ACCEPT</code> e resposta de saída <code>REJECT</code></td><td>NACL (regra de saída). O SG deixaria a resposta sair</td></tr>
+  <tr><td>Saída <code>ACCEPT</code> e resposta de entrada <code>REJECT</code></td><td>NACL (regra de entrada). O SG deixaria a resposta entrar</td></tr>
+</table>
+<p>O exemplo da própria documentação é o caso 1 da Mandacaru: um ping chega e é aceito, e a resposta é recusada:</p>
+<pre>2 123456789010 eni-0a1b... 198.51.100.7 10.0.1.25 0 0 1 4 336 1797563000 1797563060 <span class="st">ACCEPT</span> OK
+2 123456789010 eni-0a1b... 10.0.1.25 198.51.100.7 0 0 1 4 336 1797563000 1797563060 <span class="st">REJECT</span> OK</pre>
+<p>A NACL da sub-rede pública permite ICMP na entrada, mas não na saída. O SG não tem culpa.</p>
+
+<h3>4. O que os Flow Logs não mostram</h3>
+<ul class="clean">
+  <li><strong>Conteúdo:</strong> só metadados. Para o conteúdo, Traffic Mirroring.</li>
+  <li><strong>Tráfego que não é registrado:</strong> consultas ao servidor DNS da Amazon (o seu próprio DNS é registrado), ativação de licença do Windows, <code>169.254.169.254</code> (metadados da instância), <code>169.254.169.123</code> (Amazon Time Sync), DHCP, ARP, o IP reservado do roteador da VPC, tráfego entre a ENI de um endpoint e a ENI de um Network Load Balancer, e o tráfego de origem espelhado (só o do destino do espelhamento aparece).</li>
+  <li><strong>Quem é o usuário:</strong> <code>ACCEPT</code> só diz que a rede deixou passar. Não prova que a aplicação respondeu nem diz qual pessoa estava do outro lado.</li>
+  <li><strong>Silêncio não é prova:</strong> antes de concluir "não houve conexão", confira se o Flow Log cobre aquela ENI, a janela de tempo e se há registros <code>NODATA</code> ou <code>SKIPDATA</code>.</li>
+</ul>
+
+<h3>5. Traffic Mirroring: copiar os pacotes</h3>
+<p>O <strong>VPC Traffic Mirroring</strong> copia o tráfego de rede de uma ENI e manda a cópia para appliances de segurança e monitoramento. Os casos de uso que a documentação lista: inspeção de conteúdo, monitoramento de ameaças e solução de problemas. Quatro peças:</p>
+<table>
+  <tr><th>Peça</th><th>O que é</th></tr>
+  <tr><td>Source (origem)</td><td>A ENI a monitorar, de instâncias de famílias suportadas (a lista inclui M5, C5, R5, T3 e famílias Nitro mais novas)</td></tr>
+  <tr><td>Target (destino)</td><td>Uma ENI, um Network Load Balancer (com listener UDP na porta 4789) ou um endpoint de Gateway Load Balancer. Pode pertencer a outra conta</td></tr>
+  <tr><td>Filter (filtro)</td><td>Regras do que copiar, como "só TCP 443 de saída"</td></tr>
+  <tr><td>Session (sessão)</td><td>Liga uma origem, um filtro e um destino</td></tr>
+</table>
+<p>Detalhes que caem:</p>
+<ul class="clean">
+  <li>a cópia viaja encapsulada em <strong>VXLAN</strong>, e o security group do destino precisa liberar <strong>UDP 4789</strong>;</li>
+  <li>dá para <strong>truncar</strong> os pacotes (copiar só o começo de cada um) para economizar;</li>
+  <li>a captura acontece na interface e não pode ser desligada nem adulterada de dentro da instância, mesmo por quem a invadiu;</li>
+  <li>o tráfego de entrada barrado pelo SG ou pela NACL da origem não é copiado;</li>
+  <li>cobra por hora de sessão ativa, mais a transferência de dados.</li>
+</ul>
+<p>Use quando a questão pedir <strong>inspeção do conteúdo dos pacotes</strong>. Um desenho possível: um finding do GuardDuty dispara, pelo EventBridge, uma Lambda que cria a sessão de espelhamento só para a instância suspeita.</p>
+
+<h3>6. Network Access Analyzer: o caminho que não devia existir</h3>
+<p>O <strong>Network Access Analyzer</strong> "identifies unintended network access to your resources on AWS" (identifica acessos de rede não intencionais aos seus recursos). Você escreve um <strong>Network Access Scope</strong> (escopo de acesso), em JSON, com:</p>
+<ul class="clean">
+  <li><code>MatchPaths</code>: o tipo de caminho que você considera uma violação, como "de um internet gateway até ENIs com a tag <code>camada=dados</code>";</li>
+  <li><code>ExcludePaths</code>: o que tirar dos resultados, como "exceto vindo da faixa de IP confiável do escritório".</li>
+</ul>
+<p>A análise é <strong>estática</strong>: "no packets are transmitted in the network as part of this analysis" (nenhum pacote é enviado). Ela usa raciocínio automatizado sobre a configuração: internet gateways, NAT gateways, balanceadores, NACLs, security groups, tabelas de rotas, peering, transit gateways, VPC endpoints. Os findings são os caminhos que batem com o escopo. Limites que caem: só IPv4 (TCP e UDP), análise de um sentido, uma conta e uma Região por vez, e não lê as regras do Network Firewall. Cobra por ENI analisada.</p>
+<p>Não confunda com o <strong>Reachability Analyzer</strong>: ele testa a conectividade entre <strong>uma</strong> origem e <strong>um</strong> destino escolhidos ("o servidor A alcança o banco B?") e mostra o caminho ou o que bloqueia. O Network Access Analyzer varre <strong>todos</strong> os caminhos que batem com um escopo ("algum banco é alcançável pela internet?").</p>
+
+<div class="key">
+  <strong>Ideia central</strong>
+  Flow Logs: metadados (quem, para quem, porta, ACCEPT ou REJECT), agregados em janelas de até 10 minutos, sem conteúdo; entrada aceita e resposta recusada indica NACL, porque o security group tem estado. Atrás de NAT, use <code>pkt-srcaddr</code>. Traffic Mirroring: cópia dos pacotes inteiros de uma ENI para um IDS, via VXLAN na UDP 4789. Network Access Analyzer: análise estática da configuração que acha caminhos indevidos, sem enviar pacotes.
+</div>
+
+<!-- COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<table>
+  <tr><th>Pedido</th><th>Ferramenta</th><th>Resultado</th></tr>
+  <tr><td>1. Ping sem resposta</td><td>Flow Logs da sub-rede pública</td><td>Entrada <code>ACCEPT</code>, resposta <code>REJECT</code>: Bruno libera ICMP de saída na NACL</td></tr>
+  <tr><td>2. Conteúdo da conversa suspeita</td><td>Traffic Mirroring da ENI do <code>app-07</code>, filtrado para o IP suspeito, com destino num NLB à frente do IDS</td><td>O time vê os pacotes e confirma uma ferramenta de mineração de criptomoeda</td></tr>
+  <tr><td>3. Caminho da internet até bancos</td><td>Network Access Analyzer com escopo "de internet gateway até ENIs com tag <code>camada=dados</code>"</td><td>Um finding: um banco de testes com IP público e SG aberto. Corrigido antes de qualquer acesso</td></tr>
+</table>
+<p>No caso 2, Bruno primeiro tentou achar o servidor pelos Flow Logs e viu só o IP do NAT gateway no <code>srcaddr</code>. Um novo Flow Log com formato personalizado e <code>pkt-srcaddr</code> mostrou o IP privado do <code>app-07</code>.</p>
+
+<h3>Consequências de fazer errado</h3>
+<table>
+  <tr><th>Erro</th><th>O que acontece</th></tr>
+  <tr><td>Procurar conteúdo nos Flow Logs</td><td>Não há: só metadados</td></tr>
+  <tr><td>Culpar o security group por uma resposta recusada</td><td>Horas mexendo no lugar errado; era a NACL</td></tr>
+  <tr><td>Concluir "não houve conexão" sem checar cobertura e <code>SKIPDATA</code></td><td>Uma conexão real é descartada na investigação</td></tr>
+  <tr><td>Esperar o DNS da Amazon nos Flow Logs</td><td>Esse tráfego não é registrado; para DNS, os logs do Route 53 Resolver (aula 1.13)</td></tr>
+  <tr><td>Esquecer UDP 4789 no SG do destino do espelhamento</td><td>A cópia não chega ao IDS</td></tr>
+  <tr><td>Usar o espelhamento para provar que não existe caminho</td><td>Ele só vê o que passou; o Network Access Analyzer vê o que é possível</td></tr>
+</table>
+
+<h3>Não confunda</h3>
+<table>
+  <tr><th></th><th>VPC Flow Logs</th><th>Traffic Mirroring</th><th>Network Access Analyzer</th></tr>
+  <tr><td>Olha</td><td>Tráfego que passou</td><td>Tráfego que passou</td><td>A configuração</td></tr>
+  <tr><td>Mostra conteúdo</td><td>Não</td><td>Sim</td><td>Não há tráfego</td></tr>
+  <tr><td>Resultado</td><td>Registros de fluxo</td><td>Pacotes copiados num appliance</td><td>Findings de caminhos</td></tr>
+  <tr><td>Pergunta típica</td><td>Quem falou com quem? Foi recusado?</td><td>O que foi dito?</td><td>Existe caminho que não devia?</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>VPC Flow Logs</dt>
+  <dd>Registros dos metadados do tráfego IP das ENIs, por VPC, sub-rede ou interface.</dd>
+  <dt>ACCEPT e REJECT</dt>
+  <dd>Se o tráfego foi aceito ou recusado por SG ou NACL. <span class="avoid">Evite: ler ACCEPT como "a aplicação respondeu".</span></dd>
+  <dt>NODATA e SKIPDATA</dt>
+  <dd>Sem tráfego na janela; registros pulados por limite ou erro interno.</dd>
+  <dt>pkt-srcaddr</dt>
+  <dd>IP original do pacote, quando há um intermediário como o NAT gateway.</dd>
+  <dt>Traffic Mirroring</dt>
+  <dd>Cópia dos pacotes de uma ENI para um appliance de análise, encapsulada em VXLAN.</dd>
+  <dt>Network Access Scope</dt>
+  <dd>Definição em JSON (MatchPaths e ExcludePaths) dos caminhos que o Network Access Analyzer deve procurar.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Nos Flow Logs de uma instância, as conexões de entrada na porta 443 aparecem como <code>ACCEPT</code>, e o tráfego de resposta da instância para os clientes aparece como <code>REJECT</code>. O que está bloqueando?</p>
+  <button data-ok="0">O security group da instância, que não tem regra de saída para os clientes.</button>
+  <button data-ok="1">A network ACL da sub-rede, que não permite a saída da resposta.</button>
+  <button data-ok="0">O GuardDuty, que bloqueou a resposta como suspeita.</button>
+  <button data-ok="0">O internet gateway da VPC.</button>
+  <div class="why">O security group tem estado: se a entrada foi permitida, a resposta sai sem regra de saída. A NACL não tem estado e confere a resposta de novo; entrada aceita e resposta recusada aponta para ela.</div>
+</div>
+
+<div class="q">
+  <p>2. Depois de um finding do GuardDuty, o time de segurança precisa analisar o conteúdo completo dos pacotes trocados entre uma instância EC2 e um IP externo, num sistema de detecção de intrusão. O que usar?</p>
+  <button data-ok="0">VPC Flow Logs com formato personalizado e todos os campos.</button>
+  <button data-ok="0">Network Access Analyzer.</button>
+  <button data-ok="1">VPC Traffic Mirroring da ENI da instância, com destino no appliance de IDS.</button>
+  <button data-ok="0">Reachability Analyzer entre a instância e o IP.</button>
+  <div class="why">Só o Traffic Mirroring copia o conteúdo dos pacotes. Flow Logs, mesmo personalizados, têm apenas metadados; os analisadores leem a configuração, não o tráfego.</div>
+</div>
+
+<div class="q">
+  <p>3. Uma auditoria exige provar, de forma contínua, que nenhum banco de dados em 40 VPCs da conta pode ser alcançado a partir de um internet gateway, mesmo que ninguém tenha tentado acessar. Qual ferramenta atende?</p>
+  <button data-ok="1">Network Access Analyzer com um Network Access Scope de internet gateways até as interfaces dos bancos.</button>
+  <button data-ok="0">VPC Flow Logs procurando conexões aceitas nos bancos.</button>
+  <button data-ok="0">Traffic Mirroring de todas as ENIs dos bancos.</button>
+  <button data-ok="0">CloudTrail data events.</button>
+  <div class="why">O Network Access Analyzer faz análise estática da configuração e acha caminhos possíveis, mesmo sem tráfego. Flow Logs e espelhamento só mostram o que já passou.</div>
+</div>
+
+<div class="q">
+  <p>4. Nos Flow Logs, todas as conexões para um IP malicioso mostram no <code>srcaddr</code> o IP privado do NAT gateway. Como descobrir qual instância originou o tráfego?</p>
+  <button data-ok="0">Mudar o formato do Flow Log existente para incluir <code>instance-id</code>.</button>
+  <button data-ok="0">Ligar o Traffic Mirroring no NAT gateway.</button>
+  <button data-ok="0">Consultar o Event history do CloudTrail.</button>
+  <button data-ok="1">Criar um Flow Log com formato personalizado incluindo <code>pkt-srcaddr</code>, que mostra o IP original do pacote.</button>
+  <div class="why">Com um intermediário, <code>srcaddr</code> mostra a interface do NAT, e <code>pkt-srcaddr</code> mostra a origem real. Um Flow Log não pode ter o formato alterado depois de criado: é preciso criar outro.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03-domain1.html">SCS-C03 exam guide, Content Domain 1: Detection</a> (início do guia: <a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03.html">exam guide</a>). Tarefa 1.2, habilidade 1.2.1.</li>
+  <li><a href="https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs.html">Logging IP traffic using VPC Flow Logs</a> e <a href="https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs-basics.html">flow logs basics</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/vpc/latest/userguide/flow-log-records.html">Flow log records</a> e <a href="https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs-records-examples.html">flow log record examples</a>. <span class="next">Leia a seguir</span></li>
+  <li><a href="https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs-limitations.html">Flow log limitations</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs-cwl.html">Publish to CloudWatch Logs</a>, <a href="https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs-s3.html">publish to Amazon S3</a> e <a href="https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs-s3-path.html">S3 path and file formats</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/vpc/latest/mirroring/what-is-traffic-mirroring.html">What is Traffic Mirroring?</a> e <a href="https://docs.aws.amazon.com/vpc/latest/mirroring/traffic-mirroring-considerations.html">Traffic Mirroring considerations</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/vpc/latest/network-access-analyzer/what-is-network-access-analyzer.html">What is Network Access Analyzer?</a>, <a href="https://docs.aws.amazon.com/vpc/latest/network-access-analyzer/how-network-access-analyzer-works.html">how it works</a> e <a href="https://docs.aws.amazon.com/vpc/latest/network-access-analyzer/network-access-analyzer-limits.html">quotas</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/vpc/latest/reachability/what-is-reachability-analyzer.html">What is Reachability Analyzer?</a></li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>
