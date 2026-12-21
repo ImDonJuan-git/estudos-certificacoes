@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>1.3 Amazon Detective | SCS-C03</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; margin: 0 0 18px; }
+  pre .cm { color: #8C9BAB; } pre .kw { color: #9DB8E8; } pre .st { color: #E2C59A; }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  svg .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, pre, .box { break-inside: avoid; }
+  }
+.vid{position:relative;display:block;border:1px solid #E3E8ED;border-radius:4px;overflow:hidden;background:#000}.vid img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}.vid span{position:absolute;left:12px;bottom:12px;background:#fff;color:#1B2632;font-weight:500;font-size:14px;padding:6px 10px;border-radius:4px}@media print{.vid{display:none}}.vid{position:relative;display:block;border:1px solid #E3E8ED;border-radius:4px;overflow:hidden;background:#000;margin:16px 0}.vid img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}.vid span{position:absolute;left:12px;bottom:12px;background:#fff;color:#1B2632;font-weight:500;font-size:14px;padding:6px 10px;border-radius:4px}@media print{.vid{display:none}}</style>
+<style id="tl-css">.tempo-leitura{color:#5B6875;font-size:14px;margin:-4px 0 18px}</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">SCS-C03</a> / Domínio 1 / 1.3</p>
+<h1>1.3 Amazon Detective</h1>
+<p class="tempo-leitura">Tempo de leitura: cerca de 12 min</p>
+<p class="promise">O que fazer depois que o alerta aparece: como o Detective liga quem, de onde, em qual recurso e quando, para você achar a causa raiz e o tamanho do estrago, sem detectar nem corrigir nada sozinho.</p>
+
+<div class="box">
+  <strong>O que o guia oficial do exame pede aqui</strong>
+  <p>O Detective entra no Domínio 1 (Detecção) como ferramenta de análise dos alertas, na tarefa 1.1 "Design and implement monitoring and alerting solutions for an AWS account or organization", habilidade 1.1.3 "Aggregate security and monitoring events" (agregar eventos de segurança). Ele volta no Domínio 2 (Resposta a Incidentes), na investigação e correlação de eventos (aula 2.12).</p>
+</div>
+
+<figure aria-label="Mapa da aula: fontes alimentam o grafo de comportamento, o analista investiga em três fases">
+<svg viewBox="0 0 720 250" role="img">
+  <defs>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#C9A96E"/></marker>
+  </defs>
+  <rect x="10" y="20" width="170" height="44" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="95" y="47" text-anchor="middle" font-size="13" fill="#263444">CloudTrail</text>
+  <rect x="10" y="80" width="170" height="44" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="95" y="107" text-anchor="middle" font-size="13" fill="#263444">VPC Flow Logs</text>
+  <rect x="10" y="140" width="170" height="44" rx="4" fill="#FBE6E3" stroke="#B83A31"/>
+  <text x="95" y="167" text-anchor="middle" font-size="13" fill="#B83A31">Findings do GuardDuty</text>
+  <rect x="10" y="200" width="170" height="40" rx="4" fill="#FFFFFF" stroke="#CBD3DB" stroke-dasharray="4 3"/>
+  <text x="95" y="225" text-anchor="middle" font-size="12" fill="#4A5D72">Opcional: EKS, Security Hub</text>
+  <rect x="250" y="60" width="200" height="130" rx="4" fill="#FCFAF7" stroke="#E6D5C1" stroke-width="1.5"/>
+  <text x="350" y="92" text-anchor="middle" font-size="15" fill="#5B4630" font-weight="600">Detective</text>
+  <text x="350" y="118" text-anchor="middle" font-size="12.5" fill="#5B4630">grafo de comportamento</text>
+  <text x="350" y="140" text-anchor="middle" font-size="12.5" fill="#5B4630">até 1 ano de dados</text>
+  <text x="350" y="162" text-anchor="middle" font-size="12.5" fill="#5B4630">média dos 45 dias</text>
+  <rect x="520" y="20" width="190" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="615" y="50" text-anchor="middle" font-size="13" fill="#263444">1. Triagem</text>
+  <rect x="520" y="100" width="190" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="615" y="130" text-anchor="middle" font-size="13" fill="#263444">2. Escopo</text>
+  <rect x="520" y="180" width="190" height="50" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="615" y="210" text-anchor="middle" font-size="13" fill="#2F8A5B">3. Resposta (com você)</text>
+  <line x1="180" y1="42" x2="248" y2="90" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="180" y1="102" x2="248" y2="115" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="180" y1="162" x2="248" y2="150" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="180" y1="220" x2="248" y2="178" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="450" y1="100" x2="518" y2="50" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#ab)"/>
+  <line x1="615" y1="70" x2="615" y2="98" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#ab)"/>
+  <line x1="615" y1="150" x2="615" y2="178" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#ab)"/>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 5 palavras</strong>
+  <dl>
+    <dt>Causa raiz</dt>
+    <dd>A origem do problema: não "o servidor minerou bitcoin", mas "uma chave vazou num repositório público e foi usada às 2h13".</dd>
+    <dt>Entidade</dt>
+    <dd>Uma "coisa" que aparece nos logs: um usuário ou role do IAM (Identity and Access Management, o serviço de identidades e permissões), um IP, um servidor EC2, uma conta.</dd>
+    <dt>Grafo</dt>
+    <dd>Um desenho de pontos (as entidades) ligados por linhas (as relações): "esta role chamou APIs a partir deste IP".</dd>
+    <dt>Falso positivo</dt>
+    <dd>Um alerta que parecia ataque mas era atividade legítima.</dd>
+    <dt>MITRE ATT&amp;CK</dt>
+    <dd>Um catálogo público de táticas e técnicas de ataque, mantido pela organização MITRE. Serve de vocabulário comum: "acesso inicial", "evasão de defesa", "exfiltração".</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>A analogia</h2>
+<h3>O mural de investigação da delegacia</h3>
+<p>O vigia do condomínio (o GuardDuty da aula 1.1) registrou uma ocorrência: "alguém desligou a câmera do corredor". Quem investiga é a <strong>detetive</strong>. Ela tem um <strong>mural</strong> com fotos de pessoas, carros e endereços ligados por <strong>barbantes</strong>, montado sozinho a partir das gravações e registros de entrada do último ano. Ela sabe a <strong>rotina</strong> de cada morador (a média do último mês e meio) e vê o que fugiu dela. Junta numa <strong>pasta do caso</strong> as ocorrências que parecem da mesma quadrilha. Pode pedir um <strong>laudo automático</strong> sobre um suspeito. E segue três passos: é crime de verdade? Até onde foi? O que fazer agora? Ela <strong>não</strong> é o vigia que dá o alerta e <strong>não</strong> prende ninguém.</p>
+<table>
+  <tr><th>Na delegacia</th><th>No Detective</th></tr>
+  <tr><td>Mural com fotos e barbantes</td><td>Behavior graph (grafo de comportamento)</td></tr>
+  <tr><td>Foto de uma pessoa, carro ou endereço</td><td>Entidade e seu perfil (profile)</td></tr>
+  <tr><td>Rotina do último mês e meio</td><td>Linha de base (baseline) dos 45 dias anteriores</td></tr>
+  <tr><td>Pasta do caso</td><td>Finding group (grupo de findings)</td></tr>
+  <tr><td>Laudo automático sobre um suspeito</td><td>Detective Investigation sobre um usuário ou role do IAM</td></tr>
+  <tr><td>É crime? Até onde foi? O que fazer?</td><td>Triage, scoping e response</td></tr>
+</table>
+
+<!-- CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>A trilha desligada na Lumen</h3>
+<p>Terça, 3h40. O GuardDuty da fintech fictícia Lumen gera o finding <code>Stealth:IAMUser/CloudTrailLoggingDisabled</code>: a trilha <code>trilha-org</code> foi desligada pela role <code>deploy-ci</code>, usada pelo pipeline de entrega. O analista de plantão, Caio, tem três perguntas e nenhuma resposta no próprio finding:</p>
+<ol class="clean">
+  <li>Foi o pipeline, num deploy legítimo, ou alguém usando a role?</li>
+  <li>Se foi alguém, o que mais essa role fez, de quais IPs, em quais contas, desde quando?</li>
+  <li>Os findings de "chamada de API de IP malicioso" da semana passada têm a ver com isso?</li>
+</ol>
+
+<!-- O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></svg></span>O que quebra e por quê</h2>
+<p>Sem o Detective, o Caio abre o histórico do CloudTrail, filtra pela role, copia os IPs, procura cada IP nos Flow Logs, repete em 8 contas e tenta lembrar se aquele horário é normal para o pipeline. São horas de consulta para uma pergunta que precisa de resposta em minutos. O motivo: o finding diz <strong>o que</strong> aconteceu, mas os dados que explicam <strong>como e desde quando</strong> estão espalhados em logs diferentes, contas diferentes e formatos diferentes, e ninguém guardou como era o "normal".</p>
+
+<!-- AS PEÇAS -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>As peças</h2>
+
+<h3>1. O que o Detective é, e o que ele não é</h3>
+<p>A documentação diz que o Detective "automatically collects log data from your AWS resources" (coleta logs dos seus recursos sozinho) e usa aprendizado de máquina, análise estatística e teoria dos grafos para ajudar a investigar. Duas regras de prova:</p>
+<ul class="clean">
+  <li><strong>Não detecta:</strong> ele usa findings que outros geraram, principalmente os do GuardDuty. "Detectar ameaça" é GuardDuty.</li>
+  <li><strong>Não corrige:</strong> a resposta fica com você. A única ação dele sobre um finding é arquivar um finding do GuardDuty que você julgou falso positivo.</li>
+</ul>
+<p>Se a questão fala em "causa raiz", "investigar", "visualizar relações entre entidades" ou "o tamanho do impacto", a resposta é o Detective.</p>
+
+<h3>2. As fontes e o behavior graph</h3>
+<p>Um <strong>behavior graph</strong> é, nas palavras da documentação, "a linked set of extracted and analyzed data from one or more AWS accounts" (um conjunto ligado de dados extraídos e analisados de uma ou mais contas). As fontes vêm em pacotes:</p>
+<table>
+  <tr><th>Pacote</th><th>Fontes</th></tr>
+  <tr><td>Núcleo (core)</td><td>Logs do CloudTrail, VPC Flow Logs e findings do GuardDuty (das contas que usam o GuardDuty)</td></tr>
+  <tr><td>Opcionais</td><td>Audit logs do EKS (Kubernetes) e findings de segurança da AWS vindos do Security Hub CSPM</td></tr>
+</table>
+<p>Como o GuardDuty, o Detective lê <strong>fluxos próprios</strong>: a documentação diz que isso "do not affect or use your existing CloudTrail and VPC flow log configurations" (não afeta nem usa as suas configurações de CloudTrail e Flow Logs). Você não precisa ligar trilha nem Flow Logs para ele.</p>
+<p>Números que caem:</p>
+<ul class="clean">
+  <li>Guarda até <strong>1 ano</strong> de dados.</li>
+  <li>Ao ligar, os dados costumam aparecer no grafo em até 2 horas.</li>
+  <li>As <strong>duas primeiras semanas</strong> são um período de treino: ele precisa de pelo menos duas semanas de dados para saber o que é normal.</li>
+  <li>Os painéis de perfil mostram uma linha de base: a média de atividade nos <strong>45 dias</strong> antes do período que você está olhando.</li>
+  <li>Teste grátis de 30 dias, por Região.</li>
+</ul>
+
+<h3>3. Perfis, finding groups e investigations</h3>
+<p><strong>Perfil (profile).</strong> Cada entidade e cada finding têm uma página com painéis: linha do tempo, IPs usados, APIs chamadas, recursos tocados, comparados com a linha de base. No console do GuardDuty ou do Security Hub CSPM, nos detalhes de um finding do GuardDuty, há um atalho para abrir o perfil dele no Detective.</p>
+<p><strong>Finding group.</strong> O Detective cria um grupo quando vê padrão ou relação entre vários findings: proximidade no tempo, entidades em comum, comportamento parecido e táticas do MITRE ATT&amp;CK. O grupo completo, com findings e entidades, fica pronto em até 48 horas. É o que responde a pergunta 3 do Caio: o finding desta noite e os da semana passada caem no mesmo grupo porque têm a role <code>deploy-ci</code> e o mesmo IP em comum.</p>
+<p><strong>Detective Investigation.</strong> Uma análise automática de um <strong>usuário ou role do IAM</strong> que procura indicadores de comprometimento: táticas de ataque, "impossible travel" (viagem impossível, como logins de São Paulo e de Tóquio com 20 minutos de diferença), IPs marcados e finding groups. Gera um relatório com os riscos. Pode ser iniciada no console ou pela API <code>StartInvestigation</code>.</p>
+<table>
+  <tr><th></th><th>Finding group</th><th>Investigation</th></tr>
+  <tr><td>Parte de</td><td>Vários findings relacionados</td><td>Uma identidade do IAM (usuário ou role)</td></tr>
+  <tr><td>Pergunta</td><td>"Estes alertas são da mesma campanha?"</td><td>"Esta identidade está comprometida?"</td></tr>
+  <tr><td>Como começa</td><td>Automático</td><td>Você pede (console ou <code>StartInvestigation</code>)</td></tr>
+</table>
+
+<h3>4. As três fases de uma investigação</h3>
+<table>
+  <tr><th>Fase</th><th>Pergunta</th><th>Na Lumen</th></tr>
+  <tr><td><strong>Triage</strong> (triagem)</td><td>É verdadeiro ou falso positivo?</td><td>O perfil da <code>deploy-ci</code> mostra chamadas de um IP que nunca apareceu nos 45 dias de linha de base, fora do horário dos deploys: verdadeiro positivo</td></tr>
+  <tr><td><strong>Scoping</strong> (escopo)</td><td>Até onde foi e qual a causa?</td><td>A role também criou uma chave de acesso e listou buckets em 2 contas; o primeiro uso do IP foi 6 dias antes</td></tr>
+  <tr><td><strong>Response</strong> (resposta)</td><td>Como parar, reduzir o dano e evitar de novo?</td><td>Feita pelo time, fora do Detective: revogar sessões da role, apagar a chave, religar a trilha (aulas 2.3 e 2.16)</td></tr>
+</table>
+
+<h3>5. Várias contas e Regiões</h3>
+<ul class="clean">
+  <li>O grafo é <strong>por Região</strong>: ligar o Detective cria um behavior graph daquela Região, e só dá para ligar uma vez por Região.</li>
+  <li>Com o Organizations, a conta de gerenciamento designa uma conta <strong>administradora</strong> do Detective. A AWS recomenda usar a mesma conta que já administra o GuardDuty e o Security Hub CSPM.</li>
+  <li>Um grafo aceita até <strong>1.200</strong> contas-membro. A opção de ligar contas novas da organização automaticamente começa desligada.</li>
+  <li>Contas da organização não conseguem se retirar do grafo sozinhas.</li>
+  <li>A AWS também recomenda mudar a frequência de atualização de findings do GuardDuty de 6 horas para 15 minutos, para o Detective receber as novidades mais rápido.</li>
+</ul>
+<p>(O guia de estudo diz que se recomenda o GuardDuty ativo antes de ligar o Detective. A página de pré-requisitos atual não exige o GuardDuty; ele é a principal fonte de findings, então, sem ele, o Detective tem grafo mas quase nada para investigar.)</p>
+
+<h3>6. Não confunda</h3>
+<table>
+  <tr><th>Pedido da questão</th><th>Serviço</th></tr>
+  <tr><td>"Detectar comportamento malicioso"</td><td>GuardDuty (aula 1.1)</td></tr>
+  <tr><td>"Juntar findings e medir postura"</td><td>Security Hub (aula 1.2)</td></tr>
+  <tr><td>"Causa raiz, relações entre entidades, escopo"</td><td><strong>Detective</strong></td></tr>
+  <tr><td>"Consultar logs com SQL"</td><td>Athena (aula 1.8)</td></tr>
+  <tr><td>"Bloquear ou isolar"</td><td>Automação com EventBridge, Lambda e SSM (aula 2.11)</td></tr>
+</table>
+
+<div class="key">
+  <strong>Ideia central</strong>
+  O Detective entra depois do alerta. Ele monta sozinho, por Região, um grafo com até 1 ano de CloudTrail, Flow Logs e findings do GuardDuty, compara cada entidade com a própria rotina e agrupa findings da mesma campanha. Ele responde "é real, até onde foi e desde quando"; detectar é do GuardDuty e responder é seu.
+</div>
+
+<!-- COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<table>
+  <tr><th>Pergunta do Caio</th><th>Peça do Detective</th><th>Resposta</th></tr>
+  <tr><td>Foi o pipeline?</td><td>Perfil da role com linha de base de 45 dias</td><td>Não: IP e horário fora da rotina</td></tr>
+  <tr><td>O que mais ela fez, e desde quando?</td><td>Linha do tempo e entidades relacionadas no grafo</td><td>Criou uma chave, listou buckets em 2 contas, começou 6 dias antes</td></tr>
+  <tr><td>Tem relação com os alertas da semana passada?</td><td>Finding group</td><td>Sim, mesma role e mesmo IP</td></tr>
+  <tr><td>A role está comprometida?</td><td>Investigation com <code>StartInvestigation</code></td><td>Relatório com indicadores de comprometimento</td></tr>
+</table>
+
+<h3>Consequências de fazer errado</h3>
+<table>
+  <tr><th>Erro</th><th>O que acontece</th></tr>
+  <tr><td>Escolher o Detective para "detectar" ou "bloquear"</td><td>Nada é detectado nem bloqueado; ele só investiga</td></tr>
+  <tr><td>Ligar o Detective só no dia do incidente</td><td>Sem histórico nem linha de base: o grafo começa vazio e precisa de duas semanas para aprender</td></tr>
+  <tr><td>Ligar só em uma Região</td><td>Atividade em outras Regiões fica fora do grafo</td></tr>
+  <tr><td>Deixar a frequência do GuardDuty em 6 horas</td><td>Atualizações de findings chegam ao Detective com horas de atraso</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>Amazon Detective</dt>
+  <dd>Serviço que investiga alertas montando um grafo de entidades e comportamento. <span class="avoid">Evite: "detector"; quem detecta é o GuardDuty.</span></dd>
+  <dt>Behavior graph</dt>
+  <dd>O conjunto ligado de dados de uma ou mais contas, por Região, com até 1 ano de histórico.</dd>
+  <dt>Linha de base</dt>
+  <dd>A média de atividade de uma entidade nos 45 dias antes do período analisado.</dd>
+  <dt>Finding group</dt>
+  <dd>Grupo automático de findings relacionados (tempo, entidades, comportamento, táticas do MITRE ATT&amp;CK), pronto em até 48 horas.</dd>
+  <dt>Detective Investigation</dt>
+  <dd>Análise de um usuário ou role do IAM em busca de indicadores de comprometimento, iniciada por você.</dd>
+  <dt>Triage, scoping e response</dt>
+  <dd>As três fases: confirmar se é real, medir até onde foi, e agir para parar e evitar de novo.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. O GuardDuty gerou um finding de credencial usada fora da AWS para um usuário IAM. O time precisa descobrir, com o menor esforço, quais outras APIs esse usuário chamou, de quais IPs e se o comportamento foge do normal dos últimos meses. Qual serviço usar?</p>
+  <button data-ok="0">AWS Config, consultando o histórico de configuração do usuário.</button>
+  <button data-ok="1">Amazon Detective, abrindo o perfil do finding e do usuário no behavior graph.</button>
+  <button data-ok="0">Amazon Inspector, rodando uma avaliação no usuário.</button>
+  <button data-ok="0">Security Hub CSPM, ligando o padrão CIS.</button>
+  <div class="why">O Detective liga o finding às entidades (usuário, IPs, APIs) e compara com a linha de base. Config mostra configuração de recursos, Inspector procura vulnerabilidades e o padrão CIS confere boas práticas.</div>
+</div>
+
+<div class="q">
+  <p>2. Uma empresa quer ligar o Amazon Detective. Um engenheiro diz que, antes, é preciso criar VPC Flow Logs em todas as VPCs e entregar o CloudTrail num bucket que o Detective possa ler. O que é verdade?</p>
+  <button data-ok="0">É preciso apenas o CloudTrail; os Flow Logs são opcionais.</button>
+  <button data-ok="0">É preciso os dois, além de uma role que dê ao Detective leitura no bucket.</button>
+  <button data-ok="0">É preciso instalar um agente do Detective em cada instância.</button>
+  <button data-ok="1">Não é preciso: o Detective coleta fluxos próprios de CloudTrail e Flow Logs sem usar nem mudar as configurações existentes.</button>
+  <div class="why">A documentação diz que a coleta do Detective não afeta nem usa as configurações de CloudTrail e Flow Logs da conta.</div>
+</div>
+
+<div class="q">
+  <p>3. Um analista vê cinco findings do GuardDuty em três dias, em contas diferentes, todos envolvendo a mesma role e o mesmo IP externo. Ele quer saber se fazem parte de uma mesma campanha. Que recurso do Detective responde isso diretamente?</p>
+  <button data-ok="1">Finding groups.</button>
+  <button data-ok="0">Suppression rules.</button>
+  <button data-ok="0">Custom actions.</button>
+  <button data-ok="0">Conformance packs.</button>
+  <div class="why">Finding groups juntam findings relacionados por tempo, entidades em comum e táticas. Suppression rules são do GuardDuty, custom actions do Security Hub e conformance packs do Config.</div>
+</div>
+
+<div class="q">
+  <p>4. Durante um incidente, o time confirmou que um finding é verdadeiro positivo e agora quer saber quais recursos foram tocados e quando a atividade começou. Em qual fase da investigação ele está, e quem executa a contenção depois?</p>
+  <button data-ok="0">Triage; o Detective executa a contenção automaticamente.</button>
+  <button data-ok="0">Response; o GuardDuty bloqueia o IP.</button>
+  <button data-ok="1">Scoping; a contenção é feita pelo time, com outras ferramentas.</button>
+  <button data-ok="0">Scoping; o Detective revoga as credenciais da role.</button>
+  <div class="why">Medir extensão e causa é scoping. Nem o Detective nem o GuardDuty corrigem nada: a resposta é do time, com IAM, EventBridge, Lambda ou SSM.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03-domain1.html">SCS-C03 exam guide, Content Domain 1: Detection</a> (início do guia: <a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03.html">exam guide</a>). Tarefa 1.1, habilidade 1.1.3.</li>
+  <li><a href="https://docs.aws.amazon.com/detective/latest/userguide/what-is-detective.html">What is Amazon Detective?</a> <span class="next">Leia a seguir</span></li>
+  <li><a href="https://docs.aws.amazon.com/detective/latest/userguide/detective-source-data-about.html">Source data used in a behavior graph</a> e <a href="https://docs.aws.amazon.com/detective/latest/userguide/behavior-graph-data-about.html">behavior graph data</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/detective/latest/userguide/detective-data-training-period.html">Training period and baseline</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/detective/latest/userguide/groups-about.html">Finding groups</a> e <a href="https://docs.aws.amazon.com/detective/latest/userguide/detective-investigations.html">Detective Investigations</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/detective/latest/userguide/detective-investigation-about.html">Investigation process: triage, scoping, response</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/detective/latest/userguide/detective-setup.html">Setting up Detective</a>, <a href="https://docs.aws.amazon.com/detective/latest/userguide/detective-enabling.html">enabling</a>, <a href="https://docs.aws.amazon.com/detective/latest/userguide/detective-prerequisites.html">prerequisites</a> e <a href="https://docs.aws.amazon.com/detective/latest/userguide/detective-recommendations.html">recommendations</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/detective/latest/userguide/accounts.html">Managing accounts</a>, <a href="https://docs.aws.amazon.com/detective/latest/userguide/accounts-orgs-transition.html">organization accounts</a> e <a href="https://docs.aws.amazon.com/detective/latest/userguide/regions-limitations.html">Regions and quotas</a>.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>
