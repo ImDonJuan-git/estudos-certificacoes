@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>SCS-C03 | Aulas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#FFFFFF; --subtle:#F5F7F9; --ink:#1B2632; --body:#263444; --muted:#4A5D72; --faint:#677A8E; --line:#E3E8ED; --line2:#CBD3DB; color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--body); font:16px/1.6 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width:760px; margin:0 auto; padding:48px 16px 80px; }
+  h1 { font-weight:700; font-size:clamp(24px,3.4vw,30px); letter-spacing:-0.03em; color:var(--ink); margin:0 0 8px; text-wrap:balance; }
+  .promise { color:var(--muted); margin:0 0 20px; }
+  .facts { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:8px; margin:0 0 8px; }
+  .fact { border:1px solid var(--line); border-radius:4px; padding:10px 12px; background:var(--subtle); }
+  .fact b { display:block; font-family:"JetBrains Mono", ui-monospace, Consolas, monospace; font-weight:500; color:var(--ink); font-variant-numeric:tabular-nums; }
+  .fact span { font-size:13.5px; color:var(--muted); }
+  h2 { font-family:Oxanium, Onest, sans-serif; font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.08em; margin:44px 0 10px; display:flex; justify-content:space-between; gap:12px; }
+  h2 .w { font-family:"JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .c1 { color:#3767A8; } .c2 { color:#B87A12; } .c3 { color:#5A4BD1; } .c4 { color:#2F8A5B; } .c5 { color:#0E7C86; }
+  ol { list-style:none; padding:0; margin:0; border:1px solid var(--line); border-radius:4px; }
+  li { border-top:1px solid var(--line); }
+  li:first-child { border-top:0; }
+  li a { display:grid; grid-template-columns:44px 1fr; gap:10px; padding:10px 14px; color:var(--body); text-decoration:none; }
+  li a:hover { background:var(--subtle); }
+  li a:focus-visible { outline:2px solid #3767A8; outline-offset:-2px; }
+  .n { font-family:"JetBrains Mono", ui-monospace, Consolas, monospace; color:var(--faint); font-variant-numeric:tabular-nums; }
+  .t { color:var(--ink); font-weight:500; }
+  .d { display:block; font-size:14px; color:var(--muted); }
+  .missing { opacity:.55; }
+  .missing .em { font-size:12px; color:var(--faint); }
+  .note { margin-top:36px; font-size:14px; color:var(--muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>AWS Certified Security, Specialty (SCS-C03)</h1>
+<p class="promise">35 aulas, cobrindo os 6 domínios do guia oficial da prova. Faça na ordem: cada domínio usa o que veio antes. As aulas marcadas "em breve" ainda estão sendo escritas.</p>
+<div class="facts">
+  <div class="fact"><b>65</b><span>questões (50 valem nota, 15 não)</span></div>
+  <div class="fact"><b>170 min</b><span>de prova, no máximo</span></div>
+  <div class="fact"><b>6</b><span>domínios</span></div>
+  <div class="fact"><b>750</b><span>nota mínima, de 100 a 1000</span></div>
+</div>
+
+<h2 class="c1"><span>Domínio 1: Detecção</span><span class="w">16%</span></h2>
+<ol>
+  <li><a href="1-1-monitorar-e-alertar/lesson.html"><span class="n">1.1</span><span><span class="t">Monitorar e alertar</span><span class="d">CloudWatch (métricas, alarmes, alarmes compostos), health checks, agregar eventos entre contas e Regiões</span></span></a></li>
+  <li class="missing"><div style="display:grid;grid-template-columns:44px 1fr;gap:10px;padding:10px 14px"><span class="n">1.2</span><span><span class="t">Achados de ameaça: GuardDuty, Macie e Security Hub <span class="em">em breve</span></span><span class="d">fontes de dados, tipos de achado e severidade, administrador delegado, regras de automação, agregação</span></span></div></li>
+  <li class="missing"><div style="display:grid;grid-template-columns:44px 1fr;gap:10px;padding:10px 14px"><span class="n">1.3</span><span><span class="t">Avaliações automáticas: Config, Inspector e State Manager <span class="em">em breve</span></span><span class="d">regras gerenciadas e customizadas, conformance packs, remediação, varredura de vulnerabilidades</span></span></div></li>
+  <li class="missing"><div style="display:grid;grid-template-columns:44px 1fr;gap:10px;padding:10px 14px"><span class="n">1.4</span><span><span class="t">Fontes de log <span class="em">em breve</span></span><span class="d">CloudTrail, VPC Flow Logs, Route 53 Resolver logs, logs do ALB, S3, WAF, Traffic Mirroring</span></span></div></li>
+  <li class="missing"><div style="display:grid;grid-template-columns:44px 1fr;gap:10px;padding:10px 14px"><span class="n">1.5</span><span><span class="t">Configurar logs <span class="em">em breve</span></span><span class="d">trilha da organização, conta de logs dedicada, agente do CloudWatch, grupos de log e retenção, assinaturas</span></span></div></li>
+  <li class="missing"><div style="display:grid;grid-template-columns:44px 1fr;gap:10px;padding:10px 14px"><span class="n">1.6</span><span><span class="t">Data lake de segurança e análise de logs <span class="em">em breve</span></span><span class="d">Security Lake e OCSF, Athena, Logs Insights, OpenSearch, Managed Grafana</span></span></div></li>
+  <li class="missing"><div style="display:grid;grid-template-columns:44px 1fr;gap:10px;padding:10px 14px"><span class="n">1.7</span><span><span class="t">Resolver problemas de monitoramento e log <span class="em">em breve</span></span><span class="d">log que não chega, permissão do agente, criptografia de entrega, validação de digest, lacunas dos Flow Logs</span></span></div></li>
+</ol>
+
+<h2 class="c2"><span>Domínio 2: Resposta a incidentes</span><span class="w">14%</span></h2>
+<ol>
+  <li class="missing"><div style="display:grid;grid-template-columns:44px 1fr;gap:10px;padding:10px 14px"><span class="n">2.1</span><span><span class="t">Plano de resposta e runbooks <span class="em">em breve</span></span><span class="d">Incident Manager, OpsCenter, runbooks de Automation, Shield Advanced, Session Manager, reduzir o raio de impacto</span></span></div></li>
+  <li class="missing"><div style="display:grid;grid-template-columns:44px 1fr;gap:10px;padding:10px 14px"><span class="n">2.2</span><span><span class="t">Testar o plano e remediar sozinho <span class="em">em breve</span></span><span class="d">Fault Injection Service, Resilience Hub, Step Functions, Application Recovery Controller, Lambda, EventBridge</span></span></div></li>
+  <li class="missing"><div style="display:grid;grid-template-columns:44px 1fr;gap:10px;padding:10px 14px"><span class="n">2.3</span><span><span class="t">Forense: guardar evidência e investigar <span class="em">em breve</span></span><span class="d">snapshots, Object Lock, integridade de logs, Detective, causa raiz, CloudTrail Lake</span></span></div></li>
+  <li class="missing"><div style="display:grid;grid-template-columns:44px 1fr;gap:10px;padding:10px 14px"><span class="n">2.4</span><span><span class="t">Conter, erradicar e recuperar <span class="em">em breve</span></span><span class="d">isolar com security group e NACL, revogar credenciais, restaurar do Backup, Vault Lock</span></span></div></li>
+</ol>
+
+<h2 class="c3"><span>Domínio 3: Segurança de infraestrutura</span><span class="w">18%</span></h2>
+<ol>
+  <li class="missing"><div style="display:grid;grid-template-columns:44px 1fr;gap:10px;padding:10px 14px"><span class="n">3.1</span><span><span class="t">Borda: CloudFront e WAF <span class="em">em breve</span></span><span class="d">origin access control, URLs assinadas, regras gerenciadas e por taxa, geografia, CORS</span></span></div></li>
+  <li class="missing"><div style="display:grid;grid-template-columns:44px 1fr;gap:10px;padding:10px 14px"><span class="n">3.2</span><span><span class="t">Borda: Shield, Firewall Manager, API Gateway e IoT <span class="em">em breve</span></span><span class="d">proteção contra DDoS, política central, autorização e throttling de API, políticas do IoT Core</span></span></div></li>
+  <li class="missing"><div style="display:grid;grid-template-columns:44px 1fr;gap:10px;padding:10px 14px"><span class="n">3.3</span><span><span class="t">AMIs e imagens de contêiner endurecidas <span class="em">em breve</span></span><span class="d">EC2 Image Builder, receitas, pipeline de imagem dourada, ECR e varredura</span></span></div></li>
+  <li class="missing"><div style="display:grid;grid-template-columns:44px 1fr;gap:10px;padding:10px 14px"><span class="n">3.4</span><span><span class="t">Roles para cargas de trabalho <span class="em">em breve</span></span><span class="d">instance profile, role de execução do Lambda, task role do ECS, Pod Identity no EKS, PassRole</span></span></div></li>
+  <li class="missing"><div style="display:grid;grid-template-columns:44px 1fr;gap:10px;padding:10px 14px"><span class="n">3.5</span><span><span class="t">Patches, acesso administrativo e varredura <span class="em">em breve</span></span><span class="d">Patch Manager, janelas de manutenção, Session Manager, EC2 Instance Connect, CodeGuru, Amazon Q Developer</span></span></div></li>
+  <li class="missing"><div style="display:grid;grid-template-columns:44px 1fr;gap:10px;padding:10px 14px"><span class="n">3.6</span><span><span class="t">IA generativa segura <span class="em">em breve</span></span><span class="d">guardrails do Bedrock, OWASP LLM Top 10, governança de dados, RAG seguro, SageMaker AI</span></span></div></li>
+  <li class="missing"><div style="display:grid;grid-template-columns:44px 1fr;gap:10px;padding:10px 14px"><span class="n">3.7</span><span><span class="t">Controles de rede <span class="em">em breve</span></span><span class="d">security group, NACL, Network Firewall, regras Suricata, DNS Firewall</span></span></div></li>
+  <li class="missing"><div style="display:grid;grid-template-columns:44px 1fr;gap:10px;padding:10px 14px"><span class="n">3.8</span><span><span class="t">Conectividade híbrida e segmentação <span class="em">em breve</span></span><span class="d">Site-to-Site VPN, Direct Connect e MACsec, Transit Gateway, Client VPN, Verified Access, PrivateLink, Network Access Analyzer</span></span></div></li>
+</ol>
+
+<h2 class="c4"><span>Domínio 4: Identidade e gerenciamento de acesso</span><span class="w">20%</span></h2>
+<ol>
+  <li class="missing"><div style="display:grid;grid-template-columns:44px 1fr;gap:10px;padding:10px 14px"><span class="n">4.1</span><span><span class="t">Identidade de pessoas e aplicações <span class="em">em breve</span></span><span class="d">IAM Identity Center, Cognito (user pool e identity pool), MFA, SAML e OIDC, Directory Service</span></span></div></li>
+  <li class="missing"><div style="display:grid;grid-template-columns:44px 1fr;gap:10px;padding:10px 14px"><span class="n">4.2</span><span><span class="t">Credenciais temporárias <span class="em">em breve</span></span><span class="d">STS, encadeamento de roles, IAM Roles Anywhere, URLs pré-assinadas</span></span></div></li>
+  <li class="missing"><div style="display:grid;grid-template-columns:44px 1fr;gap:10px;padding:10px 14px"><span class="n">4.3</span><span><span class="t">Políticas IAM e avaliação <span class="em">em breve</span></span><span class="d">tipos de política, permissions boundary, session policy, ordem de avaliação, privilégio mínimo</span></span></div></li>
+  <li class="missing"><div style="display:grid;grid-template-columns:44px 1fr;gap:10px;padding:10px 14px"><span class="n">4.4</span><span><span class="t">Acesso entre contas, ABAC e Verified Permissions <span class="em">em breve</span></span><span class="d">resource policy, trust policy, external ID, tags como atributo, Cedar</span></span></div></li>
+  <li class="missing"><div style="display:grid;grid-template-columns:44px 1fr;gap:10px;padding:10px 14px"><span class="n">4.5</span><span><span class="t">Diagnosticar e corrigir permissões <span class="em">em breve</span></span><span class="d">IAM Access Analyzer, Policy Simulator, last accessed, achados de acesso público e externo</span></span></div></li>
+</ol>
+
+<h2 class="c5"><span>Domínio 5: Proteção de dados</span><span class="w">18%</span></h2>
+<ol>
+  <li class="missing"><div style="display:grid;grid-template-columns:44px 1fr;gap:10px;padding:10px 14px"><span class="n">5.1</span><span><span class="t">Dados em trânsito <span class="em">em breve</span></span><span class="d">TLS, políticas de listener do ELB, ACM, endpoints de VPC e suas políticas, criptografia entre nós</span></span></div></li>
+  <li class="missing"><div style="display:grid;grid-template-columns:44px 1fr;gap:10px;padding:10px 14px"><span class="n">5.2</span><span><span class="t">KMS: chaves, políticas e grants <span class="em">em breve</span></span><span class="d">chave gerenciada pelo cliente, criptografia de envelope, contexto de criptografia, rotação, multi-Region</span></span></div></li>
+  <li class="missing"><div style="display:grid;grid-template-columns:44px 1fr;gap:10px;padding:10px 14px"><span class="n">5.3</span><span><span class="t">Material de chave: importado, CloudHSM e key store externo <span class="em">em breve</span></span><span class="d">chave importada vs gerada pela AWS, custom key store, CloudHSM, Nitro Enclaves</span></span></div></li>
+  <li class="missing"><div style="display:grid;grid-template-columns:44px 1fr;gap:10px;padding:10px 14px"><span class="n">5.4</span><span><span class="t">Integridade e retenção <span class="em">em breve</span></span><span class="d">Object Lock, Vault Lock, versionamento, MFA delete, ciclo de vida do S3 e do EFS</span></span></div></li>
+  <li class="missing"><div style="display:grid;grid-template-columns:44px 1fr;gap:10px;padding:10px 14px"><span class="n">5.5</span><span><span class="t">Backup, replicação e ransomware <span class="em">em breve</span></span><span class="d">AWS Backup, cofre isolado, cópia entre contas e Regiões, Data Lifecycle Manager, DataSync, DynamoDB PITR</span></span></div></li>
+  <li class="missing"><div style="display:grid;grid-template-columns:44px 1fr;gap:10px;padding:10px 14px"><span class="n">5.6</span><span><span class="t">Segredos, certificados e dados sensíveis <span class="em">em breve</span></span><span class="d">Secrets Manager e rotação, Parameter Store, Private CA, mascarar dados em logs e SNS</span></span></div></li>
+</ol>
+
+<h2 class="c1"><span>Domínio 6: Fundamentos de segurança e governança</span><span class="w">14%</span></h2>
+<ol>
+  <li class="missing"><div style="display:grid;grid-template-columns:44px 1fr;gap:10px;padding:10px 14px"><span class="n">6.1</span><span><span class="t">Organizations e Control Tower <span class="em">em breve</span></span><span class="d">contas, OUs, landing zone, Account Factory, controles</span></span></div></li>
+  <li class="missing"><div style="display:grid;grid-template-columns:44px 1fr;gap:10px;padding:10px 14px"><span class="n">6.2</span><span><span class="t">SCP, RCP, políticas declarativas e usuário raiz <span class="em">em breve</span></span><span class="d">barreiras de permissão da organização, administrador delegado, MFA e acesso centralizado do root, break-glass</span></span></div></li>
+  <li class="missing"><div style="display:grid;grid-template-columns:44px 1fr;gap:10px;padding:10px 14px"><span class="n">6.3</span><span><span class="t">Infraestrutura como código segura <span class="em">em breve</span></span><span class="d">CloudFormation StackSets, CloudFormation Guard, hooks, drift, tags</span></span></div></li>
+  <li class="missing"><div style="display:grid;grid-template-columns:44px 1fr;gap:10px;padding:10px 14px"><span class="n">6.4</span><span><span class="t">Centralizar e compartilhar <span class="em">em breve</span></span><span class="d">Firewall Manager, RAM, Service Catalog, políticas centrais</span></span></div></li>
+  <li class="missing"><div style="display:grid;grid-template-columns:44px 1fr;gap:10px;padding:10px 14px"><span class="n">6.5</span><span><span class="t">Conformidade e evidências <span class="em">em breve</span></span><span class="d">Config e Security Hub para conformidade, Audit Manager, Artifact, Well-Architected Tool, Trusted Advisor</span></span></div></li>
+</ol>
+
+<p class="note">Fonte do conteúdo: guia oficial do exame e a documentação da AWS. Os pesos são a parte da nota que cada domínio vale. A prova em português (Brasil) será aposentada depois de 31/12/2026.</p>
+</main>
+</body>
+</html>
