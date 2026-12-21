@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>1.8 Amazon Athena | SCS-C03</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; margin: 0 0 18px; }
+  pre .cm { color: #8C9BAB; } pre .kw { color: #9DB8E8; } pre .st { color: #E2C59A; }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  svg .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, pre, .box { break-inside: avoid; }
+  }
+</style>
+<style id="tl-css">.tempo-leitura{color:#5B6875;font-size:14px;margin:-4px 0 18px}</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">SCS-C03</a> / Domínio 1 / 1.8</p>
+<h1>1.8 Amazon Athena</h1>
+<p class="tempo-leitura">Tempo de leitura: cerca de 15 min</p>
+<p class="promise">Quando os logs de meses ou anos estão guardados em arquivos no S3, o Athena deixa você fazer perguntas em SQL direto sobre eles, sem montar banco de dados. Esta aula ensina como ele funciona, por que a mesma pergunta pode custar US$ 15 ou centavos, e os problemas de permissão que a prova gosta de cobrar.</p>
+
+<div class="box">
+  <strong>O que o guia oficial do exame pede aqui</strong>
+  <p>Domínio 1 (Detecção), tarefa 1.2 "Design and implement logging solutions" (projetar e implementar soluções de log). Habilidade 1.2.4: usar serviços da AWS para analisar logs, "for example, CloudWatch Logs Insights, Amazon Athena, Security Hub findings" (por exemplo, CloudWatch Logs Insights, Amazon Athena e findings do Security Hub).</p>
+</div>
+
+<figure aria-label="Mapa da aula: uma consulta SQL no Athena lê só as partições e colunas necessárias dos arquivos no S3">
+<svg viewBox="0 0 720 230" role="img">
+  <defs>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+  </defs>
+  <rect x="10" y="88" width="150" height="56" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="85" y="112" text-anchor="middle" font-size="13" fill="#263444">Consulta SQL</text>
+  <text x="85" y="130" text-anchor="middle" font-size="12" fill="#4A5D72">WHERE dia = 18/12</text>
+  <rect x="210" y="88" width="140" height="56" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="280" y="112" text-anchor="middle" font-size="13" fill="#5B4630">Athena</text>
+  <text x="280" y="130" text-anchor="middle" font-size="12" fill="#5B4630">mapa da tabela</text>
+  <rect x="400" y="20" width="150" height="44" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="475" y="47" text-anchor="middle" font-size="13" fill="#2F8A5B">2026/12/18: lida</text>
+  <rect x="400" y="94" width="150" height="44" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="475" y="121" text-anchor="middle" font-size="13" fill="#677A8E">2026/12/17: pulada</text>
+  <rect x="400" y="168" width="150" height="44" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="475" y="195" text-anchor="middle" font-size="13" fill="#677A8E">...700 dias: pulados</text>
+  <rect x="590" y="88" width="120" height="56" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="650" y="112" text-anchor="middle" font-size="13" fill="#2F8A5B">Paga só</text>
+  <text x="650" y="130" text-anchor="middle" font-size="13" fill="#2F8A5B">o que leu</text>
+  <line x1="160" y1="116" x2="208" y2="116" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="350" y1="108" x2="398" y2="46" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="550" y1="46" x2="588" y2="104" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 6 palavras</strong>
+  <dl>
+    <dt>SQL (Structured Query Language)</dt>
+    <dd>Linguagem de consulta estruturada: o jeito clássico de perguntar a dados em forma de tabela, como <code>SELECT ip FROM logs WHERE dia = '18'</code>.</dd>
+    <dt>Serverless (sem servidor)</dt>
+    <dd>Você não cria nem administra máquina nenhuma: usa o serviço e paga pelo uso.</dd>
+    <dt>Tabela externa</dt>
+    <dd>Uma "descrição" que diz ao Athena onde estão os arquivos no S3 e como ler cada linha deles em colunas. Os dados continuam no S3; a tabela é só o mapa.</dd>
+    <dt>Partição</dt>
+    <dd>Uma divisão dos arquivos por pastas, normalmente por data. Se a consulta diz qual dia quer, o Athena só abre a pasta daquele dia.</dd>
+    <dt>Formato colunar</dt>
+    <dd>Um jeito de gravar o arquivo coluna por coluna, em vez de linha por linha. Parquet e ORC são os dois formatos colunares que caem na prova.</dd>
+    <dt>DDL (Data Definition Language)</dt>
+    <dd>Comandos que criam ou mudam a estrutura, como <code>CREATE TABLE</code> e <code>ALTER TABLE</code>, sem consultar dados.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>A analogia</h2>
+<h3>O arquivo morto com bibliotecário cobrando por página</h3>
+<p>Imagine um arquivo morto enorme, cheio de caixas de papéis, e um bibliotecário que responde qualquer pergunta lendo as caixas para você. Ele não cobra pela pergunta: cobra <strong>por página que precisou ler</strong>. Se as caixas estão jogadas sem etiqueta, ele lê tudo e a conta vem alta. Se as caixas têm <strong>etiqueta por dia</strong>, ele abre só a caixa do dia que você pediu. Se cada caixa tem <strong>uma gaveta por assunto</strong> (só os nomes, só os endereços), e você só quer os nomes, ele abre só aquela gaveta. E se os papéis estão <strong>compactados</strong> em frente e verso, são menos páginas.</p>
+<table>
+  <tr><th>No arquivo morto</th><th>No Athena</th></tr>
+  <tr><td>As caixas de papéis</td><td>Os arquivos de log no S3</td></tr>
+  <tr><td>O bibliotecário que lê para você</td><td>O Athena, que roda a consulta SQL</td></tr>
+  <tr><td>O índice que diz o que tem em cada caixa</td><td>A tabela externa (o mapa dos arquivos)</td></tr>
+  <tr><td>A etiqueta por dia na caixa</td><td>A partição por data</td></tr>
+  <tr><td>A gaveta por assunto</td><td>O formato colunar (Parquet, ORC)</td></tr>
+  <tr><td>Papel em frente e verso</td><td>A compressão (gzip, zstd)</td></tr>
+  <tr><td>Cobrar por página lida</td><td>Cobrar por dado escaneado</td></tr>
+</table>
+
+<!-- CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>A auditoria de 2 anos da Tucano</h3>
+<p>A loja online fictícia Tucano guarda o CloudTrail (o registro de chamadas de API, ver aula 1.9) de toda a empresa no bucket <code>tucano-trilha</code> há dois anos: são 2 TB de arquivos JSON comprimidos. No CloudWatch Logs ficam só os últimos 30 dias. Uma auditora pergunta à analista Duda: "quem apagou objetos do bucket <code>tucano-notas-fiscais</code>, e de qual IP, no dia 18 de dezembro?". E o time quer depois um painel mensal desses números no Amazon QuickSight.</p>
+<p>O CloudWatch Logs Insights (aula 1.7) não ajuda: os dados de 2 anos não estão no CloudWatch. A resposta está nos arquivos do S3.</p>
+
+<!-- O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></svg></span>Por que é difícil</h2>
+<p>Duda cria a tabela do jeito mais rápido, sem partições, e roda a consulta. Ela funciona, mas o Athena leu os 2 TB inteiros para responder sobre um único dia: cerca de US$ 10 por consulta. Na semana da auditoria, com 50 consultas, a conta chega a US$ 500. Depois, o painel do QuickSight dá erro de permissão, porque o bucket é cifrado com uma chave do KMS (Key Management Service, o cofre de chaves). Na prova, os enunciados descrevem esses dois sintomas: "a consulta está cara ou lenta" e "a ferramenta não consegue ler os dados".</p>
+
+<!-- AS PEÇAS -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>As peças</h2>
+
+<h3>1. O que o Athena é</h3>
+<p>A documentação define o Athena como um serviço de consulta interativa que analisa dados direto no S3 usando SQL padrão. Ele é serverless: não há infraestrutura para montar, e "you pay only for the queries you run" (você paga só pelas consultas que roda). O motor da versão 3 é baseado no Trino, um motor de SQL de código aberto. Em segurança, ele é a ferramenta para pesquisar logs antigos guardados no S3: CloudTrail, VPC Flow Logs, logs do ALB (Application Load Balancer, o balanceador de carga de aplicações) e S3 server access logs.</p>
+<p>Para cada tipo de log, você cria uma tabela externa que diz onde estão os arquivos e como ler cada linha. Uma consulta típica no CloudTrail, como a da documentação:</p>
+<pre><span class="kw">SELECT</span> useridentity.arn, eventname, sourceipaddress, eventtime
+<span class="kw">FROM</span> cloudtrail_logs
+<span class="kw">LIMIT</span> 100;</pre>
+<p>Campos dentro de campos usam ponto, como <code>useridentity.sessioncontext.sessionissuer.arn</code>.</p>
+
+<h3>2. Quanto custa</h3>
+<p>No modelo por consulta, o Athena cobra pelos dados <strong>escaneados</strong>. A página de preços usa US$ 5 por TB no exemplo de cálculo. Regras que caem:</p>
+<ul class="clean">
+  <li>os bytes são arredondados para cima, por megabyte, com <strong>mínimo de 10 MB</strong> por consulta;</li>
+  <li>consulta que <strong>falha</strong> não é cobrada;</li>
+  <li>consulta <strong>cancelada</strong> é cobrada pelo que leu até ser cancelada;</li>
+  <li>comandos DDL (<code>CREATE</code>, <code>ALTER</code>, <code>DROP TABLE</code>, inclusive os de partição) não são cobrados;</li>
+  <li>o S3 cobra à parte as leituras e requisições que o Athena faz nele.</li>
+</ul>
+<p>Existe também a reserva de capacidade (Capacity Reservations): você paga por unidades de processamento reservadas e não por dado escaneado. Para a prova, o modelo que importa é o de dados escaneados.</p>
+
+<h3>3. As quatro formas de ler menos</h3>
+<p>A página de preços diz que dá para economizar "up to 90% per query" (até 90% por consulta) comprimindo, particionando e convertendo para formato colunar. O exemplo oficial: uma tabela de 3 TB em texto sem compressão custa US$ 15 por consulta; comprimida com gzip (3 para 1), US$ 5; em Parquet com gzip, lendo uma coluna só, US$ 1,25.</p>
+<table>
+  <tr><th>Técnica</th><th>Por que lê menos</th></tr>
+  <tr><td><strong>Partições</strong></td><td>Com a partição no <code>WHERE</code>, o Athena "scans the data only from that partition" (escaneia só aquela partição)</td></tr>
+  <tr><td><strong>Formato colunar</strong> (Parquet, ORC)</td><td>Só as colunas que a consulta usa são lidas</td></tr>
+  <tr><td><strong>Compressão</strong> (gzip, zstd)</td><td>Você paga pelos bytes escaneados antes de descomprimir, então arquivo menor é conta menor</td></tr>
+  <tr><td><strong>Menos arquivos pequenos</strong></td><td>Muitos arquivos pequenos deixam a consulta lenta; arquivos maiores rendem mais</td></tr>
+</table>
+<p>O guia diz "arquivos maiores que 128 MB"; a documentação atual não dá um tamanho de arquivo alvo: ela diz que muitos arquivos pequenos pioram a consulta e que 128 MB é o tamanho padrão do row group (o bloco interno) do Parquet, que não deve ser diminuído. O guia sugere o AWS Glue para converter os logs para Parquet ou ORC. Os VPC Flow Logs podem até ser entregues já em Parquet.</p>
+<p>Cuidado com o exagero: partição demais gera arquivos pequenos demais, e a própria documentação avisa disso.</p>
+
+<h3>4. Partições na prática</h3>
+<p>Há dois estilos de pasta:</p>
+<table>
+  <tr><th>Estilo</th><th>Exemplo de caminho</th><th>Como o Athena fica sabendo das partições</th></tr>
+  <tr><td>Hive (<code>chave=valor</code>)</td><td><code>year=2026/month=12/day=18/</code></td><td><code>MSCK REPAIR TABLE</code> descobre sozinho. Ele "works only with Hive-style partitions" (só funciona no estilo Hive)</td></tr>
+  <tr><td>Sem chave</td><td><code>2026/12/18/</code>, o jeito do CloudTrail</td><td><code>ALTER TABLE ADD PARTITION</code>, uma por uma, ou partition projection</td></tr>
+</table>
+<p>O CloudTrail grava em <code>AWSLogs/&lt;conta&gt;/CloudTrail/&lt;região&gt;/2026/12/18/</code>: não é estilo Hive, então o <code>MSCK REPAIR TABLE</code> não resolve. A saída recomendada é a <strong>partition projection</strong> (projeção de partições): você descreve na tabela o formato da data (<code>yyyy/MM/dd</code>) e o intervalo (<code>2024/01/01,NOW</code>), e o Athena calcula as partições sozinho. Ela "removes the need to manually create partitions" (dispensa criar partições à mão) e acelera tabelas muito particionadas. Dois cuidados: ligada, ela ignora as partições registradas no catálogo; e só o Athena entende a projeção (outros serviços, como o Redshift Spectrum, não).</p>
+<p>O console do CloudTrail tem um atalho: em Event history, o botão "Create Athena table" cria a tabela em um clique. Mas ela sai <strong>sem partições</strong>, e o atalho não funciona para trilhas de organização. Para dois anos de logs, é a tabela que gera a conta de US$ 10 por consulta da Duda.</p>
+
+<h3>5. Controlar o gasto com workgroups</h3>
+<p>Um <strong>workgroup</strong> (grupo de trabalho) separa as consultas por time e aplica regras a elas. Dois tipos de limite de dados:</p>
+<table>
+  <tr><th></th><th>Limite por consulta</th><th>Limite do workgroup</th></tr>
+  <tr><td>O que acontece ao passar</td><td>A consulta é <strong>cancelada</strong> (essa ação não muda)</td><td>Só <strong>alerta</strong> (por SNS) ou outra ação que você escolher, como chamar uma Lambda ou desativar o workgroup; nada é cancelado sozinho</td></tr>
+  <tr><td>Vale para</td><td>Cada consulta, com valor de 10 MB a 7 EB</td><td>A soma das consultas do grupo</td></tr>
+</table>
+<p>Lembre que a consulta cancelada pelo limite ainda é cobrada pelo que leu. O workgroup também pode forçar as configurações de resultado, como o local e a criptografia: com "Override client-side settings" marcado, as regras do workgroup valem mesmo que a consulta peça outra coisa.</p>
+
+<h3>6. Dados cifrados e o erro do QuickSight</h3>
+<p>O Athena consulta dados cifrados com SSE-S3 (chave gerenciada pelo S3), SSE-KMS (chave do KMS, a recomendada) e CSE-KMS (cifrado no cliente com chave do KMS). Com SSE-S3, não precisa de permissão extra. Com KMS, a documentação diz que <code>kms:Decrypt</code> é o mínimo para um usuário do Athena trabalhar com os dados cifrados; para gravar resultados cifrados, também <code>kms:GenerateDataKey</code>.</p>
+<p>A pegadinha clássica: o <strong>Amazon QuickSight</strong> (o serviço de painéis da AWS, que a documentação atual chama de Quick Sight) consulta pelo Athena usando uma role própria, normalmente <code>aws-quicksight-s3-consumers-role-v0</code>, ou <code>aws-quicksight-service-role-v0</code> quando a primeira não existe. Se o bucket usa SSE-KMS, essa role precisa poder decifrar: a documentação manda dar a ela um grant (uma autorização) com a operação <code>Decrypt</code> na chave. Funciona para a Duda e falha no painel? Falta o <code>kms:Decrypt</code> para a role do QuickSight.</p>
+<p>Quando os dados e a chave estão em outra conta, é preciso permissão em mais lugares; isso fica na aula 1.19.</p>
+
+<h3>7. Federated Query: SQL fora do S3</h3>
+<p>O <strong>Athena Federated Query</strong> consulta dados que não estão no S3, "in place" (onde eles estão): CloudWatch Logs, DynamoDB, MySQL, PostgreSQL, Redshift, OpenSearch, entre outros. Os conectores do tipo catálogo do Athena usam uma função Lambda na sua conta para buscar os dados. Assim dá para juntar, numa consulta só, um log do S3 com uma tabela de clientes num banco. Não dá para gravar: <code>INSERT INTO</code> não é suportado.</p>
+
+<div class="key">
+  <strong>Ideia central</strong>
+  O Athena faz SQL direto sobre arquivos no S3 e cobra pelo que lê (no exemplo oficial, US$ 5 por TB, mínimo de 10 MB). Para ler menos: partição por data (projeção para o CloudTrail, que não é estilo Hive), formato colunar, compressão e menos arquivos pequenos. Para controlar o gasto: limite por consulta no workgroup, que cancela. Para dados com SSE-KMS: <code>kms:Decrypt</code> para quem consulta, inclusive a role do QuickSight.
+</div>
+
+<!-- COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<ol class="clean">
+  <li><strong>Tabela com partition projection.</strong> Duda recria a tabela apontando para <code>AWSLogs/&lt;conta&gt;/CloudTrail/sa-east-1/</code>, com <code>projection.enabled = true</code>, formato <code>yyyy/MM/dd</code> e intervalo <code>2024/12/01,NOW</code>. Nada de <code>ALTER TABLE ADD PARTITION</code> todo dia.</li>
+  <li><strong>Consulta com a partição no WHERE:</strong>
+<pre><span class="kw">SELECT</span> useridentity.arn, sourceipaddress, eventtime
+<span class="kw">FROM</span> trilha_tucano
+<span class="kw">WHERE</span> "timestamp" = <span class="st">'2026/12/18'</span>
+  <span class="kw">AND</span> eventname = <span class="st">'DeleteObject'</span>
+  <span class="kw">AND</span> requestparameters <span class="kw">LIKE</span> <span class="st">'%tucano-notas-fiscais%'</span>;</pre>
+  Em vez de 2 TB, o Athena lê só a pasta do dia, uns 3 GB: menos de 2 centavos de dólar por consulta.</li>
+  <li><strong>Workgroup da auditoria</strong> com limite de 50 GB por consulta: uma consulta esquecida sem o filtro de data é cancelada antes de ler os 2 TB.</li>
+  <li><strong>Painel do QuickSight:</strong> grant com <code>Decrypt</code> na chave do bucket para a role do QuickSight.</li>
+</ol>
+<p>A resposta para a auditora sai em minutos: dois <code>DeleteObject</code>, feitos pela role de um job de limpeza, do IP interno da AWS. Nada suspeito, e com custo de centavos.</p>
+
+<h3>Consequências de fazer errado</h3>
+<table>
+  <tr><th>Erro</th><th>O que acontece</th></tr>
+  <tr><td>Tabela sem partições sobre anos de logs</td><td>Toda consulta lê tudo: lenta e cara (US$ 10 por consulta em 2 TB)</td></tr>
+  <tr><td>Rodar <code>MSCK REPAIR TABLE</code> na tabela do CloudTrail</td><td>Não encontra as partições, porque o caminho não é estilo Hive; as consultas por data voltam vazias ou leem tudo</td></tr>
+  <tr><td>Contar só com o limite do workgroup para conter gasto</td><td>Ele só alerta; uma consulta gigante roda até o fim</td></tr>
+  <tr><td>Esquecer o <code>kms:Decrypt</code> da role do QuickSight</td><td>O painel falha com erro de permissão, embora a consulta no console funcione</td></tr>
+  <tr><td>Partição por hora e por minuto "para economizar"</td><td>Milhares de arquivos minúsculos deixam a consulta mais lenta</td></tr>
+</table>
+
+<h3>Não confunda</h3>
+<table>
+  <tr><th></th><th>Athena</th><th>CloudWatch Logs Insights</th><th>CloudTrail Lake</th></tr>
+  <tr><td>Onde estão os dados</td><td>Arquivos no S3</td><td>Log groups do CloudWatch Logs</td><td>Event data stores do próprio CloudTrail</td></tr>
+  <tr><td>Precisa criar tabela</td><td>Sim (tabela externa)</td><td>Não</td><td>Não</td></tr>
+  <tr><td>Bom para</td><td>Meses ou anos de logs de várias fontes no S3</td><td>Pergunta rápida sobre logs recentes</td><td>SQL só sobre eventos do CloudTrail (fechado a clientes novos desde 31/05/2026, ver aula 1.9)</td></tr>
+  <tr><td>Cobra por</td><td>Dados escaneados</td><td>Dados examinados</td><td>Ingestão e consulta (aula 1.9)</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>Amazon Athena</dt>
+  <dd>Consulta SQL interativa e serverless sobre dados no S3; cobra por dado escaneado.</dd>
+  <dt>Partição</dt>
+  <dd>Divisão dos arquivos em pastas (por data); com ela no <code>WHERE</code>, o Athena lê só aquela pasta.</dd>
+  <dt>Partition projection</dt>
+  <dd>O Athena calcula as partições pelo formato e intervalo descritos na tabela, sem cadastrá-las. <span class="avoid">Evite: <code>MSCK REPAIR TABLE</code> em caminhos que não são <code>chave=valor</code>.</span></dd>
+  <dt>Parquet e ORC</dt>
+  <dd>Formatos colunares: a consulta lê só as colunas que usa.</dd>
+  <dt>Workgroup</dt>
+  <dd>Grupo de consultas com regras próprias: limite por consulta (cancela), limite do grupo (alerta), local e criptografia dos resultados.</dd>
+  <dt>Federated Query</dt>
+  <dd>SQL do Athena sobre fontes fora do S3, como CloudWatch Logs e DynamoDB, por meio de conectores.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Uma empresa consulta com o Athena três anos de logs do CloudTrail num bucket S3. Cada consulta sobre um único dia está demorando e custando como se lesse tudo. A tabela foi criada pelo botão "Create Athena table" do console do CloudTrail. O que reduz o custo com menos esforço de manutenção?</p>
+  <button data-ok="0">Rodar <code>MSCK REPAIR TABLE</code> toda noite.</button>
+  <button data-ok="0">Mover os logs para o CloudWatch Logs e usar o Logs Insights.</button>
+  <button data-ok="1">Recriar a tabela com partition projection por data e filtrar a data no <code>WHERE</code>.</button>
+  <button data-ok="0">Aumentar o limite de dados do workgroup.</button>
+  <div class="why">A tabela criada pelo console não tem partições. O caminho do CloudTrail (<code>2026/12/18</code>) não é estilo Hive, então o <code>MSCK REPAIR TABLE</code> não ajuda; a projeção calcula as partições sozinha e a consulta lê só o dia pedido.</div>
+</div>
+
+<div class="q">
+  <p>2. O time de segurança quer garantir que nenhuma consulta isolada do Athena leia mais de 100 GB, mesmo que alguém esqueça o filtro de data. Qual configuração atende?</p>
+  <button data-ok="1">Um limite de dados por consulta no workgroup, que cancela a consulta ao passar de 100 GB.</button>
+  <button data-ok="0">Um limite de dados do workgroup inteiro com alerta por SNS.</button>
+  <button data-ok="0">Um alarme de faturamento do CloudWatch.</button>
+  <button data-ok="0">Uma bucket policy que negue leituras maiores que 100 GB.</button>
+  <div class="why">Só o limite por consulta cancela a consulta. O limite do workgroup inteiro apenas dispara uma ação, como um alerta, sem cancelar nada sozinho.</div>
+</div>
+
+<div class="q">
+  <p>3. Analistas consultam no Athena, sem erro, logs num bucket cifrado com SSE-KMS (chave gerenciada pelo cliente). Um painel do Amazon QuickSight sobre as mesmas tabelas falha com erro de permissão. Qual é a correção?</p>
+  <button data-ok="0">Trocar a criptografia do bucket para SSE-S3.</button>
+  <button data-ok="0">Dar ao QuickSight a política <code>AmazonAthenaFullAccess</code>.</button>
+  <button data-ok="0">Tornar o bucket público só para leitura.</button>
+  <button data-ok="1">Permitir à role de serviço do QuickSight a operação <code>kms:Decrypt</code> na chave do bucket.</button>
+  <div class="why">O QuickSight consulta com a sua própria role. Para ler dados com SSE-KMS, essa role precisa decifrar com a chave; a documentação mostra um grant com a operação <code>Decrypt</code>.</div>
+</div>
+
+<div class="q">
+  <p>4. Um analista quer uma única consulta SQL que cruze os logs de acesso do ALB guardados no S3 com uma tabela de clientes numa base MySQL, sem copiar a base para o S3. Qual recurso usar?</p>
+  <button data-ok="0">CloudTrail Lake.</button>
+  <button data-ok="1">Athena Federated Query, com um conector para o MySQL.</button>
+  <button data-ok="0">Um subscription filter do CloudWatch Logs.</button>
+  <button data-ok="0">Partition projection na tabela do ALB.</button>
+  <div class="why">O Federated Query consulta fontes fora do S3 onde elas estão, por meio de conectores, e permite juntar com tabelas do S3 na mesma consulta.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03-domain1.html">SCS-C03 exam guide, Content Domain 1: Detection</a> (início do guia: <a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03.html">exam guide</a>). Tarefa 1.2, habilidade 1.2.4.</li>
+  <li><a href="https://docs.aws.amazon.com/athena/latest/ug/what-is.html">What is Amazon Athena?</a> e <a href="https://aws.amazon.com/athena/pricing/">Amazon Athena pricing</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/athena/latest/ug/performance-tuning-data-optimization-techniques.html">Optimize data</a> (performance tuning).</li>
+  <li><a href="https://docs.aws.amazon.com/athena/latest/ug/partitions.html">Partition your data</a> e <a href="https://docs.aws.amazon.com/athena/latest/ug/partition-projection.html">Use partition projection</a>. <span class="next">Leia a seguir</span></li>
+  <li><a href="https://docs.aws.amazon.com/athena/latest/ug/cloudtrail-logs.html">Query AWS CloudTrail logs</a>, com <a href="https://docs.aws.amazon.com/athena/latest/ug/create-cloudtrail-table-ct.md">tabela pelo console do CloudTrail</a>, <a href="https://docs.aws.amazon.com/athena/latest/ug/create-cloudtrail-table-partition-projection.md">tabela com partition projection</a> e <a href="https://docs.aws.amazon.com/athena/latest/ug/query-examples-cloudtrail-logs.md">exemplos de consulta</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/athena/latest/ug/vpc-flow-logs.html">Query Amazon VPC flow logs</a> e <a href="https://docs.aws.amazon.com/athena/latest/ug/application-load-balancer-logs.html">Query Application Load Balancer logs</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/athena/latest/ug/workgroups-manage-queries-control-costs.html">Use workgroups to control query access and costs</a>, <a href="https://docs.aws.amazon.com/athena/latest/ug/workgroups-setting-control-limits-cloudwatch.html">data usage control limits</a> e <a href="https://docs.aws.amazon.com/athena/latest/ug/workgroups-settings-override.html">override client-side settings</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/athena/latest/ug/encryption.html">Encryption at rest</a> (Athena).</li>
+  <li><a href="https://docs.aws.amazon.com/quicksight/latest/user/troubleshoot-athena-insufficient-permissions.html">Insufficient permissions when using Athena with Quick Sight</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/athena/latest/ug/federated-queries.html">Use Amazon Athena Federated Query</a>.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>
