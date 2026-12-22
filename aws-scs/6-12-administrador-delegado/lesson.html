@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>6.12 Administrador delegado | SCS-C03</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  .note { color: var(--muted); font-size: 14.5px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, .box { break-inside: avoid; }
+  }
+</style>
+<style id="tl-css">.tempo-leitura{color:#5B6875;font-size:14px;margin:-4px 0 18px}</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">SCS-C03</a> / Domínio 6 / 6.12</p>
+<h1>6.12 Administrador delegado</h1>
+<p class="tempo-leitura">Tempo de leitura: cerca de 8 min</p>
+<p class="promise">A conta de gerenciamento da organização é poderosa demais para o trabalho do dia a dia. Esta aula mostra como passar a administração de serviços de segurança, como GuardDuty e Security Hub, para uma conta-membro, a administradora delegada, e o que muda: quem designa, em que Região, como contas novas entram sozinhas e o que fica de fora.</p>
+
+<div class="box">
+  <strong>O que o guia oficial do exame pede aqui</strong>
+  <p>Domínio 6, tarefa 6.1: "Develop a strategy to centrally deploy and manage AWS accounts". Habilidade 6.1.4: "Centrally manage security services (for example, delegated administrator accounts)."</p>
+</div>
+
+<figure aria-label="Mapa da aula: a management account designa a conta de segurança como administradora delegada, que gerencia os serviços em todas as contas">
+<svg viewBox="0 0 720 220" role="img">
+  <defs>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+  </defs>
+  <rect x="10" y="80" width="180" height="60" rx="4" fill="#ECEAFB" stroke="#5A4BD1"/>
+  <text x="100" y="106" text-anchor="middle" font-size="12" fill="#5A4BD1">Management account</text>
+  <text x="100" y="126" text-anchor="middle" font-size="11" fill="#5A4BD1">só designa</text>
+  <rect x="270" y="80" width="180" height="60" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="360" y="106" text-anchor="middle" font-size="12" fill="#5B4630">Security Tooling</text>
+  <text x="360" y="126" text-anchor="middle" font-size="11" fill="#5B4630">administradora delegada</text>
+  <rect x="530" y="20" width="180" height="44" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="620" y="47" text-anchor="middle" font-size="12" fill="#263444">GuardDuty em todas</text>
+  <rect x="530" y="88" width="180" height="44" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="620" y="115" text-anchor="middle" font-size="12" fill="#263444">Security Hub CSPM</text>
+  <rect x="530" y="156" width="180" height="44" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="620" y="183" text-anchor="middle" font-size="12" fill="#263444">Contas novas entram sozinhas</text>
+  <line x1="190" y1="110" x2="268" y2="110" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ab)"/>
+  <line x1="450" y1="100" x2="528" y2="45" stroke="#3767A8" stroke-width="1.4" marker-end="url(#ab)"/>
+  <line x1="450" y1="110" x2="528" y2="110" stroke="#3767A8" stroke-width="1.4" marker-end="url(#ab)"/>
+  <line x1="450" y1="120" x2="528" y2="175" stroke="#3767A8" stroke-width="1.4" marker-end="url(#ab)"/>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 4 palavras</strong>
+  <dl>
+    <dt>Trusted access (acesso confiável)</dt>
+    <dd>Permissão que a organização dá a um serviço da AWS para agir em todas as contas, criando roles vinculadas a serviço quando precisar.</dd>
+    <dt>Administrador delegado</dt>
+    <dd>Uma conta-membro que a management account escolhe para administrar um serviço em toda a organização.</dd>
+    <dt>Auto-enable (ativação automática)</dt>
+    <dd>Opção que liga o serviço sozinho nas contas novas que entram na organização.</dd>
+    <dt>Menor privilégio</dt>
+    <dd>Dar a cada pessoa ou conta só o acesso que ela precisa, e nada além.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg></span>A analogia</h2>
+<h3>O síndico e o zelador de segurança</h3>
+<p>O síndico do condomínio (aula 6.1) tem a chave de tudo e a procuração para assinar pelo condomínio. Ele não deveria passar o dia rondando os corredores. Então nomeia um <strong>zelador de segurança</strong>, com acesso às câmeras e alarmes de todos os prédios, mas sem a procuração nem o cofre do condomínio. Quando um prédio novo fica pronto, as câmeras dele já entram no painel do zelador.</p>
+<table>
+  <tr><th>No condomínio</th><th>Na AWS</th></tr>
+  <tr><td>Síndico com a chave de tudo</td><td>Management account</td></tr>
+  <tr><td>Nomear o zelador</td><td>Designar o administrador delegado</td></tr>
+  <tr><td>Zelador de segurança</td><td>Conta Security Tooling como administradora delegada</td></tr>
+  <tr><td>Câmeras de todos os prédios</td><td>GuardDuty, Security Hub e outros em todas as contas</td></tr>
+  <tr><td>Prédio novo já no painel</td><td>Auto-enable para contas novas</td></tr>
+</table>
+
+<!-- CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>A equipe de segurança do Grupo Tuiuiú</h3>
+<p>O Grupo Tuiuiú, uma empresa fictícia de logística, tem 60 contas em três Regiões. A equipe de segurança, com 8 pessoas, entra todo dia na management account para ver os achados do GuardDuty e do Security Hub, porque foi lá que os serviços foram configurados. Assim, 8 pessoas têm acesso à conta que pode mexer em SCPs, faturamento e na própria organização. E cada conta nova que chega fica sem GuardDuty por semanas, até alguém lembrar. O engenheiro Vinícius propõe mudar isso.</p>
+
+<!-- O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></svg></span>O que quebra e por quê</h2>
+<p>A management account não é limitada por SCPs (aula 6.2). Cada pessoa a mais com acesso a ela é um risco a mais para a organização inteira. E serviço ligado à mão em cada conta deixa buracos sempre que uma conta nova chega. A AWS recomenda usar a management account só para o que precisa ser feito nela, e delegar o resto.</p>
+
+<!-- AS PEÇAS -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m16 11 2 2 4-4"/></svg></span>As peças</h2>
+
+<h3>1. Trusted access e administrador delegado</h3>
+<ul class="clean">
+  <li><strong>Trusted access</strong> deixa um serviço agir na organização e criar roles vinculadas a serviço nas contas. Ele não muda as permissões dos usuários. A AWS recomenda ligá-lo pelo console ou API <strong>do próprio serviço</strong>, e não pelo Organizations. Desligar o acesso confiável não impede ninguém de usar o serviço; para bloquear, use SCPs.</li>
+  <li><strong>Administrador delegado</strong>: a management account registra uma conta-membro para administrar o serviço na organização. Alguns serviços aceitam mais de um, como o Service Catalog e o CloudFormation StackSets.</li>
+  <li>O próprio gerenciamento de políticas do Organizations também pode ser delegado a contas-membro, com uma política de delegação.</li>
+</ul>
+
+<h3>2. Quais serviços aceitam</h3>
+<p>Entre os de segurança e governança que aceitam administrador delegado: GuardDuty, Security Hub CSPM, Macie, Inspector, Detective, IAM Access Analyzer, Firewall Manager, Config, CloudTrail, Security Lake, AWS Backup, IAM Identity Center, AWS Security Incident Response, Audit Manager, CloudFormation StackSets e o próprio IAM (para o acesso root centralizado da aula 6.13). Alguns <strong>não</strong> aceitam, como AWS Artifact, Control Tower, AWS RAM e Well-Architected Tool.</p>
+
+<h3>3. GuardDuty e Security Hub CSPM</h3>
+<table>
+  <tr><th></th><th>GuardDuty</th><th>Security Hub CSPM</th></tr>
+  <tr><td>Quem designa</td><td>A management account</td><td>A management account</td></tr>
+  <tr><td>Região</td><td>O administrador delegado é regional, mas precisa ser <strong>a mesma conta</strong> em todas as Regiões onde o GuardDuty está ligado</td><td>Definido por Região; com a configuração central, o mesmo administrador vale na Região principal e nas vinculadas. A recomendação é usar o mesmo em todas</td></tr>
+  <tr><td>Contas novas</td><td>Ativação automática para contas novas (ou todas)</td><td>Pode ligar sozinho em todas as contas</td></tr>
+  <tr><td>Limite e cuidado</td><td>Até 50.000 contas-membro por administrador</td><td>Designar pelas APIs do Organizations não vale para o Security Hub CSPM; use o console ou a API do próprio serviço</td></tr>
+  <tr><td>Management account como administradora?</td><td>Não recomendado, por menor privilégio</td><td>Não recomendado</td></tr>
+</table>
+<p>A recomendação geral é escolher, para o Security Hub CSPM, o mesmo administrador delegado dos outros serviços de segurança e conformidade. Na prática, essa conta é a <strong>Security Tooling</strong> (aula 6.1).</p>
+
+<div class="key">
+  <strong>Ideia central</strong>
+  A management account não é limitada por SCPs, então o trabalho do dia a dia sai dela: ela só designa uma conta-membro (a Security Tooling) como administradora delegada dos serviços de segurança. Ligue o trusted access pelo próprio serviço. No GuardDuty, a mesma conta delegada em todas as Regiões, com ativação automática de contas novas. No Security Hub CSPM, designação pelo próprio serviço, de preferência a mesma conta dos outros serviços de segurança. Artifact, Control Tower, RAM e Well-Architected Tool não têm administrador delegado.
+</div>
+
+<!-- COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<ol class="clean">
+  <li><strong>Designar</strong>: da management account, Vinícius designa a conta Security Tooling como administradora delegada do GuardDuty nas três Regiões, e do Security Hub CSPM pela API do próprio serviço, com configuração central.</li>
+  <li><strong>Contas novas</strong>: liga a ativação automática do GuardDuty para todas as contas; a próxima conta que entrar já chega protegida.</li>
+  <li><strong>Outros serviços</strong>: Macie, Inspector, Detective e IAM Access Analyzer passam para a mesma conta.</li>
+  <li><strong>Menos acesso à conta principal</strong>: as 8 pessoas perdem o acesso à management account e ganham acesso à Security Tooling. Só 2 administradores da plataforma continuam com acesso à management account.</li>
+</ol>
+
+<h3>Consequências de fazer errado</h3>
+<table>
+  <tr><th>Erro</th><th>O que acontece</th></tr>
+  <tr><td>Operar os serviços de segurança na management account</td><td>Mais gente com acesso à conta que SCPs não limitam</td></tr>
+  <tr><td>Contas delegadas diferentes por Região no GuardDuty</td><td>Não é aceito; precisa ser a mesma conta</td></tr>
+  <tr><td>Designar o Security Hub CSPM só pelas APIs do Organizations</td><td>O Security Hub CSPM não reconhece; use o próprio serviço</td></tr>
+  <tr><td>Esquecer a ativação automática</td><td>Contas novas ficam sem detecção</td></tr>
+  <tr><td>Esperar administrador delegado para o Control Tower ou o Artifact</td><td>Esses serviços não oferecem</td></tr>
+  <tr><td>Desligar o trusted access para bloquear um serviço</td><td>Não bloqueia os usuários; use SCPs</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>Administrador delegado</dt>
+  <dd>Conta-membro que administra um serviço em toda a organização. <span class="avoid">Evite: confundir com a management account.</span></dd>
+  <dt>Trusted access</dt>
+  <dd>Permissão para um serviço agir nas contas da organização.</dd>
+  <dt>Auto-enable</dt>
+  <dd>Ativação automática do serviço nas contas que chegam.</dd>
+  <dt>Configuração central do Security Hub CSPM</dt>
+  <dd>Modo em que o mesmo administrador e as mesmas configurações valem na Região principal e nas vinculadas.</dd>
+  <dt>Security Tooling</dt>
+  <dd>Conta da OU Security usada como administradora delegada dos serviços de segurança.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Uma empresa quer que a equipe de segurança gerencie o GuardDuty de todas as contas sem acessar a management account, e que contas novas já entrem protegidas. O que fazer?</p>
+  <button data-ok="0">Dar à equipe acesso de leitura à management account.</button>
+  <button data-ok="1">Designar a conta de segurança como administradora delegada do GuardDuty e ligar a ativação automática para contas novas.</button>
+  <button data-ok="0">Ligar o GuardDuty à mão em cada conta nova.</button>
+  <button data-ok="0">Criar uma SCP que liga o GuardDuty.</button>
+  <div class="why">A administradora delegada gerencia o GuardDuty na organização, e a ativação automática cobre as contas novas. SCP não liga serviços.</div>
+</div>
+
+<div class="q">
+  <p>2. Uma equipe tentou designar contas administradoras do GuardDuty diferentes para us-east-1 e sa-east-1. O que acontece?</p>
+  <button data-ok="0">Funciona, porque o administrador delegado é regional.</button>
+  <button data-ok="0">Funciona se as duas contas estiverem na mesma OU.</button>
+  <button data-ok="1">Não é aceito: a mesma conta precisa ser a administradora delegada em todas as Regiões onde o GuardDuty está ligado.</button>
+  <button data-ok="0">A management account vira administradora nas duas.</button>
+  <div class="why">O administrador delegado do GuardDuty é configurado por Região, mas precisa ser a mesma conta em todas.</div>
+</div>
+
+<div class="q">
+  <p>3. Um engenheiro registrou a conta de segurança como administradora delegada do Security Hub CSPM usando só a API do Organizations, e o Security Hub CSPM não a reconhece. Por quê?</p>
+  <button data-ok="0">O Security Hub CSPM não aceita administrador delegado.</button>
+  <button data-ok="0">É preciso desligar o trusted access antes.</button>
+  <button data-ok="0">A conta precisa ser a management account.</button>
+  <button data-ok="1">A designação feita pelas APIs do Organizations não vale no Security Hub CSPM; é preciso usar o console ou a API do próprio Security Hub CSPM.</button>
+  <div class="why">A documentação diz que designar pelas APIs do Organizations não se reflete no Security Hub CSPM.</div>
+</div>
+
+<div class="q">
+  <p>4. Por que a AWS recomenda tirar a administração do dia a dia da management account?</p>
+  <button data-ok="1">Porque SCPs não limitam usuários e roles da management account; menos acesso a ela reduz o risco para a organização inteira.</button>
+  <button data-ok="0">Porque a management account não consegue ver achados de segurança.</button>
+  <button data-ok="0">Porque serviços de segurança cobram mais na management account.</button>
+  <button data-ok="0">Porque a management account não pode ter usuários.</button>
+  <div class="why">A management account fica fora das SCPs e controla a organização; quanto menos pessoas e cargas nela, melhor.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03-domain6.html">SCS-C03 exam guide, Content Domain 6: Security Foundations and Governance</a> (início do guia: <a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03.html">exam guide</a>). Tarefa 6.1, habilidade 6.1.4.</li>
+  <li>Organizations: <a href="https://docs.aws.amazon.com/organizations/latest/userguide/orgs_integrate_services.html">trusted access</a>, <a href="https://docs.aws.amazon.com/organizations/latest/userguide/orgs_integrate_services_list.html">services that work with Organizations</a>, <a href="https://docs.aws.amazon.com/organizations/latest/userguide/orgs_delegate_policies.html">delegated policy management</a> e <a href="https://docs.aws.amazon.com/organizations/latest/userguide/orgs_best-practices_mgmt-acct.html">management account best practices</a>. <span class="next">Leia a seguir</span></li>
+  <li>Serviços: <a href="https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_organizations.html">GuardDuty com Organizations</a> e <a href="https://docs.aws.amazon.com/securityhub/latest/userguide/designate-orgs-admin-account.html">Security Hub CSPM delegated administrator</a>.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>
