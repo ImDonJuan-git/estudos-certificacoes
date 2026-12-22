@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>4.5 Analisar e corrigir permissões | SCS-C03</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; margin: 0 0 18px; }
+  pre .cm { color: #8C9BAB; } pre .kw { color: #9DB8E8; } pre .st { color: #E2C59A; }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  svg .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, pre, .box { break-inside: avoid; }
+  }
+</style>
+<style id="tl-css">.tempo-leitura{color:#5B6875;font-size:14px;margin:-4px 0 18px}</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">SCS-C03</a> / Domínio 4 / 4.5</p>
+<h1>4.5 Analisar e corrigir permissões</h1>
+<p class="tempo-leitura">Tempo de leitura: cerca de 11 min</p>
+<p class="promise">Com o tempo, toda conta acumula permissões demais, chaves esquecidas e recursos compartilhados com quem não devia. Esta aula mostra as ferramentas para achar e corrigir isso: o IAM Access Analyzer e seus seis recursos, o Policy Simulator, as mensagens de AccessDenied que dizem qual política negou, o relatório de credenciais e o "último acesso".</p>
+
+<div class="box">
+  <strong>O que o guia oficial do exame pede aqui</strong>
+  <p>Domínio 4, tarefa 4.2 ("Design, implement, and troubleshoot authorization strategies"). Habilidade 4.2.4: analisar falhas de autorização, citando o IAM Policy Simulator e o IAM Access Analyzer. Habilidade 4.2.5: investigar e corrigir permissões indevidas ou excessivas, com o Access Analyzer.</p>
+</div>
+
+<figure aria-label="Mapa da aula: cada pergunta tem uma ferramenta">
+<svg viewBox="0 0 720 220" role="img">
+  <rect x="10" y="10" width="340" height="40" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="180" y="35" text-anchor="middle" font-size="12" fill="#263444">Quem de fora acessa meus recursos?</text>
+  <rect x="370" y="10" width="340" height="40" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="540" y="35" text-anchor="middle" font-size="12" fill="#5B4630">Access Analyzer: external access</text>
+  <rect x="10" y="62" width="340" height="40" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="180" y="87" text-anchor="middle" font-size="12" fill="#263444">O que ninguém usa?</text>
+  <rect x="370" y="62" width="340" height="40" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="540" y="87" text-anchor="middle" font-size="12" fill="#5B4630">Access Analyzer: unused access</text>
+  <rect x="10" y="114" width="340" height="40" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="180" y="139" text-anchor="middle" font-size="12" fill="#263444">Esta política nova é segura?</text>
+  <rect x="370" y="114" width="340" height="40" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="540" y="139" text-anchor="middle" font-size="12" fill="#5B4630">Policy validation e custom checks</text>
+  <rect x="10" y="166" width="340" height="40" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="180" y="191" text-anchor="middle" font-size="12" fill="#263444">Por que fulano recebe AccessDenied?</text>
+  <rect x="370" y="166" width="340" height="40" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="540" y="191" text-anchor="middle" font-size="12" fill="#5B4630">Mensagem de erro e Policy Simulator</text>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 5 palavras</strong>
+  <dl>
+    <dt>IAM Access Analyzer</dt>
+    <dd>O "auditor" de permissões do IAM: acha acessos externos, internos e não usados, revisa políticas e gera políticas a partir do uso real.</dd>
+    <dt>Zona de confiança (zone of trust)</dt>
+    <dd>A conta ou a organização que o analisador considera "de casa"; acesso de fora dela vira achado.</dd>
+    <dt>Finding (achado)</dt>
+    <dd>Um item apontado pelo analisador, como "este bucket pode ser lido pela conta 444455556666".</dd>
+    <dt>Menor privilégio</dt>
+    <dd>Dar só as permissões necessárias para a tarefa, nada além.</dd>
+    <dt>Simular</dt>
+    <dd>Testar se um pedido seria permitido, sem fazê-lo de verdade.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>A analogia</h2>
+<h3>Arrumar o molho de chaves de um prédio</h3>
+<p>Um prédio antigo tem centenas de chaves espalhadas. Para pôr ordem, a administração contrata um <strong>auditor</strong> que confere quais portas abrem para gente de fora do prédio, quem de dentro entra na sala do cofre, e quais chaves ninguém usa há meses. Antes de fazer uma chave nova, um <strong>revisor</strong> confere se ela não abre mais do que a anterior. Um <strong>chaveiro</strong> olha o registro de entradas e faz uma chave que abre só as portas que a pessoa realmente usou. E quando alguém reclama que a chave não abre, existe um <strong>simulador de fechadura</strong> que responde se abriria, sem precisar ir até a porta.</p>
+<table>
+  <tr><th>No prédio</th><th>Na AWS</th></tr>
+  <tr><td>Portas que abrem para gente de fora</td><td>External access findings</td></tr>
+  <tr><td>Quem de dentro entra na sala do cofre</td><td>Internal access findings</td></tr>
+  <tr><td>Chaves que ninguém usa</td><td>Unused access findings</td></tr>
+  <tr><td>Revisor da chave nova</td><td>Policy validation e custom policy checks</td></tr>
+  <tr><td>Chaveiro que olha o registro de entradas</td><td>Policy generation a partir do CloudTrail</td></tr>
+  <tr><td>Simulador de fechadura</td><td>IAM Policy Simulator</td></tr>
+</table>
+
+<!-- CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>A faxina de permissões da Cupuaçu Saúde</h3>
+<p>A operadora fictícia Cupuaçu Saúde tem 15 contas, 600 roles e 90 usuários IAM. Uma auditoria pede quatro coisas: listar todo recurso acessível de fora da organização; remover roles e chaves que ninguém usa; garantir que nenhuma mudança de política no pipeline dê acesso novo sem revisão; e explicar por que a role de faturamento recebe AccessDenied ao ler um bucket. Além disso, a role da aplicação de agendamento tem <code>AdministratorAccess</code> "porque era mais rápido". O analista Thiago precisa resolver tudo.</p>
+
+<!-- O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></svg></span>Por que é difícil</h2>
+<p>Olhar 600 roles à mão não funciona, e cada ferramenta responde uma pergunta diferente. O Access Analyzer tem vários tipos de analisador, e um não gera os achados do outro. O Policy Simulator não avalia tudo que a AWS avalia. A geração de política tem pontos cegos conhecidos. Na prova, a escolha certa depende de identificar exatamente qual pergunta o enunciado faz.</p>
+
+<!-- AS PEÇAS -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>As peças</h2>
+
+<h3>1. Access Analyzer: acesso externo</h3>
+<ul class="clean">
+  <li>Você escolhe a <strong>zona de confiança</strong>: a conta ou a organização (o analisador de organização é criado na conta de gestão ou no administrador delegado). "Any access to resources by principals within your zone of trust is considered trusted."</li>
+  <li>Usa raciocínio lógico sobre as políticas de recurso ("logic-based reasoning") para apontar o que é compartilhado com fora da zona. Tipos analisados: buckets S3 (inclusive directory buckets), roles IAM, chaves KMS, funções e layers Lambda, filas SQS, segredos do Secrets Manager, tópicos SNS, snapshots do EBS e do RDS, repositórios ECR, sistemas de arquivos EFS, tabelas e streams do DynamoDB.</li>
+  <li>É por Região: analisa só as políticas dos recursos da Região onde está ligado.</li>
+  <li><strong>Archive rules</strong>: arquivam automaticamente os achados esperados (por exemplo, o parceiro que deve mesmo ler um bucket), inclusive os já existentes.</li>
+</ul>
+
+<h3>2. Access Analyzer: acesso interno e acesso não usado</h3>
+<ul class="clean">
+  <li><strong>Internal access</strong>: para recursos críticos que você escolhe, mostra quais usuários e roles <strong>dentro</strong> da organização ou conta conseguem acessá-los. Vale para buckets S3, snapshots do RDS e tabelas e streams do DynamoDB. Cobrado por recurso monitorado.</li>
+  <li><strong>Unused access</strong>: aponta roles não usadas, access keys e senhas de usuários IAM não usadas e, para roles e usuários ativos, serviços e ações não usados. Exige um analisador <strong>próprio</strong> de unused access: o de acesso externo não gera esses achados. Cobrado por role e usuário analisado por mês; service-linked roles ficam de fora.</li>
+</ul>
+
+<h3>3. Access Analyzer: validar e checar políticas</h3>
+<ul class="clean">
+  <li><strong>Policy validation</strong>: ao escrever uma política, mostra quatro categorias de achado: avisos de segurança (acesso permissivo demais), erros (linhas que impedem a política de funcionar), avisos gerais (fora das boas práticas) e sugestões. Sem custo adicional.</li>
+  <li><strong>Custom policy checks</strong>: perguntas de sim ou não sobre uma política, boas para rodar no pipeline antes de publicar:
+    <ul class="clean">
+      <li><code>CheckNoNewAccess</code>: a versão nova dá algum acesso que a anterior não dava?</li>
+      <li><code>CheckAccessNotGranted</code>: a política concede alguma das ações sensíveis que você listou?</li>
+      <li><code>CheckNoPublicAccess</code>: a política de recurso pode tornar o recurso público?</li>
+    </ul>
+    Cada checagem é cobrada.</li>
+</ul>
+
+<h3>4. Access Analyzer: gerar política pelo uso real</h3>
+<ul class="clean">
+  <li>Lê até <strong>90 dias</strong> do CloudTrail de uma role ou usuário e gera uma política com o que foi usado. Para alguns serviços, como o EC2, chega ao nível de ação; para os outros, ao nível de serviço.</li>
+  <li>Pontos cegos: "The iam:PassRole action is not tracked by CloudTrail and is not included in generated policies", e eventos de dados (como os do S3) não aparecem no nível de ação. Exige uma trail ligada.</li>
+  <li>Use o resultado como ponto de partida: revise, acrescente o que falta e teste. A documentação avisa para não usar a geração como auditoria; para isso, o CloudTrail.</li>
+</ul>
+
+<h3>5. Investigar um AccessDenied</h3>
+<ul class="clean">
+  <li><strong>A mensagem de erro</strong> diz o tipo de política: "with an explicit deny in a service control policy" (deny explícito) ou "because no permissions boundary allows the ... action" (falta de Allow). Os tipos citados incluem SCP, RCP, política de VPC endpoint, permission boundary, session policy, política de recurso, trust policy e política de identidade. Se vários tipos negam, a mensagem mostra só um. Nem todo serviço usa esse formato.</li>
+  <li><strong>Mensagem codificada</strong>: alguns serviços, como o EC2, devolvem uma mensagem codificada; <code>sts:DecodeAuthorizationMessage</code> a decodifica e mostra o principal, a ação, o recurso e as condições. Quem decodifica precisa dessa permissão.</li>
+  <li><strong>IAM Policy Simulator</strong>: testa políticas de identidade, permission boundaries, SCPs e políticas de recurso que você fornecer, e responde permitido ou negado por ação, sem fazer o pedido de verdade. Limites: "does not support resource control policies (RCPs)"; fora do console, não busca a política do recurso sozinho; e o resultado pode diferir do ambiente real em casos como políticas de VPC endpoint e encadeamento de roles.</li>
+</ul>
+
+<h3>6. Relatórios para a faxina</h3>
+<table>
+  <tr><th>Ferramenta</th><th>Nível</th><th>O que mostra</th></tr>
+  <tr><td><strong>Credential report</strong></td><td>Conta inteira</td><td>CSV com todos os usuários: senha, MFA, access keys (as duas primeiras), datas de uso e rotação. Pode ser gerado no máximo a cada 4 horas</td></tr>
+  <tr><td><strong>Last accessed information</strong> (Access Advisor)</td><td>Usuário, role, grupo, política ou organização</td><td>Serviços usados pela identidade, com histórico de pelo menos 400 dias; ações para parte dos serviços. Inclui tentativas, não só sucessos</td></tr>
+  <tr><td>Regra do Config <code>access-keys-rotated</code></td><td>Usuários IAM</td><td>Marca chaves não trocadas em <code>maxAccessKeyAge</code> dias (90 por padrão); pode disparar uma remediação</td></tr>
+</table>
+
+<div class="key">
+  <strong>Ideia central</strong>
+  Access Analyzer: external access (recursos compartilhados com fora da zona de confiança, por raciocínio lógico, por Região; archive rules para o esperado), internal access (quem de dentro alcança recursos críticos), unused access (analisador próprio; roles, chaves, senhas e permissões sem uso), policy validation (quatro categorias), custom checks no pipeline (<code>CheckNoNewAccess</code>, <code>CheckAccessNotGranted</code>, <code>CheckNoPublicAccess</code>) e policy generation (até 90 dias de CloudTrail, sem <code>iam:PassRole</code> nem ações de eventos de dados). AccessDenied: a mensagem diz o tipo de política; Policy Simulator testa sem executar, mas não avalia RCPs. Faxina: credential report, last accessed, <code>access-keys-rotated</code>.
+</div>
+
+<!-- COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<ol class="clean">
+  <li><strong>Acesso de fora</strong>: Thiago cria, pelo administrador delegado, um analisador de acesso externo com a organização como zona de confiança, em cada Região usada. Arquiva com archive rules os achados do parceiro de laboratório, que são esperados, e fecha os outros três buckets compartilhados.</li>
+  <li><strong>O que ninguém usa</strong>: cria um analisador de unused access. Remove 140 roles sem uso, desativa 22 access keys paradas e corta serviços não usados das roles ativas. Liga a regra <code>access-keys-rotated</code>.</li>
+  <li><strong>Pipeline</strong>: cada mudança de política passa por <code>CheckNoNewAccess</code> contra a versão em produção e <code>CheckAccessNotGranted</code> com <code>iam:*</code> e <code>kms:ScheduleKeyDeletion</code>; se der falha, o deploy para para revisão.</li>
+  <li><strong>AccessDenied do faturamento</strong>: a mensagem diz "with an explicit deny in a resource-based policy". A bucket policy tinha um Deny para quem não viesse pelo VPC endpoint; a role passa a usar o endpoint.</li>
+  <li><strong>AdministratorAccess</strong>: Thiago gera uma política pela atividade de 90 dias da role de agendamento, acrescenta o <code>iam:PassRole</code> que a aplicação usa (que a geração não inclui), valida, testa no Policy Simulator e troca.</li>
+</ol>
+
+<h3>Consequências de fazer errado</h3>
+<table>
+  <tr><th>Erro</th><th>O que acontece</th></tr>
+  <tr><td>Esperar achados de acesso não usado do analisador externo</td><td>Eles nunca aparecem; é outro tipo de analisador</td></tr>
+  <tr><td>Ligar o analisador externo numa Região só</td><td>Recursos das outras Regiões ficam sem análise</td></tr>
+  <tr><td>Aplicar a política gerada sem revisar</td><td>Falta <code>iam:PassRole</code> e ações de dados; a aplicação quebra</td></tr>
+  <tr><td>Confiar no Policy Simulator para uma RCP</td><td>Ele não avalia RCPs; o resultado não bate com a realidade</td></tr>
+  <tr><td>Ignorar o tipo de política na mensagem de erro</td><td>Tempo perdido mexendo na política errada</td></tr>
+  <tr><td>Deixar permissões amplas "porque era mais rápido"</td><td>Uma credencial vazada vira acesso total</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>External access findings</dt>
+  <dd>Recursos acessíveis por principais de fora da zona de confiança.</dd>
+  <dt>Unused access findings</dt>
+  <dd>Roles, chaves, senhas e permissões sem uso. <span class="avoid">Evite: esperar isso do analisador externo.</span></dd>
+  <dt>Archive rule</dt>
+  <dd>Regra que arquiva automaticamente achados esperados.</dd>
+  <dt>CheckNoNewAccess</dt>
+  <dd>Checagem que compara uma política nova com a de referência e aponta acesso novo.</dd>
+  <dt>Policy generation</dt>
+  <dd>Geração de política a partir de até 90 dias de CloudTrail. <span class="avoid">Evite: esquecer que iam:PassRole fica de fora.</span></dd>
+  <dt>IAM Policy Simulator</dt>
+  <dd>Testa se ações seriam permitidas, sem executá-las; não avalia RCPs.</dd>
+  <dt>Credential report</dt>
+  <dd>CSV com o estado de senhas, MFA e chaves de todos os usuários; no máximo a cada 4 horas.</dd>
+  <dt>Last accessed information</dt>
+  <dd>Quais serviços e ações uma identidade usou de fato.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Uma empresa quer bloquear no pipeline qualquer mudança de política IAM que conceda permissões além da versão atual em produção. Qual recurso usar?</p>
+  <button data-ok="0">Unused access findings.</button>
+  <button data-ok="0">O credential report.</button>
+  <button data-ok="1">A custom policy check CheckNoNewAccess do IAM Access Analyzer.</button>
+  <button data-ok="0">Policy generation com 90 dias de CloudTrail.</button>
+  <div class="why">CheckNoNewAccess compara a política nova com a de referência e aponta qualquer acesso novo, o que permite parar o deploy.</div>
+</div>
+
+<div class="q">
+  <p>2. A segurança quer a lista de buckets, chaves KMS e roles da organização que podem ser acessados por contas de fora dela. O que configurar?</p>
+  <button data-ok="1">Um analisador de acesso externo do IAM Access Analyzer com a organização como zona de confiança, em cada Região usada.</button>
+  <button data-ok="0">Um analisador de unused access.</button>
+  <button data-ok="0">O IAM Policy Simulator para cada recurso.</button>
+  <button data-ok="0">A last accessed information de cada role.</button>
+  <div class="why">O analisador externo aponta recursos compartilhados com principais de fora da zona de confiança. Ele trabalha por Região.</div>
+</div>
+
+<div class="q">
+  <p>3. Uma equipe gerou uma política de menor privilégio pelo Access Analyzer para a role de uma aplicação. Depois da troca, a aplicação falha ao criar funções Lambda com uma role de execução. Qual é a causa mais provável?</p>
+  <button data-ok="0">A geração só considera 7 dias de atividade.</button>
+  <button data-ok="0">O Access Analyzer não suporta Lambda.</button>
+  <button data-ok="0">A trail estava em outra Região.</button>
+  <button data-ok="1">A política gerada não inclui iam:PassRole, que não é registrado no CloudTrail.</button>
+  <div class="why">Criar uma função com role exige iam:PassRole, uma permissão que não aparece no CloudTrail e por isso não entra na política gerada. Revise e acrescente.</div>
+</div>
+
+<div class="q">
+  <p>4. Um usuário recebe: "is not authorized to perform s3:GetObject ... with an explicit deny in a service control policy". O que isso indica?</p>
+  <button data-ok="0">Falta um Allow na política de identidade do usuário.</button>
+  <button data-ok="1">Uma SCP aplicável à conta tem um Deny explícito para essa ação; nenhuma mudança nas políticas do usuário resolve.</button>
+  <button data-ok="0">A bucket policy nega o acesso.</button>
+  <button data-ok="0">O permission boundary do usuário não permite a ação.</button>
+  <div class="why">A mensagem de AccessDenied informa o tipo de política que negou. Um Deny explícito numa SCP vence qualquer Allow na conta.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03-domain4.html">SCS-C03 exam guide, Content Domain 4: Identity and Access Management</a> (início do guia: <a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03.html">exam guide</a>). Tarefa 4.2, habilidades 4.2.4 e 4.2.5.</li>
+  <li>IAM Access Analyzer: <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/what-is-access-analyzer.html">what is</a>, <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-resources.html">supported resources</a>, <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-custom-policy-checks.html">custom policy checks</a>, <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-policy-validation.html">policy validation</a>, <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-policy-generation.html">policy generation</a> e <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-archive-rules.html">archive rules</a>. <span class="next">Leia a seguir</span></li>
+  <li>IAM: <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_testing-policies.html">policy simulator</a>, <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/troubleshoot_access-denied.html">troubleshooting access denied</a>, <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_getting-report.html">credential reports</a> e <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_last-accessed.html">last accessed information</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/STS/latest/APIReference/API_DecodeAuthorizationMessage.html">STS DecodeAuthorizationMessage</a> e <a href="https://docs.aws.amazon.com/config/latest/developerguide/access-keys-rotated.html">Config: access-keys-rotated</a>.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>
