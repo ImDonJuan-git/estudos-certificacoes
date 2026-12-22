@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>2.8 Capturar evidências | SCS-C03</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; margin: 0 0 18px; }
+  pre .cm { color: #8C9BAB; } pre .kw { color: #9DB8E8; } pre .st { color: #E2C59A; }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  svg .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, pre, .box { break-inside: avoid; }
+  }
+</style>
+<style id="tl-css">.tempo-leitura{color:#5B6875;font-size:14px;margin:-4px 0 18px}</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">SCS-C03</a> / Domínio 2 / 2.8</p>
+<h1>2.8 Capturar evidências</h1>
+<p class="tempo-leitura">Tempo de leitura: cerca de 10 min</p>
+<p class="promise">Evidência é tudo o que prova o que aconteceu num incidente. Uma parte dela some sozinha quando o servidor desliga; outra pode ser apagada pelo próprio invasor. Esta aula ensina a ordem de coleta, como tirar e levar um snapshot cifrado para a conta forense, e como guardar tudo de um jeito que ninguém consiga alterar.</p>
+
+<div class="box">
+  <strong>O que o guia oficial do exame pede aqui</strong>
+  <p>Domínio 2, tarefa 2.2 "Respond to security events". Habilidade 2.2.1: "Capture and store relevant system and application logs as forensic artifacts" (capturar e guardar logs relevantes do sistema e da aplicação como artefatos forenses).</p>
+</div>
+
+<figure aria-label="Mapa da aula: da instância suspeita saem memória, snapshots, metadados e logs, que vão para um bucket com Object Lock na conta forense">
+<svg viewBox="0 0 720 230" role="img">
+  <defs>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+  </defs>
+  <rect x="10" y="85" width="150" height="60" rx="4" fill="#FBE6E3" stroke="#B83A31"/>
+  <text x="85" y="111" text-anchor="middle" font-size="13" fill="#B83A31">Instância suspeita</text>
+  <text x="85" y="129" text-anchor="middle" font-size="12" fill="#B83A31">isolada, ligada</text>
+  <rect x="220" y="10" width="200" height="44" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="320" y="37" text-anchor="middle" font-size="13" fill="#5B4630">1. Memória (antes de tudo)</text>
+  <rect x="220" y="64" width="200" height="44" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="320" y="91" text-anchor="middle" font-size="13" fill="#5B4630">2. Snapshots dos volumes</text>
+  <rect x="220" y="118" width="200" height="44" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="320" y="145" text-anchor="middle" font-size="13" fill="#5B4630">3. Metadados</text>
+  <rect x="220" y="172" width="200" height="44" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="320" y="199" text-anchor="middle" font-size="13" fill="#5B4630">4. Logs</text>
+  <rect x="490" y="70" width="220" height="90" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="600" y="100" text-anchor="middle" font-size="13" fill="#2F8A5B">Conta forense</text>
+  <text x="600" y="120" text-anchor="middle" font-size="12" fill="#2F8A5B">bucket com Object Lock</text>
+  <text x="600" y="140" text-anchor="middle" font-size="12" fill="#2F8A5B">KMS e cadeia de custódia</text>
+  <line x1="160" y1="105" x2="218" y2="32" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="160" y1="112" x2="218" y2="86" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="160" y1="120" x2="218" y2="140" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="160" y1="128" x2="218" y2="194" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="420" y1="115" x2="488" y2="115" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 6 palavras</strong>
+  <dl>
+    <dt>Evidência volátil</dt>
+    <dd>A que some quando a máquina desliga: o conteúdo da memória RAM, os processos rodando, as conexões abertas, as chaves em uso.</dd>
+    <dt>Snapshot de EBS</dt>
+    <dd>Uma "foto" de um disco EBS num instante, guardada à parte; analisar a foto não mexe no disco original.</dd>
+    <dt>Artefato forense</dt>
+    <dd>Cada peça de evidência coletada: uma cópia de memória, um snapshot, um arquivo de log.</dd>
+    <dt>Hash</dt>
+    <dd>A "impressão digital" de um arquivo (por exemplo, SHA-256). Se o arquivo mudar um único caractere, o hash muda.</dd>
+    <dt>Cadeia de custódia</dt>
+    <dd>O registro de quem coletou cada evidência, quando, como e por onde ela passou, para provar que ninguém a alterou.</dd>
+    <dt>Chave gerenciada pela AWS e chave do cliente</dt>
+    <dd>No KMS, a chave gerenciada pela AWS (como a <code>aws/ebs</code>) é criada e controlada pela AWS; a chave gerenciada pelo cliente é criada por você, que controla a política dela.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>A analogia</h2>
+<h3>A perícia numa cena de crime</h3>
+<p>Na cena de um crime, o perito começa pelo que vai sumir: a xícara de café ainda quente, a pegada na neve, o cheiro no ar. Depois fotografa a sala inteira, de todos os ângulos, sem mexer em nada. Anota onde estava cada coisa. Recolhe as gravações das câmeras do prédio. Cada prova vai num <strong>saco lacrado e numerado</strong>, com etiqueta de quem coletou e quando, e segue para um <strong>depósito de provas</strong> onde nada pode ser alterado. Se a prova estiver num cofre de outra pessoa, o perito precisa da chave dela, ou de uma cópia num cofre com chave própria.</p>
+<table>
+  <tr><th>Na perícia</th><th>Na AWS</th></tr>
+  <tr><td>O café quente, a pegada na neve</td><td>A memória RAM: some ao desligar</td></tr>
+  <tr><td>Fotografar a sala sem mexer</td><td>Snapshots dos volumes EBS</td></tr>
+  <tr><td>Anotar onde estava cada coisa</td><td>Metadados: IDs, IPs, role, security groups, tags</td></tr>
+  <tr><td>As gravações das câmeras</td><td>CloudTrail, Flow Logs, logs de DNS, do sistema e da aplicação</td></tr>
+  <tr><td>O saco lacrado com etiqueta</td><td>Hash de cada arquivo e cadeia de custódia</td></tr>
+  <tr><td>O depósito de provas</td><td>Bucket com Object Lock na conta forense</td></tr>
+  <tr><td>A chave do cofre de outra pessoa</td><td>A chave do KMS do snapshot cifrado</td></tr>
+</table>
+
+<!-- CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>O servidor de cotações da Cupuaçu Seguros</h3>
+<p>O GuardDuty acusa que o servidor <code>cotacao-01</code>, da seguradora fictícia Cupuaçu, está minerando criptomoeda. Ele já foi isolado na rede (aula 2.3). A analista Sofia precisa coletar as evidências e levá-las para a conta forense. O servidor tem dois volumes EBS cifrados com a chave padrão <code>aws/ebs</code>. Um colega sugere desligar a máquina "para o invasor parar".</p>
+
+<!-- O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></svg></span>Por que é difícil</h2>
+<p>Desligar primeiro apaga a memória: o processo do minerador, a conexão com o servidor do atacante e talvez a chave que ele usou desaparecem. O snapshot cifrado com a chave padrão <code>aws/ebs</code> não pode ser compartilhado com a conta forense. E evidência guardada num bucket comum, que um administrador pode apagar, perde valor. Na prova, as perguntas giram em torno da ordem ("o que coletar primeiro") e do compartilhamento do snapshot cifrado.</p>
+
+<!-- AS PEÇAS -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>As peças</h2>
+
+<h3>1. A ordem: do mais volátil ao mais estável</h3>
+<ol class="clean">
+  <li><strong>Memória primeiro.</strong> Processos, conexões e chaves em uso só existem enquanto a máquina está ligada. Capture antes de parar a instância. O guia de boas práticas do EKS cita ferramentas como LiME e Volatility para capturar a memória do sistema operacional, e lista a captura de memória antes do snapshot dos volumes. Na AWS, essas ferramentas podem rodar pelo Systems Manager Run Command, com a saída num bucket S3 (aula 2.6).</li>
+  <li><strong>Discos.</strong> Snapshot de todos os volumes EBS.</li>
+  <li><strong>Metadados.</strong> ID da instância, AMI, tags, security groups, ENIs, IPs, role e horário de início (a saída do <code>describe-instances</code>).</li>
+  <li><strong>Logs.</strong> CloudTrail, VPC Flow Logs, DNS, logs do sistema operacional e da aplicação.</li>
+</ol>
+<p>A boa prática SEC10-BP03 da AWS descreve quatro fases da forense: coleta ("collect snapshots, backups, and memory dumps of impacted AWS resources", coletar snapshots, backups e cópias de memória dos recursos afetados), exame, análise e relatório.</p>
+
+<h3>2. Snapshots de EBS</h3>
+<ul class="clean">
+  <li>São cópias de um instante (point-in-time) e incrementais: guardam só os blocos que mudaram desde o snapshot anterior.</li>
+  <li>A criação é assíncrona: o snapshot é criado na hora, mas fica <code>pending</code> até todos os dados serem transferidos. O instante capturado é o do pedido.</li>
+  <li>Dá para criar <strong>snapshots de vários volumes</strong> de uma instância de uma vez (todos ou parte deles), o que mantém os discos coerentes entre si.</li>
+  <li>Analisar o snapshot não mexe no volume original: na conta forense, cria-se um volume a partir do snapshot e anexa-se a uma instância de análise isolada.</li>
+</ul>
+
+<h3>3. Levar um snapshot cifrado para a conta forense</h3>
+<p>A regra: "You can only share snapshots that are encrypted with a customer managed key" (só se compartilham snapshots cifrados com chave gerenciada pelo cliente). Com a chave gerenciada pela AWS (<code>aws/ebs</code>), não dá. O caminho:</p>
+<ol class="clean">
+  <li><strong>Copiar o snapshot</strong> trocando a chave para uma chave do KMS gerenciada pelo cliente (a cópia com chave nova é completa, não incremental);</li>
+  <li><strong>compartilhar a chave</strong> com a conta forense, pela key policy;</li>
+  <li><strong>compartilhar o snapshot</strong> (permissão de criar volume) com a conta forense;</li>
+  <li>na conta forense, a recomendação é copiar de novo o snapshot recebido, cifrando com uma chave que a própria conta forense controla.</li>
+</ol>
+
+<h3>4. Guardar sem que ninguém altere</h3>
+<ul class="clean">
+  <li>Bucket na <strong>conta forense</strong>, com acesso restrito.</li>
+  <li><strong>S3 Object Lock</strong> (que exige versionamento): no modo <strong>Compliance</strong>, "a protected object version can't be overwritten or deleted by any user" (nenhum usuário sobrescreve ou apaga a versão protegida durante a retenção); no modo Governance, quem tiver <code>s3:BypassGovernanceRetention</code> consegue.</li>
+  <li>Criptografia com chave do KMS.</li>
+  <li><strong>Hash</strong> (SHA-256, por exemplo) de cada arquivo no momento da coleta, para provar depois que é o mesmo.</li>
+  <li><strong>Cadeia de custódia</strong>: quem coletou, quando, de onde, para onde foi, quem acessou.</li>
+</ul>
+<p>E para logs: o CloudTrail com validação de integridade já gera digests a cada hora (aula 1.9), e a trilha da organização num bucket da conta de logs protege os registros do próprio invasor.</p>
+
+<div class="key">
+  <strong>Ideia central</strong>
+  Ordem: memória (antes de desligar), snapshots de todos os volumes, metadados, logs. Snapshot cifrado com <code>aws/ebs</code> não se compartilha: copie com chave do cliente, compartilhe a chave e o snapshot com a conta forense, e lá recifre com chave própria. Guarde num bucket da conta forense com Object Lock em Compliance, KMS, hashes e cadeia de custódia.
+</div>
+
+<!-- COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<ol class="clean">
+  <li>Sofia recusa desligar. Pelo Run Command, roda a ferramenta de captura de memória no <code>cotacao-01</code>, com a saída indo direto para um bucket da conta forense. Anota o SHA-256 do arquivo.</li>
+  <li>Cria um snapshot dos dois volumes de uma vez.</li>
+  <li>Salva a saída do <code>describe-instances</code> e as tags, e marca a instância com o número do chamado.</li>
+  <li>Os snapshots estão com <code>aws/ebs</code>: ela copia os dois cifrando com a chave <code>forense-transferencia</code>, gerenciada pelo cliente; libera a conta forense na key policy e compartilha as cópias.</li>
+  <li>Na conta forense, o colega Igor copia os snapshots de novo com a chave da própria conta forense, cria volumes e os anexa a uma instância de análise sem internet.</li>
+  <li>Os arquivos ficam num bucket com Object Lock em modo Compliance por 1 ano; a planilha da cadeia de custódia registra cada passo.</li>
+</ol>
+
+<h3>Consequências de fazer errado</h3>
+<table>
+  <tr><th>Erro</th><th>O que acontece</th></tr>
+  <tr><td>Desligar a instância antes de coletar a memória</td><td>Processos, conexões e chaves em uso se perdem</td></tr>
+  <tr><td>Tentar compartilhar o snapshot cifrado com <code>aws/ebs</code></td><td>Não é possível; a conta forense não recebe</td></tr>
+  <tr><td>Compartilhar o snapshot e esquecer a chave</td><td>A conta forense não consegue criar o volume</td></tr>
+  <tr><td>Analisar montando o volume original</td><td>A evidência pode ser alterada</td></tr>
+  <tr><td>Guardar evidências num bucket comum</td><td>Alguém pode apagar ou trocar os arquivos; a prova perde valor</td></tr>
+  <tr><td>Não registrar hashes e custódia</td><td>Não dá para provar que a evidência não mudou</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>Evidência volátil</dt>
+  <dd>Memória, processos e conexões; some ao desligar. <span class="avoid">Evite: "parar a instância primeiro para conter".</span></dd>
+  <dt>Snapshot de vários volumes</dt>
+  <dd>Snapshot de todos ou parte dos volumes de uma instância num mesmo instante.</dd>
+  <dt>Chave gerenciada pelo cliente</dt>
+  <dd>Chave do KMS que você controla; necessária para compartilhar snapshots cifrados.</dd>
+  <dt>Object Lock Compliance</dt>
+  <dd>Retenção em que nenhum usuário, nem o root, apaga ou sobrescreve a versão protegida.</dd>
+  <dt>Cadeia de custódia</dt>
+  <dd>Registro de quem coletou e manuseou cada evidência.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Uma instância comprometida já foi isolada da rede. O time precisa preservar o máximo de evidência. Qual é a ordem correta?</p>
+  <button data-ok="0">Parar a instância, tirar snapshot dos volumes e depois capturar a memória.</button>
+  <button data-ok="1">Capturar a memória, tirar snapshot dos volumes, registrar os metadados e coletar os logs.</button>
+  <button data-ok="0">Terminar a instância e recuperar tudo pelos logs do CloudTrail.</button>
+  <button data-ok="0">Reiniciar a instância para limpar os processos e então tirar o snapshot.</button>
+  <div class="why">A memória é volátil e some ao parar ou reiniciar; por isso vem primeiro. Depois os discos, os metadados e os logs.</div>
+</div>
+
+<div class="q">
+  <p>2. Um snapshot de EBS cifrado com a chave gerenciada pela AWS (aws/ebs) precisa ser analisado numa conta forense separada. O que fazer?</p>
+  <button data-ok="0">Compartilhar o snapshot diretamente com a conta forense.</button>
+  <button data-ok="0">Compartilhar a chave aws/ebs com a conta forense.</button>
+  <button data-ok="1">Copiar o snapshot cifrando com uma chave gerenciada pelo cliente, compartilhar essa chave pela key policy e compartilhar a cópia.</button>
+  <button data-ok="0">Desligar a criptografia do snapshot.</button>
+  <div class="why">Só se compartilham snapshots cifrados com chave gerenciada pelo cliente, e a chave precisa ser compartilhada junto. Chaves gerenciadas pela AWS não podem ser compartilhadas.</div>
+</div>
+
+<div class="q">
+  <p>3. A equipe quer guardar cópias de memória e logs de um incidente de forma que nenhum usuário, nem o root, consiga apagá-las ou alterá-las por 2 anos. Qual opção atende?</p>
+  <button data-ok="0">Bucket S3 com versionamento apenas.</button>
+  <button data-ok="0">Bucket S3 com Object Lock em modo Governance.</button>
+  <button data-ok="0">Bucket S3 com criptografia SSE-KMS apenas.</button>
+  <button data-ok="1">Bucket S3 com Object Lock em modo Compliance e retenção de 2 anos.</button>
+  <div class="why">No modo Compliance, nenhuma pessoa apaga ou sobrescreve a versão protegida durante a retenção. No Governance, quem tem a permissão especial consegue.</div>
+</div>
+
+<div class="q">
+  <p>4. Um analista quer examinar o disco de uma instância suspeita sem correr o risco de alterar a evidência original. Como fazer?</p>
+  <button data-ok="1">Criar um volume a partir de um snapshot e anexá-lo a uma instância de análise isolada.</button>
+  <button data-ok="0">Entrar por SSH na instância suspeita e navegar pelos arquivos.</button>
+  <button data-ok="0">Desanexar o volume original e montá-lo com permissão de escrita.</button>
+  <button data-ok="0">Copiar os arquivos com o Run Command para o próprio servidor.</button>
+  <div class="why">O snapshot é uma cópia de um instante; um volume criado dele pode ser analisado sem tocar no disco original.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03-domain2.html">SCS-C03 exam guide, Content Domain 2: Incident Response</a> (início do guia: <a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03.html">exam guide</a>). Tarefa 2.2, habilidade 2.2.1.</li>
+  <li><a href="https://docs.aws.amazon.com/ebs/latest/userguide/ebs-modifying-snapshot-permissions.html">Share an Amazon EBS snapshot</a> e <a href="https://docs.aws.amazon.com/ebs/latest/userguide/ebs-copy-snapshot.html">copy an EBS snapshot</a>. <span class="next">Leia a seguir</span></li>
+  <li><a href="https://docs.aws.amazon.com/ebs/latest/userguide/ebs-snapshots.html">Amazon EBS snapshots</a> e <a href="https://docs.aws.amazon.com/ebs/latest/userguide/ebs-creating-snapshot.html">create snapshots</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/eks/latest/best-practices/incident-response-and-forensics.html">EKS best practices: incident response and forensics</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/wellarchitected/latest/security-pillar/sec_incident_response_prepare_forensic.html">SEC10-BP03 Prepare forensic capabilities</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html">S3 Object Lock</a> e <a href="https://docs.aws.amazon.com/systems-manager/latest/userguide/run-command.html">Systems Manager Run Command</a>.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>
