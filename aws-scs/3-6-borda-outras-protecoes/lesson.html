@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>3.6 Borda: outras proteções | SCS-C03</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; margin: 0 0 18px; }
+  pre .cm { color: #8C9BAB; } pre .kw { color: #9DB8E8; } pre .st { color: #E2C59A; }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  svg .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, pre, .box { break-inside: avoid; }
+  }
+</style>
+<style id="tl-css">.tempo-leitura{color:#5B6875;font-size:14px;margin:-4px 0 18px}</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">SCS-C03</a> / Domínio 3 / 3.6</p>
+<h1>3.6 Borda: outras proteções</h1>
+<p class="tempo-leitura">Tempo de leitura: cerca de 17 min</p>
+<p class="promise">Além do CloudFront e do WAF, a borda de uma empresa tem outras portas para a internet: arquivos lidos pelo navegador, aparelhos conectados, APIs, o próprio nome do site e os e-mails enviados. Esta aula mostra a proteção certa em cada porta: CORS no S3, certificados e políticas no IoT Core, controles do API Gateway, DNSSEC no Route 53 e autenticação de e-mail no SES.</p>
+
+<div class="box">
+  <strong>O que o guia oficial do exame pede aqui</strong>
+  <p>Domínio 3, tarefa 3.1: "Design, implement, and troubleshoot security controls for network edge services" (projetar, implementar e investigar controles de segurança nos serviços de borda). Habilidade 3.1.2: proteções de borda adequadas, citando políticas do AWS IoT, o CORS do Amazon S3 e o Shield Advanced. Habilidade 3.1.3: controles por regra, como limite de taxa.</p>
+</div>
+
+<figure aria-label="Mapa da aula: cada tipo de cliente chega por uma porta diferente da borda, e cada porta tem sua proteção">
+<svg viewBox="0 0 720 230" role="img">
+  <defs>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+  </defs>
+  <rect x="10" y="8" width="170" height="34" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="95" y="30" text-anchor="middle" font-size="13" fill="#263444">Navegador</text>
+  <rect x="10" y="52" width="170" height="34" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="95" y="74" text-anchor="middle" font-size="13" fill="#263444">Medidor conectado</text>
+  <rect x="10" y="96" width="170" height="34" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="95" y="118" text-anchor="middle" font-size="13" fill="#263444">Sistema de parceiro</text>
+  <rect x="10" y="140" width="170" height="34" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="95" y="162" text-anchor="middle" font-size="13" fill="#263444">Resolvedor de DNS</text>
+  <rect x="10" y="184" width="170" height="34" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="95" y="206" text-anchor="middle" font-size="13" fill="#263444">Caixa de e-mail</text>
+  <rect x="400" y="8" width="310" height="34" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="555" y="30" text-anchor="middle" font-size="13" fill="#5B4630">S3: CORS + bucket policy</text>
+  <rect x="400" y="52" width="310" height="34" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="555" y="74" text-anchor="middle" font-size="13" fill="#5B4630">IoT Core: certificado + IoT policy</text>
+  <rect x="400" y="96" width="310" height="34" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="555" y="118" text-anchor="middle" font-size="13" fill="#5B4630">API Gateway: autorizador + limite</text>
+  <rect x="400" y="140" width="310" height="34" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="555" y="162" text-anchor="middle" font-size="13" fill="#5B4630">Route 53: assinatura DNSSEC</text>
+  <rect x="400" y="184" width="310" height="34" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="555" y="206" text-anchor="middle" font-size="13" fill="#5B4630">SES: DKIM, SPF e DMARC</text>
+  <line x1="180" y1="25" x2="398" y2="25" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="180" y1="69" x2="398" y2="69" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="180" y1="113" x2="398" y2="113" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="180" y1="157" x2="398" y2="157" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="398" y1="201" x2="182" y2="201" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 7 palavras</strong>
+  <dl>
+    <dt>Origem (origin)</dt>
+    <dd>O endereço do site que carregou a página no navegador: protocolo, domínio e porta, como <code>https://app.exemplo.com</code>.</dd>
+    <dt>CORS (Cross-Origin Resource Sharing)</dt>
+    <dd>Compartilhamento de recursos entre origens: regra que diz ao navegador quais outros sites podem ler seus arquivos por JavaScript.</dd>
+    <dt>Certificado X.509</dt>
+    <dd>A "carteira de identidade digital" padrão da internet: prova quem é o dono de uma chave privada.</dd>
+    <dt>mTLS (mutual TLS)</dt>
+    <dd>TLS mútuo: na conexão criptografada, não só o servidor mostra o certificado; o cliente também mostra o dele.</dd>
+    <dt>MQTT</dt>
+    <dd>Protocolo leve de mensagens usado por aparelhos conectados: eles publicam e assinam <strong>tópicos</strong>, que são como canais com nome.</dd>
+    <dt>Throttling</dt>
+    <dd>Estrangulamento: limitar quantos pedidos por segundo cada um pode fazer.</dd>
+    <dt>DNS (Domain Name System)</dt>
+    <dd>Sistema de nomes de domínio: a "lista telefônica" que traduz <code>exemplo.com</code> para o endereço IP do servidor.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>A analogia</h2>
+<h3>As várias entradas de um condomínio</h3>
+<p>Um condomínio não tem só o portão principal. Tem a garagem, a portaria de visitantes, a placa com o endereço e a caixa de correio. Na <strong>garagem</strong>, cada morador tem uma <strong>tag</strong> própria, e a tag só abre a vaga dele. Na <strong>portaria</strong>, o porteiro confere o documento, segue a lista de quem pode entrar e não deixa entrar cem pessoas de uma vez. Há também um <strong>aviso para os entregadores</strong> dizendo de quais lojas eles podem buscar encomendas; o aviso orienta o entregador, mas quem guarda as chaves continua sendo o síndico. A <strong>placa do endereço</strong> tem um selo oficial, para ninguém pendurar uma placa falsa e desviar as visitas. E as cartas que o condomínio envia levam um <strong>carimbo</strong> que o destinatário confere.</p>
+<table>
+  <tr><th>No condomínio</th><th>Na AWS</th></tr>
+  <tr><td>Tag da garagem que só abre a própria vaga</td><td>Certificado X.509 do aparelho + IoT policy com a variável do nome do aparelho</td></tr>
+  <tr><td>Porteiro que confere documento, lista e quantidade</td><td>API Gateway: autorizador, resource policy, throttling</td></tr>
+  <tr><td>Aviso para os entregadores (o síndico ainda guarda as chaves)</td><td>CORS do S3 (a bucket policy e o IAM ainda decidem o acesso)</td></tr>
+  <tr><td>Selo oficial na placa do endereço</td><td>Assinatura DNSSEC no Route 53</td></tr>
+  <tr><td>Carimbo nas cartas enviadas</td><td>DKIM, SPF e DMARC no SES</td></tr>
+</table>
+
+<!-- CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>A borda da Jabuti Energia</h3>
+<p>A distribuidora fictícia Jabuti Energia tem 40 mil medidores de luz conectados, um aplicativo web, uma API para 12 parceiros de cobrança, o domínio <code>jabutienergia.com.br</code> e envia as contas por e-mail. A analista Renata revisa a borda e encontra cinco problemas:</p>
+<ol class="clean">
+  <li>Todos os medidores usam <strong>o mesmo certificado</strong> e uma política que deixa publicar em qualquer tópico. Um medidor adulterado na rua poderia publicar leituras falsas em nome de todos.</li>
+  <li>O bucket com os arquivos do aplicativo tem CORS com <code>AllowedOrigin: *</code>, e o time acha que isso "deixa o bucket público".</li>
+  <li>A API de parceiros usa só <strong>chaves de API</strong> como senha, e um parceiro com erro no código derrubou a API mandando milhares de pedidos por segundo.</li>
+  <li>O domínio não tem DNSSEC.</li>
+  <li>Clientes recebem e-mails falsos "da Jabuti" com boletos adulterados.</li>
+</ol>
+
+<!-- O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></svg></span>Por que é difícil</h2>
+<p>Cada porta tem um controle com nome parecido com outro, e a prova explora a confusão. CORS parece controle de acesso, mas não é. Chave de API parece senha, mas a documentação diz para não usá-la assim. DNSSEC parece criptografia do DNS, mas é assinatura: prova que a resposta é verdadeira, não esconde nada. E várias peças exigem uma Região fixa, a us-east-1 (Norte da Virgínia), o que gera perguntas de "por que não funcionou".</p>
+
+<!-- AS PEÇAS -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>As peças</h2>
+
+<h3>1. AWS Shield: a proteção contra DDoS que já vem ligada</h3>
+<ul class="clean">
+  <li><strong>DDoS</strong> (Distributed Denial of Service, negação de serviço distribuída) é inundar um site com tráfego de milhares de máquinas até ele cair.</li>
+  <li><strong>Shield Standard</strong>: todo cliente da AWS tem, automaticamente e sem custo extra. Defende contra os ataques mais comuns nas camadas de <strong>rede e transporte</strong> (camadas 3 e 4).</li>
+  <li><strong>Shield Advanced</strong>: pago, e não protege nada sozinho; você escolhe os recursos: CloudFront, zonas do Route 53, Global Accelerator, Elastic IPs (e por eles instâncias EC2 e NLBs), ALBs e Classic Load Balancers. Traz o time de resposta a DDoS (SRT, que exige plano de suporte Business ou Enterprise) e a mitigação automática na camada 7 com o WAF. Detalhes nas aulas 2.7 e 3.5.</li>
+</ul>
+
+<h3>2. CORS no S3: um aviso ao navegador, não uma tranca</h3>
+<p>Por segurança, o navegador bloqueia um JavaScript de <code>app.jabutienergia.com.br</code> que tenta ler arquivos de outra origem, como o endereço do bucket. O CORS é a configuração do bucket que diz ao navegador "esta outra origem pode ler". Antes de alguns pedidos, o navegador faz uma <strong>verificação prévia</strong> (preflight), um pedido <code>OPTIONS</code>, e o S3 responde com base nas regras.</p>
+<table>
+  <tr><th>Elemento</th><th>O que define</th></tr>
+  <tr><td><code>AllowedOrigins</code></td><td>Quais origens podem fazer o pedido; aceita um único <code>*</code> por valor, como <code>https://*.exemplo.com</code></td></tr>
+  <tr><td><code>AllowedMethods</code></td><td>GET, PUT, POST, DELETE ou HEAD</td></tr>
+  <tr><td><code>AllowedHeaders</code></td><td>Cabeçalhos que o pedido de verificação prévia pode pedir</td></tr>
+  <tr><td><code>ExposeHeaders</code></td><td>Cabeçalhos da resposta que o JavaScript pode ler</td></tr>
+  <tr><td><code>MaxAgeSeconds</code></td><td>Por quantos segundos o navegador guarda a resposta da verificação prévia</td></tr>
+</table>
+<ul class="clean">
+  <li>Até <strong>100 regras</strong> por configuração; o S3 usa a <strong>primeira regra que casa</strong> com o pedido.</li>
+  <li>A frase que decide questões: "The ACLs and policies continue to apply when you enable CORS on your bucket." Ou seja, ligar CORS <strong>não dá permissão</strong> a ninguém. Quem autoriza é a bucket policy e o IAM. Um <code>AllowedOrigin: *</code> é largo demais e deve ser restringido às origens da empresa, mas não deixa um bucket privado público.</li>
+  <li>Sintoma típico na prova: o app no navegador dá erro de CORS, mas o mesmo arquivo baixa normalmente por linha de comando. Isso indica regra de CORS faltando, não falta de permissão.</li>
+</ul>
+
+<h3>3. AWS IoT Core: um certificado por aparelho e política mínima</h3>
+<ul class="clean">
+  <li>O IoT Core autentica aparelhos por <strong>certificado X.509</strong> no modo de autenticação de cliente do TLS: pede o certificado, confere se está registrado, <strong>ACTIVE</strong> (ativo) e dentro da validade, e desafia o aparelho a provar que tem a chave privada.</li>
+  <li>A documentação recomenda que "each device or client be given a unique certificate": um certificado por aparelho. Assim, um medidor adulterado pode ser desligado sozinho, desativando só o certificado dele.</li>
+  <li>A autorização vem da <strong>IoT policy</strong>, que segue a mesma lógica do IAM: tudo negado por padrão, e um deny explícito vence qualquer allow. Ações principais: <code>iot:Connect</code> (recurso <code>client/</code>), <code>iot:Publish</code> e <code>iot:Receive</code> (recurso <code>topic/</code>) e <code>iot:Subscribe</code> (recurso <code>topicfilter/</code>). Publicar e assinar exigem também permissão de conectar.</li>
+  <li><strong>Variáveis de política</strong> deixam uma política só servir para todos os aparelhos, cada um preso ao que é seu. <code>${iot:Connection.Thing.ThingName}</code> vira o nome do aparelho (thing) ligado ao certificado. Condições: o certificado precisa estar anexado à thing, e o client ID da conexão precisa ser igual ao nome da thing; senão a variável não resolve e o acesso é negado.</li>
+  <li>A documentação desaconselha usar <code>${iot:ClientId}</code> na ação Connect, porque o client ID é escolhido pelo próprio aparelho.</li>
+  <li>Mudanças em políticas podem levar de 6 a 8 minutos para valer.</li>
+</ul>
+<pre><span class="cm">// Cada medidor só conecta com o próprio nome e só publica no próprio tópico</span>
+{ <span class="st">"Effect"</span>: <span class="st">"Allow"</span>, <span class="st">"Action"</span>: <span class="st">"iot:Connect"</span>,
+  <span class="st">"Resource"</span>: <span class="st">"arn:aws:iot:sa-east-1:111122223333:client/${iot:Connection.Thing.ThingName}"</span> },
+{ <span class="st">"Effect"</span>: <span class="st">"Allow"</span>, <span class="st">"Action"</span>: <span class="st">"iot:Publish"</span>,
+  <span class="st">"Resource"</span>: <span class="st">"arn:aws:iot:sa-east-1:111122223333:topic/medidores/${iot:Connection.Thing.ThingName}/leitura"</span> }</pre>
+
+<h3>4. Amazon API Gateway: a portaria das APIs</h3>
+<p><strong>Tipos de endpoint</strong> (a forma como a API fica exposta):</p>
+<table>
+  <tr><th>Tipo</th><th>Para quem</th><th>Certificado do domínio próprio (ACM)</th></tr>
+  <tr><td>Edge-optimized (padrão das REST APIs)</td><td>Clientes espalhados; passa pelos pontos de presença do CloudFront</td><td>Na <strong>us-east-1</strong></td></tr>
+  <tr><td>Regional</td><td>Clientes na mesma Região</td><td>Na <strong>mesma Região da API</strong></td></tr>
+  <tr><td>Private</td><td>Só de dentro de uma VPC, por um interface endpoint do serviço <code>execute-api</code></td><td>Não usa domínio público</td></tr>
+</table>
+<ul class="clean">
+  <li><strong>API privada</strong>: nasce inacessível; sem uma <strong>resource policy</strong> você nem consegue publicá-la. A política deve usar as condições <code>aws:SourceVpc</code> ou <code>aws:SourceVpce</code>. O acesso pode ser liberado para um VPC endpoint "in any AWS account": a conta do parceiro cria o próprio interface endpoint, sem precisar ligar as VPCs por peering.</li>
+  <li><strong>Resource policy</strong> (política no recurso): restringe por conta, por IP de origem (<code>aws:SourceIp</code>) ou por VPC e VPC endpoint.</li>
+  <li><strong>Quem é o chamador</strong>: IAM com assinatura SigV4; grupo de usuários do <strong>Cognito</strong>; ou <strong>Lambda authorizer</strong>, uma função sua que decide. O Lambda authorizer tem dois tipos: <code>TOKEN</code> (recebe um token, como um JWT) e <code>REQUEST</code> (recebe cabeçalhos, parâmetros e variáveis; é o recomendado). A decisão pode ficar em cache para não chamar a função a cada pedido.</li>
+  <li><strong>Chave de API não é autenticação</strong>: "Don't use API keys for authentication or authorization to control access to your APIs." Quem tem uma chave válida acessa todas as APIs do mesmo usage plan. Chaves servem para <strong>identificar o cliente</strong> num <strong>usage plan</strong> (plano de uso), com limite e cota por cliente.</li>
+  <li><strong>Throttling</strong>: algoritmo de balde de fichas (token bucket). O limite padrão da conta é <strong>10.000 pedidos por segundo</strong> por Região, com rajada de até 5.000, somando todas as APIs da conta; pode ser aumentado por pedido. Quem passa do limite recebe <strong>429 Too Many Requests</strong>. Ordem de aplicação: limite por cliente no usage plan, limite por método no stage, limite da conta, limite regional da AWS.</li>
+  <li><strong>mTLS</strong>: exige domínio próprio <strong>Regional</strong> com política <code>TLS_1_2</code> e um <strong>truststore</strong> (arquivo <code>.pem</code> com as autoridades confiáveis) no S3. Não vale para APIs privadas. Desative o endpoint padrão <code>execute-api</code>, senão o cliente contorna o mTLS. O API Gateway não confere se o certificado do cliente foi revogado.</li>
+  <li><strong>WAF</strong>: associado ao stage de uma <strong>REST API</strong>, na mesma Região, e avaliado antes da resource policy e dos autorizadores. As HTTP APIs, a versão mais simples do serviço, não têm WAF, resource policy, chaves de API nem endpoint privado.</li>
+</ul>
+
+<h3>5. Route 53 e DNSSEC: o selo na placa do endereço</h3>
+<ul class="clean">
+  <li>Sem proteção, um atacante pode envenenar o cache de um resolvedor de DNS e mandar os clientes para um site falso. O <strong>DNSSEC</strong> (DNS Security Extensions, extensões de segurança do DNS) assina as respostas: "DNSSEC signing lets DNS resolvers validate that a DNS response came from Amazon Route 53 and has not been tampered with". Ele não criptografa a consulta.</li>
+  <li>Duas chaves: a <strong>KSK</strong> (key-signing key, chave que assina chaves) é sua, baseada numa chave do KMS; a <strong>ZSK</strong> (zone-signing key, chave que assina a zona) é gerenciada pelo Route 53.</li>
+  <li>A chave do KMS da KSK: <strong>assimétrica</strong>, gerenciada pelo cliente, tipo <code>ECC_NIST_P256</code>, só para assinar e verificar, na <strong>us-east-1</strong>. A política da chave precisa liberar o serviço <code>dnssec-route53.amazonaws.com</code>.</li>
+  <li>Só para <strong>zonas públicas</strong>. Para os servidores de DNS da VPC <strong>validarem</strong> respostas assinadas de outros domínios, existe a validação DNSSEC do Route 53 Resolver, outra função.</li>
+  <li><strong>Cadeia de confiança</strong>: depois de ligar a assinatura, crie o registro <strong>DS</strong> (delegation signer) na zona pai, no registro do domínio. Sem ele a zona é uma "ilha de confiança" e os resolvedores não têm como validar.</li>
+  <li>Monitore com alarmes do CloudWatch para <code>DNSSECInternalFailure</code> e <code>DNSSECKeySigningKeysNeedingAction</code>. Para desligar, a ordem importa: primeiro tire o DS da zona pai e espere o TTL (tempo de cache) expirar, só depois desative a assinatura; na ordem inversa, resolvedores que validam deixam de achar o site.</li>
+</ul>
+
+<h3>6. Amazon SES: provar que o e-mail é mesmo seu</h3>
+<table>
+  <tr><th>Mecanismo</th><th>O que prova</th></tr>
+  <tr><td><strong>DKIM</strong> (DomainKeys Identified Mail)</td><td>A mensagem foi assinada com uma chave privada do domínio e não foi alterada; a chave pública fica no DNS. Com o Easy DKIM, o SES gera as chaves (2048 bits por padrão) e assina tudo</td></tr>
+  <tr><td><strong>SPF</strong> (Sender Policy Framework)</td><td>O servidor que enviou pode enviar por aquele domínio. Para alinhar com o domínio da empresa, use um domínio MAIL FROM próprio, com registro SPF e MX</td></tr>
+  <tr><td><strong>DMARC</strong></td><td>O que o destinatário faz quando SPF e DKIM alinhados falham: <code>p=none</code>, <code>p=quarantine</code> ou <code>p=reject</code>. Comece em none, observe os relatórios, aperte depois</td></tr>
+</table>
+<ul class="clean">
+  <li><strong>Configuration sets</strong> (conjuntos de configuração): regras aplicadas aos envios. Mandam eventos (envios, entregas, bounces, reclamações, aberturas, cliques e outros) para CloudWatch, Data Firehose, EventBridge, Pinpoint ou SNS, e escolhem <strong>pools de IPs dedicados</strong>, por exemplo para separar e-mails de cobrança dos de marketing e não misturar a reputação.</li>
+</ul>
+
+<div class="key">
+  <strong>Ideia central</strong>
+  Cada porta da borda tem seu controle. Shield Standard já protege as camadas 3 e 4; o Advanced é escolhido por recurso. CORS só orienta o navegador; quem autoriza é a bucket policy e o IAM. No IoT Core, um certificado X.509 por aparelho e IoT policy com <code>${iot:Connection.Thing.ThingName}</code>. No API Gateway: resource policy, IAM, Cognito ou Lambda authorizer; chave de API só identifica; 10.000 pedidos por segundo por conta e 429 acima disso; mTLS em domínio Regional; WAF só em REST API. DNSSEC assina, com KSK numa chave KMS assimétrica em us-east-1 e registro DS na zona pai. No SES, DKIM, SPF e DMARC contra e-mail falso.
+</div>
+
+<!-- COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<ol class="clean">
+  <li><strong>Medidores</strong>: Renata emite um certificado por medidor, anexa cada um à sua thing, e troca a política por uma única que usa <code>${iot:Connection.Thing.ThingName}</code> no Connect e no tópico <code>medidores/&lt;nome&gt;/leitura</code>. O medidor adulterado tem o certificado desativado, e os outros 39.999 seguem funcionando.</li>
+  <li><strong>Bucket do aplicativo</strong>: o CORS passa a aceitar só <code>https://app.jabutienergia.com.br</code> e o método GET. O bucket continua privado pela bucket policy, com o Block Public Access ligado.</li>
+  <li><strong>API de parceiros</strong>: autenticação por Lambda authorizer do tipo REQUEST; as chaves de API ficam só para o usage plan, com limite por parceiro. O parceiro com erro recebe 429 e não derruba os outros 11.</li>
+  <li><strong>Domínio</strong>: chave KMS assimétrica <code>ECC_NIST_P256</code> na us-east-1, assinatura DNSSEC ligada, registro DS na zona pai e alarmes no CloudWatch.</li>
+  <li><strong>E-mails</strong>: Easy DKIM, MAIL FROM próprio com SPF, DMARC começando em <code>p=none</code> e indo até <code>p=reject</code>; um configuration set manda bounces e reclamações para o SNS.</li>
+</ol>
+
+<h3>Consequências de fazer errado</h3>
+<table>
+  <tr><th>Erro</th><th>O que acontece</th></tr>
+  <tr><td>Achar que o CORS protege o bucket</td><td>O bucket fica aberto ou fechado só pela bucket policy; CORS não muda isso</td></tr>
+  <tr><td>Um certificado para todos os aparelhos</td><td>Um aparelho roubado se passa por todos, e desativar o certificado derruba a frota inteira</td></tr>
+  <tr><td>Usar chave de API como senha</td><td>Quem vaza uma chave acessa todas as APIs do usage plan</td></tr>
+  <tr><td>Deixar o endpoint <code>execute-api</code> ativo com mTLS</td><td>O cliente chama o endpoint padrão e pula o mTLS</td></tr>
+  <tr><td>Chave KMS da KSK em outra Região ou simétrica</td><td>Não atende aos requisitos da KSK, e a assinatura não é criada</td></tr>
+  <tr><td>Ligar DNSSEC sem o registro DS na zona pai</td><td>Ninguém valida a assinatura; a proteção não chega aos clientes</td></tr>
+  <tr><td>Desligar o DNSSEC antes de tirar o DS</td><td>Resolvedores que validam passam a falhar e o site some para eles</td></tr>
+  <tr><td>Precisar de WAF e criar uma HTTP API</td><td>HTTP API não aceita WAF; use REST API</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>CORS</dt>
+  <dd>Regra do bucket que diz ao navegador quais outras origens podem ler seus arquivos. <span class="avoid">Evite: tratar como controle de acesso.</span></dd>
+  <dt>IoT policy</dt>
+  <dd>Política anexada ao certificado do aparelho; define o que ele pode conectar, publicar, assinar e receber.</dd>
+  <dt>Thing</dt>
+  <dd>O registro de um aparelho no IoT Core, ligado ao seu certificado.</dd>
+  <dt>Lambda authorizer</dt>
+  <dd>Função Lambda que decide se o chamador da API pode entrar; tipos TOKEN e REQUEST.</dd>
+  <dt>Usage plan</dt>
+  <dd>Plano de uso: limite e cota por cliente, identificado por chave de API. <span class="avoid">Evite: usar a chave como senha.</span></dd>
+  <dt>Truststore</dt>
+  <dd>Arquivo no S3 com as autoridades em que o mTLS do API Gateway confia.</dd>
+  <dt>DNSSEC</dt>
+  <dd>Assinatura das respostas de DNS; prova a origem e a integridade, não esconde a consulta.</dd>
+  <dt>KSK e ZSK</dt>
+  <dd>Chave que assina chaves (sua, no KMS) e chave que assina a zona (do Route 53).</dd>
+  <dt>Registro DS</dt>
+  <dd>Registro na zona pai que liga a sua zona à cadeia de confiança.</dd>
+  <dt>DKIM, SPF e DMARC</dt>
+  <dd>Assinatura do e-mail, lista de servidores autorizados e política para o que falhar.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Uma empresa tem 5.000 sensores no AWS IoT Core. Cada sensor deve publicar apenas no próprio tópico, sem uma política por sensor. Qual é a solução?</p>
+  <button data-ok="0">Um certificado compartilhado por todos os sensores e uma política com <code>topic/*</code>.</button>
+  <button data-ok="0">Uma regra de CORS no IoT Core listando os sensores.</button>
+  <button data-ok="1">Um certificado X.509 por sensor, anexado à sua thing, e uma única IoT policy com <code>${iot:Connection.Thing.ThingName}</code> no ARN do tópico.</button>
+  <button data-ok="0">Chaves de API por sensor num usage plan do API Gateway.</button>
+  <div class="why">A variável resolve para o nome da thing ligada ao certificado, então uma só política prende cada sensor aos seus tópicos. Exige o certificado anexado à thing e o client ID igual ao nome da thing.</div>
+</div>
+
+<div class="q">
+  <p>2. Um time ligou CORS com <code>AllowedOrigin: *</code> num bucket e teme que o bucket tenha ficado público. A bucket policy só libera uma role interna. O que é verdade?</p>
+  <button data-ok="1">O bucket continua privado: CORS só orienta o navegador sobre origens, e a bucket policy e o IAM continuam decidindo o acesso. Ainda assim, convém restringir a origem.</button>
+  <button data-ok="0">O bucket ficou público para leitura em todas as origens.</button>
+  <button data-ok="0">O CORS substitui a bucket policy até ser removido.</button>
+  <button data-ok="0">O Block Public Access desliga o CORS automaticamente.</button>
+  <div class="why">A documentação do S3 diz que as ACLs e políticas continuam valendo quando o CORS está ligado. CORS não concede permissão.</div>
+</div>
+
+<div class="q">
+  <p>3. Uma empresa ligou a assinatura DNSSEC numa zona pública do Route 53, mas resolvedores que validam DNSSEC não confirmam as respostas. A KSK está ativa. Qual é a causa mais provável?</p>
+  <button data-ok="0">A chave do KMS deveria ser simétrica.</button>
+  <button data-ok="0">A ZSK precisa ser criada manualmente no KMS.</button>
+  <button data-ok="0">O DNSSEC só funciona em zonas privadas.</button>
+  <button data-ok="1">Falta o registro DS na zona pai, que completa a cadeia de confiança.</button>
+  <div class="why">Sem o DS na zona pai, a zona fica como uma ilha de confiança. A chave da KSK é assimétrica (ECC_NIST_P256, na us-east-1) e a ZSK é gerenciada pelo Route 53.</div>
+</div>
+
+<div class="q">
+  <p>4. Uma API REST precisa de autenticação por certificado do cliente (mTLS) e os clientes não podem contorná-la. O que configurar?</p>
+  <button data-ok="0">Endpoint privado com mTLS e chaves de API.</button>
+  <button data-ok="1">Domínio próprio Regional com política TLS_1_2 e truststore no S3, e desativar o endpoint padrão execute-api.</button>
+  <button data-ok="0">Domínio edge-optimized com certificado na us-east-1, mantendo o endpoint padrão.</button>
+  <button data-ok="0">Uma HTTP API com WAF para validar o certificado.</button>
+  <div class="why">O mTLS do API Gateway exige domínio Regional, não vale para APIs privadas, e o endpoint padrão precisa ser desativado para o cliente não pular o mTLS.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03-domain3.html">SCS-C03 exam guide, Content Domain 3: Infrastructure Security</a> (início do guia: <a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03.html">exam guide</a>). Tarefa 3.1, habilidades 3.1.2 e 3.1.3.</li>
+  <li><a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/cors.html">Using cross-origin resource sharing (CORS)</a> e <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/ManageCorsUsing.html">CORS configuration</a>. <span class="next">Leia a seguir</span></li>
+  <li><a href="https://docs.aws.amazon.com/iot/latest/developerguide/x509-client-certs.html">IoT: X.509 client certificates</a>, <a href="https://docs.aws.amazon.com/iot/latest/developerguide/iot-policies.html">AWS IoT Core policies</a> e <a href="https://docs.aws.amazon.com/iot/latest/developerguide/thing-policy-variables.html">thing policy variables</a>.</li>
+  <li>API Gateway: <a href="https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-api-endpoint-types.html">endpoint types</a>, <a href="https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-private-api-create.html">private APIs</a>, <a href="https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-resource-policies-examples.html">resource policy examples</a>, <a href="https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-use-lambda-authorizer.html">Lambda authorizers</a>, <a href="https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-api-usage-plans.html">usage plans</a>, <a href="https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-request-throttling.html">throttling</a>, <a href="https://docs.aws.amazon.com/apigateway/latest/developerguide/limits.html">quotas</a>, <a href="https://docs.aws.amazon.com/apigateway/latest/developerguide/rest-api-mutual-tls.html">mutual TLS</a> e <a href="https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-vs-rest.html">HTTP API vs REST API</a>.</li>
+  <li>Route 53: <a href="https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-configuring-dnssec.html">DNSSEC signing</a>, <a href="https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-configuring-dnssec-cmk-requirements.html">KMS key requirements</a>, <a href="https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-configuring-dnssec-enable-signing.html">enabling signing</a> e <a href="https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-configuring-dnssec-disable.html">disabling signing</a>.</li>
+  <li>SES: <a href="https://docs.aws.amazon.com/ses/latest/dg/send-email-authentication-dkim.html">DKIM</a>, <a href="https://docs.aws.amazon.com/ses/latest/dg/send-email-authentication-spf.html">SPF</a>, <a href="https://docs.aws.amazon.com/ses/latest/dg/send-email-authentication-dmarc.html">DMARC</a> e <a href="https://docs.aws.amazon.com/ses/latest/dg/using-configuration-sets.html">configuration sets</a>.</li>
+  <li>Shield: <a href="https://docs.aws.amazon.com/waf/latest/developerguide/ddos-standard-summary.html">Shield Standard</a>, <a href="https://docs.aws.amazon.com/waf/latest/developerguide/ddos-advanced-summary-protected-resources.html">Shield Advanced protected resources</a> e <a href="https://docs.aws.amazon.com/waf/latest/developerguide/ddos-srt-support.html">Shield Response Team</a>.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>
