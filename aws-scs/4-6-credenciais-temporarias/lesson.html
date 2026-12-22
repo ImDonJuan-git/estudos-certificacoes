@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>4.6 Credenciais temporárias | SCS-C03</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; margin: 0 0 18px; }
+  pre .cm { color: #8C9BAB; } pre .kw { color: #9DB8E8; } pre .st { color: #E2C59A; }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  svg .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, pre, .box { break-inside: avoid; }
+  }
+</style>
+<style id="tl-css">.tempo-leitura{color:#5B6875;font-size:14px;margin:-4px 0 18px}</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">SCS-C03</a> / Domínio 4 / 4.6</p>
+<h1>4.6 Credenciais temporárias</h1>
+<p class="tempo-leitura">Tempo de leitura: cerca de 13 min</p>
+<p class="promise">Uma chave que nunca vence é uma chave que um dia vaza. A AWS prefere credenciais que vencem sozinhas, emitidas pelo STS. Esta aula mostra cada forma de pedir essas credenciais, quanto tempo cada uma dura, o limite de uma hora no encadeamento de roles, as session tags, o external ID, os tokens regionais, como revogar sessões, os links temporários do S3 e o IAM Roles Anywhere para servidores fora da AWS.</p>
+
+<div class="box">
+  <strong>O que o guia oficial do exame pede aqui</strong>
+  <p>Domínio 4, tarefa 4.1: "Design, implement, and troubleshoot authentication strategies" (projetar, implementar e investigar estratégias de autenticação). Habilidade 4.1.2: estabelecer credenciais temporárias, citando o AWS STS e as presigned URLs do S3.</p>
+</div>
+
+<figure aria-label="Mapa da aula: cada tipo de quem pede usa uma chamada diferente do STS e recebe credenciais que vencem">
+<svg viewBox="0 0 720 220" role="img">
+  <defs>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+  </defs>
+  <rect x="10" y="10" width="200" height="36" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="110" y="33" text-anchor="middle" font-size="12" fill="#263444">Usuário ou role da AWS</text>
+  <rect x="10" y="56" width="200" height="36" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="110" y="79" text-anchor="middle" font-size="12" fill="#263444">Login da empresa (SAML)</text>
+  <rect x="10" y="102" width="200" height="36" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="110" y="125" text-anchor="middle" font-size="12" fill="#263444">Token OIDC (CI/CD, app)</text>
+  <rect x="10" y="148" width="200" height="36" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="110" y="171" text-anchor="middle" font-size="12" fill="#263444">Servidor fora da AWS</text>
+  <rect x="270" y="10" width="220" height="36" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="380" y="33" text-anchor="middle" font-size="12" fill="#5B4630">AssumeRole</text>
+  <rect x="270" y="56" width="220" height="36" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="380" y="79" text-anchor="middle" font-size="12" fill="#5B4630">AssumeRoleWithSAML</text>
+  <rect x="270" y="102" width="220" height="36" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="380" y="125" text-anchor="middle" font-size="12" fill="#5B4630">AssumeRoleWithWebIdentity</text>
+  <rect x="270" y="148" width="220" height="36" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="380" y="171" text-anchor="middle" font-size="12" fill="#5B4630">Roles Anywhere (certificado)</text>
+  <rect x="550" y="70" width="160" height="70" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="630" y="100" text-anchor="middle" font-size="13" fill="#2F8A5B">Credencial</text>
+  <text x="630" y="120" text-anchor="middle" font-size="13" fill="#2F8A5B">que vence</text>
+  <line x1="210" y1="28" x2="268" y2="28" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="210" y1="74" x2="268" y2="74" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="210" y1="120" x2="268" y2="120" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="210" y1="166" x2="268" y2="166" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="490" y1="28" x2="548" y2="90" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="490" y1="74" x2="548" y2="98" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="490" y1="120" x2="548" y2="112" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="490" y1="166" x2="548" y2="122" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 6 palavras</strong>
+  <dl>
+    <dt>STS (Security Token Service)</dt>
+    <dd>Serviço de tokens de segurança: a "máquina de crachás temporários" da AWS.</dd>
+    <dt>Credencial temporária</dt>
+    <dd>Chave de acesso, chave secreta e token de sessão que vencem sozinhos, em minutos ou horas.</dd>
+    <dt>Federação</dt>
+    <dd>Entrar na AWS com o login de outro sistema (o da empresa, o do GitHub), sem usuário IAM.</dd>
+    <dt>SAML e OIDC</dt>
+    <dd>Dois padrões para um sistema de login dizer a outro "esta pessoa é quem diz ser". SAML é comum em empresas; OIDC, em aplicativos e pipelines.</dd>
+    <dt>Encadeamento de roles (role chaining)</dt>
+    <dd>Usar as credenciais de uma role para assumir outra role.</dd>
+    <dt>Presigned URL</dt>
+    <dd>Link temporário para um objeto do S3, assinado com as credenciais de quem o gerou.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>A analogia</h2>
+<h3>Os crachás de visitante de um centro empresarial</h3>
+<p>Num centro empresarial, ninguém recebe chave definitiva. A <strong>recepção</strong> imprime crachás que vencem no fim do turno. Cada tipo de visitante chega por um balcão: quem já trabalha no prédio troca de crachá no balcão interno; quem vem de uma empresa parceira mostra o documento da própria empresa; o entregador de aplicativo mostra o pedido no celular. Um técnico que vem de fora mostra um <strong>certificado</strong> emitido pela empresa dele. Quem troca de crachá dentro do prédio, de um crachá temporário para outro, ganha um crachá de no máximo <strong>uma hora</strong>. Um fornecedor que atende vários clientes precisa dizer uma <strong>senha combinada</strong> de cada cliente. Para entregar um documento a alguém de fora, a recepção deixa um <strong>vale-retirada</strong> que vence. E se um crachá some, a recepção anuncia: "todos os crachás emitidos antes das 15h estão cancelados".</p>
+<table>
+  <tr><th>No centro empresarial</th><th>Na AWS</th></tr>
+  <tr><td>Recepção que imprime crachás que vencem</td><td>STS</td></tr>
+  <tr><td>Balcão interno, troca de crachá</td><td><code>AssumeRole</code></td></tr>
+  <tr><td>Documento da empresa parceira</td><td><code>AssumeRoleWithSAML</code></td></tr>
+  <tr><td>Pedido no celular do entregador</td><td><code>AssumeRoleWithWebIdentity</code> (token OIDC)</td></tr>
+  <tr><td>Certificado do técnico de fora</td><td>IAM Roles Anywhere (X.509)</td></tr>
+  <tr><td>Crachá trocado dentro do prédio: no máximo 1 hora</td><td>Role chaining limitado a 1 hora</td></tr>
+  <tr><td>Senha combinada com o fornecedor</td><td><code>sts:ExternalId</code></td></tr>
+  <tr><td>Vale-retirada que vence</td><td>Presigned URL do S3</td></tr>
+  <tr><td>"Crachás antes das 15h cancelados"</td><td>Revogar sessões (<code>AWSRevokeOlderSessions</code>)</td></tr>
+</table>
+
+<!-- CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>As chaves da Murici Seguros</h3>
+<p>A seguradora fictícia Murici Seguros tem seis problemas com credenciais. Um servidor no datacenter próprio usa uma access key de 2019 para enviar arquivos ao S3. O pipeline de deploy usa outra access key salva como segredo no repositório. Um job de 90 minutos assume uma role e, dentro dela, assume outra, e cai sempre perto de uma hora. Um script que roda na Região do Bahrein (me-south-1), habilitada manualmente, falha ao usar credenciais tiradas do endpoint global do STS. Clientes recebem links de apólices que deveriam valer 3 dias e param de funcionar em uma hora. E uma credencial de role vazou num log. O engenheiro Gustavo vai trocar tudo por credenciais temporárias.</p>
+
+<!-- O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></svg></span>Por que é difícil</h2>
+<p>Credenciais temporárias resolvem o vazamento eterno, mas trazem regras de tempo que pegam desprevenido: cada chamada do STS tem seu mínimo e máximo, o encadeamento corta para uma hora, o link do S3 morre junto com a credencial que o assinou. E credencial temporária vazada não some sozinha na hora: até vencer, alguém precisa revogá-la. A prova cobra esses números e a escolha da chamada certa para cada tipo de quem pede.</p>
+
+<!-- AS PEÇAS -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>As peças</h2>
+
+<h3>1. As chamadas do STS</h3>
+<table>
+  <tr><th>Chamada</th><th>Quem chama</th><th>Duração (mín., máx., padrão)</th><th>Uso</th></tr>
+  <tr><td><code>AssumeRole</code></td><td>Usuário IAM ou role</td><td>15 min, a duração máxima da role, 1 h</td><td>Trocar de role, acesso entre contas; aceita MFA</td></tr>
+  <tr><td><code>AssumeRoleWithSAML</code></td><td>Qualquer um com uma resposta SAML válida</td><td>15 min, a duração máxima da role, 1 h</td><td>Federação corporativa</td></tr>
+  <tr><td><code>AssumeRoleWithWebIdentity</code></td><td>Qualquer um com um token OIDC (JWT) válido</td><td>15 min, a duração máxima da role, 1 h</td><td>Pipelines, aplicativos, pods do EKS com IRSA</td></tr>
+  <tr><td><code>GetSessionToken</code></td><td>Usuário IAM ou root</td><td>Usuário IAM: 15 min, 36 h, 12 h; root: até 1 h</td><td>Sessão com MFA; não aceita session policy</td></tr>
+  <tr><td><code>GetFederationToken</code></td><td>Usuário IAM ou root</td><td>Usuário IAM: 15 min, 36 h, 12 h; root: até 1 h</td><td>Intermediário de identidade próprio (legado); exige session policy</td></tr>
+</table>
+<ul class="clean">
+  <li><strong>Duração máxima da role</strong>: de 1 a 12 horas; padrão de 1 hora.</li>
+  <li><strong>Role chaining</strong>: "When you use role chaining, the role's session duration is limited to one hour." Vale mesmo que a role permita mais; pedir 2 horas falha. Não se aplica à primeira vez que um usuário assume a role.</li>
+  <li>Para login de pessoas em aplicativos, com cadastro e perfil, a documentação sugere o Amazon Cognito como intermediário em vez de chamar <code>AssumeRoleWithWebIdentity</code> direto (aula 4.7).</li>
+</ul>
+
+<h3>2. Session tags e source identity</h3>
+<ul class="clean">
+  <li><strong>Session tags</strong>: atributos passados ao assumir a role, usados em ABAC (aula 4.4). Até 50 por sessão, chave até 128 caracteres, valor até 256, um valor por chave. Quem passa tags precisa da permissão <code>sts:TagSession</code> na trust policy.</li>
+  <li>Por padrão, as tags <strong>não</strong> passam para a próxima role num encadeamento: só passam as marcadas como <strong>transitivas</strong>.</li>
+  <li><strong>Source identity</strong> (<code>sts:SetSourceIdentity</code>): grava quem é a pessoa original. "The value that is set persists when a role is used to assume another role" e não pode ser trocado na sessão. Aparece no CloudTrail, o que liga cada ação à pessoa, mesmo depois de várias roles.</li>
+</ul>
+
+<h3>3. External ID</h3>
+<ul class="clean">
+  <li>Quando um fornecedor acessa as contas de vários clientes, um cliente malicioso poderia dar ao fornecedor o ARN da <strong>sua</strong> role e fazê-lo agir na sua conta: o confused deputy.</li>
+  <li>O fornecedor gera um external ID único para cada cliente; o cliente coloca <code>sts:ExternalId</code> na trust policy. O ID não é segredo, mas não deve ser adivinhável. Ele complementa, não substitui, restringir o principal e o menor privilégio (aula 4.2).</li>
+</ul>
+
+<h3>4. Endpoints regionais e versões de token</h3>
+<ul class="clean">
+  <li>A AWS recomenda os <strong>endpoints regionais</strong> do STS: menos latência, redundância e tokens mais aceitos.</li>
+  <li>"Session tokens from Regional AWS STS endpoints are valid in all AWS Regions. Session tokens from the global STS endpoint are valid only in AWS Regions that are enabled by default." O endpoint global emite, por padrão, tokens <strong>versão 1</strong>, que não funcionam em Regiões habilitadas manualmente (como Hong Kong ou Bahrein).</li>
+  <li>Correção: usar o endpoint regional, ou mudar nas configurações da conta no IAM o token do endpoint global para valer em todas as Regiões (versão 2, que é mais longa), com <code>SetSecurityTokenServicePreferences</code>.</li>
+</ul>
+
+<h3>5. Revogar sessões de uma role</h3>
+<ul class="clean">
+  <li>Credencial temporária vazada vale até vencer. Em "Revoke active sessions", o IAM anexa à role a política inline <code>AWSRevokeOlderSessions</code>: um Deny em tudo com a condição <code>aws:TokenIssueTime</code> anterior ao momento da revogação (com uma folga de cerca de 30 segundos).</li>
+  <li>Quem assumir a role depois disso não é afetado; quem estava usando precisa pegar credenciais novas. Service-linked roles não podem ser revogadas assim. Mais sobre resposta a credenciais vazadas na aula 2.16.</li>
+</ul>
+
+<h3>6. Presigned URLs do S3</h3>
+<ul class="clean">
+  <li>O link usa as permissões de quem o gerou e pode ser usado várias vezes até vencer.</li>
+  <li>Validade: com credenciais de usuário IAM e SigV4, até <strong>7 dias</strong> (pela CLI ou SDK); pelo console, de 1 minuto a 12 horas. Com credenciais temporárias, "can't be valid for longer than the credentials themselves": numa sessão de role, morre quando a sessão acaba (1 hora por padrão); com o instance profile do EC2, dura cerca de 6 horas.</li>
+  <li>Revogação: o link deixa de funcionar quando a credencial que o assinou é revogada, apagada ou desativada, mesmo antes do prazo.</li>
+  <li>Restringir o uso: numa bucket policy, <code>s3:signatureAge</code> limita a idade da assinatura, e <code>aws:SourceIp</code> ou <code>aws:SourceVpce</code> limitam de onde o link pode ser usado.</li>
+</ul>
+
+<h3>7. IAM Roles Anywhere: credencial temporária fora da AWS</h3>
+<ul class="clean">
+  <li>Access keys de usuário nunca vencem, vazam em repositórios e logs, e são difíceis de trocar. As boas práticas do IAM pedem credenciais temporárias também para cargas fora da AWS: servidores locais, outras nuvens e plataformas de CI/CD.</li>
+  <li>Com o Roles Anywhere, o servidor usa um <strong>certificado X.509</strong> emitido pela autoridade certificadora da empresa para receber credenciais temporárias. Peças: o <strong>trust anchor</strong> (o AWS Private CA ou o certificado de uma CA externa; CAs públicas não são aceitas) e o <strong>profile</strong> (quais roles podem ser assumidas, com uma session policy opcional).</li>
+  <li>A trust policy da role confia no serviço <code>rolesanywhere.amazonaws.com</code>, com <code>sts:AssumeRole</code>, <code>sts:TagSession</code> e <code>sts:SetSourceIdentity</code>. Sem condições (por exemplo, sobre o trust anchor e o emissor do certificado), qualquer certificado válido daquela CA poderia assumir a role.</li>
+  <li>Para pipelines com provedor OIDC (como o GitHub), o caminho é <code>AssumeRoleWithWebIdentity</code> com um provedor OIDC no IAM.</li>
+</ul>
+<p>As credenciais das instâncias EC2, entregues pelo serviço de metadados, e o IMDSv2 estão na aula 3.8.</p>
+
+<div class="key">
+  <strong>Ideia central</strong>
+  Prefira credenciais que vencem. <code>AssumeRole</code>, <code>WithSAML</code> e <code>WithWebIdentity</code>: de 15 minutos até a duração máxima da role (1 a 12 h, padrão 1 h). <code>GetSessionToken</code> para MFA (usuário IAM até 36 h). Role chaining: no máximo 1 hora. Session tags só passam adiante se transitivas; source identity acompanha a pessoa original. External ID gerado pelo fornecedor, por cliente. Use endpoints regionais do STS; o global emite tokens v1 que falham em Regiões habilitadas manualmente. Revogue com <code>AWSRevokeOlderSessions</code>. Presigned URL: até 7 dias com usuário IAM, nunca além da credencial que assinou. Fora da AWS: Roles Anywhere com certificado X.509, ou OIDC.
+</div>
+
+<!-- COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<ol class="clean">
+  <li><strong>Servidor local</strong>: IAM Roles Anywhere com um trust anchor no AWS Private CA da empresa, um profile com a role de envio ao S3 e condição na trust policy pelo trust anchor. A access key de 2019 é desativada.</li>
+  <li><strong>Pipeline</strong>: provedor OIDC do GitHub no IAM e uma role assumida com <code>AssumeRoleWithWebIdentity</code>, restrita ao repositório e ao ramo de produção. A access key do repositório some.</li>
+  <li><strong>Job de 90 minutos</strong>: em vez de encadear roles, o job assume diretamente a role final, com duração máxima de 2 horas configurada nela.</li>
+  <li><strong>Região do Bahrein</strong>: o script passa a usar o endpoint regional do STS.</li>
+  <li><strong>Links de apólices</strong>: eram gerados por uma role com sessão de 1 hora. Gustavo cria um serviço que gera os links com credenciais que duram o suficiente e acrescenta <code>s3:signatureAge</code> na bucket policy como limite superior.</li>
+  <li><strong>Credencial vazada</strong>: "Revoke active sessions" na role, que anexa a <code>AWSRevokeOlderSessions</code>; a aplicação pega credenciais novas.</li>
+</ol>
+
+<h3>Consequências de fazer errado</h3>
+<table>
+  <tr><th>Erro</th><th>O que acontece</th></tr>
+  <tr><td>Access key de longo prazo em servidor ou pipeline</td><td>Vazou, vale até alguém desativar</td></tr>
+  <tr><td>Encadear roles num job longo</td><td>A sessão para em 1 hora; pedir mais falha</td></tr>
+  <tr><td>Endpoint global com tokens v1 numa Região opt-in</td><td>Credenciais recusadas naquela Região</td></tr>
+  <tr><td>Presigned URL assinada por sessão de role</td><td>O link morre quando a sessão acaba</td></tr>
+  <tr><td>Fornecedor sem external ID</td><td>Outro cliente do fornecedor pode usar sua role</td></tr>
+  <tr><td>Trust policy do Roles Anywhere sem condições</td><td>Qualquer certificado da CA assume a role</td></tr>
+  <tr><td>Esperar a credencial vazada vencer</td><td>O atacante tem até o fim da sessão para agir</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>STS</dt>
+  <dd>Serviço que emite credenciais temporárias.</dd>
+  <dt>Maximum session duration</dt>
+  <dd>Duração máxima de sessão de uma role, de 1 a 12 horas.</dd>
+  <dt>Role chaining</dt>
+  <dd>Assumir uma role a partir de outra; sessão limitada a 1 hora. <span class="avoid">Evite: pedir mais de 1 hora num encadeamento.</span></dd>
+  <dt>Session tag transitiva</dt>
+  <dd>Tag de sessão que continua valendo nas roles seguintes do encadeamento.</dd>
+  <dt>Source identity</dt>
+  <dd>Identidade original gravada na sessão, que não muda e aparece no CloudTrail.</dd>
+  <dt>Token v1 e v2</dt>
+  <dd>Versões do token do endpoint global; v1 só vale nas Regiões habilitadas por padrão.</dd>
+  <dt>AWSRevokeOlderSessions</dt>
+  <dd>Política inline que nega sessões emitidas antes da revogação.</dd>
+  <dt>IAM Roles Anywhere</dt>
+  <dd>Credenciais temporárias para cargas fora da AWS, a partir de um certificado X.509.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Um job assume a role A e, com as credenciais dela, assume a role B, pedindo DurationSeconds de 7.200. A role B tem duração máxima de 4 horas. O que acontece?</p>
+  <button data-ok="0">A sessão dura 2 horas, porque está dentro do máximo da role B.</button>
+  <button data-ok="0">A sessão dura 4 horas, o máximo da role B.</button>
+  <button data-ok="1">A chamada falha, porque no encadeamento de roles a sessão é limitada a 1 hora.</button>
+  <button data-ok="0">A sessão dura 12 horas, o máximo do STS.</button>
+  <div class="why">Em role chaining, a duração é limitada a uma hora, mesmo que a role permita mais; pedir mais que isso falha.</div>
+</div>
+
+<div class="q">
+  <p>2. Servidores no datacenter de uma empresa usam access keys de usuários IAM para acessar o S3. A empresa já tem uma autoridade certificadora interna e quer credenciais que vençam sozinhas. O que usar?</p>
+  <button data-ok="1">IAM Roles Anywhere, com um trust anchor apontando para a CA da empresa e um profile com a role necessária.</button>
+  <button data-ok="0">Rotacionar as access keys a cada 90 dias com o Config.</button>
+  <button data-ok="0">GetSessionToken com MFA em cada servidor.</button>
+  <button data-ok="0">Presigned URLs geradas a cada hora.</button>
+  <div class="why">Roles Anywhere troca um certificado X.509 da CA da empresa por credenciais temporárias de uma role, sem chaves de longo prazo.</div>
+</div>
+
+<div class="q">
+  <p>3. Um script numa Região habilitada manualmente recebe erro ao usar credenciais obtidas do endpoint global do STS. Nas Regiões padrão, o mesmo script funciona. Qual é a correção recomendada?</p>
+  <button data-ok="0">Aumentar a duração máxima da role.</button>
+  <button data-ok="0">Ativar MFA no usuário.</button>
+  <button data-ok="0">Usar AssumeRoleWithSAML.</button>
+  <button data-ok="1">Usar o endpoint regional do STS (ou configurar o endpoint global para emitir tokens válidos em todas as Regiões).</button>
+  <div class="why">Tokens do endpoint global são, por padrão, versão 1, válidos só nas Regiões habilitadas por padrão. Tokens dos endpoints regionais valem em todas.</div>
+</div>
+
+<div class="q">
+  <p>4. Uma aplicação gera presigned URLs com validade de 3 dias, mas os links param de funcionar em cerca de uma hora. A aplicação roda com uma role assumida. Por quê?</p>
+  <button data-ok="0">Presigned URLs têm validade máxima de 1 hora.</button>
+  <button data-ok="1">O link não pode valer mais que a credencial que o assinou; a sessão da role vence em 1 hora.</button>
+  <button data-ok="0">O bucket não tem versionamento.</button>
+  <button data-ok="0">A bucket policy exige MFA.</button>
+  <div class="why">Com credenciais temporárias, o link expira quando a sessão expira, mesmo que um prazo maior tenha sido pedido. Os 7 dias valem para credenciais de usuário IAM com SigV4.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03-domain4.html">SCS-C03 exam guide, Content Domain 4: Identity and Access Management</a> (início do guia: <a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03.html">exam guide</a>). Tarefa 4.1, habilidade 4.1.2.</li>
+  <li>STS e IAM: <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_sts-comparison.html">comparing STS credentials</a>, <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_manage-assume.html">assuming roles (role chaining)</a>, <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_update-role-settings.html">maximum session duration</a>, <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/id_session-tags.html">session tags</a>, <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_temp_control-access_monitor.html">source identity</a>, <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_temp_enable-regions.html">STS in a Region</a> e <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_revoke-sessions.html">revoking sessions</a>. <span class="next">Leia a seguir</span></li>
+  <li>S3: <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html">presigned URLs</a> e <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/ShareObjectPreSignedURL.html">sharing objects</a>.</li>
+  <li>IAM Roles Anywhere: <a href="https://docs.aws.amazon.com/rolesanywhere/latest/userguide/introduction.html">introduction</a> e <a href="https://docs.aws.amazon.com/rolesanywhere/latest/userguide/getting-started.html">getting started</a>; <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html">IAM security best practices</a> e <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_providers_oidc.html">OIDC providers</a>.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>
