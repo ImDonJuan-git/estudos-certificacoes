@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>1.19 Cobertura multi-conta e regional | SCS-C03</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; margin: 0 0 18px; }
+  pre .cm { color: #8C9BAB; } pre .kw { color: #9DB8E8; } pre .st { color: #E2C59A; }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  svg .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, pre, .box { break-inside: avoid; }
+  }
+</style>
+<style id="tl-css">.tempo-leitura{color:#5B6875;font-size:14px;margin:-4px 0 18px}</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">SCS-C03</a> / Domínio 1 / 1.19</p>
+<h1>1.19 Cobertura multi-conta e regional</h1>
+<p class="tempo-leitura">Tempo de leitura: cerca de 12 min</p>
+<p class="promise">"Não apareceu nenhum finding" só quer dizer algo se a ferramenta estava olhando o lugar certo. Esta aula reúne as armadilhas de cobertura que os simulados cobram: serviços que valem por Região, zonas de confiança, contas novas que entram sem proteção, varreduras que expiram e consultas entre contas que esbarram na chave de criptografia.</p>
+
+<div class="box">
+  <strong>O que o guia oficial do exame pede aqui</strong>
+  <p>Domínio 1 (Detecção), tarefa 1.1 "Design and implement monitoring and alerting solutions for an AWS account or organization" (projetar e implementar monitoramento e alertas para uma conta <strong>ou organização</strong> AWS). Habilidade 1.1.3: "Aggregate security and monitoring events" (agregar eventos de segurança e monitoramento). E tarefa 1.2, habilidade 1.2.4, sobre analisar logs (por exemplo, com o Athena).</p>
+</div>
+
+<figure aria-label="Mapa da aula: uma grade de contas por Regiões, com buracos de cobertura marcados">
+<svg viewBox="0 0 720 230" role="img">
+  <text x="200" y="24" text-anchor="middle" font-size="13" fill="#4A5D72">sa-east-1</text>
+  <text x="370" y="24" text-anchor="middle" font-size="13" fill="#4A5D72">us-east-1</text>
+  <text x="540" y="24" text-anchor="middle" font-size="13" fill="#4A5D72">eu-west-1</text>
+  <text x="60" y="66" text-anchor="middle" font-size="13" fill="#4A5D72">Conta A</text>
+  <text x="60" y="126" text-anchor="middle" font-size="13" fill="#4A5D72">Conta B</text>
+  <text x="60" y="186" text-anchor="middle" font-size="13" fill="#4A5D72">Conta nova</text>
+  <rect x="130" y="40" width="140" height="44" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="200" y="67" text-anchor="middle" font-size="12" fill="#2F8A5B">coberta</text>
+  <rect x="300" y="40" width="140" height="44" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="370" y="67" text-anchor="middle" font-size="12" fill="#2F8A5B">coberta</text>
+  <rect x="470" y="40" width="140" height="44" rx="4" fill="#FBE6E3" stroke="#B83A31"/>
+  <text x="540" y="67" text-anchor="middle" font-size="12" fill="#B83A31">Região esquecida</text>
+  <rect x="130" y="100" width="140" height="44" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="200" y="127" text-anchor="middle" font-size="12" fill="#2F8A5B">coberta</text>
+  <rect x="300" y="100" width="140" height="44" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="370" y="127" text-anchor="middle" font-size="12" fill="#2F8A5B">coberta</text>
+  <rect x="470" y="100" width="140" height="44" rx="4" fill="#FBE6E3" stroke="#B83A31"/>
+  <text x="540" y="127" text-anchor="middle" font-size="12" fill="#B83A31">Região esquecida</text>
+  <rect x="130" y="160" width="140" height="44" rx="4" fill="#FBE6E3" stroke="#B83A31"/>
+  <text x="200" y="187" text-anchor="middle" font-size="12" fill="#B83A31">sem auto-enable</text>
+  <rect x="300" y="160" width="140" height="44" rx="4" fill="#FBE6E3" stroke="#B83A31"/>
+  <text x="370" y="187" text-anchor="middle" font-size="12" fill="#B83A31">sem auto-enable</text>
+  <rect x="470" y="160" width="140" height="44" rx="4" fill="#FBE6E3" stroke="#B83A31"/>
+  <text x="540" y="187" text-anchor="middle" font-size="12" fill="#B83A31">sem auto-enable</text>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 5 palavras</strong>
+  <dl>
+    <dt>Serviço regional</dt>
+    <dd>Um serviço que funciona separado em cada Região: ligar em São Paulo não liga em Norte da Virgínia.</dd>
+    <dt>Cobertura</dt>
+    <dd>O conjunto de contas, Regiões e recursos que uma ferramenta de fato está olhando.</dd>
+    <dt>Falso negativo</dt>
+    <dd>Quando a ferramenta diz "está tudo bem", mas só porque não estava olhando onde o problema estava.</dd>
+    <dt>Zona de confiança (zone of trust)</dt>
+    <dd>No IAM Access Analyzer, a conta ou a organização que você considera "de casa"; acessos de dentro dela são tratados como confiáveis.</dd>
+    <dt>Auto-enable</dt>
+    <dd>Ligar um serviço sozinho nas contas que entram na organização.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>A analogia</h2>
+<h3>As câmeras de uma rede de condomínios</h3>
+<p>Uma administradora cuida de condomínios em três cidades. Ela instala câmeras, mas cada cidade tem a <strong>sua central</strong>: ligar a de uma não liga a das outras. Os condomínios novos só ganham câmera se o contrato disser <strong>"instalar automaticamente nos novos"</strong>. O alarme de "pessoa estranha" não dispara para <strong>moradores</strong>, e quem decide quem conta como morador é a administradora: o condomínio ou o bairro todo. As gravações antigas de uma câmera <strong>apagam depois de um prazo</strong>. E, para ver a gravação de outro condomínio, não basta pedir: é preciso a chave da sala da central de lá também.</p>
+<table>
+  <tr><th>Nos condomínios</th><th>Na AWS</th></tr>
+  <tr><td>Uma central por cidade</td><td>Serviços regionais: GuardDuty, Security Hub CSPM, Access Analyzer externo, Inspector, Macie</td></tr>
+  <tr><td>"Instalar nos novos"</td><td>Auto-enable para contas novas da organização</td></tr>
+  <tr><td>Morador não dispara alarme</td><td>Acesso de dentro da zona de confiança não gera finding no Access Analyzer</td></tr>
+  <tr><td>Gravação que apaga depois de um prazo</td><td>A duração da varredura do ECR no Inspector</td></tr>
+  <tr><td>A chave da sala da outra central</td><td>A key policy do KMS na conta dona dos dados</td></tr>
+</table>
+
+<!-- CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>Cinco "está tudo bem" que não eram verdade no Tamarindo Bank</h3>
+<p>O banco digital fictício Tamarindo tem 40 contas numa organização e usa três Regiões: São Paulo, Norte da Virgínia e Irlanda. Num relatório trimestral, a analista Lara precisa assinar que "não houve findings críticos". Antes, ela decide desconfiar de cada "zero":</p>
+<ol class="clean">
+  <li>O IAM Access Analyzer não mostra nenhum bucket compartilhado com outra conta, mas ela sabe que o bucket de relatórios é lido pela conta de auditoria.</li>
+  <li>O Security Hub CSPM foi configurado de forma central, e um colega quer uma política só para a Irlanda.</li>
+  <li>O GuardDuty não tem findings na conta <code>parceiros-api</code>, criada há um mês.</li>
+  <li>O Inspector não mostra vulnerabilidades na imagem <code>pagamentos:2.3</code> do ECR, enviada há 40 dias.</li>
+  <li>A consulta do Athena, na conta de segurança, sobre logs cifrados com SSE-KMS na conta de logs, falha com acesso negado.</li>
+</ol>
+
+<!-- O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></svg></span>Por que é difícil</h2>
+<p>Nenhuma dessas ferramentas avisa "não estou olhando aqui". Um console vazio parece um console limpo. Cada serviço tem a sua regra de alcance: uns por Região, outros por zona de confiança, outros por prazo. Nos simulados, o enunciado mostra o "zero" e pergunta o que explica, ou o que fazer antes de concluir algo. A resposta quase sempre é conferir a cobertura.</p>
+
+<!-- AS PEÇAS -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>As peças</h2>
+
+<h3>1. IAM Access Analyzer: regional e com zona de confiança</h3>
+<ul class="clean">
+  <li>Ao criar um analisador de acesso externo, você escolhe a <strong>zona de confiança</strong>: a conta ou a organização. "Any access to resources by principals within your zone of trust is considered trusted" (qualquer acesso de principais dentro da zona é considerado confiável). Um finding só aparece para um principal <strong>externo</strong>, fora da zona.</li>
+  <li>Logo, com a zona sendo a organização, a conta de auditoria (que está na organização) lendo o bucket <strong>não</strong> gera finding. Era o caso 1 do Tamarindo: o "zero" está correto para a regra escolhida.</li>
+  <li>O analisador de acesso externo é <strong>regional</strong>: "analyzes only policies applied to resources in the same AWS Region where it's enabled" (analisa só as políticas de recursos na Região em que está ligado). É preciso criar um em cada Região usada.</li>
+  <li>O analisador de <strong>acesso não usado</strong> (unused access) é diferente: os findings dele não mudam por Região, e não é preciso criar um em cada Região (criar vários cobra por cada um).</li>
+</ul>
+
+<h3>2. Security Hub CSPM: configuração central e Regiões</h3>
+<p>Na configuração central, "configuration policies take effect in the home Region and all linked Regions" (as políticas valem na home Region e em todas as linked Regions). Não há como uma política valer só para uma das linked Regions, como queria o colega no caso 2. Duas notas atuais:</p>
+<ul class="clean">
+  <li>a documentação chama a configuração central de "a legacy feature" (um recurso legado): as <strong>declarative policies</strong> do Organizations, do tipo <code>SECURITYHUB_CSPM_POLICY</code>, estão substituindo-a, e permitem dizer em quais Regiões o Security Hub CSPM fica ligado ou desligado;</li>
+  <li>as duas formas não funcionam juntas: anexar uma declarative policy desliga a configuração central na organização inteira.</li>
+</ul>
+<p>Uma Região opt-in (das que precisam ser habilitadas na conta) pode ser linked, mas não home, e precisa estar habilitada na conta antes de a política valer nela. Mais detalhes na aula 1.2.</p>
+
+<h3>3. GuardDuty: por Região e com auto-enable</h3>
+<ul class="clean">
+  <li>"GuardDuty is a Regional service" (o GuardDuty é regional). O administrador delegado precisa ser a mesma conta em todas as Regiões onde o GuardDuty está ligado, e a configuração da organização se repete em cada Região.</li>
+  <li><strong>Auto-enable</strong> tem três opções: <code>ALL</code> (todas as contas, inclusive as novas), <code>NEW</code> (só as que entrarem daqui para frente) e <code>NONE</code> (o administrador liga conta por conta). Mudar de <code>ALL</code> ou <code>NEW</code> para <code>NONE</code> não desliga o que já está ligado.</li>
+  <li>Os planos de proteção opcionais seguem a mesma lógica, e alguns não existem em todas as Regiões.</li>
+</ul>
+<p>No caso 3, a conta <code>parceiros-api</code> entrou com o auto-enable em <code>NONE</code>: o GuardDuty nunca foi ligado nela. Ausência de findings não é ausência de ameaça.</p>
+
+<h3>4. Inspector no ECR: a varredura expira</h3>
+<p>A varredura contínua de imagens do ECR acompanha cada imagem só por um prazo: a <strong>duração por data de push</strong> (3, 7, 14, 30, 60, 90, 180 dias ou vitalícia) e a <strong>duração de nova varredura</strong>, contada pela data do último uso (padrão) ou do último pull (3 a 180 dias). O padrão para contas novas é de <strong>7 dias</strong>; contas que já tinham a varredura mantêm o que estava configurado. Vencido o prazo, o Inspector marca a imagem como <code>inactive</code> com motivo <code>expired</code> e fecha os findings dela. No caso 4, a imagem de 40 dias não é usada há semanas: o "zero" é falta de cobertura. Detalhes na aula 1.4.</p>
+
+<h3>5. Athena entre contas com SSE-KMS</h3>
+<p>Para a conta B consultar no Athena dados cifrados com SSE-KMS que estão no bucket da conta A, três peças precisam liberar a mesma role da conta B:</p>
+<ol class="clean">
+  <li>a <strong>bucket policy</strong> da conta A;</li>
+  <li>a <strong>key policy</strong> da chave do KMS na conta A, com <code>kms:Decrypt</code> e as ações relacionadas;</li>
+  <li>a <strong>política do IAM</strong> da role na conta B, para o bucket e para a chave.</li>
+</ol>
+<p>Se o catálogo do Glue também for de outra conta, é preciso uma política de recurso do Glue na conta dona e permissões do Glue na role que consulta; catálogos cifrados com chave gerenciada pela AWS não podem ser consultados entre contas. No caso 5, faltava a key policy: o bucket deixava ler, mas a chave não deixava decifrar.</p>
+
+<div class="key">
+  <strong>Ideia central</strong>
+  Antes de aceitar um "zero", confira a cobertura: a Região está ligada (GuardDuty, Security Hub CSPM, analisador externo do Access Analyzer)? A conta nova entrou com auto-enable? O acesso estava dentro da zona de confiança? A imagem ainda está dentro da duração de varredura? E, entre contas com KMS, bucket policy, key policy e IAM precisam liberar a mesma role.
+</div>
+
+<!-- COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<table>
+  <tr><th>Caso</th><th>Explicação</th><th>Ação</th></tr>
+  <tr><td>1. Access Analyzer sem finding</td><td>Zona de confiança é a organização; a conta de auditoria está dentro</td><td>Nada a corrigir; confirmar que há analisador nas três Regiões</td></tr>
+  <tr><td>2. Política só para a Irlanda</td><td>A política central vale na home e em todas as linked Regions</td><td>Migrar para declarative policies, que escolhem as Regiões</td></tr>
+  <tr><td>3. Conta nova sem findings</td><td>Auto-enable em <code>NONE</code>; GuardDuty desligado nela</td><td>Ligar na conta, nas três Regiões, e mudar o auto-enable para <code>ALL</code> em cada Região</td></tr>
+  <tr><td>4. Imagem "limpa"</td><td>Fora da duração de varredura; status <code>inactive</code>, motivo <code>expired</code></td><td>Aumentar a duração ou revarrer as imagens que vão para produção</td></tr>
+  <tr><td>5. Athena negado</td><td>A key policy na conta de logs não libera a role da conta de segurança</td><td>Acrescentar a role à key policy, com <code>kms:Decrypt</code></td></tr>
+</table>
+<p>Só depois disso Lara assina o relatório, com uma linha a mais: "cobertura conferida em 40 contas e 3 Regiões".</p>
+
+<h3>Consequências de fazer errado</h3>
+<table>
+  <tr><th>Erro</th><th>O que acontece</th></tr>
+  <tr><td>Ligar o GuardDuty só na Região principal</td><td>Um ataque em outra Região não gera finding</td></tr>
+  <tr><td>Deixar o auto-enable em <code>NONE</code></td><td>Contas novas entram sem proteção, em silêncio</td></tr>
+  <tr><td>Ler o "zero" do Access Analyzer como "ninguém de fora acessa"</td><td>Acessos de contas da organização não aparecem, por definição</td></tr>
+  <tr><td>Tratar imagem sem findings como limpa</td><td>Pode ser só varredura vencida</td></tr>
+  <tr><td>Liberar só a bucket policy para consulta entre contas com KMS</td><td>Acesso negado ao decifrar</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>Zona de confiança</dt>
+  <dd>Conta ou organização cujos acessos o Access Analyzer considera confiáveis. <span class="avoid">Evite: esperar finding para acesso entre contas da mesma organização.</span></dd>
+  <dt>Auto-enable (ALL, NEW, NONE)</dt>
+  <dd>Como o GuardDuty é ligado nas contas da organização, configurado por Região.</dd>
+  <dt>Home Region e linked Regions</dt>
+  <dd>Na configuração central do Security Hub CSPM, a Região que administra e as que seguem as políticas dela.</dd>
+  <dt>Declarative policy do Security Hub CSPM</dt>
+  <dd>Política do Organizations que substitui a configuração central e define onde o serviço fica ligado.</dd>
+  <dt>Duração de varredura do ECR</dt>
+  <dd>Por quanto tempo o Inspector acompanha uma imagem; depois, ela fica inativa e os findings fecham.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Uma empresa criou um analisador de acesso externo do IAM Access Analyzer com a organização como zona de confiança, em us-east-1. Um bucket em us-east-1 é lido por outra conta da mesma organização, e um bucket em eu-west-1 é público. Quais findings aparecem?</p>
+  <button data-ok="0">Os dois buckets geram findings.</button>
+  <button data-ok="0">Só o bucket lido pela outra conta da organização.</button>
+  <button data-ok="1">Nenhum dos dois: a outra conta está na zona de confiança, e o analisador não olha eu-west-1.</button>
+  <button data-ok="0">Só o bucket público, porque o analisador cobre todas as Regiões.</button>
+  <div class="why">Acesso de dentro da zona de confiança é considerado confiável. E o analisador externo é regional: só analisa recursos da Região em que foi criado.</div>
+</div>
+
+<div class="q">
+  <p>2. Uma conta entrou na organização há duas semanas e não tem nenhum finding do GuardDuty, enquanto as outras têm vários. O que verificar primeiro?</p>
+  <button data-ok="1">Se o GuardDuty está ligado nessa conta em cada Região, e como está o auto-enable da organização.</button>
+  <button data-ok="0">Se a conta tem CloudTrail data events ligados.</button>
+  <button data-ok="0">Se os VPC Flow Logs da conta estão ligados.</button>
+  <button data-ok="0">Nada: ausência de findings indica que a conta está segura.</button>
+  <div class="why">O GuardDuty é regional, e contas novas só são ligadas sozinhas com auto-enable em ALL ou NEW. Ele não precisa que você ligue Flow Logs ou CloudTrail para funcionar.</div>
+</div>
+
+<div class="q">
+  <p>3. Um analista na conta de segurança consulta no Athena logs guardados num bucket da conta de logs, cifrados com SSE-KMS. A bucket policy já libera a role dele, mas a consulta falha com acesso negado. Qual é a correção mais provável?</p>
+  <button data-ok="0">Desligar a criptografia do bucket.</button>
+  <button data-ok="0">Criar um workgroup novo no Athena.</button>
+  <button data-ok="0">Ligar o Requester Pays no bucket.</button>
+  <button data-ok="1">Liberar a role da conta de segurança na key policy da chave do KMS da conta de logs, com <code>kms:Decrypt</code>.</button>
+  <div class="why">Entre contas com SSE-KMS, três peças precisam liberar a role: a bucket policy, a key policy e o IAM da própria role. Faltava a chave.</div>
+</div>
+
+<div class="q">
+  <p>4. O Inspector não mostra findings para uma imagem do ECR enviada há 60 dias e não usada desde então. A conta foi ativada recentemente com as configurações padrão. O que explica?</p>
+  <button data-ok="0">O Inspector só varre imagens com a tag <code>latest</code>.</button>
+  <button data-ok="1">A imagem passou da duração de varredura (padrão de 7 dias para contas novas) e foi marcada como inativa, com os findings fechados.</button>
+  <button data-ok="0">A imagem não tem vulnerabilidades.</button>
+  <button data-ok="0">O Inspector precisa do GuardDuty para varrer o ECR.</button>
+  <div class="why">Quando o prazo vence, o Inspector marca a imagem como inactive, motivo expired, e fecha os findings. Ausência de findings não prova imagem limpa.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03-domain1.html">SCS-C03 exam guide, Content Domain 1: Detection</a> (início do guia: <a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03.html">exam guide</a>). Tarefa 1.1, habilidade 1.1.3; tarefa 1.2, habilidade 1.2.4.</li>
+  <li><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/what-is-access-analyzer.html">What is IAM Access Analyzer?</a> e <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-concepts.html">how it works</a>. <span class="next">Leia a seguir</span></li>
+  <li><a href="https://docs.aws.amazon.com/securityhub/latest/userguide/central-configuration-intro.html">Central configuration in Security Hub CSPM</a> e <a href="https://docs.aws.amazon.com/securityhub/latest/userguide/accounts-orgs-policies.html">declarative policies</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_organizations.html">Managing GuardDuty accounts with AWS Organizations</a> e <a href="https://docs.aws.amazon.com/guardduty/latest/ug/set-guardduty-auto-enable-preferences.html">auto-enable preferences</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/inspector/latest/user/scanning-ecr.html">Scanning Amazon ECR container images</a> e <a href="https://docs.aws.amazon.com/inspector/latest/user/scanning_resources_configure_duration_setting_ecr.html">configuring the ECR re-scan duration</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/athena/latest/ug/cross-account-permissions.html">Cross-account access to S3 buckets</a> e <a href="https://docs.aws.amazon.com/athena/latest/ug/security-iam-cross-account-glue-catalog-access.html">cross-account access to Glue data catalogs</a>.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>
