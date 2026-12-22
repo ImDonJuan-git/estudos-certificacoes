@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>3.2 Rede: controles de tráfego | SCS-C03</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; margin: 0 0 18px; }
+  pre .cm { color: #8C9BAB; } pre .kw { color: #9DB8E8; } pre .st { color: #E2C59A; }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  svg .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, pre, .box { break-inside: avoid; }
+  }
+</style>
+<style id="tl-css">.tempo-leitura{color:#5B6875;font-size:14px;margin:-4px 0 18px}</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">SCS-C03</a> / Domínio 3 / 3.2</p>
+<h1>3.2 Rede: controles de tráfego</h1>
+<p class="tempo-leitura">Tempo de leitura: cerca de 13 min</p>
+<p class="promise">Numa VPC há vários "porteiros", e cada um entende uma coisa: o security group olha a instância, a network ACL olha a sub-rede, o Network Firewall entende nomes de site e assinaturas de ataque, o DNS Firewall barra consultas a domínios ruins, e os VPC endpoints criam atalhos privados até os serviços da AWS. Esta aula ensina quando usar cada um e as falhas típicas que a prova descreve.</p>
+
+<div class="box">
+  <strong>O que o guia oficial do exame pede aqui</strong>
+  <p>Domínio 3, tarefa 3.3 de rede. Habilidade 3.3.1: permitir ou bloquear tráfego com security groups, network ACLs e o AWS Network Firewall.</p>
+</div>
+
+<figure aria-label="Mapa da aula: camadas de controle do tráfego numa VPC">
+<svg viewBox="0 0 720 230" role="img">
+  <rect x="10" y="20" width="700" height="190" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="360" y="42" text-anchor="middle" font-size="13" fill="#263444">VPC</text>
+  <rect x="30" y="58" width="200" height="56" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="130" y="82" text-anchor="middle" font-size="13" fill="#5B4630">Network Firewall</text>
+  <text x="130" y="100" text-anchor="middle" font-size="12" fill="#5B4630">domínios, assinaturas</text>
+  <rect x="260" y="58" width="200" height="56" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="360" y="82" text-anchor="middle" font-size="13" fill="#5B4630">Network ACL</text>
+  <text x="360" y="100" text-anchor="middle" font-size="12" fill="#5B4630">sub-rede, sem estado</text>
+  <rect x="490" y="58" width="200" height="56" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="590" y="82" text-anchor="middle" font-size="13" fill="#5B4630">Security group</text>
+  <text x="590" y="100" text-anchor="middle" font-size="12" fill="#5B4630">instância, com estado</text>
+  <rect x="30" y="134" width="320" height="56" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="190" y="158" text-anchor="middle" font-size="13" fill="#2F8A5B">DNS Firewall</text>
+  <text x="190" y="176" text-anchor="middle" font-size="12" fill="#2F8A5B">consultas a domínios ruins</text>
+  <rect x="370" y="134" width="320" height="56" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="530" y="158" text-anchor="middle" font-size="13" fill="#2F8A5B">VPC endpoints</text>
+  <text x="530" y="176" text-anchor="middle" font-size="12" fill="#2F8A5B">atalho privado até a AWS</text>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 6 palavras</strong>
+  <dl>
+    <dt>Com estado e sem estado</dt>
+    <dd>Com estado (stateful) lembra a conversa: liberou a ida, a volta passa. Sem estado (stateless) não lembra: ida e volta precisam de regra.</dd>
+    <dt>Portas efêmeras</dt>
+    <dd>Portas temporárias de número alto pelas quais a resposta de uma conexão volta.</dd>
+    <dt>SNI (Server Name Indication)</dt>
+    <dd>O nome do site que o cliente informa no início de uma conexão HTTPS; permite filtrar por domínio sem abrir o conteúdo.</dd>
+    <dt>IPS (Intrusion Prevention System)</dt>
+    <dd>Sistema de prevenção de intrusão: reconhece padrões de ataque no tráfego e bloqueia.</dd>
+    <dt>VPC endpoint</dt>
+    <dd>Um caminho privado da VPC até um serviço da AWS, sem passar pela internet.</dd>
+    <dt>Prefix list</dt>
+    <dd>Uma lista nomeada de faixas de IP que se usa em regras e rotas, em vez de repetir cada faixa.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>A analogia</h2>
+<h3>A segurança de um condomínio fechado</h3>
+<p>Num condomínio, cada <strong>casa tem seu porteiro</strong>, que só tem lista de convidados e lembra quem saiu para deixar voltar. Cada <strong>rua tem uma cancela</strong> com regras numeradas de "pode" e "não pode", que confere a ida e a volta separadamente. Na <strong>entrada principal</strong> há uma equipe que lê o destino escrito em cada encomenda e reconhece entregadores suspeitos. A <strong>telefonista</strong> se recusa a passar ligações para números da lista negra. E há um <strong>túnel privativo</strong> do condomínio até o banco, que não passa pela avenida.</p>
+<table>
+  <tr><th>No condomínio</th><th>Na VPC</th></tr>
+  <tr><td>Porteiro da casa, só com lista de convidados</td><td>Security group: só permite, com estado</td></tr>
+  <tr><td>Cancela da rua com regras numeradas</td><td>Network ACL: permite e nega, sem estado, por número</td></tr>
+  <tr><td>Equipe da entrada que lê o destino e reconhece suspeitos</td><td>Network Firewall: domínios, assinaturas (IPS)</td></tr>
+  <tr><td>Telefonista com lista negra</td><td>Route 53 Resolver DNS Firewall</td></tr>
+  <tr><td>Túnel privativo até o banco</td><td>VPC endpoint</td></tr>
+</table>
+
+<!-- CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>Os servidores tagarelas da Ingá Pay</h3>
+<p>A processadora de pagamentos fictícia Ingá Pay precisa de quatro coisas para passar na auditoria: bloquear um IP que ataca o site; deixar os servidores de pagamento saírem para a internet só para <code>*.amazonaws.com</code> e <code>api.bandeira-cartao.com</code>; impedir consultas de DNS a domínios de malware; e fazer os servidores lerem o S3 e o Secrets Manager sem sair para a internet. O engenheiro Hélio já tentou colocar uma regra de "negar" no security group e não achou a opção.</p>
+
+<!-- O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></svg></span>Por que é difícil</h2>
+<p>Cada controle entende uma linguagem. Security group e NACL só entendem IP e porta; não sabem o que é "<code>*.amazonaws.com</code>". O security group não tem regra de negar. A NACL não lembra a conversa, e esquecer as portas efêmeras derruba conexões de um jeito intermitente e confuso. E um endpoint mal configurado dá timeout que parece problema de permissão. Na prova, a palavra que decide é quase sempre o tipo de critério: IP, domínio, assinatura de ataque ou caminho privado.</p>
+
+<!-- AS PEÇAS -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>As peças</h2>
+
+<h3>1. Security group e network ACL</h3>
+<table>
+  <tr><th></th><th>Security group</th><th>Network ACL</th></tr>
+  <tr><td>Nível</td><td>Interface de rede (instância)</td><td>Sub-rede; uma sub-rede tem uma NACL por vez</td></tr>
+  <tr><td>Estado</td><td>"Security groups are stateful": a resposta passa sozinha</td><td>"NACLs are stateless": a volta precisa de regra</td></tr>
+  <tr><td>Regras</td><td>"You can specify allow rules, but not deny rules"</td><td>Permitir e negar, numeradas de 1 a 32766, da menor para a maior; a primeira que casa decide; a regra <code>*</code> no fim nega o resto</td></tr>
+  <tr><td>Padrão</td><td>Saída liberada para tudo (dá para restringir)</td><td>A NACL padrão permite tudo; uma NACL nova só tem a regra <code>*</code>, que nega</td></tr>
+  <tr><td>Referências</td><td>Outro security group ou uma prefix list</td><td>Só faixas de IP</td></tr>
+  <tr><td>Uso típico</td><td>Microssegmentação entre camadas</td><td>Bloquear um IP ou faixa; barreira grossa da sub-rede</td></tr>
+</table>
+<p><strong>Portas efêmeras na NACL:</strong> Linux usa 32768 a 61000, Windows Server 2008 em diante usa 49152 a 65535; a documentação sugere abrir 1024 a 65535 na volta. Se a instância inicia uma conexão para a porta 443, a NACL precisa permitir a <strong>entrada</strong> nas portas efêmeras para a resposta. Crie regras para cada faixa de sub-rede envolvida.</p>
+<p><strong>Prefix lists:</strong> as do cliente podem ser compartilhadas com outras contas pelo RAM; as gerenciadas pela AWS (por exemplo, a do S3) não podem ser criadas, alteradas nem apagadas. Exemplo: restringir a saída do security group a 443 para a prefix list do S3.</p>
+<p>Lembrete da aula 2.3: tirar uma regra do security group não derruba conexões já rastreadas; a NACL derruba.</p>
+
+<h3>2. AWS Network Firewall</h3>
+<p>"A stateful, managed, network firewall and intrusion detection and prevention service for your VPC" (firewall gerenciado, com estado, e serviço de detecção e prevenção de intrusão para a VPC).</p>
+<ul class="clean">
+  <li><strong>Regras com estado</strong> inspecionam o pacote no contexto do fluxo; o motor é o <strong>Suricata</strong>, de código aberto, e aceita regras compatíveis com ele. Regras <strong>sem estado</strong> olham um pacote isolado (só nas políticas clássicas; as políticas "Next Generation", recomendadas para firewalls novos, não usam).</li>
+  <li><strong>Listas de domínio</strong> (allow ou deny): em HTTPS, filtra pelo <strong>SNI</strong>; em HTTP, pelo cabeçalho Host. Ações: permitir, negar, rejeitar (só TCP) ou alertar. É a resposta para "só permitir saída para estes domínios".</li>
+  <li><strong>Grupos de regras gerenciados</strong>: de defesa contra ameaças ativas, de domínios e IPs, e de <strong>assinaturas de ameaças</strong> (IPS).</li>
+  <li><strong>Com Transit Gateway</strong>: o anexo de Network Firewall dispensa criar VPC de inspeção e já vem com <strong>appliance mode</strong> ligado, que garante que o fluxo use a mesma zona de disponibilidade nos dois sentidos.</li>
+</ul>
+<p>O guia também cita a inspeção de TLS (descriptografar com certificado do ACM) e os destinos de log (S3, CloudWatch Logs e Firehose); essas páginas não puderam ser lidas na pesquisa desta aula.</p>
+<p><strong>Gateway Load Balancer (GWLB)</strong>: para inserir appliances de terceiros (firewalls, IDS e IPS) de forma transparente, na camada 3, trocando tráfego pelo protocolo GENEVE na porta 6081, com GWLB endpoints.</p>
+
+<h3>3. Route 53 Resolver DNS Firewall</h3>
+<ul class="clean">
+  <li>Bloqueia ou alerta consultas de DNS a domínios de listas próprias ou gerenciadas pela AWS: Malware, Botnet/Command and Control, Aggregate Threat List (que inclui as outras) e a lista de ameaças do GuardDuty.</li>
+  <li><strong>Modo de falha</strong>: por padrão é <strong>fechado</strong> (se o DNS Firewall não responder, a consulta é bloqueada com SERVFAIL); no modo aberto, a consulta passa.</li>
+  <li>Só filtra consultas que passam pelo Resolver: um processo que usa outro DNS ou IP fixo escapa.</li>
+</ul>
+
+<h3>4. VPC endpoints</h3>
+<table>
+  <tr><th></th><th>Gateway endpoint</th><th>Interface endpoint (PrivateLink)</th></tr>
+  <tr><td>Serviços</td><td>S3 e DynamoDB</td><td>A maioria dos serviços e serviços de parceiros</td></tr>
+  <tr><td>Como funciona</td><td>Rota automática na route table, para a prefix list do serviço</td><td>Uma interface de rede com IP privado em cada sub-rede escolhida</td></tr>
+  <tr><td>Security group</td><td>Não tem</td><td>Tem (precisa liberar a entrada TCP 443 vinda da origem)</td></tr>
+  <tr><td>Custo</td><td>Sem custo adicional</td><td>Por hora e por GB processado</td></tr>
+  <tr><td>De fora da VPC</td><td>"Do not allow access from on-premises networks, from peered VPCs in other AWS Regions, or through a transit gateway"</td><td>Alcançável da rede local, com Resolver endpoints para o DNS</td></tr>
+</table>
+<ul class="clean">
+  <li><strong>Endpoint policy</strong>: limita o que passa pelo endpoint; o padrão libera tudo. Ela "does not override or replace identity-based policies or resource-based policies" (não substitui as outras políticas: todas precisam permitir). Na bucket policy, as condições <code>aws:SourceVpce</code> e <code>aws:SourceVpc</code> exigem que o acesso venha do endpoint.</li>
+  <li><strong>DNS privado</strong> de interface endpoint exige os atributos de DNS da VPC ligados (aula 3.1).</li>
+  <li><strong>PrivateLink para o seu serviço</strong>: o provedor põe um Network Load Balancer na frente; o consumidor cria um interface endpoint. É o jeito de expor um serviço a muitas VPCs sem peering.</li>
+</ul>
+<table>
+  <tr><th>Para</th><th>Endpoints</th></tr>
+  <tr><td>Session Manager em sub-rede privada</td><td><code>ssm</code>, <code>ssmmessages</code>, <code>ec2messages</code> (aula 2.6)</td></tr>
+  <tr><td>Lambda privada lendo um segredo</td><td><code>secretsmanager</code></td></tr>
+  <tr><td>API Gateway privado</td><td><code>execute-api</code>, com <code>aws:SourceVpce</code> ou <code>aws:SourceVpc</code> na resource policy</td></tr>
+</table>
+
+<h3>5. DNSSEC no Route 53</h3>
+<ul class="clean">
+  <li>"DNSSEC signing lets DNS resolvers validate that a DNS response came from Amazon Route 53 and has not been tampered with" (deixa o resolvedor validar que a resposta veio do Route 53 e não foi adulterada). Só em zonas <strong>públicas</strong>.</li>
+  <li>Duas chaves: a <strong>KSK</strong> (key-signing key), que você gerencia, baseada numa chave assimétrica do KMS gerenciada pelo cliente, ECC_NIST_P256, em <code>us-east-1</code>; e a <strong>ZSK</strong> (zone-signing key), gerenciada pelo Route 53. Até duas KSKs por zona.</li>
+  <li>Com assinatura ligada, o Route 53 limita o TTL a uma semana.</li>
+  <li>Passos: baixar o TTL máximo (recomendado 1 hora) e o TTL e mínimo do SOA; ligar a assinatura e criar a KSK; esperar e monitorar; criar o <strong>registro DS na zona pai</strong> (cadeia de confiança), com TTL baixo no começo; e alarmes do CloudWatch para <code>DNSSECInternalFailure</code> e <code>DNSSECKeySigningKeysNeedingAction</code>.</li>
+</ul>
+
+<h3>6. Falhas típicas dos simulados</h3>
+<ul class="clean">
+  <li><strong>A rota mais específica vence</strong> (longest prefix match), não a mais antiga: com <code>0.0.0.0/0</code> para o NAT e <code>10.64.0.0/16</code> para o Transit Gateway, o destino <code>10.64.12.9</code> vai pelo Transit Gateway. Uma rota define o próximo salto, não a autorização.</li>
+  <li>Health check do ALB falhando depois de mover instâncias para uma sub-rede com outra NACL: confira a entrada na porta do health check e a saída nas portas efêmeras.</li>
+  <li><strong>Interface endpoint com timeout</strong>: o security group do endpoint precisa aceitar TCP 443 da origem; confira DNS privado e NACLs. Timeout não se resolve com IAM.</li>
+  <li><strong>AccessDenied só pelo gateway endpoint do S3</strong>: a endpoint policy é uma camada extra; libere só a ação e o bucket necessários. Lembre: <code>s3:GetObject</code> usa o ARN do objeto (<code>bucket/*</code>); <code>s3:ListBucket</code>, o ARN do bucket.</li>
+  <li>Traffic Mirroring copia o tráfego; não bloqueia nada nem descriptografa TLS (aula 1.12).</li>
+  <li>Lista de IPs permitidos é frágil quando a origem muda de IP; prefira security group de origem, prefix list ou endpoint.</li>
+</ul>
+
+<div class="key">
+  <strong>Ideia central</strong>
+  Security group: instância, com estado, só permite. NACL: sub-rede, sem estado, permite e nega por número, precisa das portas efêmeras. Para filtrar por domínio ou por assinatura de ataque, Network Firewall (SNI, Suricata, IPS); para barrar consultas de DNS, DNS Firewall. Para chegar aos serviços sem internet: gateway endpoint (S3 e DynamoDB, grátis, sem SG, só de dentro da VPC) ou interface endpoint (SG na 443, pago, alcançável da rede local), com endpoint policy somando às outras políticas.
+</div>
+
+<!-- COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<table>
+  <tr><th>Necessidade</th><th>Solução de Hélio</th></tr>
+  <tr><td>Bloquear um IP atacante</td><td>Regra de negar com número baixo na NACL da sub-rede pública (ou um IP set no WAF, aula 3.5); security group não nega</td></tr>
+  <tr><td>Saída só para dois domínios</td><td>Network Firewall com lista de domínios permitidos (<code>.amazonaws.com</code> e <code>api.bandeira-cartao.com</code>) por SNI, e rotas da sub-rede de pagamento passando pelo endpoint do firewall</td></tr>
+  <tr><td>Bloquear DNS de malware</td><td>DNS Firewall com as listas gerenciadas Malware e Botnet/Command and Control, em modo fechado</td></tr>
+  <tr><td>S3 e Secrets Manager sem internet</td><td>Gateway endpoint do S3, com endpoint policy restrita aos buckets da empresa, e interface endpoint do Secrets Manager com SG aceitando 443 das instâncias</td></tr>
+</table>
+
+<h3>Consequências de fazer errado</h3>
+<table>
+  <tr><th>Erro</th><th>O que acontece</th></tr>
+  <tr><td>Procurar regra de negar no security group</td><td>Não existe; o bloqueio de IP é na NACL ou no WAF</td></tr>
+  <tr><td>NACL sem portas efêmeras na volta</td><td>Conexões falham ou ficam intermitentes</td></tr>
+  <tr><td>Filtrar domínio com security group</td><td>Impossível: SG e NACL só entendem IP</td></tr>
+  <tr><td>Usar gateway endpoint a partir da rede local</td><td>Não funciona; precisa de interface endpoint</td></tr>
+  <tr><td>Endpoint policy aberta "porque o IAM já restringe"</td><td>Perde uma camada; ela soma às outras políticas</td></tr>
+  <tr><td>DNS Firewall em modo aberto sem saber</td><td>Se o firewall falhar, consultas a domínios ruins passam</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>Security group</dt>
+  <dd>Firewall da interface, com estado, só regras de permitir.</dd>
+  <dt>Network ACL</dt>
+  <dd>Firewall da sub-rede, sem estado, regras numeradas de permitir e negar. <span class="avoid">Evite: esquecer as portas efêmeras.</span></dd>
+  <dt>AWS Network Firewall</dt>
+  <dd>Firewall gerenciado da VPC com Suricata, listas de domínio por SNI e assinaturas de ameaças.</dd>
+  <dt>DNS Firewall</dt>
+  <dd>Bloqueio de consultas de DNS a domínios ruins; falha fechado por padrão.</dd>
+  <dt>Gateway endpoint e interface endpoint</dt>
+  <dd>Caminhos privados até a AWS: por rota (S3 e DynamoDB) ou por interface de rede (a maioria dos serviços).</dd>
+  <dt>DNSSEC</dt>
+  <dd>Assinatura das respostas de DNS de zonas públicas, com KSK no KMS em us-east-1 e registro DS na zona pai.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Servidores numa sub-rede privada só podem acessar a internet para os domínios api.parceiro.com e *.amazonaws.com. Qual solução atende?</p>
+  <button data-ok="0">Security groups com regras para esses domínios.</button>
+  <button data-ok="0">Uma network ACL com regras para esses domínios.</button>
+  <button data-ok="1">AWS Network Firewall com uma lista de domínios permitidos, filtrando por SNI.</button>
+  <button data-ok="0">Um gateway endpoint do S3.</button>
+  <div class="why">Security group e NACL só entendem IP e porta. O Network Firewall tem listas de domínio que, em HTTPS, usam o SNI.</div>
+</div>
+
+<div class="q">
+  <p>2. Uma NACL nova permite a saída na porta 443 e a entrada na 443, mas as instâncias não conseguem baixar pacotes de sites externos. O que falta?</p>
+  <button data-ok="0">Uma regra de saída no security group.</button>
+  <button data-ok="1">Uma regra de entrada na NACL para as portas efêmeras (por exemplo, 1024 a 65535), por onde voltam as respostas.</button>
+  <button data-ok="0">Um gateway endpoint.</button>
+  <button data-ok="0">Ligar o enableDnsHostnames.</button>
+  <div class="why">A NACL é sem estado: a resposta de uma conexão iniciada pela instância volta numa porta efêmera, e a entrada precisa ser permitida.</div>
+</div>
+
+<div class="q">
+  <p>3. Servidores no datacenter, ligados à VPC por Direct Connect, precisam acessar o S3 de forma privada pela VPC. O time criou um gateway endpoint e não funciona. Por quê?</p>
+  <button data-ok="0">O gateway endpoint precisa de security group liberando 443.</button>
+  <button data-ok="0">Falta uma endpoint policy.</button>
+  <button data-ok="0">O S3 não aceita acesso privado.</button>
+  <button data-ok="1">Gateway endpoints não aceitam acesso a partir de redes locais; é preciso um interface endpoint do S3.</button>
+  <div class="why">A documentação diz que gateway endpoints não permitem acesso de redes locais, de VPCs pareadas em outras Regiões ou por Transit Gateway.</div>
+</div>
+
+<div class="q">
+  <p>4. Uma Lambda numa sub-rede privada recebe timeout ao chamar o Secrets Manager por um interface endpoint. A role tem permissão. O que verificar primeiro?</p>
+  <button data-ok="1">Se o security group do endpoint aceita entrada TCP 443 vinda da Lambda, e se o DNS privado está ligado.</button>
+  <button data-ok="0">Se a role tem AdministratorAccess.</button>
+  <button data-ok="0">Se o segredo está cifrado com KMS.</button>
+  <button data-ok="0">Se existe um gateway endpoint do DynamoDB.</button>
+  <div class="why">Timeout é rede: o endpoint tem security group e precisa aceitar 443 da origem; o DNS privado leva o nome do serviço ao endpoint. Permissão de IAM daria erro de acesso, não timeout.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03-domain3.html">SCS-C03 exam guide, Content Domain 3: Infrastructure Security</a> (início do guia: <a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03.html">exam guide</a>). Tarefa 3.3, habilidade 3.3.1.</li>
+  <li><a href="https://docs.aws.amazon.com/vpc/latest/userguide/vpc-network-acls.html">Network ACLs</a>, <a href="https://docs.aws.amazon.com/vpc/latest/userguide/nacl-rules.html">NACL rules</a>, <a href="https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html">security groups</a>, <a href="https://docs.aws.amazon.com/vpc/latest/userguide/security-group-rules.html">SG rules</a> e <a href="https://docs.aws.amazon.com/vpc/latest/userguide/managed-prefix-lists.html">prefix lists</a>. <span class="next">Leia a seguir</span></li>
+  <li><a href="https://docs.aws.amazon.com/network-firewall/latest/developerguide/what-is-aws-network-firewall.html">AWS Network Firewall</a>, <a href="https://docs.aws.amazon.com/network-firewall/latest/developerguide/rule-groups.html">rule groups</a>, <a href="https://docs.aws.amazon.com/network-firewall/latest/developerguide/stateful-rule-groups-domain-names.html">domain lists</a> e <a href="https://docs.aws.amazon.com/network-firewall/latest/developerguide/nwfw-managed-rule-groups.html">managed rule groups</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/vpc/latest/tgw/how-transit-gateways-work.html">How transit gateways work (appliance mode)</a> e <a href="https://docs.aws.amazon.com/elasticloadbalancing/latest/gateway/introduction.html">Gateway Load Balancer</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver-dns-firewall-managed-domain-lists.html">DNS Firewall managed domain lists</a> e <a href="https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver-dns-firewall-vpc-configuration.html">fail open or closed</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/vpc/latest/privatelink/gateway-endpoints.html">Gateway endpoints</a>, <a href="https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-s3.html">S3 gateway endpoints</a>, <a href="https://docs.aws.amazon.com/vpc/latest/privatelink/create-interface-endpoint.html">interface endpoints</a>, <a href="https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-access.html">endpoint policies</a> e <a href="https://docs.aws.amazon.com/vpc/latest/privatelink/privatelink-share-your-services.html">endpoint services</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-configuring-dnssec.html">DNSSEC signing</a> e <a href="https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-configuring-dnssec-enable-signing.html">enabling signing</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/vpc/latest/userguide/route-tables-priority.html">Route priority (longest prefix match)</a>.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>
