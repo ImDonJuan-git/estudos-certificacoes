@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>4.2 Elementos e condições que caem | SCS-C03</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; margin: 0 0 18px; }
+  pre .cm { color: #8C9BAB; } pre .kw { color: #9DB8E8; } pre .st { color: #E2C59A; }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  svg .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, pre, .box { break-inside: avoid; }
+  }
+</style>
+<style id="tl-css">.tempo-leitura{color:#5B6875;font-size:14px;margin:-4px 0 18px}</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">SCS-C03</a> / Domínio 4 / 4.2</p>
+<h1>4.2 Elementos e condições que caem</h1>
+<p class="tempo-leitura">Tempo de leitura: cerca de 12 min</p>
+<p class="promise">Metade das questões de IAM mostra um JSON e pergunta o que ele faz. Esta aula ensina a ler uma política linha por linha: os elementos (Effect, Action, Resource, Principal, Condition e seus "Not"), os operadores de condição com as armadilhas de maiúsculas e de chave ausente, e as chaves globais que a prova mais usa, como <code>aws:PrincipalOrgID</code>, <code>aws:SourceArn</code> e <code>aws:SourceIp</code>.</p>
+
+<div class="box">
+  <strong>O que o guia oficial do exame pede aqui</strong>
+  <p>Domínio 4, tarefa 4.2 ("Design, implement, and troubleshoot authorization strategies"). Habilidade 4.2.3: "Design, interpret, and implement IAM policies by following the principle of least privilege". Interpretar uma política é o primeiro passo.</p>
+</div>
+
+<figure aria-label="Mapa da aula: uma statement é feita de Effect, Action, Resource, Principal e Condition; a Condition tem operador, chave e valor">
+<svg viewBox="0 0 720 200" role="img">
+  <rect x="10" y="10" width="420" height="180" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="220" y="34" text-anchor="middle" font-size="13" fill="#5B4630">Statement</text>
+  <text x="40" y="64" font-size="13" fill="#263444">Effect: pode ou não pode</text>
+  <text x="40" y="90" font-size="13" fill="#263444">Action: fazer o quê</text>
+  <text x="40" y="116" font-size="13" fill="#263444">Resource: em qual coisa</text>
+  <text x="40" y="142" font-size="13" fill="#263444">Principal: quem (só em política de recurso)</text>
+  <text x="40" y="168" font-size="13" fill="#263444">Condition: em que situação</text>
+  <rect x="470" y="40" width="240" height="120" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="590" y="66" text-anchor="middle" font-size="13" fill="#263444">Condition</text>
+  <text x="590" y="94" text-anchor="middle" font-size="12" fill="#4A5D72">operador: StringEquals</text>
+  <text x="590" y="116" text-anchor="middle" font-size="12" fill="#4A5D72">chave: aws:PrincipalOrgID</text>
+  <text x="590" y="138" text-anchor="middle" font-size="12" fill="#4A5D72">valor: o-abc123</text>
+  <line x1="430" y1="162" x2="468" y2="140" stroke="#3767A8" stroke-width="1.6"/>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 5 palavras</strong>
+  <dl>
+    <dt>Statement</dt>
+    <dd>Uma "frase" da política. Uma política tem uma lista delas.</dd>
+    <dt>ARN (Amazon Resource Name)</dt>
+    <dd>O "endereço completo" de um recurso, como <code>arn:aws:s3:::relatorios/*</code>.</dd>
+    <dt>Condition key (chave de condição)</dt>
+    <dd>Uma informação sobre o pedido que a política pode conferir: o IP de origem, se houve MFA, a Região, a organização de quem pede.</dd>
+    <dt>Chave multivalorada</dt>
+    <dd>Chave que pode trazer vários valores no mesmo pedido, como a lista de tags enviadas (<code>aws:TagKeys</code>).</dd>
+    <dt>Confused deputy (substituto confuso)</dt>
+    <dd>Quando alguém sem permissão faz uma entidade com mais permissão agir por ele, como um serviço da AWS que acessa o seu recurso a pedido de um terceiro.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>A analogia</h2>
+<h3>O bilhete deixado para o porteiro</h3>
+<p>Um morador deixa bilhetes para o porteiro. Cada bilhete tem a mesma estrutura: "<strong>pode</strong> entregar <strong>encomendas</strong> do <strong>apartamento 12</strong> para a <strong>minha irmã</strong>, <strong>se</strong> ela mostrar documento e for antes das 22h". Às vezes o morador escreve pelo avesso: "pode fazer <strong>tudo, menos</strong> abrir a garagem". Esse tipo de frase é perigoso, porque libera coisas em que ele nem pensou. E se o bilhete diz "só se ela mostrar o documento" e ninguém pergunta pelo documento, o porteiro precisa saber o que fazer quando a informação simplesmente não existe.</p>
+<table>
+  <tr><th>No bilhete</th><th>Na política</th></tr>
+  <tr><td>"Pode" ou "não pode"</td><td><code>Effect</code>: Allow ou Deny</td></tr>
+  <tr><td>"Entregar encomendas"</td><td><code>Action</code></td></tr>
+  <tr><td>"Do apartamento 12"</td><td><code>Resource</code></td></tr>
+  <tr><td>"Para a minha irmã"</td><td><code>Principal</code></td></tr>
+  <tr><td>"Se mostrar documento e antes das 22h"</td><td><code>Condition</code></td></tr>
+  <tr><td>"Tudo, menos a garagem"</td><td><code>NotAction</code> com Allow</td></tr>
+  <tr><td>Informação que não existe no pedido</td><td>Chave ausente: <code>...IfExists</code>, <code>Null</code>, <code>ForAllValues</code></td></tr>
+</table>
+
+<!-- CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>A revisão de políticas da Pequi Finanças</h3>
+<p>A fintech fictícia Pequi Finanças pediu ao auditor Fábio que revisasse cinco políticas. A primeira dá <code>"Effect": "Allow", "NotAction": "iam:*"</code> ao time de dados, "para não mexerem no IAM". A segunda, uma bucket policy, lista 37 IDs de conta da empresa um por um. A terceira tenta exigir MFA com <code>"Bool": {"aws:MultiFactorAuthPresent": "false"}</code> num Deny, e scripts com access keys continuam passando. A quarta libera um bucket só para a faixa de IP do escritório, e aplicações na VPC, que acessam pelo endpoint do S3, levam AccessDenied. A quinta permite ao SNS publicar numa fila SQS com <code>"Principal": {"Service": "sns.amazonaws.com"}</code> e nenhuma condição.</p>
+
+<!-- O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></svg></span>Por que é difícil</h2>
+<p>As cinco políticas "parecem certas" e estão erradas por detalhes: um "Not" que inverte o sentido, uma chave que não existe em certos pedidos, um operador que diferencia maiúsculas. A AWS não avisa; a política simplesmente libera demais ou nega o que não devia. Saber o comportamento exato de cada elemento é o que separa a resposta certa das outras três na prova.</p>
+
+<!-- AS PEÇAS -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>As peças</h2>
+
+<h3>1. Lendo uma política</h3>
+<pre>{
+  <span class="st">"Version"</span>: <span class="st">"2012-10-17"</span>,
+  <span class="st">"Statement"</span>: [{
+    <span class="st">"Effect"</span>: <span class="st">"Allow"</span>,                        <span class="cm">// pode</span>
+    <span class="st">"Action"</span>: <span class="st">"s3:GetObject"</span>,                 <span class="cm">// baixar arquivos do S3</span>
+    <span class="st">"Resource"</span>: <span class="st">"arn:aws:s3:::relatorios/*"</span>,  <span class="cm">// qualquer arquivo do bucket relatorios</span>
+    <span class="st">"Condition"</span>: { <span class="st">"Bool"</span>: { <span class="st">"aws:MultiFactorAuthPresent"</span>: <span class="st">"true"</span> } }  <span class="cm">// só com MFA</span>
+  }]
+}</pre>
+<ul class="clean">
+  <li><strong>Version</strong>: use sempre <code>2012-10-17</code>. Na versão antiga, <code>2008-10-17</code>, variáveis como <code>${aws:username}</code> viram texto comum.</li>
+  <li><strong>Resource</strong>: toda statement tem <code>Resource</code> ou <code>NotResource</code>. Curingas <code>*</code> e <code>?</code> valem dentro do ARN, mas não no nome do serviço.</li>
+</ul>
+
+<h3>2. Os "Not": NotAction, NotResource, NotPrincipal</h3>
+<table>
+  <tr><th>Combinação</th><th>Efeito</th></tr>
+  <tr><td><code>Allow</code> + <code>Action: iam:*</code></td><td>Permite IAM</td></tr>
+  <tr><td><code>Deny</code> + <code>Action: iam:*</code></td><td>Nega IAM</td></tr>
+  <tr><td><code>Allow</code> + <code>NotAction: iam:*</code></td><td>Permite <strong>tudo, exceto</strong> IAM (inclusive serviços que você nem usa)</td></tr>
+  <tr><td><code>Deny</code> + <code>NotAction: iam:*</code></td><td>Nega <strong>tudo, exceto</strong> IAM; ainda precisa de um Allow para liberar o que quiser</td></tr>
+</table>
+<ul class="clean">
+  <li>A documentação alerta: "Be careful using the NotAction element and "Effect": "Allow" in the same statement".</li>
+  <li><strong>NotPrincipal</strong> só funciona com Deny, não é aceito em SCPs e RCPs, e a AWS não recomenda usá-lo em políticas novas; prefira <code>aws:PrincipalArn</code> com <code>ArnNotEquals</code>.</li>
+</ul>
+
+<h3>3. Principal: quem recebe, em políticas de recurso</h3>
+<ul class="clean">
+  <li>Só existe em políticas de recurso ("You cannot use the Principal element in an identity-based policy"). Pode ser conta, role, sessão de role, usuário IAM, usuário federado, serviço da AWS ou <code>*</code>.</li>
+  <li>Colocar o ARN de uma conta (<code>arn:aws:iam::111122223333:root</code>) <strong>delega à conta</strong>: não significa só o usuário root; quem na conta tiver permissão de identidade poderá usar.</li>
+  <li>Vários principais numa lista são OU. <code>"Principal": "*"</code> com Allow dá acesso público ou anônimo; a AWS recomenda fortemente evitar.</li>
+</ul>
+
+<h3>4. Operadores de condição</h3>
+<table>
+  <tr><th>Operador</th><th>Detalhe que cai</th></tr>
+  <tr><td><code>StringEquals</code>, <code>StringLike</code></td><td><strong>Diferenciam maiúsculas</strong>. Like aceita <code>*</code> e <code>?</code>. Para ignorar maiúsculas: <code>StringEqualsIgnoreCase</code></td></tr>
+  <tr><td><code>ArnEquals</code>, <code>ArnLike</code></td><td>Comparam ARNs parte por parte; recomendados para chaves de ARN</td></tr>
+  <tr><td><code>IpAddress</code>, <code>NotIpAddress</code></td><td>IP ou faixa; IP sem máscara vira <code>/32</code></td></tr>
+  <tr><td><code>Bool</code>, <code>Date...</code>, <code>Numeric...</code></td><td>Verdadeiro ou falso, datas, números</td></tr>
+  <tr><td>Sufixo <code>...IfExists</code></td><td>Se a chave não existe no pedido, a condição vale como verdadeira</td></tr>
+  <tr><td><code>Null</code></td><td>Confere se a chave existe: <code>true</code> quando ausente, <code>false</code> quando presente</td></tr>
+</table>
+<ul class="clean">
+  <li><strong>Chave ausente</strong>, regra geral: a condição é <strong>falsa</strong> (com exceção dos operadores negados como <code>StringNotLike</code>, de <code>...IfExists</code> e de <code>Null</code>).</li>
+  <li><strong>E e OU</strong>: vários operadores numa Condition são E; várias chaves num operador são E; vários valores para a mesma chave são OU.</li>
+  <li><strong>Chaves multivaloradas</strong>: <code>ForAnyValue:</code> (pelo menos um valor bate) e <code>ForAllValues:</code> (todos os valores batem). Armadilha: <code>ForAllValues</code> "returns true if there are no context keys in the request". Num Allow, combine com <code>"Null": {"chave": "false"}</code> para exigir que a chave exista. Não use esses prefixos com chaves de valor único.</li>
+</ul>
+
+<h3>5. As chaves globais que a prova mais usa</h3>
+<table>
+  <tr><th>Chave</th><th>Uso e detalhe</th></tr>
+  <tr><td><code>aws:PrincipalOrgID</code></td><td>Só principais da minha organização; "an alternative to listing all the account IDs"</td></tr>
+  <tr><td><code>aws:ResourceOrgID</code></td><td>Só recursos da minha organização (perímetro de dados na saída)</td></tr>
+  <tr><td><code>aws:PrincipalArn</code></td><td>Para roles, traz o ARN da <strong>role</strong>, não o da sessão nem o do usuário que a assumiu</td></tr>
+  <tr><td><code>aws:SourceArn</code>, <code>aws:SourceAccount</code></td><td>Só existem quando um serviço da AWS chama outro em nome de um recurso (por exemplo, o S3 publicando no SNS traz o ARN do bucket); protegem contra confused deputy</td></tr>
+  <tr><td><code>aws:SourceIp</code></td><td>Só IP público; <strong>não existe</strong> quando o pedido vem por VPC endpoint</td></tr>
+  <tr><td><code>aws:VpcSourceIp</code>, <code>aws:SourceVpc</code>, <code>aws:SourceVpce</code></td><td>Só existem com VPC endpoint; use <code>aws:VpcSourceIp</code> sempre junto de uma chave de VPC</td></tr>
+  <tr><td><code>aws:MultiFactorAuthPresent</code>, <code>aws:MultiFactorAuthAge</code></td><td>Só existem com credenciais temporárias; <strong>ausentes</strong> com access keys de longo prazo</td></tr>
+  <tr><td><code>aws:SecureTransport</code></td><td>Sempre presente; exige HTTPS</td></tr>
+  <tr><td><code>aws:RequestedRegion</code></td><td>Restringe Regiões; chamadas ao IAM sempre usam us-east-1</td></tr>
+  <tr><td><code>aws:PrincipalTag</code>, <code>aws:ResourceTag</code>, <code>aws:RequestTag</code>, <code>aws:TagKeys</code></td><td>Controle por tags (ABAC, aula 4.4); chaves de tag não diferenciam maiúsculas, valores diferenciam</td></tr>
+  <tr><td><code>aws:CalledVia</code>, <code>aws:ViaAWSService</code></td><td>A chamada veio através de um serviço usando as credenciais do principal (por exemplo, CloudFormation ou Athena)</td></tr>
+  <tr><td><code>aws:PrincipalIsAWSService</code></td><td>Verdadeiro quando quem chama é um serviço da AWS diretamente</td></tr>
+  <tr><td><code>aws:TokenIssueTime</code></td><td>Quando a credencial temporária foi emitida; base para revogar sessões antigas (aula 2.16)</td></tr>
+  <tr><td><code>sts:ExternalId</code></td><td>Terceiro assumindo role na sua conta; o ID é gerado pelo terceiro, único por cliente, e não é segredo</td></tr>
+</table>
+<p>As chaves do KMS, como <code>kms:ViaService</code> e <code>kms:EncryptionContext</code>, ficam para a aula 5.3.</p>
+
+<h3>6. Três padrões prontos</h3>
+<ul class="clean">
+  <li><strong>Exigir MFA</strong>: <code>Deny</code> + <code>NotAction</code> (as ações para configurar o próprio MFA) + <code>"BoolIfExists": {"aws:MultiFactorAuthPresent": "false"}</code>. Com <code>IfExists</code>, quem usa access key (chave ausente) também é negado. A forma com <code>Bool</code> simples num Deny é marcada pela documentação como não recomendada.</li>
+  <li><strong>Restringir Regiões</strong>: <code>Deny</code> + <code>NotAction</code> com os serviços globais (<code>cloudfront:*</code>, <code>iam:*</code>, <code>organizations:*</code>, <code>route53:*</code>, <code>support:*</code>) + <code>StringNotEquals</code> em <code>aws:RequestedRegion</code>. Os serviços globais ficam de fora porque o endpoint deles está em us-east-1. Essa política não permite nada; só nega.</li>
+  <li><strong>Serviço publicando no seu recurso</strong>: <code>"Principal": {"Service": "sns.amazonaws.com"}</code> mais <code>aws:SourceArn</code> (o tópico exato) ou <code>aws:SourceAccount</code>, para que só o seu recurso use o serviço contra a sua fila.</li>
+</ul>
+
+<div class="key">
+  <strong>Ideia central</strong>
+  Leia Effect, Action, Resource, Principal (só em política de recurso; ARN de conta delega à conta) e Condition. <code>Allow</code> + <code>NotAction</code> libera tudo menos a lista; <code>Deny</code> + <code>NotAction</code> nega tudo menos a lista. String e ARN diferenciam maiúsculas. Chave ausente torna a condição falsa, salvo <code>IfExists</code> (verdadeira), <code>Null</code> e <code>ForAllValues</code> (verdadeira: combine com Null). Chaves que somem: <code>aws:SourceIp</code> via VPC endpoint, MFA com access key, <code>aws:SourceArn</code> fora de chamadas entre serviços. Use <code>aws:PrincipalOrgID</code> em vez de listar contas, <code>aws:SourceArn</code> e <code>aws:SourceAccount</code> contra confused deputy, <code>sts:ExternalId</code> com terceiros.
+</div>
+
+<!-- COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<ol class="clean">
+  <li><strong>Allow + NotAction iam:*</strong>: libera todos os outros serviços da AWS ao time de dados. Fábio troca por um Allow com as ações de dados de que o time precisa.</li>
+  <li><strong>37 contas listadas</strong>: troca pela condição <code>StringEquals</code> em <code>aws:PrincipalOrgID</code> com o ID da organização. Conta nova entra sozinha; conta que sai perde o acesso.</li>
+  <li><strong>MFA que não pega scripts</strong>: troca <code>Bool</code> por <code>BoolIfExists</code>. Com access keys a chave não existe, e o <code>IfExists</code> faz o Deny valer.</li>
+  <li><strong>IP do escritório e VPC endpoint</strong>: o <code>aws:SourceIp</code> não existe em pedidos pelo endpoint. A política passa a aceitar o IP do escritório <strong>ou</strong> o <code>aws:SourceVpce</code> do endpoint da VPC.</li>
+  <li><strong>SNS sem condição</strong>: acrescenta <code>ArnEquals</code> em <code>aws:SourceArn</code> com o ARN do tópico da Pequi. Um tópico de outra conta não consegue mais usar o SNS para escrever na fila.</li>
+</ol>
+
+<h3>Consequências de fazer errado</h3>
+<table>
+  <tr><th>Erro</th><th>O que acontece</th></tr>
+  <tr><td>Allow com NotAction</td><td>Libera serviços em que ninguém pensou, inclusive os lançados depois</td></tr>
+  <tr><td>Deny de MFA com <code>Bool</code> em vez de <code>BoolIfExists</code></td><td>Access keys passam, porque a chave de MFA não existe nelas</td></tr>
+  <tr><td>Restringir só por <code>aws:SourceIp</code></td><td>Tudo que chega por VPC endpoint é negado (ou liberado, num Deny com NotIpAddress mal pensado)</td></tr>
+  <tr><td><code>ForAllValues</code> num Allow sem checar a chave</td><td>Pedidos sem nenhuma tag passam pela condição</td></tr>
+  <tr><td>Principal de serviço sem <code>aws:SourceArn</code></td><td>Confused deputy: outro cliente usa o serviço contra o seu recurso</td></tr>
+  <tr><td><code>StringEquals</code> com valor em maiúsculas diferentes</td><td>A condição não bate e o acesso falha</td></tr>
+  <tr><td>Restringir Regiões sem excluir os serviços globais</td><td>Chamadas ao IAM, que usam us-east-1, passam a falhar</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>NotAction</dt>
+  <dd>Todas as ações exceto as listadas. <span class="avoid">Evite: usar com Allow.</span></dd>
+  <dt>NotPrincipal</dt>
+  <dd>Todos os principais exceto os listados; só com Deny e não recomendado.</dd>
+  <dt>...IfExists</dt>
+  <dd>Sufixo que torna a condição verdadeira quando a chave não existe.</dd>
+  <dt>Null</dt>
+  <dd>Operador que testa se uma chave existe no pedido.</dd>
+  <dt>ForAllValues e ForAnyValue</dt>
+  <dd>Prefixos para chaves multivaloradas. <span class="avoid">Evite: esquecer que ForAllValues é verdadeiro sem a chave.</span></dd>
+  <dt>aws:PrincipalOrgID</dt>
+  <dd>ID da organização de quem pede; troca a lista de contas.</dd>
+  <dt>aws:SourceArn e aws:SourceAccount</dt>
+  <dd>Recurso e conta de origem quando um serviço age em nome de um recurso.</dd>
+  <dt>sts:ExternalId</dt>
+  <dd>Identificador exigido de um terceiro ao assumir role; gerado por ele, único por cliente.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Uma política tem <code>"Effect": "Allow"</code>, <code>"NotAction": "iam:*"</code> e <code>"Resource": "*"</code>. O que ela faz?</p>
+  <button data-ok="0">Nega todas as ações do IAM e nada mais.</button>
+  <button data-ok="0">Permite só as ações do IAM.</button>
+  <button data-ok="1">Permite todas as ações de todos os serviços, exceto as do IAM.</button>
+  <button data-ok="0">Não tem efeito, porque NotAction só funciona com Deny.</button>
+  <div class="why">Com Allow, o NotAction libera tudo que não está na lista. É um padrão perigoso, porque inclui serviços que ninguém planejou liberar.</div>
+</div>
+
+<div class="q">
+  <p>2. Uma política nega tudo quando <code>"Bool": {"aws:MultiFactorAuthPresent": "false"}</code>. Usuários no console sem MFA são barrados, mas scripts com access keys de longo prazo continuam funcionando. Por quê?</p>
+  <button data-ok="1">Com access keys de longo prazo a chave aws:MultiFactorAuthPresent não existe, então a condição é falsa; o certo é BoolIfExists.</button>
+  <button data-ok="0">Access keys sempre ignoram políticas de Deny.</button>
+  <button data-ok="0">O operador Bool diferencia maiúsculas e o valor deveria ser "False".</button>
+  <button data-ok="0">Falta a chave aws:MultiFactorAuthAge.</button>
+  <div class="why">A chave só existe com credenciais temporárias. Sem ela, Bool resulta em falso e o Deny não se aplica. BoolIfExists trata a ausência como verdadeira.</div>
+</div>
+
+<div class="q">
+  <p>3. Uma bucket policy libera acesso só quando <code>aws:SourceIp</code> está na faixa do escritório. Instâncias EC2 numa VPC, acessando o S3 por um gateway endpoint, recebem AccessDenied. Qual ajuste resolve?</p>
+  <button data-ok="0">Adicionar os IPs privados das instâncias em aws:SourceIp.</button>
+  <button data-ok="0">Trocar IpAddress por StringLike.</button>
+  <button data-ok="0">Usar aws:PrincipalArn com o ARN do endpoint.</button>
+  <button data-ok="1">Permitir também pedidos com aws:SourceVpce igual ao ID do endpoint, já que aws:SourceIp não existe em pedidos por VPC endpoint.</button>
+  <div class="why">aws:SourceIp só vale para IP público e não está presente quando o pedido passa por VPC endpoint. Para esse caminho, use aws:SourceVpce ou aws:SourceVpc.</div>
+</div>
+
+<div class="q">
+  <p>4. Uma fila SQS permite <code>sqs:SendMessage</code> para o principal <code>sns.amazonaws.com</code>, sem condições. Qual é o risco e a correção?</p>
+  <button data-ok="0">Nenhum risco; só o SNS pode usar a permissão.</button>
+  <button data-ok="1">Confused deputy: um tópico SNS de qualquer conta poderia publicar na fila. Corrija com aws:SourceArn do tópico (ou aws:SourceAccount).</button>
+  <button data-ok="0">O risco é a fila ficar pública; corrija com aws:SecureTransport.</button>
+  <button data-ok="0">O risco é o SNS ler a fila; corrija com NotAction.</button>
+  <div class="why">A política autoriza o serviço, não quem configurou o serviço. aws:SourceArn e aws:SourceAccount limitam a origem ao seu recurso.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03-domain4.html">SCS-C03 exam guide, Content Domain 4: Identity and Access Management</a> (início do guia: <a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03.html">exam guide</a>). Tarefa 4.2, habilidade 4.2.3.</li>
+  <li>Elementos: <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_elements_version.html">Version</a>, <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_elements_principal.html">Principal</a>, <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_elements_notprincipal.html">NotPrincipal</a>, <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_elements_notaction.html">NotAction</a> e <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_elements_resource.html">Resource</a>.</li>
+  <li>Condições: <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_elements_condition_operators.html">operators</a>, <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_condition-single-vs-multi-valued-context-keys.html">single and multivalued keys</a>, <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_condition-logic-multiple-context-keys-or-values.html">multiple keys and values</a> e <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_condition-keys.html">global condition keys</a>. <span class="next">Leia a seguir</span></li>
+  <li><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/confused-deputy.html">Confused deputy problem</a> e <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_common-scenarios_third-party.html">third-party access with external ID</a>.</li>
+  <li>Exemplos: <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_examples_aws_deny-requested-region.html">deny by requested Region</a> e <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_examples_aws_my-sec-creds-self-manage-mfa-only.html">MFA-only</a>.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>
