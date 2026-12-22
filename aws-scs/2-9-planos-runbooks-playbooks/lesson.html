@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>2.9 Planos, runbooks e playbooks | SCS-C03</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; margin: 0 0 18px; }
+  pre .cm { color: #8C9BAB; } pre .kw { color: #9DB8E8; } pre .st { color: #E2C59A; }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  svg .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, pre, .box { break-inside: avoid; }
+  }
+</style>
+<style id="tl-css">.tempo-leitura{color:#5B6875;font-size:14px;margin:-4px 0 18px}</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">SCS-C03</a> / Domínio 2 / 2.9</p>
+<h1>2.9 Planos, runbooks e playbooks</h1>
+<p class="tempo-leitura">Tempo de leitura: cerca de 11 min</p>
+<p class="promise">Na hora de um incidente, ninguém deveria precisar inventar o que fazer. Para isso existem três documentos: o plano, que organiza a resposta; o playbook, que diz o que fazer em cada tipo de incidente; e o runbook, que executa os passos, de preferência sozinho. Esta aula ensina a diferença e as ferramentas da AWS que viram esses documentos em ação: Automation, OpsCenter, notebooks e o serviço AWS Security Incident Response.</p>
+
+<div class="box">
+  <strong>O que o guia oficial do exame pede aqui</strong>
+  <p>Domínio 2, tarefa 2.1. Habilidade 2.1.1: "Design and implement response plans and runbooks to respond to security incidents (for example, Systems Manager OpsCenter, Amazon SageMaker AI notebooks)" (desenhar e implementar planos de resposta e runbooks, por exemplo com o OpsCenter e notebooks do SageMaker AI).</p>
+</div>
+
+<figure aria-label="Mapa da aula: do plano ao playbook e ao runbook automatizado, com o OpsCenter centralizando o item">
+<svg viewBox="0 0 720 200" role="img">
+  <defs>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+  </defs>
+  <rect x="10" y="60" width="180" height="80" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="100" y="90" text-anchor="middle" font-size="13" fill="#263444">Plano de resposta</text>
+  <text x="100" y="112" text-anchor="middle" font-size="12" fill="#4A5D72">quem, papéis, comunicação</text>
+  <rect x="270" y="60" width="180" height="80" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="360" y="90" text-anchor="middle" font-size="13" fill="#5B4630">Playbook</text>
+  <text x="360" y="112" text-anchor="middle" font-size="12" fill="#5B4630">o que fazer neste tipo</text>
+  <rect x="530" y="60" width="180" height="80" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="620" y="90" text-anchor="middle" font-size="13" fill="#2F8A5B">Runbook</text>
+  <text x="620" y="112" text-anchor="middle" font-size="12" fill="#2F8A5B">como fazer, automatizado</text>
+  <line x1="190" y1="100" x2="268" y2="100" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="450" y1="100" x2="528" y2="100" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <text x="360" y="176" text-anchor="middle" font-size="12" fill="#4A5D72">OpsCenter junta o item, os recursos e os runbooks</text>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 5 palavras</strong>
+  <dl>
+    <dt>Plano de resposta a incidentes</dt>
+    <dd>O documento formal que organiza a resposta: equipe, papéis, comunicação, fases e níveis de gravidade.</dd>
+    <dt>Playbook</dt>
+    <dd>O roteiro para um tipo de incidente ("chave vazada", "bucket público"): decisões, responsáveis e passos técnicos.</dd>
+    <dt>Runbook</dt>
+    <dd>Os passos executáveis, de preferência automatizados; no Systems Manager, um documento de Automation.</dd>
+    <dt>OpsItem</dt>
+    <dd>Um "chamado" no OpsCenter do Systems Manager, com os dados do problema, os recursos afetados e os runbooks para resolver.</dd>
+    <dt>Notebook Jupyter</dt>
+    <dd>Um documento interativo que mistura texto explicativo e código executável; o SageMaker AI oferece instâncias com ele.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>A analogia</h2>
+<h3>A cozinha de um restaurante grande</h3>
+<p>Um restaurante grande tem o <strong>regimento da cozinha</strong>: quem é o chefe, quem cuida de cada praça, como se avisa o salão quando algo dá errado. Tem a <strong>ficha de cada emergência</strong>: "faltou gás", "queimou o molho do prato do dia", com o que decidir e quem faz. E tem as <strong>receitas padronizadas</strong>, passo a passo, que qualquer cozinheiro executa igual, algumas já programadas na máquina. Cada problema vira uma <strong>comanda</strong> no quadro, com tudo o que importa sobre ele. Quando o caso é grave, o restaurante chama a <strong>consultoria de plantão</strong> com quem tem contrato.</p>
+<table>
+  <tr><th>Na cozinha</th><th>Na resposta a incidentes</th></tr>
+  <tr><td>O regimento da cozinha</td><td>O plano de resposta a incidentes</td></tr>
+  <tr><td>A ficha de cada emergência</td><td>O playbook</td></tr>
+  <tr><td>A receita passo a passo, na máquina</td><td>O runbook de Automation do Systems Manager</td></tr>
+  <tr><td>A comanda no quadro</td><td>O OpsItem do OpsCenter</td></tr>
+  <tr><td>O caderno de receitas que se testa ao vivo</td><td>O notebook Jupyter de investigação</td></tr>
+  <tr><td>A consultoria de plantão</td><td>O AWS Security Incident Response</td></tr>
+</table>
+
+<!-- CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>Os papéis soltos da Bacuri Telecom</h3>
+<p>Na operadora fictícia Bacuri, a resposta a incidentes vive em mensagens antigas de chat e na memória de duas pessoas. No último caso, um bucket público com dados de clientes, cada analista fez uma coisa: um apagou a política, outro mudou as ACLs, ninguém avisou o jurídico, e ninguém registrou nada. A nova gerente de segurança, Carla, recebe a missão de transformar isso em um programa documentado e, onde der, automático, com aprovação humana para as ações mais arriscadas.</p>
+
+<!-- O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></svg></span>Por que é difícil</h2>
+<p>Sem documento, cada incidente é improviso: passos esquecidos, ações conflitantes, prova perdida, comunicação atrasada. Automatizar tudo também não é a resposta: algumas ações (isolar um servidor de produção) precisam de alguém que aprove. E o conhecimento de investigação (quais consultas rodar) se perde quando quem sabe sai de férias. Na prova, as palavras-chave são "padronizar a resposta", "executar passos automaticamente", "exigir aprovação", "centralizar itens operacionais" e "investigação interativa e documentada".</p>
+
+<!-- AS PEÇAS -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>As peças</h2>
+
+<h3>1. Plano e playbook, segundo a AWS</h3>
+<p>A boa prática SEC10-BP02 diz que "the first document to develop for incident response is the incident response plan" (o primeiro documento a criar é o plano de resposta), em formato formal, com seções como: visão geral da equipe, papéis e responsabilidades, plano de comunicação (e meios de comunicação reserva), fases da resposta, e definições de gravidade e prioridade.</p>
+<p>A SEC10-BP04 define que "incident response playbooks provide prescriptive guidance and steps to follow when a security event occurs" (playbooks dão orientação e passos a seguir quando ocorre um evento de segurança), com passos técnicos para o analista. Um playbook tem: visão geral, pré-requisitos, comunicação e escalonamento, passos de resposta nas fases (detectar, analisar, conter, erradicar, recuperar), incluindo "que consultas o analista deve rodar" e "que código executar", e o resultado esperado.</p>
+<p>O <strong>runbook</strong> é a parte executável: os passos do playbook escritos como algo que a máquina roda. Uma forma simples de lembrar: o playbook diz <strong>o quê</strong> e <strong>quem</strong>; o runbook diz <strong>como</strong>, passo a passo.</p>
+
+<h3>2. Runbooks no Systems Manager Automation</h3>
+<p>Um runbook de Automation executa ações em recursos da AWS. A AWS oferece prontos, como o <code>AWS-DisableS3BucketPublicReadWrite</code>, que usa o S3 Block Public Access para "disable read and write access for a public S3 bucket" (desligar leitura e escrita públicas de um bucket). Você também escreve os seus (isolar instância, tirar snapshot). Recursos que caem:</p>
+<ul class="clean">
+  <li><strong>Aprovação humana</strong> com a ação <code>aws:approve</code>: "temporarily pauses an automation until designated principals either approve or reject the action" (pausa a automação até as pessoas designadas aprovarem ou rejeitarem). Avisa por um tópico SNS (o nome precisa começar com "Automation"), aceita até 10 aprovadores, exige pelo menos 1 aprovação por padrão, e espera 7 dias por padrão (máximo 30). Essa ação não funciona em automações de várias contas e Regiões.</li>
+  <li><strong>Várias contas e Regiões</strong> a partir de uma conta central (de preferência um administrador delegado): a role <code>AWS-SystemsManager-AutomationAdministrationRole</code> na conta central e a <code>AWS-SystemsManager-AutomationExecutionRole</code> em cada conta alvo, criada de preferência com StackSets.</li>
+  <li><strong>Gatilhos:</strong> manual, alvo de uma regra do EventBridge, janela de manutenção, ou remediação de uma regra do AWS Config (aulas 1.16 e 2.6).</li>
+</ul>
+
+<h3>3. OpsCenter: o chamado com tudo dentro</h3>
+<p>O OpsCenter é o lugar central para "view, investigate, and resolve operational work items (OpsItems)" (ver, investigar e resolver itens operacionais). Depois de integrado, os serviços criam OpsItems sozinhos: uma regra do EventBridge com o alvo "Systems Manager OpsItem" cria um item a cada evento, e alarmes do CloudWatch também podem criar. Cada OpsItem junta os dados do problema, os recursos afetados e os runbooks de Automation ligados a ele, que podem ser executados dali. Um OpsItem novo começa com status "Open".</p>
+
+<h3>4. Notebooks para investigação</h3>
+<p>Uma instância de notebook do SageMaker AI é "a machine learning (ML) compute instance running the Jupyter Notebook application" (uma instância de computação que roda o Jupyter Notebook). Na resposta a incidentes, o notebook vira um <strong>playbook de investigação interativo</strong>: o texto explica cada passo, e as células rodam as consultas (por exemplo, ao Athena ou ao CloudTrail Lake). Fica documentado, reaproveitável e igual para todos. A própria AWS cita, entre os recursos da SEC10-BP04, a construção de um runbook de resposta a incidentes com playbooks em Jupyter e CloudTrail Lake.</p>
+
+<h3>5. AWS Security Incident Response</h3>
+<p>É o serviço gerenciado da AWS, anunciado no re:Invent 2024, que "monitors your AWS environment for threats, triages security findings on your behalf, and engages you only when action is required" (monitora ameaças, faz a triagem dos findings por você e só chama quando é preciso agir).</p>
+<ul class="clean">
+  <li>Não gera findings: recebe os do <strong>GuardDuty</strong> e de ferramentas de terceiros integradas ao <strong>Security Hub CSPM</strong>. Achados de postura e conformidade não passam pela triagem.</li>
+  <li>Abre <strong>casos proativos</strong> sozinho (com o prefixo "[Proactive case]") e aceita <strong>casos reativos</strong> abertos por você; nos casos atendidos pela AWS, a meta de primeiro contato é de 15 minutos.</li>
+  <li>A equipe de engenheiros de resposta da AWS está sempre disponível.</li>
+  <li>Ativado pela organização, de preferência por um administrador delegado, para a organização inteira ou para OUs específicas.</li>
+</ul>
+
+<div class="key">
+  <strong>Ideia central</strong>
+  Plano: o documento formal (equipe, papéis, comunicação, fases, gravidade). Playbook: o que fazer e quem faz num tipo de incidente. Runbook: o como, executável; no Systems Manager Automation, com aprovação humana (<code>aws:approve</code>), várias contas e Regiões, e gatilhos por EventBridge ou Config. OpsCenter centraliza cada problema num OpsItem com runbooks. Notebooks Jupyter no SageMaker AI documentam investigações executáveis. O AWS Security Incident Response faz triagem e chama especialistas da AWS.
+</div>
+
+<!-- COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<ol class="clean">
+  <li><strong>Plano:</strong> Carla escreve o plano de resposta da Bacuri: gerente do incidente, responsáveis por área, porta-voz para clientes e reguladores, canais reserva e quatro níveis de gravidade.</li>
+  <li><strong>Playbooks:</strong> um por tipo de incidente frequente. O de "bucket público" diz: quem decide, quando avisar o jurídico, que consultas rodar no CloudTrail e no Macie, e o que é sucesso.</li>
+  <li><strong>Runbooks:</strong> uma regra do EventBridge, sobre o finding de bucket público, dispara o <code>AWS-DisableS3BucketPublicReadWrite</code>. Para isolar servidores de produção, um runbook próprio com <code>aws:approve</code> pede o aval do gerente de plantão por SNS antes de agir.</li>
+  <li><strong>OpsCenter:</strong> a mesma regra cria um OpsItem com o bucket, o finding e os runbooks ligados; o time trabalha dali.</li>
+  <li><strong>Notebook:</strong> a investigação de "dados expostos" vira um notebook Jupyter no SageMaker AI, com as consultas ao Athena e a explicação de cada passo.</li>
+  <li><strong>Apoio externo:</strong> a Bacuri ativa o AWS Security Incident Response pela conta de segurança, administradora delegada, para a organização inteira.</li>
+</ol>
+
+<h3>Consequências de fazer errado</h3>
+<table>
+  <tr><th>Erro</th><th>O que acontece</th></tr>
+  <tr><td>Resposta sem plano escrito</td><td>Ações conflitantes, comunicação atrasada, ninguém sabe quem decide</td></tr>
+  <tr><td>Automatizar o isolamento de produção sem aprovação</td><td>Um falso positivo derruba o serviço</td></tr>
+  <tr><td>Usar <code>aws:approve</code> numa automação de várias contas</td><td>Não é suportado</td></tr>
+  <tr><td>Investigação só na cabeça de uma pessoa</td><td>Sem ela, o time não sabe que consultas rodar</td></tr>
+  <tr><td>Esperar que o Security Incident Response gere findings</td><td>Ele só faz triagem do que GuardDuty e Security Hub CSPM mandam</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>Plano de resposta a incidentes</dt>
+  <dd>Documento formal com equipe, papéis, comunicação, fases e gravidade.</dd>
+  <dt>Playbook</dt>
+  <dd>Orientação e passos para um tipo de evento. <span class="avoid">Evite: tratar playbook e runbook como a mesma coisa.</span></dd>
+  <dt>Runbook (Automation)</dt>
+  <dd>Passos executáveis no Systems Manager, com controle, aprovação e alcance de várias contas.</dd>
+  <dt>aws:approve</dt>
+  <dd>Ação que pausa a automação até aprovação; padrão de 7 dias, máximo de 30.</dd>
+  <dt>OpsItem</dt>
+  <dd>Item operacional do OpsCenter com dados, recursos e runbooks.</dd>
+  <dt>AWS Security Incident Response</dt>
+  <dd>Serviço de triagem e resposta com engenheiros da AWS, sobre findings do GuardDuty e do Security Hub CSPM.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Uma empresa quer que, quando um bucket S3 ficar público, uma ação desligue automaticamente o acesso público de leitura e escrita, com o mínimo de código próprio. O que usar?</p>
+  <button data-ok="1">Uma regra do EventBridge que dispara o runbook de Automation AWS-DisableS3BucketPublicReadWrite.</button>
+  <button data-ok="0">Um notebook Jupyter que o analista roda quando lembrar.</button>
+  <button data-ok="0">Um OpsItem criado manualmente.</button>
+  <button data-ok="0">Uma função Lambda escrita do zero que apaga o bucket.</button>
+  <div class="why">O runbook pronto usa o Block Public Access para desligar leitura e escrita públicas, e a regra do EventBridge o dispara automaticamente. Apagar o bucket destrói dados e evidência.</div>
+</div>
+
+<div class="q">
+  <p>2. Um runbook de Automation isola instâncias de produção. A empresa quer que ele só execute depois que o gerente de plantão autorizar, avisado por SNS. Como fazer?</p>
+  <button data-ok="0">Rodar o runbook em várias contas e Regiões ao mesmo tempo.</button>
+  <button data-ok="1">Incluir uma etapa aws:approve com o gerente como aprovador e um tópico SNS para a notificação.</button>
+  <button data-ok="0">Criar um alarme do CloudWatch que dispare o runbook.</button>
+  <button data-ok="0">Usar o OpsCenter para aprovar automaticamente.</button>
+  <div class="why">A ação aws:approve pausa a automação até os aprovadores designados aprovarem ou rejeitarem, com aviso por SNS. Ela não funciona em automações de várias contas e Regiões.</div>
+</div>
+
+<div class="q">
+  <p>3. O time de segurança quer que as investigações de incidentes fiquem documentadas e executáveis, misturando explicação e consultas ao Athena, para qualquer analista repetir. Qual recurso atende?</p>
+  <button data-ok="0">Um documento de texto num bucket S3.</button>
+  <button data-ok="0">Um alarme do CloudWatch.</button>
+  <button data-ok="0">Uma regra do Config.</button>
+  <button data-ok="1">Notebooks Jupyter em instâncias de notebook do SageMaker AI.</button>
+  <div class="why">Notebooks Jupyter misturam texto e código executável; viram playbooks de investigação interativos e reaproveitáveis.</div>
+</div>
+
+<div class="q">
+  <p>4. Uma empresa quer que a AWS faça a triagem dos findings do GuardDuty, abra casos proativamente quando houver ameaça real e coloque engenheiros de resposta da AWS para ajudar. Qual serviço atende?</p>
+  <button data-ok="0">AWS Trusted Advisor.</button>
+  <button data-ok="1">AWS Security Incident Response.</button>
+  <button data-ok="0">Systems Manager OpsCenter.</button>
+  <button data-ok="0">Amazon Inspector.</button>
+  <div class="why">O AWS Security Incident Response recebe findings do GuardDuty e do Security Hub CSPM, faz a triagem, abre casos proativos e dá acesso aos engenheiros de resposta da AWS.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03-domain2.html">SCS-C03 exam guide, Content Domain 2: Incident Response</a> (início do guia: <a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03.html">exam guide</a>). Tarefa 2.1, habilidade 2.1.1.</li>
+  <li><a href="https://docs.aws.amazon.com/wellarchitected/latest/security-pillar/sec_incident_response_develop_management_plans.html">SEC10-BP02 Develop incident management plans</a> e <a href="https://docs.aws.amazon.com/wellarchitected/latest/security-pillar/sec_incident_response_playbooks.html">SEC10-BP04 Develop and test playbooks</a>. <span class="next">Leia a seguir</span></li>
+  <li><a href="https://docs.aws.amazon.com/systems-manager-automation-runbooks/latest/userguide/automation-aws-disables3bucketpublicreadwrite.html">AWS-DisableS3BucketPublicReadWrite</a>, <a href="https://docs.aws.amazon.com/systems-manager/latest/userguide/automation-action-approve.html">aws:approve</a> e <a href="https://docs.aws.amazon.com/systems-manager/latest/userguide/running-automations-multiple-accounts-regions.html">multi-account and multi-Region automations</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/systems-manager/latest/userguide/OpsCenter-create-OpsItems.html">Creating OpsItems</a> e <a href="https://docs.aws.amazon.com/systems-manager/latest/userguide/OpsCenter-automatically-create-OpsItems-2.html">OpsItems from EventBridge</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/sagemaker/latest/dg/nbi.html">SageMaker notebook instances</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/security-ir/latest/userguide/what-is.html">What is AWS Security Incident Response?</a>, <a href="https://docs.aws.amazon.com/security-ir/latest/userguide/when-to-contact-security-ir.html">when to contact</a> e <a href="https://docs.aws.amazon.com/security-ir/latest/userguide/deploy-configure.html">enable and configure</a>.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>
