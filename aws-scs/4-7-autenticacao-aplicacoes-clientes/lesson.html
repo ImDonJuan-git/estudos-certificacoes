@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>4.7 Autenticação de aplicações e clientes | SCS-C03</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; margin: 0 0 18px; }
+  pre .cm { color: #8C9BAB; } pre .kw { color: #9DB8E8; } pre .st { color: #E2C59A; }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  svg .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, pre, .box { break-inside: avoid; }
+  }
+</style>
+<style id="tl-css">.tempo-leitura{color:#5B6875;font-size:14px;margin:-4px 0 18px}</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">SCS-C03</a> / Domínio 4 / 4.7</p>
+<h1>4.7 Autenticação de aplicações e clientes</h1>
+<p class="tempo-leitura">Tempo de leitura: cerca de 11 min</p>
+<p class="promise">Aqui o login não é de funcionários: é dos clientes de um aplicativo e de programas que rodam fora da AWS. Esta aula separa as duas metades do Amazon Cognito (o user pool, que faz o login, e o identity pool, que entrega credenciais da AWS), mostra como validar um token de verdade, e como pipelines e pods entram na AWS por OIDC sem senha guardada.</p>
+
+<div class="box">
+  <strong>O que o guia oficial do exame pede aqui</strong>
+  <p>Domínio 4, tarefa 4.1 ("Design, implement, and troubleshoot authentication strategies"). Habilidade 4.1.1: estabelecer identidades e autenticação para humanos, aplicações e sistemas, citando o Amazon Cognito e a integração com provedores de identidade. Habilidade 4.1.2: credenciais temporárias.</p>
+</div>
+
+<figure aria-label="Mapa da aula: o user pool autentica e entrega tokens; o identity pool troca o token por credenciais temporárias da AWS">
+<svg viewBox="0 0 720 200" role="img">
+  <defs>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+  </defs>
+  <rect x="10" y="70" width="120" height="60" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="70" y="104" text-anchor="middle" font-size="13" fill="#263444">Aplicativo</text>
+  <rect x="180" y="10" width="200" height="60" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="280" y="36" text-anchor="middle" font-size="13" fill="#5B4630">User pool</text>
+  <text x="280" y="55" text-anchor="middle" font-size="11" fill="#5B4630">login: quem é você</text>
+  <rect x="180" y="130" width="200" height="60" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="280" y="156" text-anchor="middle" font-size="13" fill="#5B4630">Identity pool</text>
+  <text x="280" y="175" text-anchor="middle" font-size="11" fill="#5B4630">o que pode na AWS</text>
+  <rect x="450" y="10" width="260" height="60" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="580" y="45" text-anchor="middle" font-size="12" fill="#263444">API Gateway valida o token JWT</text>
+  <rect x="450" y="130" width="260" height="60" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="580" y="165" text-anchor="middle" font-size="12" fill="#2F8A5B">Credenciais STS: S3, DynamoDB</text>
+  <line x1="130" y1="90" x2="178" y2="45" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="280" y1="70" x2="280" y2="128" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="380" y1="40" x2="448" y2="40" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="380" y1="160" x2="448" y2="160" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 6 palavras</strong>
+  <dl>
+    <dt>Autenticação e autorização</dt>
+    <dd>Autenticação responde "quem é você?"; autorização responde "o que você pode fazer?".</dd>
+    <dt>JWT (JSON Web Token)</dt>
+    <dd>Um "ingresso digital" assinado, com informações (claims) sobre a pessoa. O Cognito entrega três: ID token, access token e refresh token.</dd>
+    <dt>Claim</dt>
+    <dd>Cada informação dentro do token: o ID do usuário (<code>sub</code>), para qual aplicativo ele foi emitido (<code>aud</code> ou <code>client_id</code>), quando vence (<code>exp</code>).</dd>
+    <dt>Provedor de identidade (IdP)</dt>
+    <dd>Quem faz o login: Google, Apple, o diretório da empresa (SAML), o GitHub (OIDC).</dd>
+    <dt>JWKS (JSON Web Key Set)</dt>
+    <dd>A lista de chaves públicas publicada pelo emissor do token, usada para conferir a assinatura.</dd>
+    <dt>Usuário convidado (guest)</dt>
+    <dd>Quem usa o aplicativo sem fazer login.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>A analogia</h2>
+<h3>A recepção e o guarda-volumes de uma academia</h3>
+<p>Na academia, a <strong>recepção</strong> faz o cadastro, confere a senha ou a biometria e entrega uma <strong>carteirinha</strong> com nome, plano e validade. A carteirinha prova quem você é, mas não abre nada sozinha. No <strong>guarda-volumes</strong>, você troca a carteirinha por uma <strong>chave de armário</strong> que vale só durante o treino, e cada chave abre só o <strong>armário com o seu número</strong>. Quem vem fazer aula experimental recebe uma chave mais limitada, de <strong>visitante</strong>. A catraca da sala de musculação confere a carteirinha olhando o <strong>holograma</strong>, não só a foto, porque uma carteirinha falsa pode ter a foto certa.</p>
+<table>
+  <tr><th>Na academia</th><th>Na AWS</th></tr>
+  <tr><td>Recepção com cadastro e login</td><td>Cognito user pool</td></tr>
+  <tr><td>Carteirinha</td><td>Tokens JWT (ID e access)</td></tr>
+  <tr><td>Guarda-volumes que troca carteirinha por chave</td><td>Cognito identity pool</td></tr>
+  <tr><td>Chave de armário que vale durante o treino</td><td>Credenciais temporárias do STS</td></tr>
+  <tr><td>Armário com o seu número</td><td>Variável <code>${cognito-identity.amazonaws.com:sub}</code> na política</td></tr>
+  <tr><td>Chave de visitante</td><td>Role de usuário não autenticado (guest)</td></tr>
+  <tr><td>Conferir o holograma</td><td>Validar a assinatura do JWT com o JWKS</td></tr>
+</table>
+
+<!-- CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>O aplicativo da Jenipapo Fit</h3>
+<p>A startup fictícia Jenipapo Fit lança um aplicativo de treinos com 200 mil usuários. Os clientes entram com e-mail ou com a conta do Google, enviam fotos de evolução para o S3 e consultam treinos por uma API. A primeira versão tem problemas: as fotos são enviadas com uma access key embutida no aplicativo; o backend só decodifica o token para ler o e-mail, sem conferir nada; um usuário conseguiu ver fotos de outro mudando o caminho no pedido; há ataques de senha vazada contra o login; e o pipeline do GitHub usa uma access key de administrador. A engenheira Carla redesenha a autenticação.</p>
+
+<!-- O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></svg></span>Por que é difícil</h2>
+<p>As duas metades do Cognito têm nomes parecidos e fazem coisas diferentes: uma diz quem é a pessoa, a outra diz o que ela pode fazer na AWS. Decodificar um token parece validar, mas qualquer um consegue montar um token com o conteúdo que quiser; sem conferir a assinatura, ele não prova nada. E confiar num provedor OIDC sem restringir o <code>sub</code> abre a role para quem não devia. A prova testa essas três fronteiras.</p>
+
+<!-- AS PEÇAS -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>As peças</h2>
+
+<h3>1. User pool ou identity pool?</h3>
+<table>
+  <tr><th></th><th>User pool</th><th>Identity pool</th></tr>
+  <tr><td>Pergunta</td><td>"Who is this user? (authentication)"</td><td>"What AWS resources may this user reach? (authorization)"</td></tr>
+  <tr><td>Faz</td><td>Cadastro, login, MFA, recuperação de senha, federação com Google, Facebook, Amazon, Apple, SAML e OIDC, páginas de login prontas</td><td>Troca um token (do user pool, de um provedor público, OIDC, SAML ou de um provedor próprio) por credenciais temporárias da AWS</td></tr>
+  <tr><td>Entrega</td><td>Tokens JWT</td><td>Credenciais do STS ligadas a uma role</td></tr>
+  <tr><td>Use quando</td><td>"Login de usuários do aplicativo"; a API valida o token</td><td>"O aplicativo acessa S3 ou DynamoDB direto"</td></tr>
+</table>
+<p>Os dois podem ser usados juntos: o user pool faz o login, e o identity pool troca o token por credenciais.</p>
+
+<h3>2. Recursos do user pool que caem</h3>
+<ul class="clean">
+  <li><strong>Grupos</strong>: cada grupo pode ter uma role IAM. Se o usuário está em vários, vale o grupo de <strong>menor</strong> precedência ("Zero is the top precedence value"), que vira o claim <code>cognito:preferred_role</code> no ID token. Grupos não podem ser aninhados.</li>
+  <li><strong>Gatilhos Lambda</strong>: pre sign-up, post confirmation, migrate user (trazer usuários de um sistema antigo no primeiro login), pre e post authentication, <strong>pre token generation</strong> (acrescentar ou tirar claims), custom message, custom sender e os três de desafio personalizado. Cada um tem 5 segundos para responder.</li>
+  <li><strong>Threat protection</strong> (no plano Plus): detecção de credenciais comprometidas e autenticação adaptativa (pedir MFA ou bloquear conforme o risco do login), além de listas de IP. Começa em modo só de auditoria; a documentação sugere duas semanas ou mais assim antes do modo completo. Não avalia logins por provedores externos.</li>
+  <li><strong>WAF</strong>: uma web ACL pode proteger o user pool de pedidos indesejados (aula 3.5).</li>
+  <li><strong>Integrações</strong>: o API Gateway valida tokens do user pool (autorizador do Cognito, aula 3.6), e o <strong>Application Load Balancer</strong> pode autenticar antes de encaminhar, com as ações <code>authenticate-cognito</code> ou <code>authenticate-oidc</code>, só em listeners HTTPS.</li>
+</ul>
+
+<h3>3. Validar um JWT: decodificar não é validar</h3>
+<ol class="clean">
+  <li>Conferir a <strong>assinatura</strong> (RS256) com as chaves públicas do JWKS do user pool, em <code>https://cognito-idp.&lt;região&gt;.amazonaws.com/&lt;userPoolId&gt;/.well-known/jwks.json</code>.</li>
+  <li>Conferir <code>exp</code> (não venceu) e <code>iss</code> (emitido pelo seu user pool).</li>
+  <li>Conferir o aplicativo: <code>aud</code> no ID token, <code>client_id</code> no access token, iguais ao ID do seu app client.</li>
+  <li>Conferir <code>token_use</code>: <code>access</code> ou <code>id</code>, conforme o que a API aceita.</li>
+</ol>
+<p>Para Node.js, a documentação recomenda a biblioteca <code>aws-jwt-verify</code>. A checagem local não detecta token revogado; para isso, consulte o serviço ou use access tokens de vida curta.</p>
+
+<h3>4. Identity pool: credenciais por usuário</h3>
+<ul class="clean">
+  <li>Duas roles: a de <strong>autenticados</strong> e a de <strong>não autenticados</strong> (convidados), esta mais restrita. Ou regras: até 25 regras por provedor, avaliadas em ordem, que escolhem a role por um claim; ou a role vinda do token (<code>cognito:preferred_role</code>).</li>
+  <li>A trust policy das roles confia em <code>cognito-identity.amazonaws.com</code> com <code>sts:AssumeRoleWithWebIdentity</code>, e precisa das condições <code>cognito-identity.amazonaws.com:aud</code> (o ID do identity pool; obrigatória) e <code>cognito-identity.amazonaws.com:amr</code> (<code>authenticated</code> ou <code>unauthenticated</code>).</li>
+  <li><strong>Isolar cada usuário</strong>: a variável <code>${cognito-identity.amazonaws.com:sub}</code> é o ID da identidade no pool. Uma política com <code>arn:aws:s3:::bucket/${cognito-identity.amazonaws.com:sub}/*</code> faz cada usuário só alcançar a própria pasta.</li>
+  <li><strong>ABAC</strong>: o identity pool pode mapear claims do token para principal tags (exige <code>sts:TagSession</code> na trust policy). Se mapear atributos personalizados, garanta que o usuário não possa alterá-los.</li>
+  <li>O Cognito Sync não aceita novos clientes; a recomendação é o AWS AppSync.</li>
+</ul>
+
+<h3>5. Programas fora da AWS: OIDC e certificados</h3>
+<ul class="clean">
+  <li><strong>Pipelines (GitHub Actions, GitLab)</strong>: um provedor OIDC no IAM e uma role assumida com <code>AssumeRoleWithWebIdentity</code>. Na trust policy do GitHub: <code>token.actions.githubusercontent.com:aud</code> igual a <code>sts.amazonaws.com</code> e <code>token.actions.githubusercontent.com:sub</code> restringindo organização, repositório e ramo, como <code>repo:Org/Repo:ref:refs/heads/main</code>. Sem restringir o <code>sub</code>, pipelines de outras organizações podem assumir a role; o IAM recusa um <code>sub</code> que seja só curinga.</li>
+  <li><strong>Pods do EKS com IRSA</strong>: a trust policy restringe <code>...:sub</code> a <code>system:serviceaccount:&lt;namespace&gt;:&lt;service-account&gt;</code> e <code>...:aud</code> a <code>sts.amazonaws.com</code> (aula 3.8).</li>
+  <li><strong>Servidores locais ou em outra nuvem</strong>: IAM Roles Anywhere, com certificado X.509 (aula 4.6).</li>
+</ul>
+
+<div class="key">
+  <strong>Ideia central</strong>
+  User pool autentica (cadastro, login, MFA, federação, tokens JWT; grupos com precedência, gatilhos Lambda, threat protection no plano Plus). Identity pool autoriza na AWS (troca o token por credenciais STS; roles de autenticado e convidado ou por regras; trust policy com <code>aud</code> obrigatório e <code>amr</code>; <code>${cognito-identity.amazonaws.com:sub}</code> para isolar cada usuário). Validar JWT é conferir assinatura pelo JWKS, <code>exp</code>, <code>iss</code>, <code>aud</code> ou <code>client_id</code> e <code>token_use</code>. Pipelines por OIDC com <code>sub</code> restrito; servidores externos por Roles Anywhere.
+</div>
+
+<!-- COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<ol class="clean">
+  <li><strong>Login</strong>: um user pool com e-mail e federação com o Google, MFA opcional e threat protection, começando em auditoria e depois em modo completo, bloqueando logins com credenciais comprometidas.</li>
+  <li><strong>Fotos</strong>: um identity pool troca o token do user pool por credenciais temporárias. A role de autenticados só permite <code>s3:PutObject</code> e <code>s3:GetObject</code> em <code>fotos/${cognito-identity.amazonaws.com:sub}/*</code>. A access key some do aplicativo, e ninguém alcança a pasta de outro.</li>
+  <li><strong>API</strong>: o API Gateway passa a usar o autorizador do Cognito, e o backend valida assinatura, <code>exp</code>, <code>iss</code>, <code>client_id</code> e <code>token_use</code> com o <code>aws-jwt-verify</code>.</li>
+  <li><strong>Pipeline</strong>: provedor OIDC do GitHub e uma role de deploy com <code>sub</code> igual a <code>repo:jenipapo/app:ref:refs/heads/main</code>. A access key de administrador é apagada.</li>
+</ol>
+
+<h3>Consequências de fazer errado</h3>
+<table>
+  <tr><th>Erro</th><th>O que acontece</th></tr>
+  <tr><td>Access key embutida no aplicativo</td><td>Qualquer um extrai a chave do app e usa à vontade</td></tr>
+  <tr><td>Só decodificar o JWT</td><td>Um token forjado passa como verdadeiro</td></tr>
+  <tr><td>Política sem a variável do <code>sub</code></td><td>Um usuário lê as fotos de outro</td></tr>
+  <tr><td>Usar o user pool para dar acesso direto ao S3</td><td>Ele não entrega credenciais da AWS; isso é do identity pool</td></tr>
+  <tr><td>Role de convidado com as mesmas permissões dos autenticados</td><td>Quem não fez login faz tudo</td></tr>
+  <tr><td>Trust policy do GitHub sem restringir o <code>sub</code></td><td>Pipelines de outras organizações podem assumir a role</td></tr>
+  <tr><td>Threat protection direto no modo completo</td><td>Logins legítimos bloqueados sem calibragem</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>User pool</dt>
+  <dd>Diretório de usuários do aplicativo que autentica e emite JWTs.</dd>
+  <dt>Identity pool</dt>
+  <dd>Troca tokens por credenciais temporárias da AWS. <span class="avoid">Evite: confundir com o user pool.</span></dd>
+  <dt>cognito:preferred_role</dt>
+  <dd>Claim com a role do grupo de menor precedência do usuário.</dd>
+  <dt>Pre token generation</dt>
+  <dd>Gatilho Lambda que acrescenta ou remove claims dos tokens.</dd>
+  <dt>Threat protection</dt>
+  <dd>Detecção de credenciais comprometidas e autenticação adaptativa do user pool.</dd>
+  <dt>JWKS</dt>
+  <dd>Chaves públicas para validar a assinatura do token.</dd>
+  <dt>${cognito-identity.amazonaws.com:sub}</dt>
+  <dd>ID da identidade no identity pool, usado para isolar recursos por usuário.</dd>
+  <dt>Provedor OIDC no IAM</dt>
+  <dd>Confiança num emissor externo de tokens, como o GitHub, para <code>AssumeRoleWithWebIdentity</code>.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Um aplicativo móvel precisa que cada usuário logado envie arquivos para a própria pasta num bucket S3, sem credenciais fixas no app. O que usar?</p>
+  <button data-ok="0">Um user pool com um grupo por usuário.</button>
+  <button data-ok="1">Um identity pool que troca o token do usuário por credenciais temporárias, com uma política usando ${cognito-identity.amazonaws.com:sub} no caminho do objeto.</button>
+  <button data-ok="0">Uma access key de usuário IAM por cliente.</button>
+  <button data-ok="0">Presigned URLs geradas pelo próprio aplicativo com uma chave embutida.</button>
+  <div class="why">O identity pool entrega credenciais temporárias da AWS, e a variável sub isola a pasta de cada usuário. O user pool só autentica.</div>
+</div>
+
+<div class="q">
+  <p>2. Um backend lê o e-mail do usuário decodificando o JWT recebido, sem outras verificações. Qual é o risco e a correção?</p>
+  <button data-ok="0">Nenhum risco, porque o token vem do Cognito.</button>
+  <button data-ok="0">O risco é o token ficar grande demais; use só o access token.</button>
+  <button data-ok="1">Um token forjado seria aceito; é preciso validar a assinatura pelo JWKS, exp, iss, aud ou client_id e token_use.</button>
+  <button data-ok="0">O risco é o refresh token vencer; aumente a duração.</button>
+  <div class="why">Decodificar não é validar. Só a assinatura conferida com as chaves públicas do emissor prova que o token é legítimo.</div>
+</div>
+
+<div class="q">
+  <p>3. Uma role é assumida por GitHub Actions via OIDC. A trust policy confere apenas token.actions.githubusercontent.com:aud igual a sts.amazonaws.com. Qual é o problema?</p>
+  <button data-ok="0">Nenhum, o aud basta.</button>
+  <button data-ok="0">O aud deveria ser o ID da conta.</button>
+  <button data-ok="0">A role precisa de MFA.</button>
+  <button data-ok="1">Sem restringir o claim sub ao repositório e ramo, pipelines de qualquer organização no GitHub podem assumir a role.</button>
+  <div class="why">A documentação alerta: sem limitar o sub a uma organização ou repositório, GitHub Actions fora do seu controle podem assumir a role.</div>
+</div>
+
+<div class="q">
+  <p>4. Um usuário pertence a dois grupos de um user pool: Admins, com precedência 1, e Leitores, com precedência 5. Cada grupo tem uma role diferente. Qual role aparece em cognito:preferred_role?</p>
+  <button data-ok="1">A role do grupo Admins, porque o menor valor de precedência vence.</button>
+  <button data-ok="0">A role do grupo Leitores, porque o maior valor vence.</button>
+  <button data-ok="0">Nenhuma, porque usuários não podem estar em dois grupos.</button>
+  <button data-ok="0">As duas, combinadas numa só role.</button>
+  <div class="why">Zero é a maior precedência; grupos com valor menor têm prioridade, e a role deles vira cognito:preferred_role.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03-domain4.html">SCS-C03 exam guide, Content Domain 4: Identity and Access Management</a> (início do guia: <a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03.html">exam guide</a>). Tarefa 4.1, habilidades 4.1.1 e 4.1.2.</li>
+  <li>Cognito user pools: <a href="https://docs.aws.amazon.com/cognito/latest/developerguide/what-is-amazon-cognito.html">what is</a>, <a href="https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-user-pools.html">user pools</a>, <a href="https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-user-pools-user-groups.html">groups</a>, <a href="https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-user-pools-working-with-lambda-triggers.html">Lambda triggers</a>, <a href="https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-user-pool-settings-threat-protection.html">threat protection</a>, <a href="https://docs.aws.amazon.com/cognito/latest/developerguide/amazon-cognito-user-pools-using-tokens-verifying-a-jwt.html">verifying a JWT</a> e <a href="https://docs.aws.amazon.com/cognito/latest/developerguide/user-pool-waf.html">WAF</a>. <span class="next">Leia a seguir</span></li>
+  <li>Cognito identity pools: <a href="https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-identity.html">overview</a>, <a href="https://docs.aws.amazon.com/cognito/latest/developerguide/iam-roles.html">IAM roles</a>, <a href="https://docs.aws.amazon.com/cognito/latest/developerguide/role-based-access-control.html">role-based access control</a>, <a href="https://docs.aws.amazon.com/cognito/latest/developerguide/attributes-for-access-control.html">attributes for access control</a> e <a href="https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-sync.html">Cognito Sync</a>.</li>
+  <li>OIDC: <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_create_for-idp_oidc.html">role for OIDC (GitHub)</a> e <a href="https://docs.aws.amazon.com/eks/latest/userguide/associate-service-account-role.html">EKS IRSA</a>; <a href="https://docs.aws.amazon.com/elasticloadbalancing/latest/application/listener-authenticate-users.html">ALB authentication</a>.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>
