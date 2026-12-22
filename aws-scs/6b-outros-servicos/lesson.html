@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>6B Outros serviços | SCS-C03</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  .note { color: var(--muted); font-size: 14.5px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, .box { break-inside: avoid; }
+  }
+</style>
+<style id="tl-css">.tempo-leitura{color:#5B6875;font-size:14px;margin:-4px 0 18px}</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">SCS-C03</a> / Domínio 6 / 6B</p>
+<h1>6B Outros serviços</h1>
+<p class="tempo-leitura">Tempo de leitura: cerca de 11 min</p>
+<p class="promise">Alguns serviços aparecem nas perguntas sem serem o foco de nenhuma habilidade: o repositório de imagens de contêiner, os logs do EKS, as permissões da Lambda, o WorkSpaces, o Glue. Esta aula junta, serviço por serviço, o detalhe de segurança que costuma decidir a resposta, sempre pelo mesmo caso.</p>
+
+<div class="box">
+  <strong>O que o guia oficial do exame pede aqui</strong>
+  <p>Esta aula não corresponde a uma habilidade específica. Os serviços dela estão na lista de serviços cobertos pelo exame e aparecem como cenário em perguntas de vários domínios.</p>
+</div>
+
+<figure aria-label="Mapa da aula: os serviços da semana da Quero-quero, cada um com o detalhe de segurança que importa">
+<svg viewBox="0 0 720 230" role="img">
+  <rect x="260" y="85" width="200" height="60" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="360" y="112" text-anchor="middle" font-size="13" fill="#5B4630">App Quero-quero</text>
+  <text x="360" y="132" text-anchor="middle" font-size="11" fill="#5B4630">uma semana, sete sustos</text>
+  <rect x="10" y="20" width="200" height="44" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="110" y="47" text-anchor="middle" font-size="12" fill="#263444">ECR e EKS</text>
+  <rect x="10" y="93" width="200" height="44" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="110" y="120" text-anchor="middle" font-size="12" fill="#263444">Lambda e Function URL</text>
+  <rect x="10" y="166" width="200" height="44" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="110" y="193" text-anchor="middle" font-size="12" fill="#263444">Signer e Image Builder</text>
+  <rect x="510" y="20" width="200" height="44" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="610" y="47" text-anchor="middle" font-size="12" fill="#263444">WorkSpaces e CloudShell</text>
+  <rect x="510" y="93" width="200" height="44" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="610" y="120" text-anchor="middle" font-size="12" fill="#263444">Glue, Redshift, DynamoDB</text>
+  <rect x="510" y="166" width="200" height="44" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="610" y="193" text-anchor="middle" font-size="12" fill="#263444">Session Manager, Auto Scaling</text>
+  <line x1="210" y1="42" x2="258" y2="100" stroke="#CBD3DB" stroke-width="1.2"/>
+  <line x1="210" y1="115" x2="258" y2="115" stroke="#CBD3DB" stroke-width="1.2"/>
+  <line x1="210" y1="188" x2="258" y2="130" stroke="#CBD3DB" stroke-width="1.2"/>
+  <line x1="510" y1="42" x2="462" y2="100" stroke="#CBD3DB" stroke-width="1.2"/>
+  <line x1="510" y1="115" x2="462" y2="115" stroke="#CBD3DB" stroke-width="1.2"/>
+  <line x1="510" y1="188" x2="462" y2="130" stroke="#CBD3DB" stroke-width="1.2"/>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 5 palavras</strong>
+  <dl>
+    <dt>Imagem de contêiner</dt>
+    <dd>O pacote pronto de um programa, com tudo o que ele precisa para rodar; fica guardado num repositório.</dd>
+    <dt>Execution role (role de execução)</dt>
+    <dd>A role que dá a uma função Lambda permissão para acessar outros serviços.</dd>
+    <dt>Resource-based policy (política de recurso)</dt>
+    <dd>Política anexada ao próprio recurso dizendo quem de fora pode usá-lo.</dd>
+    <dt>Function URL</dt>
+    <dd>Um endereço HTTPS direto para uma função Lambda.</dd>
+    <dt>TTL (Time To Live, tempo de vida)</dt>
+    <dd>Uma data de validade gravada no item, depois da qual ele é apagado sozinho.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>A analogia</h2>
+<h3>A caixa de ferramentas da oficina</h3>
+<p>Numa oficina, a maior parte do trabalho usa as ferramentas grandes. Mas na gaveta há chaves pequenas, cada uma com uma regra própria de uso: esta só aperta no sentido horário, aquela não pode ser usada molhada, a outra perde a calibragem depois de 12 horas. Ninguém estuda cada uma a fundo; basta saber a regra que evita o acidente. Esta aula é essa gaveta.</p>
+<table>
+  <tr><th>Na oficina</th><th>Na AWS</th></tr>
+  <tr><td>Ferramentas grandes</td><td>Os serviços das aulas anteriores (IAM, KMS, GuardDuty, Config)</td></tr>
+  <tr><td>Chaves pequenas da gaveta</td><td>ECR, Lambda, WorkSpaces, Glue e os outros desta aula</td></tr>
+  <tr><td>A regra de cada chave</td><td>O detalhe de segurança que decide a pergunta</td></tr>
+</table>
+
+<!-- CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>A semana difícil da Quero-quero</h3>
+<p>O aplicativo fictício de entregas Quero-quero tem uma semana de sustos. O pipeline de deploy falha com "no basic auth credentials" no ECR. O time de segurança quer criptografar com KMS um repositório que já existe. Uma Lambda numa sub-rede pública não consegue chamar uma API externa. Uma Function URL de teste estava aberta para a internet. A equipe financeira usa WorkSpaces e precisa entrar só do escritório. O analista de dados quer ler o banco Redshift sem senha fixa. E os dados de rastreio de pedidos no DynamoDB precisam sumir depois de 30 dias. A engenheira Joana resolve um por um.</p>
+
+<!-- O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></svg></span>O que quebra e por quê</h2>
+<p>Cada serviço tem uma regra que não aparece no nome: um token que vence, uma opção que só existe na criação, uma sub-rede que parece dar internet e não dá, um tipo de autenticação que deixa tudo aberto. Sem saber a regra, a equipe perde tempo ou deixa uma porta aberta.</p>
+
+<!-- AS PEÇAS -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg></span>As peças</h2>
+
+<h3>1. Amazon ECR (repositório de imagens)</h3>
+<ul class="clean">
+  <li><strong>Criptografia</strong>: definida na <strong>criação do repositório</strong> e não pode ser mudada depois. Sem escolha, usa SSE-S3 (AES-256); com KMS, a chave <code>aws/ecr</code> ou uma sua. O ECR cria um grant na chave; para tirar o acesso, apague o repositório, não revogue o grant.</li>
+  <li><strong>Varredura</strong>: <strong>basic</strong> usa a base de CVEs (falhas conhecidas) para pacotes do sistema operacional, manual ou no envio. <strong>Enhanced</strong> usa o Amazon Inspector, contínua, e cobre sistema operacional e pacotes de linguagens (aula 3.9).</li>
+  <li><strong>Token de login</strong>: o token regional vale <strong>12 horas</strong> e só na Região que o emitiu, e não dá permissão extra. Erro de autenticação no push costuma ser token vencido, Região errada ou falta de permissão.</li>
+  <li><strong>Outras contas</strong>: por padrão só a conta dona acessa; uma <strong>repository policy</strong> libera outros. Quem acessa ainda precisa de <code>ecr:GetAuthorizationToken</code> no IAM.</li>
+</ul>
+
+<h3>2. Amazon EKS: logs do plano de controle</h3>
+<p>Cinco tipos de log: <code>api</code>, <code>audit</code>, <code>authenticator</code>, <code>controllerManager</code> e <code>scheduler</code>. Eles vão para o CloudWatch Logs, mas <strong>vêm desligados</strong>: você escolhe quais tipos ligar. A entrega é de melhor esforço, em poucos minutos.</p>
+
+<h3>3. AWS Lambda</h3>
+<ul class="clean">
+  <li><strong>Execution role</strong>: o que a função pode acessar. Políticas gerenciadas comuns: <code>AWSLambdaBasicExecutionRole</code> (logs no CloudWatch) e <code>AWSLambdaVPCAccessExecutionRole</code> (criar interfaces de rede na VPC e escrever logs).</li>
+  <li><strong>Política de recurso</strong>: quem pode chamar a função, como outro serviço (S3, por exemplo) ou outra conta, com condições como <code>aws:SourceArn</code> e <code>aws:SourceAccount</code>.</li>
+  <li><strong>Na VPC</strong>: a Lambda cria interfaces de rede na sua VPC. Ligar a função numa <strong>sub-rede pública não dá internet nem IP público</strong> a ela; para recursos privados, use sub-redes privadas, e para sair para a internet, a sub-rede privada precisa de rota para um NAT gateway numa sub-rede pública.</li>
+  <li><strong>Function URL</strong>: com <code>AuthType NONE</code>, a Lambda não autentica nada, e a política de recurso precisa liberar acesso público: a função fica aberta para a internet. Com <code>AWS_IAM</code>, o chamador precisa de <code>lambda:InvokeFunctionUrl</code> (e, para URLs novas, também <code>lambda:InvokeFunction</code>). Na mesma conta, basta a política de identidade <strong>ou</strong> a de recurso; de outra conta, precisa das <strong>duas</strong>.</li>
+</ul>
+
+<h3>4. AWS Signer e EC2 Image Builder</h3>
+<ul class="clean">
+  <li><strong>Signer</strong>: revogar a assinatura de um pacote é <strong>irreversível</strong> e faz o pacote falhar nas checagens da Lambda em todas as Regiões da partição. Revogar um signing profile impede novas assinaturas com ele (assinatura de código na aula 5.7).</li>
+  <li><strong>Image Builder</strong>: automatiza criar, gerenciar e distribuir imagens de servidor e de contêiner seguras e atualizadas; o serviço em si não tem custo, só os recursos que ele usa (imagens endurecidas na aula 3.7).</li>
+  <li><strong>Instance refresh do Auto Scaling</strong>: troca as instâncias do grupo para uma AMI nova (por exemplo, já corrigida), mantendo um mínimo saudável (90% por padrão) e respeitando o tempo de aquecimento.</li>
+</ul>
+
+<h3>5. WorkSpaces e CloudShell</h3>
+<ul class="clean">
+  <li><strong>WorkSpaces, grupos de controle de acesso por IP</strong>: listas de IPs e faixas de onde o usuário pode conectar (até 30 regras por grupo). Se o acesso sai por NAT ou VPN, libere o <strong>IP público</strong> deles, que precisa ser fixo. Um grupo sem regras bloqueia tudo. Vale só para a sessão de uso, e mudanças valem para sessões novas.</li>
+  <li><strong>WorkSpaces, dispositivos confiáveis</strong>: autenticação por certificado para só aceitar aparelhos da empresa (até dois certificados raiz por diretório; clientes Windows, macOS e Android).</li>
+  <li><strong>CloudShell</strong>: terminal no navegador que já usa as credenciais de quem entrou no console; 1 GB de armazenamento persistente por Região, sem custo; pode rodar dentro de uma VPC (aí sem armazenamento persistente).</li>
+</ul>
+
+<h3>6. Dados: Glue, Redshift e DynamoDB</h3>
+<ul class="clean">
+  <li><strong>Glue</strong>: dá para criptografar todo o Data Catalog da conta com KMS (só chaves simétricas). <strong>Security configurations</strong> criptografam o que crawlers e jobs gravam (S3, logs, bookmarks). Para dar acesso a outra conta, há <strong>uma</strong> política de recurso por catálogo, de até 10 KB.</li>
+  <li><strong>Redshift, <code>GetClusterCredentials</code></strong>: gera usuário e senha temporários do banco a partir do IAM, por 15 a 60 minutos (padrão 900 segundos). Com <code>AutoCreate</code>, cria o usuário se não existir (precisa de <code>redshift:CreateClusterUser</code>); com <code>DbGroups</code>, entra nos grupos (precisa de <code>redshift:JoinGroup</code>).</li>
+  <li><strong>DynamoDB TTL</strong>: um atributo do tipo Number com a data em segundos (epoch) marca a validade; itens vencidos são apagados normalmente em poucos dias, <strong>sem consumir capacidade de escrita</strong>. Até lá, filtre os vencidos nas consultas.</li>
+</ul>
+
+<h3>7. Session Manager e logs no S3</h3>
+<p>O Session Manager pode gravar o registro das sessões num bucket S3 criptografado. Se o bucket usa uma chave do KMS gerenciada pelo cliente, o <strong>instance profile</strong> da instância precisa de permissão explícita para usar essa chave; sem isso, a gravação falha (o Session Manager é visto na aula 2.6).</p>
+<p class="note">O guia de estudo também cita o ECS injetando segredos (aula 5.6), a retenção de 60 minutos dos eventos do Kubernetes e o erro 403 do Session Manager por falta de <code>AmazonSSMManagedInstanceCore</code> ou <code>s3:PutObject</code>. Esses detalhes não estavam nas páginas oficiais lidas nesta aula e ficaram de fora.</p>
+
+<div class="key">
+  <strong>Ideia central</strong>
+  ECR: criptografia só na criação, varredura basic ou enhanced (Inspector), token de 12 horas por Região, repository policy para outras contas. EKS: logs do plano de controle vêm desligados. Lambda: execution role para o que ela acessa, política de recurso para quem a chama, sub-rede pública não dá internet, Function URL com NONE é pública e entre contas exige identidade e recurso. Signer: revogar é irreversível. WorkSpaces: grupos de IP com o IP público fixo do NAT ou VPN. Redshift: credenciais temporárias pelo IAM. DynamoDB TTL: apaga sem gastar escrita.
+</div>
+
+<!-- COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<ol class="clean">
+  <li><strong>Pipeline</strong>: o job longo pegava o token do ECR no início e passava de 12 horas; Joana passa a renovar o token antes do push, na mesma Região do repositório.</li>
+  <li><strong>Repositório</strong>: como a criptografia não muda depois, cria um repositório novo com KMS, copia as imagens e liga a varredura enhanced.</li>
+  <li><strong>Lambda sem internet</strong>: move a função para sub-redes privadas com saída por NAT.</li>
+  <li><strong>Function URL</strong>: troca <code>NONE</code> por <code>AWS_IAM</code> e ajusta a política de recurso.</li>
+  <li><strong>WorkSpaces</strong>: grupo de controle de acesso com o IP público fixo do escritório.</li>
+  <li><strong>Redshift</strong>: o analista usa <code>GetClusterCredentials</code> com o grupo de leitura, sem senha fixa.</li>
+  <li><strong>Rastreio de pedidos</strong>: atributo de TTL com a data de 30 dias depois da entrega.</li>
+</ol>
+
+<h3>Consequências de fazer errado</h3>
+<table>
+  <tr><th>Erro</th><th>O que acontece</th></tr>
+  <tr><td>Esperar mudar a criptografia de um repositório ECR existente</td><td>Não dá; é preciso um repositório novo</td></tr>
+  <tr><td>Usar token do ECR de outra Região ou vencido</td><td>Falha de autenticação no push ou pull</td></tr>
+  <tr><td>Lambda em sub-rede pública esperando internet</td><td>Ela continua sem internet e sem IP público</td></tr>
+  <tr><td>Function URL com <code>NONE</code> em produção</td><td>Qualquer pessoa da internet chama a função</td></tr>
+  <tr><td>Revogar uma assinatura do Signer por engano</td><td>Não há volta; o pacote falha em todas as Regiões</td></tr>
+  <tr><td>Grupo de IP do WorkSpaces com IP interno ou dinâmico do NAT</td><td>Os usuários não conseguem conectar</td></tr>
+  <tr><td>Contar com o TTL para apagar na hora exata</td><td>A exclusão leva até alguns dias; filtre os vencidos</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>Enhanced scanning</dt>
+  <dd>Varredura contínua do ECR feita pelo Inspector, de sistema e linguagens.</dd>
+  <dt>Repository policy</dt>
+  <dd>Política de recurso de um repositório ECR.</dd>
+  <dt>Control plane logs</dt>
+  <dd>Logs do plano de controle do EKS no CloudWatch, desligados por padrão.</dd>
+  <dt>AuthType NONE</dt>
+  <dd>Function URL sem autenticação. <span class="avoid">Evite: usar em produção sem outra proteção.</span></dd>
+  <dt>IP access control group</dt>
+  <dd>Lista de IPs de onde o WorkSpaces aceita conexão.</dd>
+  <dt>Security configuration do Glue</dt>
+  <dd>Opções de criptografia para crawlers e jobs.</dd>
+  <dt>GetClusterCredentials</dt>
+  <dd>API que gera credenciais temporárias do Redshift a partir do IAM.</dd>
+  <dt>TTL do DynamoDB</dt>
+  <dd>Validade em epoch que faz o item ser apagado sem custo de escrita.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. A segurança exige que um repositório ECR já existente passe a usar uma chave do KMS gerenciada pela empresa. O que fazer?</p>
+  <button data-ok="0">Editar a configuração de criptografia do repositório.</button>
+  <button data-ok="0">Revogar o grant do ECR na chave antiga.</button>
+  <button data-ok="1">Criar um repositório novo com a chave do KMS e copiar as imagens para ele.</button>
+  <button data-ok="0">Ligar a varredura enhanced.</button>
+  <div class="why">A criptografia do ECR é definida na criação e não pode ser mudada depois.</div>
+</div>
+
+<div class="q">
+  <p>2. Uma Lambda ligada a uma sub-rede pública não consegue chamar uma API na internet. O que resolve?</p>
+  <button data-ok="1">Colocar a função em sub-redes privadas com saída por um NAT gateway.</button>
+  <button data-ok="0">Dar um IP elástico à função.</button>
+  <button data-ok="0">Adicionar AWSLambdaBasicExecutionRole.</button>
+  <button data-ok="0">Criar uma Function URL.</button>
+  <div class="why">Ligar a Lambda a uma sub-rede pública não dá internet nem IP público; a saída é pelas sub-redes privadas com NAT.</div>
+</div>
+
+<div class="q">
+  <p>3. Uma role de outra conta precisa chamar uma Function URL configurada com AWS_IAM. A role tem lambda:InvokeFunctionUrl na sua política, mas recebe 403. O que falta?</p>
+  <button data-ok="0">Trocar o AuthType para NONE.</button>
+  <button data-ok="0">Nada; entre contas basta a política de identidade.</button>
+  <button data-ok="0">Uma SCP na outra conta.</button>
+  <button data-ok="1">Uma permissão na política de recurso da função para essa role.</button>
+  <div class="why">Entre contas, a chamada precisa ser permitida na política de identidade e na política de recurso.</div>
+</div>
+
+<div class="q">
+  <p>4. Usuários do WorkSpaces devem conectar só a partir do escritório, que sai para a internet por um NAT com IP fixo. O que configurar?</p>
+  <button data-ok="0">Um grupo de segurança na interface do WorkSpace.</button>
+  <button data-ok="1">Um IP access control group com o IP público do NAT do escritório, associado ao diretório.</button>
+  <button data-ok="0">Um grupo de controle de acesso com os IPs internos das máquinas.</button>
+  <button data-ok="0">Um grupo de controle de acesso sem regras.</button>
+  <div class="why">O grupo de controle de acesso lista os IPs públicos de onde se conecta; com NAT, vale o IP público fixo dele. Um grupo sem regras bloqueia tudo.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03.html">SCS-C03 exam guide</a>.</li>
+  <li>ECR: <a href="https://docs.aws.amazon.com/AmazonECR/latest/userguide/encryption-at-rest.html">encryption</a>, <a href="https://docs.aws.amazon.com/AmazonECR/latest/userguide/image-scanning.html">image scanning</a>, <a href="https://docs.aws.amazon.com/AmazonECR/latest/userguide/registry_auth.html">authentication</a> e <a href="https://docs.aws.amazon.com/AmazonECR/latest/userguide/repository-policies.html">repository policies</a>. EKS: <a href="https://docs.aws.amazon.com/eks/latest/userguide/control-plane-logs.html">control plane logs</a>.</li>
+  <li>Lambda: <a href="https://docs.aws.amazon.com/lambda/latest/dg/lambda-intro-execution-role.html">execution role</a>, <a href="https://docs.aws.amazon.com/lambda/latest/dg/permissions-managed-policies.html">managed policies</a>, <a href="https://docs.aws.amazon.com/lambda/latest/dg/access-control-resource-based.html">resource-based policies</a>, <a href="https://docs.aws.amazon.com/lambda/latest/dg/configuration-vpc.html">VPC</a>, <a href="https://docs.aws.amazon.com/lambda/latest/dg/configuration-vpc-internet.html">internet access</a> e <a href="https://docs.aws.amazon.com/lambda/latest/dg/urls-auth.html">function URL auth</a>. <span class="next">Leia a seguir</span></li>
+  <li>Outros: <a href="https://docs.aws.amazon.com/signer/latest/developerguide/revocation.html">Signer revocation</a>, <a href="https://docs.aws.amazon.com/imagebuilder/latest/userguide/what-is-image-builder.html">Image Builder</a>, <a href="https://docs.aws.amazon.com/autoscaling/ec2/userguide/asg-instance-refresh.html">instance refresh</a>, <a href="https://docs.aws.amazon.com/workspaces/latest/adminguide/amazon-workspaces-ip-access-control-groups.html">WorkSpaces IP access control</a>, <a href="https://docs.aws.amazon.com/workspaces/latest/adminguide/trusted-devices.html">trusted devices</a>, <a href="https://docs.aws.amazon.com/cloudshell/latest/userguide/welcome.html">CloudShell</a>, <a href="https://docs.aws.amazon.com/glue/latest/dg/encryption-security-configuration.html">Glue security configurations</a>, <a href="https://docs.aws.amazon.com/glue/latest/dg/encrypt-glue-data-catalog.html">Glue Data Catalog encryption</a>, <a href="https://docs.aws.amazon.com/redshift/latest/APIReference/API_GetClusterCredentials.html">GetClusterCredentials</a>, <a href="https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/TTL.html">DynamoDB TTL</a> e <a href="https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager-logging-s3.html">Session Manager S3 logging</a>.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>
