@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>6.13 Credenciais root | SCS-C03</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  .note { color: var(--muted); font-size: 14.5px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, .box { break-inside: avoid; }
+  }
+</style>
+<style id="tl-css">.tempo-leitura{color:#5B6875;font-size:14px;margin:-4px 0 18px}</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">SCS-C03</a> / Domínio 6 / 6.13</p>
+<h1>6.13 Credenciais root</h1>
+<p class="tempo-leitura">Tempo de leitura: cerca de 10 min</p>
+<p class="promise">O usuário root de uma conta AWS pode tudo, e nenhuma política do IAM o limita dentro da conta. Esta aula mostra como proteger o root da conta de gerenciamento, como apagar as credenciais root das contas-membro com o gerenciamento central de acesso root, como fazer uma tarefa de root por 15 minutos sem senha nenhuma, e como montar o acesso de emergência (break glass).</p>
+
+<div class="box">
+  <strong>O que o guia oficial do exame pede aqui</strong>
+  <p>Domínio 6, tarefa 6.1: "Develop a strategy to centrally deploy and manage AWS accounts". Habilidade 6.1.5: "Manage AWS account root user credentials (for example, by centralizing root access for member accounts, managing MFA, designing break-glass procedures)."</p>
+</div>
+
+<figure aria-label="Mapa da aula: a management account apaga as credenciais root das contas-membro e faz tarefas de root por sessões curtas">
+<svg viewBox="0 0 720 220" role="img">
+  <defs>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+  </defs>
+  <rect x="10" y="70" width="200" height="80" rx="4" fill="#ECEAFB" stroke="#5A4BD1"/>
+  <text x="110" y="100" text-anchor="middle" font-size="12" fill="#5A4BD1">Management account</text>
+  <text x="110" y="120" text-anchor="middle" font-size="11" fill="#5A4BD1">root com MFA forte,</text>
+  <text x="110" y="136" text-anchor="middle" font-size="11" fill="#5A4BD1">quase nunca usado</text>
+  <rect x="270" y="20" width="200" height="70" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="370" y="50" text-anchor="middle" font-size="12" fill="#5B4630">Apagar credenciais root</text>
+  <text x="370" y="70" text-anchor="middle" font-size="11" fill="#5B4630">das contas-membro</text>
+  <rect x="270" y="130" width="200" height="70" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="370" y="160" text-anchor="middle" font-size="12" fill="#5B4630">sts:AssumeRoot</text>
+  <text x="370" y="180" text-anchor="middle" font-size="11" fill="#5B4630">tarefa de root, até 15 min</text>
+  <rect x="530" y="70" width="180" height="80" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="620" y="104" text-anchor="middle" font-size="12" fill="#2F8A5B">Contas-membro</text>
+  <text x="620" y="124" text-anchor="middle" font-size="11" fill="#2F8A5B">sem senha de root</text>
+  <line x1="210" y1="95" x2="268" y2="60" stroke="#3767A8" stroke-width="1.4" marker-end="url(#ab)"/>
+  <line x1="210" y1="125" x2="268" y2="160" stroke="#3767A8" stroke-width="1.4" marker-end="url(#ab)"/>
+  <line x1="470" y1="55" x2="528" y2="95" stroke="#3767A8" stroke-width="1.4" marker-end="url(#ab)"/>
+  <line x1="470" y1="165" x2="528" y2="125" stroke="#3767A8" stroke-width="1.4" marker-end="url(#ab)"/>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 5 palavras</strong>
+  <dl>
+    <dt>Usuário root</dt>
+    <dd>A identidade criada junto com a conta (o e-mail e a senha do cadastro), com acesso completo a todos os serviços e recursos da conta.</dd>
+    <dt>MFA (Multi-Factor Authentication, autenticação de múltiplos fatores)</dt>
+    <dd>Um segundo fator além da senha, como uma chave física FIDO, um token de hardware ou um aplicativo de código.</dd>
+    <dt>Chave de acesso (access key)</dt>
+    <dd>Credencial para usar a AWS por linha de comando ou programa, sem o console.</dd>
+    <dt>Break glass (quebrar o vidro)</dt>
+    <dd>Um acesso de emergência, guardado e vigiado, para quando o acesso normal falhar.</dd>
+    <dt>Task policy (política de tarefa)</dt>
+    <dd>Política gerenciada pela AWS que limita uma sessão de root a uma tarefa específica.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.6 18.4A2 2 0 0 0 2 19.8V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.2a2 2 0 0 0 1.4-.6l.8-.8a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/></svg></span>A analogia</h2>
+<h3>A chave mestra do condomínio</h3>
+<p>Cada apartamento do condomínio vinha com uma <strong>chave mestra</strong> que abre tudo, inclusive o que o síndico trancou. Ninguém deveria andar com ela no bolso. O condomínio decide <strong>recolher e destruir</strong> as chaves mestras de todos os apartamentos. Quando um morador tranca a própria porta por dentro e ninguém mais consegue entrar, a administração manda um <strong>chaveiro credenciado</strong>, que faz só aquele serviço, em poucos minutos, com registro de tudo. A chave mestra da administração fica num <strong>cofre de duas chaves</strong>: uma pessoa guarda o segredo, outra guarda o cartão, e o alarme toca sempre que o cofre abre.</p>
+<table>
+  <tr><th>No condomínio</th><th>Na AWS</th></tr>
+  <tr><td>Chave mestra de cada apartamento</td><td>Credenciais root das contas-membro</td></tr>
+  <tr><td>Recolher e destruir</td><td>Root credentials management</td></tr>
+  <tr><td>Porta trancada por dentro</td><td>Bucket policy que nega todos, inclusive o administrador</td></tr>
+  <tr><td>Chaveiro credenciado, um serviço, poucos minutos</td><td>Privileged root actions com <code>sts:AssumeRoot</code>, até 15 minutos</td></tr>
+  <tr><td>Cofre de duas chaves com alarme</td><td>Senha e MFA do root da management account com grupos diferentes, e alerta a cada uso</td></tr>
+</table>
+
+<!-- CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>As 30 senhas root do Grupo Saíra</h3>
+<p>O Grupo Saíra, uma rede fictícia de escolas, tem 30 contas-membro. As senhas root de todas estão numa planilha, metade sem MFA, e três contas ainda têm chaves de acesso do root criadas anos atrás. Numa sexta, um analista aplica uma bucket policy com Deny para todos no bucket de matrículas, e nem os administradores conseguem mais abrir o bucket. A única saída conhecida é entrar como root naquela conta. A engenheira Tatiana quer resolver o bucket e acabar com a planilha.</p>
+
+<!-- O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></svg></span>O que quebra e por quê</h2>
+<p>Cada senha root é uma porta para a conta inteira. Trinta senhas numa planilha, algumas sem MFA, mais chaves de acesso antigas do root, são trinta chances de alguém tomar uma conta. E manter essas senhas "por precaução" existe só porque algumas tarefas exigem root, como destravar um bucket trancado por uma política que nega todos.</p>
+
+<!-- AS PEÇAS -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>As peças</h2>
+
+<h3>1. Boas práticas para o root</h3>
+<ul class="clean">
+  <li><strong>Não usar no dia a dia</strong>: só para as tarefas que exigem root.</li>
+  <li><strong>MFA</strong>: o MFA do root é exigido por padrão, mas precisa ser cadastrado. Dá para registrar até 8 dispositivos (chaves FIDO, tokens de hardware ou aplicativos); a recomendação é ter mais de um.</li>
+  <li><strong>Sem chaves de acesso</strong>: a AWS recomenda fortemente não criar chaves de acesso para o root.</li>
+  <li><strong>Senha forte</strong> (8 a 128 caracteres, ao menos três tipos) e um <strong>e-mail da empresa</strong> que encaminha para um grupo de pessoas, não para uma pessoa só.</li>
+  <li><strong>Aprovação de várias pessoas</strong>: a senha fica com um grupo e o MFA com outro, de modo que ninguém entra sozinho; a recuperação por e-mail e telefone também fica com grupos separados.</li>
+  <li><strong>Monitorar</strong>: alertas no CloudWatch ou no EventBridge a cada uso do root, e os achados do GuardDuty de uso de credencial root.</li>
+</ul>
+
+<h3>2. Gerenciamento central de acesso root</h3>
+<p>Ligado no IAM pela management account ou pelo <strong>administrador delegado do IAM</strong> (aula 6.12), com o trusted access do IAM ligado no Organizations. Tem duas partes:</p>
+<table>
+  <tr><th>Parte</th><th>O que faz</th></tr>
+  <tr><td><strong>Root credentials management</strong></td><td>Apaga a senha, as chaves de acesso e os certificados de assinatura do root das contas-membro e desativa o MFA. As contas-membro não conseguem mais entrar como root nem recuperar a senha. Contas novas criadas pelo Organizations já nascem sem credenciais root</td></tr>
+  <tr><td><strong>Privileged root actions</strong></td><td>Faz uma tarefa de root numa conta-membro por uma sessão curta, com <code>sts:AssumeRoot</code></td></tr>
+</table>
+
+<h3>3. AssumeRoot: root por 15 minutos</h3>
+<ul class="clean">
+  <li>A role ou usuário da management account (ou do administrador delegado do IAM) precisa de <code>sts:AssumeRoot</code>. A chamada indica a conta-membro e uma <strong>task policy</strong> obrigatória.</li>
+  <li>A sessão dura <strong>no máximo 900 segundos (15 minutos)</strong>, e usa um endpoint regional do STS, não o global.</li>
+  <li>Task policies disponíveis: <code>S3UnlockBucketPolicy</code> (apagar uma bucket policy que nega todos), <code>SQSUnlockQueuePolicy</code> (o mesmo para uma fila SQS), <code>IAMAuditRootUserCredentials</code> (ver o estado das credenciais root), <code>IAMDeleteRootUserCredentials</code> (apagar as credenciais root) e <code>IAMCreateRootUserPassword</code> (permitir a recuperação de senha quando a conta não tem credenciais root).</li>
+</ul>
+
+<h3>4. Tarefas que ainda exigem root</h3>
+<p>Exemplos: fechar a conta; mudar o e-mail ou a senha root de uma conta avulsa; restaurar permissões quando o único administrador do IAM revogou o próprio acesso; configurar o MFA Delete no S3 (aula 5.7); editar ou apagar uma bucket policy ou uma política de fila SQS que nega todos; cadastrar-se no GovCloud; vender no Reserved Instance Marketplace. As duas tarefas de "política que nega todos" já podem ser feitas pelo AssumeRoot.</p>
+
+<h3>5. Controles do Security Hub CSPM</h3>
+<table>
+  <tr><th>Controle</th><th>Confere</th></tr>
+  <tr><td><code>IAM.4</code></td><td>Não existe chave de acesso do root</td></tr>
+  <tr><td><code>IAM.6</code></td><td>O root tem MFA de hardware (passkeys, chaves de segurança e tokens de hardware contam; aplicativo de código não)</td></tr>
+  <tr><td><code>IAM.9</code></td><td>O root tem MFA (passa também se a conta não tem credenciais root)</td></tr>
+</table>
+
+<h3>6. Break glass: o acesso de emergência</h3>
+<ul class="clean">
+  <li>Para o caso de o IAM Identity Center ou a Região ficarem indisponíveis, a AWS recomenda preparar um acesso temporário ao console: por exemplo, os usuários de operação de emergência entram por federação direta com o seu provedor de identidade nas contas, com roles de emergência já criadas.</li>
+  <li>Monte <strong>antes</strong> do problema, porque no meio da crise talvez não haja acesso para criar as roles, e <strong>teste periodicamente</strong>, para a equipe saber o que fazer.</li>
+  <li>O root da management account, guardado com o controle de duas pessoas e alerta a cada uso, é a última linha.</li>
+</ul>
+
+<div class="key">
+  <strong>Ideia central</strong>
+  Root não é para o dia a dia: MFA (até 8 dispositivos, de preferência de hardware), sem chaves de acesso, e-mail de grupo, senha e MFA com pessoas diferentes, alerta a cada uso. Nas contas-membro, o gerenciamento central de acesso root apaga as credenciais e as contas novas já nascem sem elas. Quando uma tarefa de root for necessária, <code>sts:AssumeRoot</code> com uma task policy, por no máximo 15 minutos (por exemplo, <code>S3UnlockBucketPolicy</code>). Break glass: preparado antes, testado sempre.
+</div>
+
+<!-- COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<ol class="clean">
+  <li><strong>O bucket trancado</strong>: Tatiana liga o gerenciamento central de acesso root e, da management account, chama <code>AssumeRoot</code> na conta das matrículas com a task policy <code>S3UnlockBucketPolicy</code>. Em poucos minutos a política é apagada, sem senha nenhuma.</li>
+  <li><strong>Acabar com a planilha</strong>: com <code>IAMDeleteRootUserCredentials</code>, as credenciais root das 30 contas-membro são apagadas, inclusive as três chaves de acesso antigas. A planilha é destruída.</li>
+  <li><strong>Root da management account</strong>: duas chaves FIDO cadastradas, senha com o diretor de TI e chaves com o time de segurança, e-mail de grupo, nenhuma chave de acesso.</li>
+  <li><strong>Vigiar</strong>: regra do EventBridge que avisa a cada uso de root, e os controles <code>IAM.4</code>, <code>IAM.6</code> e <code>IAM.9</code> do Security Hub CSPM ligados.</li>
+  <li><strong>Emergência</strong>: roles de emergência com federação direta, documentadas e testadas a cada seis meses.</li>
+</ol>
+
+<h3>Consequências de fazer errado</h3>
+<table>
+  <tr><th>Erro</th><th>O que acontece</th></tr>
+  <tr><td>Chaves de acesso do root</td><td>Uma chave vazada dá poder total sobre a conta</td></tr>
+  <tr><td>Root sem MFA</td><td>Só a senha separa o atacante da conta inteira</td></tr>
+  <tr><td>Senha e MFA com a mesma pessoa</td><td>Uma pessoa sozinha entra como root</td></tr>
+  <tr><td>E-mail do root de um funcionário que saiu</td><td>A recuperação de senha cai na caixa de alguém de fora</td></tr>
+  <tr><td>Manter senhas root das contas-membro "por precaução"</td><td>Mais portas para atacar; o AssumeRoot faz as tarefas sem senha</td></tr>
+  <tr><td>Montar o break glass só durante a crise</td><td>Talvez não haja acesso para criar as roles</td></tr>
+  <tr><td>Esperar que o AssumeRoot dure horas</td><td>A sessão dura no máximo 15 minutos</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>Usuário root</dt>
+  <dd>Identidade com acesso completo à conta. <span class="avoid">Evite: confundir com a raiz (root) da organização.</span></dd>
+  <dt>Root credentials management</dt>
+  <dd>Apaga as credenciais root das contas-membro e impede a recuperação.</dd>
+  <dt>Privileged root actions</dt>
+  <dd>Tarefas de root feitas por sessão curta a partir da management account.</dd>
+  <dt>sts:AssumeRoot</dt>
+  <dd>Ação que abre a sessão de root, com task policy e até 900 segundos.</dd>
+  <dt>Task policy</dt>
+  <dd>Política gerenciada que limita a sessão a uma tarefa, como S3UnlockBucketPolicy.</dd>
+  <dt>Break glass</dt>
+  <dd>Acesso de emergência preparado antes e testado periodicamente.</dd>
+  <dt>IAM.6</dt>
+  <dd>Controle do Security Hub CSPM que exige MFA de hardware no root.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Uma bucket policy numa conta-membro nega acesso a todos, inclusive aos administradores. A organização usa o gerenciamento central de acesso root e a conta-membro não tem credenciais root. Como resolver?</p>
+  <button data-ok="0">Recuperar a senha root da conta-membro pelo e-mail.</button>
+  <button data-ok="1">Da management account, chamar sts:AssumeRoot na conta-membro com a task policy S3UnlockBucketPolicy e apagar a política.</button>
+  <button data-ok="0">Aplicar uma SCP com Allow em s3:*.</button>
+  <button data-ok="0">Abrir um caso para a AWS apagar a política.</button>
+  <div class="why">Privileged root actions permitem apagar uma bucket policy que nega todos por uma sessão curta de root, sem credenciais root na conta-membro.</div>
+</div>
+
+<div class="q">
+  <p>2. Uma empresa quer que as contas-membro novas e antigas não tenham senha nem chave de acesso de root, e que ninguém consiga recuperar a senha. O que ligar?</p>
+  <button data-ok="0">Uma SCP negando o login do root.</button>
+  <button data-ok="0">MFA de hardware em todas as contas.</button>
+  <button data-ok="0">Uma tag policy nas contas.</button>
+  <button data-ok="1">O root credentials management do gerenciamento central de acesso root e apagar as credenciais existentes.</button>
+  <div class="why">O root credentials management apaga as credenciais e impede a recuperação; contas novas do Organizations já nascem sem credenciais root.</div>
+</div>
+
+<div class="q">
+  <p>3. O Security Hub CSPM marca o controle IAM.6 como falho na management account, embora o root tenha MFA por aplicativo no celular. Por quê?</p>
+  <button data-ok="1">O IAM.6 exige MFA de hardware; aplicativo de código não conta.</button>
+  <button data-ok="0">O root tem chave de acesso.</button>
+  <button data-ok="0">O IAM.6 só passa se a conta não tiver root.</button>
+  <button data-ok="0">O MFA precisa estar no usuário IAM, não no root.</button>
+  <div class="why">IAM.6 pede MFA de hardware (passkey, chave de segurança ou token de hardware). O aplicativo atende o IAM.9, mas não o IAM.6.</div>
+</div>
+
+<div class="q">
+  <p>4. Uma equipe quer garantir acesso ao console se o IAM Identity Center ficar indisponível. Qual a recomendação?</p>
+  <button data-ok="0">Compartilhar a senha root da management account com toda a equipe.</button>
+  <button data-ok="0">Criar chaves de acesso do root e guardar num cofre.</button>
+  <button data-ok="1">Preparar antes roles de emergência com federação direta ao provedor de identidade, documentar e testar periodicamente.</button>
+  <button data-ok="0">Esperar a recuperação do serviço sem plano.</button>
+  <div class="why">A AWS recomenda montar o acesso de emergência antes da falha e testá-lo, sem depender do root nem de chaves de acesso.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03-domain6.html">SCS-C03 exam guide, Content Domain 6: Security Foundations and Governance</a> (início do guia: <a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03.html">exam guide</a>). Tarefa 6.1, habilidade 6.1.5.</li>
+  <li>IAM: <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/id_root-user.html">root user</a>, <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/root-user-best-practices.html">root user best practices</a>, <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/id_root-enable-root-access.html">centralized root access</a> e <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/id_root-user-privileged-task.html">privileged tasks</a>. <span class="next">Leia a seguir</span></li>
+  <li>Outros: <a href="https://docs.aws.amazon.com/STS/latest/APIReference/API_AssumeRoot.html">AssumeRoot</a>, <a href="https://docs.aws.amazon.com/securityhub/latest/userguide/iam-controls.html">Security Hub CSPM IAM controls</a> e <a href="https://docs.aws.amazon.com/singlesignon/latest/userguide/emergency-access.html">emergency access</a>.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>
