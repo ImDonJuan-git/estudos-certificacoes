@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>5.6 Segredos e credenciais | SCS-C03</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  .note { color: var(--muted); font-size: 14.5px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, .box { break-inside: avoid; }
+  }
+</style>
+<style id="tl-css">.tempo-leitura{color:#5B6875;font-size:14px;margin:-4px 0 18px}</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">SCS-C03</a> / Domínio 5 / 5.6</p>
+<h1>5.6 Segredos e credenciais</h1>
+<p class="tempo-leitura">Tempo de leitura: cerca de 14 min</p>
+<p class="promise">Senha de banco escrita no código vaza junto com o código e nunca muda. Esta aula mostra como tirar segredos do código com o Secrets Manager e o Parameter Store, como funciona a rotação (as etiquetas de versão e as duas estratégias), como o KMS entra na história e quando escolher cada serviço.</p>
+
+<div class="box">
+  <strong>O que o guia oficial do exame pede aqui</strong>
+  <p>Domínio 5, tarefa 5.3: "Design and implement controls to protect confidential data, credentials, secrets, and cryptographic key materials". Habilidade 5.3.1: gerenciar e rotacionar credenciais e segredos, com o AWS Secrets Manager como exemplo.</p>
+</div>
+
+<figure aria-label="Mapa da aula: a aplicação pede a senha ao cofre na hora de usar; a rotação troca a senha no cofre e no banco">
+<svg viewBox="0 0 720 220" role="img">
+  <defs>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+    <marker id="as" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#C9A96E"/></marker>
+  </defs>
+  <rect x="10" y="30" width="180" height="70" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="100" y="60" text-anchor="middle" font-size="13" fill="#1B2632">Aplicação</text>
+  <text x="100" y="82" text-anchor="middle" font-size="11" fill="#4A5D72">sem senha no código</text>
+  <rect x="270" y="30" width="190" height="70" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="365" y="60" text-anchor="middle" font-size="13" fill="#5B4630">Secrets Manager</text>
+  <text x="365" y="82" text-anchor="middle" font-size="11" fill="#5B4630">AWSCURRENT</text>
+  <rect x="540" y="30" width="170" height="70" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="625" y="60" text-anchor="middle" font-size="13" fill="#1B2632">Banco (RDS)</text>
+  <text x="625" y="82" text-anchor="middle" font-size="11" fill="#4A5D72">mesma senha</text>
+  <rect x="270" y="140" width="190" height="60" rx="4" fill="#ECEAFB" stroke="#5A4BD1"/>
+  <text x="365" y="166" text-anchor="middle" font-size="13" fill="#5A4BD1">KMS</text>
+  <text x="365" y="186" text-anchor="middle" font-size="11" fill="#5A4BD1">criptografa cada versão</text>
+  <line x1="190" y1="55" x2="268" y2="55" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ab)"/>
+  <line x1="268" y1="80" x2="192" y2="80" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#as)"/>
+  <line x1="460" y1="65" x2="538" y2="65" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ab)"/>
+  <text x="499" y="54" text-anchor="middle" font-size="11" fill="#4A5D72">rotação</text>
+  <line x1="365" y1="100" x2="365" y2="138" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ab)"/>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 6 palavras</strong>
+  <dl>
+    <dt>Segredo</dt>
+    <dd>Qualquer valor que dá acesso a algo: senha de banco, chave de API (Application Programming Interface, interface de programação) de um fornecedor, token OAuth.</dd>
+    <dt>Hardcoded (escrito no código)</dt>
+    <dd>Segredo colocado direto no código-fonte ou num arquivo de configuração junto dele. Quem lê o código lê a senha.</dd>
+    <dt>Rotação</dt>
+    <dd>Trocar o segredo de tempos em tempos, <strong>no cofre e no sistema de destino</strong> (o banco passa a aceitar a senha nova).</dd>
+    <dt>Secrets Manager</dt>
+    <dd>Serviço da AWS para guardar, entregar e rotacionar segredos.</dd>
+    <dt>Parameter Store</dt>
+    <dd>Parte do AWS Systems Manager que guarda configurações; o tipo <code>SecureString</code> guarda valores criptografados.</dd>
+    <dt>Envelope encryption (criptografia em envelope)</dt>
+    <dd>O dado é criptografado com uma chave de dados, e essa chave de dados é criptografada pela KMS key (aula 5.3).</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg></span>A analogia</h2>
+<h3>A portaria do prédio comercial</h3>
+<p>Num prédio comercial, a chave da sala de servidores pode ficar <strong>debaixo do capacho</strong> (todo mundo que passa acha) ou na <strong>portaria</strong>. A portaria tem um claviculário: quem tem crachá autorizado pede a chave e devolve. Uma vez por mês, o porteiro chama o chaveiro, que troca o miolo da fechadura e entrega a chave nova. Durante a troca, o gancho tem três etiquetas: "atual", "nova, em teste" e "anterior". Se a sala tem <strong>duas portas</strong>, o chaveiro troca uma por vez, e ninguém fica do lado de fora. Já a <strong>gaveta trancada da secretaria</strong> também guarda chaves com segurança, mas ninguém troca fechadura nenhuma: se a chave vazar, ela continua abrindo a porta.</p>
+<table>
+  <tr><th>No prédio</th><th>Na AWS</th></tr>
+  <tr><td>Chave debaixo do capacho</td><td>Senha hardcoded no código</td></tr>
+  <tr><td>Portaria com claviculário</td><td>Secrets Manager</td></tr>
+  <tr><td>Crachá autorizado</td><td>Permissão <code>secretsmanager:GetSecretValue</code> (e <code>kms:Decrypt</code>)</td></tr>
+  <tr><td>Chaveiro que troca o miolo</td><td>Rotação: gerenciada pelo serviço ou por uma função Lambda</td></tr>
+  <tr><td>Etiquetas "atual", "nova, em teste", "anterior"</td><td><code>AWSCURRENT</code>, <code>AWSPENDING</code>, <code>AWSPREVIOUS</code></td></tr>
+  <tr><td>Sala com duas portas</td><td>Estratégia de usuários alternados</td></tr>
+  <tr><td>Gaveta trancada da secretaria</td><td>Parameter Store <code>SecureString</code>, sem rotação nativa</td></tr>
+</table>
+
+<!-- CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>A senha do banco da Pata Feliz</h3>
+<p>A rede fictícia de clínicas veterinárias Pata Feliz tem 3 microsserviços no ECS e uma função Lambda numa sub-rede privada, todos falando com o mesmo banco PostgreSQL no RDS. A senha do banco está escrita no arquivo <code>config.py</code> desde 2023 e nunca mudou. Um estagiário publica o repositório por engano num site público por 20 minutos. O engenheiro Otávio precisa trocar a senha, mas descobre que, para isso, teria de editar o código dos 4 programas e publicar todos ao mesmo tempo, senão algum deles cai.</p>
+
+<!-- O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></svg></span>O que quebra e por quê</h2>
+<ul class="clean">
+  <li><strong>O segredo viaja com o código</strong>: quem tem o repositório, um backup dele ou um print de tela tem a senha.</li>
+  <li><strong>Trocar dói</strong>: como a senha está em 4 lugares, ninguém troca. Uma senha de três anos que vazou continua valendo.</li>
+  <li><strong>Ninguém sabe quem leu</strong>: um arquivo no repositório não deixa registro de quem usou a senha e quando.</li>
+</ul>
+<p>O nome do problema é <strong>credencial estática hardcoded</strong>. A correção tem duas partes: a aplicação passa a <strong>pedir</strong> a senha ao cofre na hora de usar, e o cofre passa a <strong>trocar</strong> a senha sozinho.</p>
+
+<!-- AS PEÇAS -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>As peças</h2>
+
+<h3>1. O que é um segredo no Secrets Manager</h3>
+<p>Um segredo é o <strong>valor secreto</strong> (texto ou binário, até 65.536 bytes) mais metadados: ARN (Amazon Resource Name, o identificador do recurso), nome, descrição, política de recurso, tags e a KMS key usada. A aplicação troca a senha no código por uma chamada <code>GetSecretValue</code> em tempo de execução. Cada mudança do valor cria uma <strong>versão</strong>, e as versões são apontadas por <strong>etiquetas</strong> (staging labels):</p>
+<table>
+  <tr><th>Etiqueta</th><th>O que aponta</th></tr>
+  <tr><td><code>AWSCURRENT</code></td><td>A versão atual; é a que volta por padrão quando a aplicação pede o segredo</td></tr>
+  <tr><td><code>AWSPENDING</code></td><td>A versão nova, durante a rotação, ainda em teste</td></tr>
+  <tr><td><code>AWSPREVIOUS</code></td><td>A versão anterior, a última que funcionava</td></tr>
+</table>
+<p>Uma etiqueta fica em uma versão só por vez. Versões sem etiqueta são removidas quando passam de 100.</p>
+
+<h3>2. Como a rotação funciona</h3>
+<p>Há dois tipos. Na <strong>rotação gerenciada</strong>, o próprio serviço dono da senha troca tudo, sem Lambda: vale para a senha do usuário mestre do RDS, Aurora e DocumentDB, a senha de administrador do Redshift, entre outros. O RDS, por exemplo, guarda a senha mestre no Secrets Manager e a rotaciona a cada 7 dias por padrão. Para os outros segredos, a rotação usa uma <strong>função Lambda</strong> em quatro passos:</p>
+<ol class="clean">
+  <li><code>createSecret</code>: gera a senha nova e a guarda com <code>AWSPENDING</code>.</li>
+  <li><code>setSecret</code>: troca a senha no banco para a de <code>AWSPENDING</code>.</li>
+  <li><code>testSecret</code>: entra no banco com a versão <code>AWSPENDING</code> para provar que ela funciona.</li>
+  <li><code>finishSecret</code>: move <code>AWSCURRENT</code> para a versão nova; a antiga ganha <code>AWSPREVIOUS</code>.</li>
+</ol>
+<p>A agenda pode ser de no mínimo a cada 4 horas e no máximo a cada 999 dias. Ao ligar a rotação, o padrão é <strong>rotacionar na hora</strong> (<code>RotateImmediately</code> é <code>true</code>); com <code>false</code>, o serviço só testa a configuração e espera a próxima janela.</p>
+<p><strong>Atualizar o valor não é rotacionar.</strong> Um <code>PutSecretValue</code> cria uma versão nova no cofre, mas não roda os quatro passos nem muda a senha no banco. E aplicações que guardam a senha em cache, ou contêineres do ECS que receberam o segredo como variável de ambiente, continuam com o valor antigo até buscar de novo (no ECS, só com uma implantação nova ou uma tarefa nova).</p>
+
+<h3>3. As duas estratégias da rotação por Lambda</h3>
+<table>
+  <tr><th></th><th>Usuário único (single user)</th><th>Usuários alternados (alternating users)</th></tr>
+  <tr><td>O que troca</td><td>A senha do mesmo usuário</td><td>Dois usuários num segredo; a rotação troca o que está parado</td></tr>
+  <tr><td>Disponibilidade</td><td>Pode haver um curto período em que o banco recusa a senha recém-trocada; use novas tentativas</td><td>Os dois usuários valem depois da rotação: alta disponibilidade</td></tr>
+  <tr><td>O que exige</td><td>Só o próprio segredo</td><td>Um <strong>segundo segredo</strong> com um superusuário que cria o clone e troca senhas</td></tr>
+  <tr><td>Quando usar</td><td>A maioria dos casos e usuários interativos</td><td>Aplicações que não toleram nenhuma falha de login</td></tr>
+</table>
+
+<h3>4. A rede da função de rotação</h3>
+<p>A função Lambda de rotação precisa alcançar <strong>duas coisas</strong>: o banco (grupo de segurança do banco aceitando a função) e um <strong>endpoint do Secrets Manager</strong>. Numa sub-rede privada sem internet, isso exige um VPC endpoint do Secrets Manager (pelo PrivateLink) ou um NAT gateway, que a documentação diz expor a VPC a mais risco. O sintoma clássico de falta de rota é a função estourar o tempo tentando falar com o Secrets Manager.</p>
+
+<h3>5. Secrets Manager e KMS</h3>
+<ul class="clean">
+  <li>Sempre que o valor muda, o Secrets Manager pede uma <strong>chave de dados nova</strong> ao KMS e faz criptografia em envelope. Só chaves simétricas.</li>
+  <li>Por padrão usa a chave gerenciada pela AWS <code>aws/secretsmanager</code>, gratuita e recomendada para a maioria dos casos. Ela não pode ser usada fora do Secrets Manager.</li>
+  <li>Com chave gerenciada pelo cliente, ler exige <code>secretsmanager:GetSecretValue</code> <strong>e</strong> <code>kms:Decrypt</code> na chave.</li>
+  <li><strong>Outra conta</strong> precisa de três coisas: política de recurso no segredo, a key policy liberando <code>kms:Decrypt</code> e uma política de identidade na conta dela. A chave <code>aws/secretsmanager</code> não serve para acesso entre contas; use uma chave gerenciada pelo cliente.</li>
+  <li><strong>Segredos multi-Region</strong>: o segredo é replicado para outras Regiões, a rotação acontece na primária e o valor novo se propaga para as réplicas; uma réplica pode ser promovida a segredo independente.</li>
+  <li><strong>Exclusão</strong>: <code>DeleteSecret</code> espera de 7 a 30 dias (padrão 30) antes de apagar, e dá para desfazer com <code>RestoreSecret</code>. <code>ForceDeleteWithoutRecovery</code> apaga sem espera e sem volta.</li>
+</ul>
+
+<h3>6. Parameter Store e SecureString</h3>
+<ul class="clean">
+  <li>Guarda configuração (<code>String</code>, <code>StringList</code>) e segredos (<code>SecureString</code>). <strong>Não tem rotação nativa</strong>: para credenciais de banco, chaves de API e tokens, a própria documentação recomenda o Secrets Manager.</li>
+  <li><strong>Standard</strong>: até 4 KB por valor, 10.000 parâmetros por conta e Região, sem cobrança adicional; o SecureString é criptografado <strong>direto</strong> pela KMS key (<code>Encrypt</code>). <strong>Advanced</strong>: até 8 KB, 100.000 parâmetros, com cobrança; usa criptografia em envelope com uma chave de dados por valor, aceita políticas de parâmetro (expiração e avisos no EventBridge) e pode ser compartilhado com outras contas pelo AWS RAM (Resource Access Manager). Standard vira advanced, mas advanced não volta para standard.</li>
+  <li>Só chaves simétricas; o padrão é <code>aws/ssm</code>, cuja política não dá para editar. Ler um SecureString exige <code>ssm:GetParameter</code> com descriptografia <strong>e</strong> <code>kms:Decrypt</code>. O contexto de criptografia é o ARN do parâmetro (<code>PARAMETER_ARN</code>).</li>
+  <li>O Parameter Store consegue entregar um segredo do Secrets Manager pelo caminho <code>/aws/reference/secretsmanager/</code>, só como passagem: ele não guarda nada.</li>
+</ul>
+
+<h3>7. Qual escolher</h3>
+<table>
+  <tr><th></th><th>Secrets Manager</th><th>Parameter Store (SecureString)</th></tr>
+  <tr><td>Rotação</td><td>Nativa: gerenciada ou por Lambda</td><td>Não tem</td></tr>
+  <tr><td>Tamanho máximo</td><td>65.536 bytes</td><td>4 KB (standard) ou 8 KB (advanced)</td></tr>
+  <tr><td>Outras Regiões</td><td>Segredos multi-Region</td><td>Não replica</td></tr>
+  <tr><td>Outras contas</td><td>Política de recurso no segredo</td><td>Só advanced, pelo AWS RAM, somente leitura</td></tr>
+  <tr><td>Custo</td><td>Paga pelo uso</td><td>Standard sem cobrança adicional; advanced cobrado</td></tr>
+  <tr><td>Uso típico</td><td>Senha de banco, chave de API, tokens</td><td>Configuração e segredos simples que não giram</td></tr>
+</table>
+
+<h3>8. Achar segredos que já estão no código</h3>
+<p>O CodeGuru Reviewer tem um detector de segredos integrado ao Secrets Manager que procura senhas, strings de conexão e chaves de acesso escritas no código, e sugere trocá-las por uma chamada ao cofre.</p>
+<p class="note">O guia de estudo cita Inspector e CodeGuru para achar segredos no código. A documentação atual do CodeGuru Reviewer diz que, desde 7 de novembro de 2025, não aceita novas associações de repositório; não confirmei a detecção de segredos na página do Inspector que li, então ela ficou de fora.</p>
+
+<div class="key">
+  <strong>Ideia central</strong>
+  Segredo sai do código e vai para o cofre; a aplicação pede na hora de usar. Rotação de verdade troca no cofre e no banco: gerenciada pelo serviço ou por Lambda (createSecret, setSecret, testSecret, finishSecret, movendo AWSPENDING para AWSCURRENT). Usuário único é simples com uma breve falha possível; usuários alternados não falham, mas exigem um superusuário em outro segredo. A Lambda precisa de rota para o banco e para o endpoint do Secrets Manager. Ler exige GetSecretValue e kms:Decrypt; entre contas, chave gerenciada pelo cliente. "Rotação automática de senha" é Secrets Manager, não Parameter Store.
+</div>
+
+<!-- COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<ol class="clean">
+  <li><strong>Tirar do código</strong>: Otávio liga a senha mestre gerenciada pelo RDS no Secrets Manager e cria um segredo para o usuário da aplicação. Os 4 programas passam a chamar <code>GetSecretValue</code>; o <code>config.py</code> perde a senha. Isso remove o "segredo que viaja com o código".</li>
+  <li><strong>Trocar sem derrubar</strong>: a rotação por Lambda com usuários alternados, a cada 30 dias, mantém sempre um usuário válido; o superusuário fica num segundo segredo. Isso remove o "trocar dói".</li>
+  <li><strong>Rede</strong>: a Lambda de rotação roda na VPC do banco, com um VPC endpoint do Secrets Manager e o grupo de segurança do banco liberando a função.</li>
+  <li><strong>Cache</strong>: os serviços do ECS são reimplantados depois de cada rotação, e a Lambda da aplicação usa a extensão de parâmetros e segredos da Lambda, que busca o segredo e o guarda em cache, sem senha no código.</li>
+  <li><strong>Quem leu</strong>: cada <code>GetSecretValue</code> fica no CloudTrail, e a key policy da chave do segredo libera <code>kms:Decrypt</code> só para as roles dos 4 programas.</li>
+  <li><strong>O que fica no Parameter Store</strong>: endereço do banco, nome da fila e limites de uso, como <code>String</code>, porque não são segredos.</li>
+</ol>
+
+<h3>Consequências de fazer errado</h3>
+<table>
+  <tr><th>Erro</th><th>O que acontece</th></tr>
+  <tr><td>Senha no código ou em variável fixa</td><td>Vaza junto com o repositório e nunca é trocada</td></tr>
+  <tr><td>Achar que <code>PutSecretValue</code> rotaciona</td><td>O cofre tem a senha nova e o banco a antiga: a aplicação para de entrar</td></tr>
+  <tr><td>Lambda de rotação sem rota para o Secrets Manager</td><td>A rotação estoura o tempo e não termina</td></tr>
+  <tr><td>Usuário único numa aplicação que não tolera falha</td><td>Logins recusados por um curto período a cada rotação</td></tr>
+  <tr><td>Usuários alternados sem o segredo do superusuário</td><td>A rotação não consegue criar o clone nem trocar a senha</td></tr>
+  <tr><td>Dar só <code>GetSecretValue</code> com chave gerenciada pelo cliente</td><td>AccessDenied, porque falta <code>kms:Decrypt</code></td></tr>
+  <tr><td>Compartilhar entre contas com <code>aws/secretsmanager</code></td><td>Não funciona; a chave da AWS não aceita outra conta</td></tr>
+  <tr><td>Escolher Parameter Store para "rotação automática de senha"</td><td>Ele não rotaciona; a senha fica parada</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>Secrets Manager</dt>
+  <dd>Cofre de segredos da AWS com rotação nativa. <span class="avoid">Evite: "Parameter Store com rotação".</span></dd>
+  <dt>Staging label (etiqueta de versão)</dt>
+  <dd>Ponteiro para uma versão do segredo: AWSCURRENT, AWSPENDING, AWSPREVIOUS.</dd>
+  <dt>Rotação gerenciada</dt>
+  <dd>Rotação feita pelo próprio serviço dono da senha (RDS, Aurora, Redshift, DocumentDB), sem Lambda.</dd>
+  <dt>Função de rotação</dt>
+  <dd>Lambda que executa createSecret, setSecret, testSecret e finishSecret.</dd>
+  <dt>Usuário único</dt>
+  <dd>Estratégia que troca a senha do mesmo usuário; simples, com breve falha possível.</dd>
+  <dt>Usuários alternados</dt>
+  <dd>Estratégia com dois usuários; sem falha de login, exige superusuário noutro segredo.</dd>
+  <dt>RotateImmediately</dt>
+  <dd>Parâmetro que, por padrão verdadeiro, faz a primeira rotação acontecer na hora.</dd>
+  <dt>SecureString</dt>
+  <dd>Tipo de parâmetro do Parameter Store criptografado com o KMS. <span class="avoid">Evite: achar que ele troca de valor sozinho.</span></dd>
+  <dt>Advanced parameter</dt>
+  <dd>Nível pago do Parameter Store: 8 KB, envelope, políticas e compartilhamento pelo RAM.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Uma empresa precisa trocar a senha de um banco Aurora a cada 30 dias sem nenhuma recusa de login durante a troca. Qual solução?</p>
+  <button data-ok="0">Parameter Store SecureString com uma política de expiração de 30 dias.</button>
+  <button data-ok="1">Secrets Manager com rotação de usuários alternados e um segundo segredo com o superusuário.</button>
+  <button data-ok="0">Secrets Manager com rotação de usuário único e sem novas tentativas.</button>
+  <button data-ok="0">Um script que chama PutSecretValue a cada 30 dias.</button>
+  <div class="why">Usuários alternados mantêm um usuário válido durante a troca, e precisam do superusuário noutro segredo. O Parameter Store não rotaciona (a política de expiração apaga o parâmetro), e PutSecretValue não troca a senha no banco.</div>
+</div>
+
+<div class="q">
+  <p>2. A Lambda de rotação de um segredo roda numa sub-rede privada sem NAT e falha por tempo esgotado. O banco está acessível. O que falta?</p>
+  <button data-ok="0">A permissão kms:GenerateDataKey na role da aplicação.</button>
+  <button data-ok="0">Ligar RotateImmediately.</button>
+  <button data-ok="0">Trocar a chave do segredo para aws/secretsmanager.</button>
+  <button data-ok="1">Um VPC endpoint do Secrets Manager na VPC da função.</button>
+  <div class="why">A função precisa alcançar o banco e um endpoint do Secrets Manager. Sem internet nem NAT, o caminho é um VPC endpoint do Secrets Manager.</div>
+</div>
+
+<div class="q">
+  <p>3. Uma role de outra conta tem secretsmanager:GetSecretValue na sua política e está na política de recurso do segredo, mas recebe AccessDenied. O segredo usa a chave aws/secretsmanager. O que fazer?</p>
+  <button data-ok="1">Recriptografar o segredo com uma chave gerenciada pelo cliente e liberar kms:Decrypt para a role na key policy.</button>
+  <button data-ok="0">Adicionar a role à key policy da aws/secretsmanager.</button>
+  <button data-ok="0">Replicar o segredo para a outra conta como segredo multi-Region.</button>
+  <button data-ok="0">Mover o segredo para o Parameter Store standard.</button>
+  <div class="why">A chave gerenciada pela AWS não aceita acesso entre contas e sua política não pode ser editada. Com uma chave gerenciada pelo cliente, a key policy libera kms:Decrypt para a outra conta.</div>
+</div>
+
+<div class="q">
+  <p>4. Uma equipe guarda a URL de um serviço interno, o nome de uma fila e um limite de requisições, nenhum deles secreto, e quer o menor custo. Onde guardar?</p>
+  <button data-ok="0">Secrets Manager, um segredo para cada valor.</button>
+  <button data-ok="0">Parameter Store advanced com SecureString.</button>
+  <button data-ok="1">Parameter Store standard, tipo String.</button>
+  <button data-ok="0">Secrets Manager com chave gerenciada pelo cliente.</button>
+  <div class="why">Configuração não secreta vai como String no Parameter Store standard, sem cobrança adicional. Secrets Manager e o nível advanced são cobrados e servem para segredos.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03-domain5.html">SCS-C03 exam guide, Content Domain 5: Data Protection</a> (início do guia: <a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03.html">exam guide</a>). Tarefa 5.3, habilidade 5.3.1.</li>
+  <li>Secrets Manager: <a href="https://docs.aws.amazon.com/secretsmanager/latest/userguide/intro.html">what is</a>, <a href="https://docs.aws.amazon.com/secretsmanager/latest/userguide/whats-in-a-secret.html">what's in a secret</a>, <a href="https://docs.aws.amazon.com/secretsmanager/latest/userguide/rotating-secrets.html">rotation</a>, <a href="https://docs.aws.amazon.com/secretsmanager/latest/userguide/rotate-secrets_lambda-functions.html">rotation function steps</a>, <a href="https://docs.aws.amazon.com/secretsmanager/latest/userguide/rotation-strategy.html">rotation strategies</a>, <a href="https://docs.aws.amazon.com/secretsmanager/latest/userguide/rotate-secrets_managed.html">managed rotation</a>, <a href="https://docs.aws.amazon.com/secretsmanager/latest/userguide/rotate-secrets_schedule.html">schedules</a>, <a href="https://docs.aws.amazon.com/secretsmanager/latest/userguide/rotation-function-network-access.html">network access</a> e <a href="https://docs.aws.amazon.com/secretsmanager/latest/userguide/troubleshoot_rotation.html">troubleshooting</a>. <span class="next">Leia a seguir</span></li>
+  <li>Secrets Manager, segurança e API: <a href="https://docs.aws.amazon.com/secretsmanager/latest/userguide/security-encryption.html">encryption</a>, <a href="https://docs.aws.amazon.com/secretsmanager/latest/userguide/auth-and-access_examples_cross.html">cross-account</a>, <a href="https://docs.aws.amazon.com/secretsmanager/latest/userguide/create-manage-multi-region-secrets.html">multi-Region secrets</a>, <a href="https://docs.aws.amazon.com/secretsmanager/latest/userguide/best-practices.html">best practices</a>, <a href="https://docs.aws.amazon.com/secretsmanager/latest/userguide/reference_limits.html">quotas</a>, <a href="https://docs.aws.amazon.com/secretsmanager/latest/apireference/API_RotateSecret.html">RotateSecret</a> e <a href="https://docs.aws.amazon.com/secretsmanager/latest/apireference/API_DeleteSecret.html">DeleteSecret</a>.</li>
+  <li>Integrações: <a href="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-secrets-manager.html">RDS e Secrets Manager</a>, <a href="https://docs.aws.amazon.com/AmazonECS/latest/developerguide/specifying-sensitive-data-secrets.html">ECS e segredos</a>, <a href="https://docs.aws.amazon.com/secretsmanager/latest/userguide/retrieving-secrets_lambda.html">Lambda</a> e <a href="https://docs.aws.amazon.com/codeguru/latest/reviewer-ug/recommendations.html">CodeGuru Reviewer</a>.</li>
+  <li>Parameter Store: <a href="https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-parameter-store.html">overview</a>, <a href="https://docs.aws.amazon.com/systems-manager/latest/userguide/parameter-store-advanced-parameters.html">tiers</a>, <a href="https://docs.aws.amazon.com/systems-manager/latest/userguide/parameter-store-policies.html">parameter policies</a>, <a href="https://docs.aws.amazon.com/systems-manager/latest/userguide/parameter-store-shared-parameters.html">shared parameters</a>, <a href="https://docs.aws.amazon.com/systems-manager/latest/userguide/integration-ps-secretsmanager.html">referencing secrets</a> e <a href="https://docs.aws.amazon.com/kms/latest/developerguide/services-parameter-store.html">how Parameter Store uses KMS</a>.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>
