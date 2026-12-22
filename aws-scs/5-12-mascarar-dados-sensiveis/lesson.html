@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>5.12 Mascarar dados sensíveis | SCS-C03</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  .note { color: var(--muted); font-size: 14.5px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, .box { break-inside: avoid; }
+  }
+</style>
+<style id="tl-css">.tempo-leitura{color:#5B6875;font-size:14px;margin:-4px 0 18px}</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">SCS-C03</a> / Domínio 5 / 5.12</p>
+<h1>5.12 Mascarar dados sensíveis</h1>
+<p class="tempo-leitura">Tempo de leitura: cerca de 10 min</p>
+<p class="promise">Logs e mensagens carregam, sem ninguém querer, números de cartão, e-mails e chaves de acesso. Esta aula mostra como o CloudWatch Logs encontra e esconde esses dados com políticas de proteção de dados, quem consegue ver o original, o que o SNS fazia nas mensagens e onde entram o Macie e o Bedrock Guardrails.</p>
+
+<div class="box">
+  <strong>O que o guia oficial do exame pede aqui</strong>
+  <p>Domínio 5, tarefa 5.3: "Design and implement controls to protect confidential data, credentials, secrets, and cryptographic key materials". Habilidade 5.3.4: mascarar dados sensíveis, com exemplos como as políticas de proteção de dados do CloudWatch Logs e a proteção de dados de mensagens do SNS.</p>
+</div>
+
+<figure aria-label="Mapa da aula: o log entra com dado sensível e sai mascarado; só quem tem logs:Unmask vê o original">
+<svg viewBox="0 0 720 220" role="img">
+  <defs>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+  </defs>
+  <rect x="10" y="70" width="170" height="80" rx="4" fill="#FBE6E3" stroke="#B83A31"/>
+  <text x="95" y="102" text-anchor="middle" font-size="13" fill="#B83A31">Aplicação</text>
+  <text x="95" y="124" text-anchor="middle" font-size="11" fill="#B83A31">cartão 4111...1111</text>
+  <rect x="260" y="60" width="200" height="100" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="360" y="92" text-anchor="middle" font-size="13" fill="#5B4630">CloudWatch Logs</text>
+  <text x="360" y="114" text-anchor="middle" font-size="11" fill="#5B4630">política: auditar</text>
+  <text x="360" y="132" text-anchor="middle" font-size="11" fill="#5B4630">e mascarar</text>
+  <rect x="540" y="30" width="170" height="64" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="625" y="58" text-anchor="middle" font-size="12" fill="#2F8A5B">Equipe: ****</text>
+  <text x="625" y="78" text-anchor="middle" font-size="11" fill="#2F8A5B">dado escondido</text>
+  <rect x="540" y="126" width="170" height="64" rx="4" fill="#ECEAFB" stroke="#5A4BD1"/>
+  <text x="625" y="154" text-anchor="middle" font-size="12" fill="#5A4BD1">logs:Unmask</text>
+  <text x="625" y="174" text-anchor="middle" font-size="11" fill="#5A4BD1">vê o original</text>
+  <line x1="180" y1="110" x2="258" y2="110" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ab)"/>
+  <line x1="460" y1="90" x2="538" y2="66" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ab)"/>
+  <line x1="460" y1="130" x2="538" y2="156" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ab)"/>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 5 palavras</strong>
+  <dl>
+    <dt>Mascarar</dt>
+    <dd>Esconder um dado sensível trocando-o por símbolos, como <code>****</code>, sem apagar o resto da linha.</dd>
+    <dt>Dado sensível</dt>
+    <dd>Informação que causa dano se vazar: número de cartão, documento, e-mail, dado de saúde, chave de acesso.</dd>
+    <dt>PII (Personally Identifiable Information, informação que identifica uma pessoa)</dt>
+    <dd>Nome, documento, endereço, e-mail, telefone e afins.</dd>
+    <dt>Data identifier (identificador de dados)</dt>
+    <dd>Uma regra que reconhece um tipo de dado sensível. Os "gerenciados" vêm prontos da AWS; os "personalizados" você escreve com uma expressão regular.</dd>
+    <dt>Expressão regular (regex)</dt>
+    <dd>Um padrão de texto, como "a palavra Pedido seguida de 9 dígitos".</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M8 13h8M8 17h5"/></svg></span>A analogia</h2>
+<h3>A copiadora com tarja preta</h3>
+<p>Num escritório, todo documento que chega passa por uma <strong>copiadora especial</strong> antes de ir para as pastas da equipe. Ela conhece uma lista de padrões, como número de cartão e CPF, e passa uma <strong>tarja preta</strong> por cima de cada um. Ela também anota num <strong>caderno</strong> cada vez que encontrou algo. O original fica guardado, e só o gerente com uma <strong>chave especial</strong> pode pedir para ver sem a tarja. A copiadora só foi instalada em março: o que chegou antes continua nas pastas sem tarja.</p>
+<table>
+  <tr><th>No escritório</th><th>Na AWS</th></tr>
+  <tr><td>Copiadora especial</td><td>Política de proteção de dados do CloudWatch Logs</td></tr>
+  <tr><td>Lista de padrões</td><td>Data identifiers gerenciados e personalizados</td></tr>
+  <tr><td>Tarja preta</td><td>Operação de de-identify (mascarar)</td></tr>
+  <tr><td>Caderno de achados</td><td>Operação de audit, com relatórios de achados e métrica</td></tr>
+  <tr><td>Chave especial do gerente</td><td>Permissão <code>logs:Unmask</code></td></tr>
+  <tr><td>O que chegou antes de março</td><td>Eventos de log ingeridos antes da política: não são mascarados</td></tr>
+</table>
+
+<!-- CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>Os logs da Capivara Entregas</h3>
+<p>O aplicativo fictício de entregas Capivara grava 40 GB de logs por dia em 30 log groups do CloudWatch Logs. Uma análise encontra, em linhas de erro do serviço de pagamento, números de cartão completos e e-mails de clientes; num log de deploy, aparece uma chave de acesso secreta da AWS. Toda a equipe de 60 desenvolvedores lê esses logs no Logs Insights. Além disso, a cada pedido, um tópico SNS avisa 3 restaurantes parceiros com o telefone do cliente. O engenheiro Lucas precisa esconder esses dados sem parar de registrar os erros.</p>
+
+<!-- O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></svg></span>O que quebra e por quê</h2>
+<ul class="clean">
+  <li><strong>Log é cópia</strong>: cada linha com cartão vira mais um lugar onde o dado vazou, lido por 60 pessoas e copiado para outras ferramentas por filtros de assinatura.</li>
+  <li><strong>Corrigir o código leva tempo</strong>: até cada serviço parar de registrar o dado, os logs continuam recebendo.</li>
+  <li><strong>Apagar os logs</strong> resolveria o vazamento, mas destruiria a investigação de erros e a auditoria.</li>
+</ul>
+<p>O que falta é uma camada que <strong>encontre e esconda</strong> o dado na entrada, sem perder a linha de log e sem impedir que uma pessoa autorizada veja o original.</p>
+
+<!-- AS PEÇAS -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.9 4.2A9 9 0 0 1 21 12c-.6 1.3-1.4 2.5-2.4 3.5M6.6 6.6A13 13 0 0 0 3 12s3 7 9 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="m2 2 20 20"/></svg></span>As peças</h2>
+
+<h3>1. Políticas de proteção de dados do CloudWatch Logs</h3>
+<ul class="clean">
+  <li>Uma política tem <strong>exatamente dois blocos</strong>: um de <strong>audit</strong> (gera achados e métricas sem interromper o registro) e um de <strong>de-identify</strong> (mascara o dado sem interromper o registro). Os dois listam os mesmos data identifiers.</li>
+  <li><strong>Onde mascara</strong>: em todos os pontos de saída, inclusive Logs Insights, filtros de métrica e filtros de assinatura.</li>
+  <li><strong>Só daqui para frente</strong>: o mascaramento acontece na ingestão. Eventos que chegaram antes da política continuam sem máscara.</li>
+  <li><strong>Escopo</strong>: uma política por log group, e uma política de conta que vale para todos os log groups da Região. As duas se somam: o que qualquer uma marcar é mascarado.</li>
+  <li><strong>Achados</strong>: os relatórios de audit vão para o CloudWatch Logs, o S3 ou o Firehose (o destino precisa existir antes), e a métrica <code>LogEventsWithFindings</code> conta quantos eventos tinham dados sensíveis.</li>
+</ul>
+
+<h3>2. Data identifiers</h3>
+<ul class="clean">
+  <li><strong>Gerenciados</strong>: prontos, em cinco categorias: credenciais (como chaves secretas da AWS), dados financeiros (como cartão de crédito), PII (como carteira de motorista, documentos nacionais e passaporte), dados de saúde e identificadores de dispositivo (IP e MAC). Marcar tipos demais pode gerar falsos positivos.</li>
+  <li><strong>Personalizados</strong>: até 10 por política, cada um com uma regex de no máximo 200 caracteres, por exemplo para o número interno de pedido da empresa.</li>
+</ul>
+
+<h3>3. Quem vê o original</h3>
+<p>Só quem tem a permissão <code>logs:Unmask</code>. No console, a opção de desmascarar fica no log stream; no Logs Insights, o comando <code>unmask(@message)</code>; na API, o parâmetro <code>unmask</code> de <code>GetLogEvents</code> e <code>FilterLogEvents</code>. Cuidado: a política gerenciada <code>CloudWatchLogsFullAccess</code> já inclui <code>logs:Unmask</code>; quem tem essa política vê tudo.</p>
+
+<h3>4. Proteção de dados de mensagens do SNS</h3>
+<p>Políticas no tópico com três operações: <strong>audit</strong> (amostra as mensagens que entram e relata achados), <strong>de-identify</strong> (mascara ou remove o dado, na entrada ou na entrega) e <strong>deny</strong> (na entrada, o <code>Publish</code> recebe erro de autorização; na saída, a mensagem não é entregue àquela assinatura).</p>
+<p class="note">Atenção: segundo a documentação atual, a proteção de dados de mensagens do SNS não está mais disponível para novos clientes desde 30 de abril de 2026; quem já usava continua usando. A alternativa sugerida é uma função Lambda com o Bedrock Guardrails. A prova pode citar o recurso; na prática, contas novas não conseguem ligá-lo.</p>
+
+<h3>5. Onde mais esconder dados</h3>
+<table>
+  <tr><th>Ferramenta</th><th>O que faz</th></tr>
+  <tr><td>Política de proteção de dados do CloudWatch Logs</td><td>Mascara dados em logs na ingestão</td></tr>
+  <tr><td>Bedrock Guardrails, filtros de informação sensível</td><td>Bloqueia ou mascara PII em prompts e respostas de modelos de IA, trocando por marcadores como <code>{NAME}</code> ou <code>{EMAIL}</code></td></tr>
+  <tr><td>Amazon Macie</td><td>Descobre dados sensíveis em objetos do S3, mas não mascara (aula 1.10)</td></tr>
+</table>
+
+<div class="key">
+  <strong>Ideia central</strong>
+  A política de proteção de dados do CloudWatch Logs tem dois blocos, audit e de-identify, com data identifiers gerenciados ou personalizados (até 10, regex de até 200 caracteres). Ela mascara na ingestão e em todas as saídas, mas só o que chegou depois dela. Política de conta e de log group se somam. Só quem tem <code>logs:Unmask</code> vê o original, e a <code>CloudWatchLogsFullAccess</code> já dá essa permissão. O SNS tinha audit, de-identify e deny nas mensagens, hoje fechado para novos clientes.
+</div>
+
+<!-- COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<ol class="clean">
+  <li><strong>Política de conta</strong>: Lucas cria uma política de proteção de dados na conta com os identificadores de cartão de crédito, e-mail e chave secreta da AWS. Os 30 log groups passam a mascarar na entrada, e os erros continuam registrados.</li>
+  <li><strong>Identificador personalizado</strong>: uma regex para o código interno de cliente, que também não deve aparecer.</li>
+  <li><strong>Achados</strong>: os relatórios vão para um bucket S3 da segurança, e um alarme na métrica <code>LogEventsWithFindings</code> avisa o time do serviço que ainda registra dados sensíveis, para corrigir o código.</li>
+  <li><strong>Quem vê</strong>: os 60 desenvolvedores perdem a <code>CloudWatchLogsFullAccess</code> e recebem uma política sem <code>logs:Unmask</code>; só 2 pessoas do time de fraude têm a permissão.</li>
+  <li><strong>Logs antigos</strong>: como a máscara não age no passado, Lucas exporta e trata os eventos antigos com dados sensíveis e reduz a retenção desses log groups. A chave da AWS que apareceu no log é desativada e trocada na hora.</li>
+  <li><strong>SNS</strong>: como a conta é nova, a proteção de mensagens do SNS não está disponível; o aviso aos restaurantes passa a sair de uma função que envia só o primeiro nome e o bairro, sem o telefone.</li>
+</ol>
+
+<h3>Consequências de fazer errado</h3>
+<table>
+  <tr><th>Erro</th><th>O que acontece</th></tr>
+  <tr><td>Achar que a política limpa os logs antigos</td><td>Tudo que chegou antes continua visível</td></tr>
+  <tr><td>Dar <code>CloudWatchLogsFullAccess</code> a toda a equipe</td><td>Todos têm <code>logs:Unmask</code> e veem o dado original</td></tr>
+  <tr><td>Marcar todos os tipos de dado sem critério</td><td>Falsos positivos escondem informação útil para depurar</td></tr>
+  <tr><td>Contar com o Macie para mascarar logs</td><td>Ele só descobre dados no S3; não mascara</td></tr>
+  <tr><td>Mascarar e não corrigir o código</td><td>A aplicação continua mandando o dado para outros destinos sem política</td></tr>
+  <tr><td>Planejar o SNS data protection numa conta nova</td><td>O recurso não está mais disponível para novos clientes</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>Data protection policy (política de proteção de dados)</dt>
+  <dd>Política do CloudWatch Logs com os blocos audit e de-identify.</dd>
+  <dt>Audit</dt>
+  <dd>Operação que encontra e relata dados sensíveis sem alterar nada.</dd>
+  <dt>De-identify</dt>
+  <dd>Operação que mascara o dado sensível. <span class="avoid">Evite: "apagar"; a linha continua lá.</span></dd>
+  <dt>Managed data identifier</dt>
+  <dd>Regra pronta da AWS para um tipo de dado, como cartão de crédito.</dd>
+  <dt>Custom data identifier</dt>
+  <dd>Regra sua, escrita com regex; até 10 por política.</dd>
+  <dt>logs:Unmask</dt>
+  <dd>Permissão que deixa ver o dado original mascarado.</dd>
+  <dt>LogEventsWithFindings</dt>
+  <dd>Métrica com a quantidade de eventos de log que tinham dados sensíveis.</dd>
+  <dt>Bedrock Guardrails</dt>
+  <dd>Filtros que bloqueiam ou mascaram dados sensíveis em prompts e respostas de IA.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Uma empresa ligou uma política de proteção de dados no CloudWatch Logs hoje. Um analista abre um log de ontem e ainda vê números de cartão. Por quê?</p>
+  <button data-ok="0">A política leva 7 dias para valer.</button>
+  <button data-ok="0">O analista está usando o Logs Insights, que não mascara.</button>
+  <button data-ok="1">O mascaramento só vale para eventos ingeridos depois da política.</button>
+  <button data-ok="0">Falta ligar o Macie no log group.</button>
+  <div class="why">O mascaramento acontece na ingestão; o que chegou antes fica sem máscara. O Logs Insights mascara normalmente.</div>
+</div>
+
+<div class="q">
+  <p>2. Desenvolvedores devem ver os logs com os dados mascarados, mas o time de fraude precisa ver o número completo do cartão. Como separar?</p>
+  <button data-ok="0">Duas políticas de proteção de dados, uma para cada time.</button>
+  <button data-ok="1">Dar logs:Unmask só ao time de fraude e tirar dos desenvolvedores qualquer política que inclua essa permissão.</button>
+  <button data-ok="0">Criar um log group separado sem política para o time de fraude.</button>
+  <button data-ok="0">Exportar os logs para o S3 e dar acesso ao time de fraude.</button>
+  <div class="why">Ver o original exige logs:Unmask. A política gerenciada CloudWatchLogsFullAccess já inclui essa permissão, então quem não deve ver não pode tê-la.</div>
+</div>
+
+<div class="q">
+  <p>3. Uma empresa quer mascarar, em todos os log groups da conta numa Região, um código interno de cliente no formato "CLI-" seguido de 8 dígitos. O que configurar?</p>
+  <button data-ok="1">Uma política de proteção de dados de conta com um custom data identifier com a regex do código.</button>
+  <button data-ok="0">Um filtro de métrica em cada log group.</button>
+  <button data-ok="0">Um managed data identifier de documento nacional.</button>
+  <button data-ok="0">Um job do Macie com identificador personalizado.</button>
+  <div class="why">A política de conta vale para todos os log groups da Região, e um formato próprio da empresa pede um identificador personalizado com regex.</div>
+</div>
+
+<div class="q">
+  <p>4. Um chatbot com modelo do Bedrock não pode devolver e-mails e telefones de clientes nas respostas. O que usar?</p>
+  <button data-ok="0">Uma política de proteção de dados do CloudWatch Logs.</button>
+  <button data-ok="0">Amazon Macie no bucket de conversas.</button>
+  <button data-ok="0">Uma bucket policy com aws:SecureTransport.</button>
+  <button data-ok="1">Um guardrail do Bedrock com filtros de informação sensível em modo de mascarar ou bloquear.</button>
+  <div class="why">Os filtros de informação sensível do Bedrock Guardrails agem nos prompts e nas respostas do modelo. A política do CloudWatch Logs só mascara logs.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03-domain5.html">SCS-C03 exam guide, Content Domain 5: Data Protection</a> (início do guia: <a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03.html">exam guide</a>). Tarefa 5.3, habilidade 5.3.4.</li>
+  <li>CloudWatch Logs: <a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/mask-sensitive-log-data.html">protect sensitive log data with masking</a>, <a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/cloudwatch-logs-data-protection-policies.html">policy syntax</a>, <a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/protect-sensitive-log-data-types.html">data types</a>, <a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CWL-custom-data-identifiers.html">custom data identifiers</a>, <a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/mask-sensitive-log-data-viewunmasked.html">view unmasked data</a>, <a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/mask-sensitive-log-data-accountlevel.html">account-level policy</a> e <a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/mask-sensitive-log-data-audit-findings.html">audit findings</a>. <span class="next">Leia a seguir</span></li>
+  <li>SNS: <a href="https://docs.aws.amazon.com/sns/latest/dg/sns-message-data-protection.html">message data protection</a>, <a href="https://docs.aws.amazon.com/sns/latest/dg/sns-message-data-protection-operations.html">operations</a> e <a href="https://docs.aws.amazon.com/sns/latest/dg/sns-message-data-protection-availability-change.html">availability change</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-sensitive-filters.html">Bedrock Guardrails: sensitive information filters</a>.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>
