@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>6.11 Modelo de responsabilidade compartilhada | SCS-C03</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  .note { color: var(--muted); font-size: 14.5px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, .box { break-inside: avoid; }
+  }
+</style>
+<style id="tl-css">.tempo-leitura{color:#5B6875;font-size:14px;margin:-4px 0 18px}</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">SCS-C03</a> / Domínio 6 / 6.11</p>
+<h1>6.11 Modelo de responsabilidade compartilhada</h1>
+<p class="tempo-leitura">Tempo de leitura: cerca de 8 min</p>
+<p class="promise">Na nuvem, a segurança é dividida entre a AWS e o cliente, e a linha muda conforme o serviço. Esta aula mostra a divisão clássica (segurança "da" nuvem e "na" nuvem), como ela muda do EC2 para o S3, e os três tipos de controle: herdados, compartilhados e exclusivos do cliente. É a base para responder "de quem é a culpa" em muitas perguntas da prova.</p>
+
+<div class="box">
+  <strong>O que o guia oficial do exame pede aqui</strong>
+  <p>O guia oficial não tem uma habilidade só para o modelo de responsabilidade compartilhada, mas ele aparece por trás de várias habilidades: saber o que é seu para configurar (criptografia, acesso, patches) e o que a AWS já entrega.</p>
+</div>
+
+<figure aria-label="Mapa da aula: a linha da responsabilidade sobe conforme o serviço fica mais gerenciado">
+<svg viewBox="0 0 720 230" role="img">
+  <rect x="10" y="20" width="220" height="190" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="120" y="44" text-anchor="middle" font-size="13" fill="#1B2632">EC2 (infraestrutura)</text>
+  <rect x="250" y="20" width="220" height="190" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="360" y="44" text-anchor="middle" font-size="13" fill="#1B2632">RDS (gerenciado)</text>
+  <rect x="490" y="20" width="220" height="190" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="600" y="44" text-anchor="middle" font-size="13" fill="#1B2632">S3 (abstrato)</text>
+  <rect x="25" y="58" width="190" height="96" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="120" y="96" text-anchor="middle" font-size="12" fill="#5B4630">Cliente: SO, patches,</text>
+  <text x="120" y="116" text-anchor="middle" font-size="12" fill="#5B4630">app, rede, acesso, dados</text>
+  <rect x="25" y="162" width="190" height="38" rx="4" fill="#ECEAFB" stroke="#5A4BD1"/>
+  <text x="120" y="186" text-anchor="middle" font-size="12" fill="#5A4BD1">AWS: infraestrutura</text>
+  <rect x="265" y="58" width="190" height="70" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="360" y="90" text-anchor="middle" font-size="12" fill="#5B4630">Cliente: acesso, rede,</text>
+  <text x="360" y="110" text-anchor="middle" font-size="12" fill="#5B4630">criptografia, usuários</text>
+  <rect x="265" y="136" width="190" height="64" rx="4" fill="#ECEAFB" stroke="#5A4BD1"/>
+  <text x="360" y="172" text-anchor="middle" font-size="12" fill="#5A4BD1">AWS: infra e processos</text>
+  <rect x="505" y="58" width="190" height="50" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="600" y="88" text-anchor="middle" font-size="12" fill="#5B4630">Cliente: dados e acesso</text>
+  <rect x="505" y="116" width="190" height="84" rx="4" fill="#ECEAFB" stroke="#5A4BD1"/>
+  <text x="600" y="152" text-anchor="middle" font-size="12" fill="#5A4BD1">AWS: infraestrutura,</text>
+  <text x="600" y="172" text-anchor="middle" font-size="12" fill="#5A4BD1">SO e plataforma</text>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 4 palavras</strong>
+  <dl>
+    <dt>Segurança "da" nuvem</dt>
+    <dd>A proteção da infraestrutura que roda os serviços da AWS: prédios, hardware, rede, a camada que roda as máquinas virtuais. É da AWS.</dd>
+    <dt>Segurança "na" nuvem</dt>
+    <dd>O que o cliente configura e coloca na nuvem: dados, acessos, sistemas operacionais das suas instâncias, regras de rede. É do cliente, e depende dos serviços escolhidos.</dd>
+    <dt>IaaS (Infrastructure as a Service, infraestrutura como serviço)</dt>
+    <dd>Serviços em que você recebe máquinas e rede e cuida do resto, como o EC2.</dd>
+    <dt>Serviço abstrato</dt>
+    <dd>Serviços em que você só usa o endereço do serviço, como S3 e DynamoDB; a AWS cuida da infraestrutura, do sistema operacional e da plataforma.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg></span>A analogia</h2>
+<h3>Morar de aluguel: casa, apartamento e hotel</h3>
+<p>Num <strong>terreno alugado</strong> onde você constrói a casa, o dono só garante o terreno e a rua; o resto, das paredes à fechadura, é seu. Num <strong>apartamento</strong>, o prédio cuida da estrutura, da portaria e do elevador; você tranca a sua porta e decide quem tem a chave. Num <strong>quarto de hotel</strong>, quase tudo é do hotel, mas ainda é você quem guarda a bagagem no cofre e não entrega o cartão do quarto a estranhos. Em todos os casos, o dono treina os funcionários dele, e você treina a sua família.</p>
+<table>
+  <tr><th>No aluguel</th><th>Na AWS</th></tr>
+  <tr><td>Terreno alugado, casa sua</td><td>EC2: a AWS cuida da infraestrutura; você, do sistema operacional, patches, aplicação, grupo de segurança</td></tr>
+  <tr><td>Apartamento</td><td>Serviço gerenciado, como RDS: você cuida de acesso, rede e criptografia</td></tr>
+  <tr><td>Quarto de hotel</td><td>Serviço abstrato, como S3: você cuida dos dados e de quem acessa</td></tr>
+  <tr><td>A estrutura do prédio</td><td>Controles herdados (físicos e ambientais)</td></tr>
+  <tr><td>Cada um treina a sua gente</td><td>Controle compartilhado (conscientização e treinamento)</td></tr>
+</table>
+
+<!-- CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>O incidente da Livraria Tangará</h3>
+<p>A livraria online fictícia Tangará sofreu dois problemas no mesmo mês. Um servidor EC2 com um sistema operacional sem atualização havia um ano foi invadido por uma falha conhecida. E um bucket S3 com notas de clientes ficou público por uma política mal escrita. O diretor pergunta à engenheira Mariana: "a AWS não deveria ter protegido isso? Pagamos por um serviço seguro."</p>
+
+<!-- O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></svg></span>O que quebra e por quê</h2>
+<p>Os dois problemas estavam do lado do cliente. No EC2, o sistema operacional convidado e as atualizações são do cliente. No S3, a AWS opera a infraestrutura, mas o acesso aos dados e a configuração são do cliente. Quem acha que "a nuvem cuida de tudo" deixa buracos exatamente onde a AWS não pode entrar sem ser chamada.</p>
+
+<!-- AS PEÇAS -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>As peças</h2>
+
+<h3>1. "Da" nuvem e "na" nuvem</h3>
+<p>A AWS protege a infraestrutura que roda todos os serviços da nuvem. A responsabilidade do cliente é definida pelos serviços que ele escolhe: quanto mais gerenciado o serviço, menos coisa fica com o cliente, mas os dados e o acesso continuam sempre com ele.</p>
+
+<h3>2. Como a linha muda por serviço</h3>
+<table>
+  <tr><th>Serviço</th><th>A AWS cuida</th><th>O cliente cuida</th></tr>
+  <tr><td><strong>EC2</strong> (infraestrutura)</td><td>A infraestrutura que roda o serviço</td><td>Sistema operacional convidado, com atualizações e patches; software instalado; grupos de segurança e acesso de rede; credenciais de acesso às instâncias; roles do IAM anexadas</td></tr>
+  <tr><td><strong>RDS</strong> (gerenciado)</td><td>A infraestrutura e processos que o próprio serviço gerencia, como backups e replicação</td><td>Rodar na VPC, políticas do IAM sobre quem cria e muda bancos, grupos de segurança, escolher criptografia em repouso, exigir TLS, usuários do banco</td></tr>
+  <tr><td><strong>S3</strong> (abstrato)</td><td>Infraestrutura, sistema operacional e plataforma</td><td>Os dados (dono dos objetos e criptografia), classificar o que é sensível, quem acessa, ligar controles de detecção como CloudTrail e GuardDuty</td></tr>
+</table>
+<p class="note">O guia de estudo diz que no RDS a AWS aplica os patches do sistema operacional e do motor do banco, e traz uma linha para a Lambda. As páginas oficiais lidas nesta aula não detalham esses pontos, então a tabela mostra só o que elas confirmam.</p>
+
+<h3>3. Herdado, compartilhado, exclusivo</h3>
+<table>
+  <tr><th>Tipo</th><th>O que é</th><th>Exemplo</th></tr>
+  <tr><td><strong>Herdado</strong></td><td>O cliente herda por inteiro o controle da AWS</td><td>Controles físicos e ambientais dos data centers</td></tr>
+  <tr><td><strong>Compartilhado</strong></td><td>Cada lado faz a sua parte do mesmo controle</td><td>Patches: a AWS atualiza a infraestrutura, o cliente o sistema convidado e as aplicações. Configuração: a AWS configura seus equipamentos, o cliente seus sistemas, bancos e aplicações. Treinamento: cada um treina os seus funcionários</td></tr>
+  <tr><td><strong>Exclusivo do cliente</strong></td><td>Só o cliente pode fazer</td><td>Proteção de serviços e comunicações, ou zonas de segurança: decidir em que ambiente cada dado trafega e fica</td></tr>
+</table>
+
+<h3>4. Na hora da auditoria</h3>
+<p>A parte da AWS se prova com os relatórios do AWS Artifact; a parte do cliente, com as evidências do próprio ambiente (aula 6.8). Os controles herdados entram na auditoria do cliente pelo relatório da AWS.</p>
+
+<div class="key">
+  <strong>Ideia central</strong>
+  A AWS protege a infraestrutura ("da" nuvem); o cliente protege o que coloca e configura ("na" nuvem), e a divisão depende do serviço. No EC2, sistema operacional, patches, aplicação, grupos de segurança e roles são do cliente. Em serviços abstratos como S3, a AWS cuida até da plataforma, mas dados, classificação, criptografia e acesso continuam do cliente. Controles podem ser herdados (físicos), compartilhados (patches, configuração, treinamento) ou exclusivos do cliente (zonas de segurança).
+</div>
+
+<!-- COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<ol class="clean">
+  <li><strong>Resposta ao diretor</strong>: Mariana mostra a tabela do modelo: o sistema operacional do EC2 e a política do bucket são do lado do cliente.</li>
+  <li><strong>Patches</strong>: as instâncias passam a ser atualizadas por uma rotina automática do Systems Manager e verificadas pelo Inspector (aula 3.9).</li>
+  <li><strong>Buckets</strong>: bloqueio de acesso público ligado na conta e uma regra do Config para buckets públicos (aula 6.5).</li>
+  <li><strong>Para o auditor</strong>: o relatório SOC 2 da AWS cobre a parte física e de infraestrutura; as evidências da Tangará cobrem a parte dela.</li>
+</ol>
+
+<h3>Consequências de fazer errado</h3>
+<table>
+  <tr><th>Erro</th><th>O que acontece</th></tr>
+  <tr><td>Achar que a AWS atualiza o sistema das instâncias EC2</td><td>Servidores ficam com falhas conhecidas abertas</td></tr>
+  <tr><td>Achar que um serviço gerenciado decide quem acessa os dados</td><td>Políticas mal escritas expõem os dados</td></tr>
+  <tr><td>Achar que o treinamento da AWS cobre os seus funcionários</td><td>Ninguém treina a equipe do cliente, que é parte dele</td></tr>
+  <tr><td>Pedir à AWS evidência do seu ambiente</td><td>A AWS prova a parte dela; a sua parte você coleta</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>Security of the cloud</dt>
+  <dd>A parte da AWS: a infraestrutura de todos os serviços.</dd>
+  <dt>Security in the cloud</dt>
+  <dd>A parte do cliente: o que ele configura e coloca na nuvem. <span class="avoid">Evite: "a AWS cuida de tudo".</span></dd>
+  <dt>Controle herdado</dt>
+  <dd>Controle da AWS que o cliente herda por inteiro, como os físicos.</dd>
+  <dt>Controle compartilhado</dt>
+  <dd>Controle em que cada lado faz a sua parte, como patches e treinamento.</dd>
+  <dt>Controle exclusivo do cliente</dt>
+  <dd>Controle que só o cliente faz, como zonas de segurança dos dados.</dd>
+  <dt>Sistema operacional convidado</dt>
+  <dd>O sistema que roda dentro da sua instância EC2.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Uma instância EC2 foi invadida por uma falha do sistema operacional que tinha correção havia seis meses. De quem era a responsabilidade de aplicar a correção?</p>
+  <button data-ok="0">Da AWS, porque o EC2 é um serviço gerenciado.</button>
+  <button data-ok="1">Do cliente, que cuida do sistema operacional convidado, com atualizações e patches.</button>
+  <button data-ok="0">Da AWS, se a instância usar uma AMI da AWS.</button>
+  <button data-ok="0">De ninguém; patches são opcionais.</button>
+  <div class="why">No EC2, o cliente gerencia o sistema operacional convidado, incluindo atualizações e patches de segurança.</div>
+</div>
+
+<div class="q">
+  <p>2. No modelo de responsabilidade compartilhada, qual destes é um controle herdado pelo cliente?</p>
+  <button data-ok="0">Configuração de grupos de segurança.</button>
+  <button data-ok="0">Treinamento dos funcionários do cliente.</button>
+  <button data-ok="1">Controles físicos e ambientais dos data centers.</button>
+  <button data-ok="0">Criptografia dos objetos no S3.</button>
+  <div class="why">Controles físicos e ambientais são da AWS e o cliente os herda. Treinamento é compartilhado; grupos de segurança e criptografia são do cliente.</div>
+</div>
+
+<div class="q">
+  <p>3. Um bucket S3 ficou público por causa de uma bucket policy escrita pelo cliente. O que o modelo diz?</p>
+  <button data-ok="0">É responsabilidade da AWS, que opera a infraestrutura do S3.</button>
+  <button data-ok="0">É compartilhada meio a meio.</button>
+  <button data-ok="0">É do cliente só se o bucket for de outra Região.</button>
+  <button data-ok="1">É do cliente: gerenciar o acesso aos dados com políticas é parte da segurança "na" nuvem.</button>
+  <div class="why">No S3, a AWS opera infraestrutura, sistema e plataforma; o cliente gerencia dados, criptografia e acesso.</div>
+</div>
+
+<div class="q">
+  <p>4. Patches são um exemplo de controle compartilhado. O que cabe a cada lado?</p>
+  <button data-ok="1">A AWS corrige a infraestrutura; o cliente corrige o sistema convidado e as aplicações.</button>
+  <button data-ok="0">A AWS corrige tudo; o cliente só aprova.</button>
+  <button data-ok="0">O cliente corrige tudo, inclusive o hardware.</button>
+  <button data-ok="0">Cada lado corrige metade dos servidores.</button>
+  <div class="why">No controle compartilhado de patches, a AWS cuida da infraestrutura e o cliente do sistema operacional convidado e das aplicações.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03.html">SCS-C03 exam guide</a>.</li>
+  <li><a href="https://aws.amazon.com/compliance/shared-responsibility-model/">Shared Responsibility Model</a>. <span class="next">Leia a seguir</span></li>
+  <li>Segurança por serviço: <a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-security.html">EC2</a>, <a href="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/UsingWithRDS.html">RDS</a>, <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/security.html">S3</a> e <a href="https://docs.aws.amazon.com/lambda/latest/dg/lambda-security.html">Lambda</a>.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>
