@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>6.2 SCPs, RCPs e declarative policies | SCS-C03</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  .note { color: var(--muted); font-size: 14.5px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, .box { break-inside: avoid; }
+  }
+</style>
+<style id="tl-css">.tempo-leitura{color:#5B6875;font-size:14px;margin:-4px 0 18px}</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">SCS-C03</a> / Domínio 6 / 6.2</p>
+<h1>6.2 SCPs, RCPs e declarative policies</h1>
+<p class="tempo-leitura">Tempo de leitura: cerca de 12 min</p>
+<p class="promise">Uma organização precisa de regras que nenhum administrador de conta consiga desfazer. Esta aula mostra os três tipos de política que fazem isso em escala: a SCP limita o que as identidades das contas podem fazer, a RCP limita o que pode ser feito nos recursos (até por quem é de fora), e a declarative policy fixa a configuração de um serviço. No fim, as três montam um perímetro de dados.</p>
+
+<div class="box">
+  <strong>O que o guia oficial do exame pede aqui</strong>
+  <p>Domínio 6, tarefa 6.1: "Develop a strategy to centrally deploy and manage AWS accounts". Habilidade 6.1.3: "Implement organization policies to manage permissions (for example, SCPs, RCPs, AI service opt-out policies, declarative policies)." O opt-out de IA está na aula 6.1.</p>
+</div>
+
+<figure aria-label="Mapa da aula: SCP no lado da identidade, RCP no lado do recurso, declarative policy na configuração do serviço">
+<svg viewBox="0 0 720 220" role="img">
+  <defs>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+  </defs>
+  <rect x="10" y="60" width="170" height="80" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="95" y="92" text-anchor="middle" font-size="13" fill="#1B2632">Identidade</text>
+  <text x="95" y="114" text-anchor="middle" font-size="11" fill="#4A5D72">usuário ou role</text>
+  <rect x="540" y="60" width="170" height="80" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="625" y="92" text-anchor="middle" font-size="13" fill="#1B2632">Recurso</text>
+  <text x="625" y="114" text-anchor="middle" font-size="11" fill="#4A5D72">bucket, chave, fila</text>
+  <rect x="210" y="20" width="140" height="44" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="280" y="47" text-anchor="middle" font-size="12" fill="#5B4630">SCP</text>
+  <rect x="380" y="20" width="140" height="44" rx="4" fill="#ECEAFB" stroke="#5A4BD1"/>
+  <text x="450" y="47" text-anchor="middle" font-size="12" fill="#5A4BD1">RCP</text>
+  <rect x="230" y="160" width="270" height="44" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="365" y="187" text-anchor="middle" font-size="12" fill="#2F8A5B">Declarative policy: configuração fixa</text>
+  <line x1="180" y1="100" x2="538" y2="100" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ab)"/>
+  <line x1="280" y1="64" x2="280" y2="98" stroke="#C9A96E" stroke-width="1.2"/>
+  <line x1="450" y1="64" x2="450" y2="98" stroke="#5A4BD1" stroke-width="1.2"/>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 5 palavras</strong>
+  <dl>
+    <dt>SCP (Service Control Policy, política de controle de serviço)</dt>
+    <dd>Teto de permissões para usuários e roles das contas-membro. Não concede nada.</dd>
+    <dt>RCP (Resource Control Policy, política de controle de recurso)</dt>
+    <dd>Teto de permissões sobre recursos das contas-membro, valendo para qualquer um que tente acessá-los.</dd>
+    <dt>Declarative policy (política declarativa)</dt>
+    <dd>Política que define como um serviço deve estar configurado, aplicada no próprio serviço.</dd>
+    <dt>Service-linked role (role vinculada a serviço)</dt>
+    <dd>Role criada e usada por um serviço da AWS para agir na sua conta.</dd>
+    <dt>Perímetro de dados</dt>
+    <dd>Um conjunto de barreiras que só deixa passar acessos de identidades confiáveis, a recursos confiáveis, por redes esperadas.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg></span>A analogia</h2>
+<h3>As regras do condomínio</h3>
+<p>No condomínio da aula 6.1, há três tipos de regra. A primeira vale para os <strong>moradores</strong>: "nenhum morador pode desligar as câmeras", e nem o dono do apartamento escapa. A segunda vale para as <strong>coisas do condomínio</strong>, seja quem for que tente usá-las: "a garagem não abre para carro de fora", mesmo que um morador tenha dado o controle a um amigo. A terceira não proíbe gesto nenhum, ela <strong>fixa a obra</strong>: as janelas do térreo vêm com grade soldada, e não há botão para tirar. Nenhuma das três dá direito a nada: quem quer usar a academia ainda precisa da chave dada pelo síndico.</p>
+<table>
+  <tr><th>No condomínio</th><th>Na AWS</th></tr>
+  <tr><td>Regra para os moradores</td><td>SCP: teto para usuários e roles das contas</td></tr>
+  <tr><td>Regra para as coisas, valendo até para visitantes</td><td>RCP: teto sobre recursos, inclusive para quem é de fora</td></tr>
+  <tr><td>Grade soldada na janela</td><td>Declarative policy: configuração fixa do serviço</td></tr>
+  <tr><td>A chave dada pelo síndico</td><td>Política do IAM ou de recurso que concede a permissão</td></tr>
+  <tr><td>A administradora</td><td>Management account, que SCP e RCP não alcançam</td></tr>
+</table>
+
+<!-- CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>Três sustos no Banco Seriema</h3>
+<p>O banco digital fictício Seriema tem 45 contas numa organização. Em um mês, três sustos. Um desenvolvedor, administrador da conta de testes, cria instâncias em Singapura, onde o regulador não permite dados de clientes. Um analista escreve uma bucket policy que libera o bucket de extratos para uma conta de um fornecedor que não faz parte da organização. E alguém compartilha publicamente uma imagem de máquina (AMI) com dados de configuração interna. O engenheiro Henrique precisa de regras que valham nas 45 contas e que nenhum administrador de conta consiga desligar.</p>
+
+<!-- O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></svg></span>O que quebra e por quê</h2>
+<p>Políticas do IAM são escritas <strong>dentro</strong> de cada conta, por quem administra a conta; o administrador pode mudá-las. Bucket policies também. Por isso, regras escritas conta a conta não seguram um administrador descuidado, e não seguram um acesso vindo de fora quando a própria bucket policy o permite. Falta uma camada <strong>acima</strong> das contas, aplicada pela organização.</p>
+
+<!-- AS PEÇAS -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>As peças</h2>
+
+<h3>1. SCP: o teto das identidades</h3>
+<ul class="clean">
+  <li>Afeta todos os usuários e roles das contas onde está anexada, <strong>inclusive o usuário root</strong> da conta-membro. Não afeta a management account nem as service-linked roles. Não afeta políticas de recurso diretamente nem principais de fora da organização.</li>
+  <li><strong>Não concede nada</strong>: a ação precisa ser permitida também pelo IAM. E um Deny explícito numa SCP não é vencido por nenhum Allow.</li>
+  <li><strong>Em camadas</strong>: precisa haver Allow em cada nível do caminho (raiz, cada OU, a conta). Toda entidade nasce com <code>FullAWSAccess</code>; não a remova sem colocar outra que permita o necessário, ou tudo para.</li>
+  <li><strong>Deny list × allow list</strong>: na deny list (o padrão) você mantém <code>FullAWSAccess</code> e acrescenta Denies específicos. Na allow list você troca a <code>FullAWSAccess</code> por uma política que lista só o permitido: mais restrita e mais trabalhosa.</li>
+  <li><strong>Sintaxe</strong>: aceita <code>Action</code>, <code>NotAction</code>, <code>Resource</code>, <code>NotResource</code> e <code>Condition</code>; não aceita <code>Principal</code> nem <code>NotPrincipal</code>. Para abrir exceção a uma role de administração, use uma condição com <code>aws:PrincipalArn</code>.</li>
+  <li><strong>Limitar Regiões</strong>: um Deny com <code>NotAction</code> e a condição <code>aws:RequestedRegion</code> fora da lista. O <code>NotAction</code> existe para não bloquear serviços globais, como o IAM; esquecer isso quebra chamadas a eles.</li>
+  <li><strong>Exemplos clássicos</strong>: impedir sair da organização (<code>organizations:LeaveOrganization</code>), impedir desligar serviços de segurança e de log, exigir configurações seguras na criação de recursos.</li>
+</ul>
+
+<h3>2. RCP: o teto dos recursos</h3>
+<ul class="clean">
+  <li>Limita o que pode ser feito nos recursos das contas da organização, <strong>seja quem for o principal</strong>, da mesma organização ou não, inclusive usuários root. É isso que a SCP não faz.</li>
+  <li>Vale para uma lista de serviços com suporte, entre eles S3, STS, KMS, SQS, Secrets Manager, Cognito, ECR, DynamoDB e CloudWatch Logs.</li>
+  <li>Não afeta recursos da management account, não limita service-linked roles e não vale para chaves do KMS gerenciadas pela AWS.</li>
+  <li><strong>Sintaxe</strong>: as RCPs que você cria só podem ter <code>Effect: Deny</code>; o <code>Principal</code> é sempre <code>*</code> (o filtro vai na condição); <code>NotAction</code> não é aceito; e <code>Action</code> precisa ter o prefixo do serviço. A política padrão <code>RCPFullAWSAccess</code> é anexada sozinha e não pode ser removida.</li>
+  <li><strong>Exemplo</strong>: Deny em <code>s3:*</code> quando <code>aws:SecureTransport</code> é falso, exigindo TLS em todos os buckets da organização (aula 5.9).</li>
+</ul>
+
+<h3>3. SCP e RCP lado a lado</h3>
+<table>
+  <tr><th></th><th>SCP</th><th>RCP</th></tr>
+  <tr><td>Limita</td><td>O que usuários e roles das contas podem fazer</td><td>O que pode ser feito nos recursos das contas</td></tr>
+  <tr><td>Vale para quem é de fora da organização?</td><td>Não</td><td><strong>Sim</strong></td></tr>
+  <tr><td>Concede permissão?</td><td>Nunca</td><td>Nunca</td></tr>
+  <tr><td>Afeta a management account?</td><td>Não</td><td>Não</td></tr>
+  <tr><td>Afeta service-linked roles?</td><td>Não</td><td>Não</td></tr>
+  <tr><td>Política padrão</td><td><code>FullAWSAccess</code></td><td><code>RCPFullAWSAccess</code></td></tr>
+</table>
+
+<h3>4. Declarative policies</h3>
+<ul class="clean">
+  <li>Não autorizam nem negam chamadas: elas fixam a configuração e são aplicadas <strong>no plano de controle do serviço</strong>. A configuração continua valendo quando o serviço ganha recursos ou APIs novas, e também para contas e recursos novos. O administrador da conta não consegue mudar o valor. Ao contrário de SCP e RCP, valem também para service-linked roles.</li>
+  <li><strong>Atributos do EC2</strong>: VPC Block Public Access, acesso ao serial console, bloqueio de compartilhamento público de AMIs (<code>block_new_sharing</code>; as já públicas continuam), <strong>allowed images</strong> (só imagens de provedores e critérios aprovados, com modo de auditoria), padrões do IMDS (como exigir tokens, o IMDSv2 da aula 3.8) e bloqueio de compartilhamento público de snapshots do EBS (<code>block_all_sharing</code> torna privados até os já compartilhados).</li>
+  <li>Permitem uma <strong>mensagem de erro personalizada</strong> e geram um <strong>relatório de status das contas</strong> com o valor atual de cada atributo. Tirar a política volta a configuração ao estado anterior.</li>
+</ul>
+
+<h3>5. O perímetro de dados</h3>
+<p>A AWS define a meta assim: o acesso só é permitido se a <strong>identidade é confiável</strong>, o <strong>recurso é confiável</strong> e a <strong>rede é esperada</strong>. Cada condição tem uma ferramenta:</p>
+<table>
+  <tr><th>Objetivo</th><th>Política</th><th>Condições principais</th></tr>
+  <tr><td>Meus recursos só são acessados por identidades confiáveis</td><td>RCP</td><td><code>aws:PrincipalOrgID</code>, <code>aws:PrincipalIsAWSService</code>, <code>aws:SourceOrgID</code></td></tr>
+  <tr><td>Só identidades confiáveis saem das minhas redes</td><td>Endpoint policy</td><td><code>aws:PrincipalOrgID</code></td></tr>
+  <tr><td>Minhas identidades só acessam recursos confiáveis</td><td>SCP</td><td><code>aws:ResourceOrgID</code></td></tr>
+  <tr><td>Das minhas redes, só se alcança recurso confiável</td><td>Endpoint policy</td><td><code>aws:ResourceOrgID</code></td></tr>
+  <tr><td>Minhas identidades só agem de redes esperadas</td><td>SCP</td><td><code>aws:SourceIp</code>, <code>aws:SourceVpc</code>, <code>aws:ViaAWSService</code></td></tr>
+  <tr><td>Meus recursos só são acessados de redes esperadas</td><td>RCP</td><td><code>aws:SourceIp</code>, <code>aws:SourceVpc</code>, <code>aws:ViaAWSService</code></td></tr>
+</table>
+<p class="note">O guia de estudo cita SCPs com ações específicas de CloudTrail, GuardDuty, Config e Security Hub, e exceções com <code>ArnNotLike</code>. As páginas oficiais de exemplos lidas apontam para um repositório de amostras e não trazem esses textos, então a aula descreve a ideia sem os nomes exatos. O guia também diz que as declarative policies são de dezembro de 2024; a página atual não traz data.</p>
+
+<div class="key">
+  <strong>Ideia central</strong>
+  Nenhuma das três concede permissão. SCP: teto para usuários e roles das contas-membro (inclusive o root delas), com Allow em cada nível e Deny que sempre vence; não vale para a management account nem para service-linked roles. RCP: teto sobre recursos suportados, valendo para qualquer principal, inclusive de fora; só Deny, Principal sempre "*". Declarative policy: fixa a configuração do EC2 no plano de controle, com mensagem própria, e continua valendo quando surgem APIs novas. Juntas com endpoint policies, montam o perímetro: identidade confiável, recurso confiável, rede esperada.
+</div>
+
+<!-- COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<ol class="clean">
+  <li><strong>Regiões</strong>: uma SCP na raiz nega tudo fora de São Paulo e Virgínia do Norte, com <code>NotAction</code> para os serviços globais e uma exceção por <code>aws:PrincipalArn</code> para a role da equipe de plataforma. Testada antes numa OU de Policy Staging.</li>
+  <li><strong>Segurança ligada</strong>: outra SCP nega desligar os serviços de log e de detecção e sair da organização.</li>
+  <li><strong>Bucket de extratos</strong>: uma RCP nega acesso ao S3 para principais fora da organização (<code>aws:PrincipalOrgID</code> diferente do ID do Seriema), com exceção para serviços da AWS (<code>aws:PrincipalIsAWSService</code>). A bucket policy do analista deixa de funcionar para o fornecedor.</li>
+  <li><strong>AMIs e snapshots</strong>: uma declarative policy de EC2 bloqueia novos compartilhamentos públicos de AMIs, bloqueia todo compartilhamento público de snapshots, exige IMDSv2 nas novas instâncias e mostra uma mensagem com o link do procedimento interno.</li>
+  <li><strong>Exceção do fornecedor</strong>: como ele realmente precisa de alguns arquivos, Henrique cria uma conta de troca na OU Exceptions, com uma RCP própria e só os arquivos necessários.</li>
+</ol>
+
+<h3>Consequências de fazer errado</h3>
+<table>
+  <tr><th>Erro</th><th>O que acontece</th></tr>
+  <tr><td>Achar que uma SCP com Allow dá permissão</td><td>Nada acontece; o IAM ainda precisa permitir</td></tr>
+  <tr><td>Remover <code>FullAWSAccess</code> sem substituto</td><td>Todas as ações das contas abaixo passam a ser negadas</td></tr>
+  <tr><td>SCP de Regiões sem <code>NotAction</code> para serviços globais</td><td>Chamadas ao IAM e a outros serviços globais quebram</td></tr>
+  <tr><td>Usar SCP para barrar acesso de outra organização ao seu bucket</td><td>Não funciona: SCP não alcança principais de fora; use RCP</td></tr>
+  <tr><td>Rodar workload na management account</td><td>SCP e RCP não a protegem</td></tr>
+  <tr><td>Esperar que a declarative policy torne privadas as AMIs já públicas</td><td>O modo de bloqueio de AMIs só impede compartilhamentos novos</td></tr>
+  <tr><td>Aplicar política nova direto na raiz sem testar</td><td>Pode parar sistemas em todas as contas</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>SCP</dt>
+  <dd>Teto de permissões para identidades das contas-membro. <span class="avoid">Evite: "política que dá acesso".</span></dd>
+  <dt>RCP</dt>
+  <dd>Teto de permissões sobre recursos das contas-membro, para qualquer principal.</dd>
+  <dt>Declarative policy</dt>
+  <dd>Política que fixa a configuração de um serviço no plano de controle.</dd>
+  <dt>Deny list</dt>
+  <dd>Estratégia que mantém FullAWSAccess e acrescenta Denies.</dd>
+  <dt>Allow list</dt>
+  <dd>Estratégia que troca FullAWSAccess por uma lista do que é permitido.</dd>
+  <dt>aws:PrincipalOrgID</dt>
+  <dd>Chave com o ID da organização de quem faz a requisição.</dd>
+  <dt>aws:ResourceOrgID</dt>
+  <dd>Chave com o ID da organização dona do recurso acessado.</dd>
+  <dt>Allowed images</dt>
+  <dd>Atributo que só deixa lançar instâncias com imagens aprovadas.</dd>
+  <dt>Perímetro de dados</dt>
+  <dd>Identidade confiável, recurso confiável e rede esperada, garantidos por SCP, RCP e endpoint policies.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Uma empresa quer garantir que nenhum bucket S3 de nenhuma conta da organização possa ser lido por principais de fora dela, mesmo que alguém escreva uma bucket policy liberando. O que usar?</p>
+  <button data-ok="0">Uma SCP negando s3:GetObject fora da organização.</button>
+  <button data-ok="1">Uma RCP com Deny em s3:* quando aws:PrincipalOrgID não é o ID da organização, com exceção para serviços da AWS.</button>
+  <button data-ok="0">Uma tag policy nos buckets.</button>
+  <button data-ok="0">Uma declarative policy de EC2.</button>
+  <div class="why">SCP só limita identidades da própria organização. A RCP vale para qualquer principal que tente acessar os recursos, inclusive os de fora.</div>
+</div>
+
+<div class="q">
+  <p>2. Depois de aplicar uma SCP que nega tudo fora de sa-east-1, administradores não conseguem mais criar roles no IAM. O que corrigir?</p>
+  <button data-ok="0">Remover FullAWSAccess da raiz.</button>
+  <button data-ok="0">Mover a SCP para a management account.</button>
+  <button data-ok="1">Usar NotAction no Deny para excluir serviços globais como o IAM.</button>
+  <button data-ok="0">Trocar a SCP por uma RCP.</button>
+  <div class="why">A SCP de Regiões precisa excluir serviços globais, como o IAM, com NotAction; sem isso, as chamadas a eles são negadas.</div>
+</div>
+
+<div class="q">
+  <p>3. Uma empresa quer que, em toda a organização, novas instâncias exijam IMDSv2 e que snapshots do EBS nunca sejam compartilhados publicamente, de forma que continue valendo mesmo quando o EC2 lançar APIs novas. O que usar?</p>
+  <button data-ok="0">Uma SCP negando ec2:ModifySnapshotAttribute.</button>
+  <button data-ok="0">Uma regra do Config com remediação.</button>
+  <button data-ok="0">Uma RCP no EC2.</button>
+  <button data-ok="1">Uma declarative policy de EC2 com os atributos de padrões do IMDS e de bloqueio de compartilhamento público de snapshots.</button>
+  <div class="why">A declarative policy fixa a configuração no plano de controle e continua valendo quando surgem APIs novas, diferente de uma SCP, que depende das ações listadas.</div>
+</div>
+
+<div class="q">
+  <p>4. Uma SCP na raiz nega o desligamento do CloudTrail, mas a trilha da management account foi desligada por um administrador. Por quê?</p>
+  <button data-ok="1">SCPs não afetam usuários e roles da management account.</button>
+  <button data-ok="0">O administrador tinha um Allow explícito no IAM, que vence o Deny da SCP.</button>
+  <button data-ok="0">A SCP precisava ser anexada também na OU.</button>
+  <button data-ok="0">A trilha usava uma service-linked role.</button>
+  <div class="why">A management account fica fora do alcance de SCPs. Nas contas-membro, um Deny de SCP não é vencido por Allow nenhum.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03-domain6.html">SCS-C03 exam guide, Content Domain 6: Security Foundations and Governance</a> (início do guia: <a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03.html">exam guide</a>). Tarefa 6.1, habilidade 6.1.3.</li>
+  <li>SCPs: <a href="https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html">overview</a>, <a href="https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps_evaluation.html">evaluation</a>, <a href="https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps_syntax.html">syntax</a> e <a href="https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps_examples_general.html">examples</a>.</li>
+  <li>RCPs: <a href="https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_rcps.html">overview</a>, <a href="https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_rcps_syntax.html">syntax</a> e <a href="https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_rcps_examples.html">examples</a>.</li>
+  <li>Declarative policies: <a href="https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_declarative.html">overview</a> e <a href="https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_declarative_syntax.html">syntax</a>.</li>
+  <li>Whitepaper Building a Data Perimeter on AWS: <a href="https://docs.aws.amazon.com/whitepapers/latest/building-a-data-perimeter-on-aws/building-a-data-perimeter-on-aws.html">introduction</a> e <a href="https://docs.aws.amazon.com/whitepapers/latest/building-a-data-perimeter-on-aws/perimeter-overview.html">perimeter overview</a>. <span class="next">Leia a seguir</span></li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>
