@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>3.13 Zero Trust e conexões de banco (JDBC/ODBC) | SCS-C03</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; margin: 0 0 18px; }
+  pre .cm { color: #8C9BAB; } pre .kw { color: #9DB8E8; } pre .st { color: #E2C59A; }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  svg .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, pre, .box { break-inside: avoid; }
+  }
+</style>
+<style id="tl-css">.tempo-leitura{color:#5B6875;font-size:14px;margin:-4px 0 18px}</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">SCS-C03</a> / Domínio 3 / 3.13</p>
+<h1>3.13 Zero Trust e conexões de banco (JDBC/ODBC)</h1>
+<p class="tempo-leitura">Tempo de leitura: cerca de 12 min</p>
+<p class="promise">"Está dentro da VPC, então é confiável" é a frase que Zero Trust aposenta. Esta aula mostra o que muda quando cada acesso precisa provar identidade e contexto, quais serviços da AWS ajudam nisso, e um caso concreto que a prova usa: a conexão de uma aplicação com o banco por JDBC ou ODBC, que só é segura com TLS verificado, credencial bem guardada e rede restrita.</p>
+
+<div class="box">
+  <strong>O que o guia oficial do exame pede aqui</strong>
+  <p>Domínio 3, tarefas 3.2 e 3.3 (controles de computação e de rede). É um tema transversal: identidade forte em cada pedido, segmentação de rede e criptografia mesmo em caminhos internos, aplicados à conexão entre a aplicação e o banco de dados.</p>
+</div>
+
+<figure aria-label="Mapa da aula: a conexão da aplicação com o banco precisa de três coisas ao mesmo tempo: rede restrita, TLS verificado e credencial temporária ou guardada">
+<svg viewBox="0 0 720 200" role="img">
+  <defs>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+  </defs>
+  <rect x="10" y="70" width="150" height="60" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="85" y="97" text-anchor="middle" font-size="13" fill="#263444">Aplicação</text>
+  <text x="85" y="115" text-anchor="middle" font-size="11" fill="#4A5D72">driver JDBC/ODBC</text>
+  <rect x="230" y="10" width="260" height="45" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="360" y="37" text-anchor="middle" font-size="13" fill="#5B4630">Rede: security group por função</text>
+  <rect x="230" y="78" width="260" height="45" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="360" y="105" text-anchor="middle" font-size="13" fill="#5B4630">TLS com certificado verificado</text>
+  <rect x="230" y="146" width="260" height="45" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="360" y="173" text-anchor="middle" font-size="13" fill="#5B4630">Credencial: IAM ou Secrets Manager</text>
+  <rect x="560" y="70" width="150" height="60" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="635" y="105" text-anchor="middle" font-size="13" fill="#2F8A5B">Banco (RDS)</text>
+  <line x1="160" y1="90" x2="228" y2="35" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="160" y1="100" x2="228" y2="100" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="160" y1="110" x2="228" y2="165" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="490" y1="35" x2="558" y2="90" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="490" y1="100" x2="558" y2="100" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="490" y1="165" x2="558" y2="110" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 6 palavras</strong>
+  <dl>
+    <dt>Zero Trust</dt>
+    <dd>"Confiança zero": nenhum acesso é aceito só porque vem de dentro da rede; cada pedido prova quem é e em que contexto.</dd>
+    <dt>Postura do dispositivo</dt>
+    <dd>O estado do computador de quem acessa: sistema atualizado, antivírus ligado, disco criptografado.</dd>
+    <dt>Microssegmentação</dt>
+    <dd>Dividir a rede em pedaços pequenos, de forma que cada sistema só converse com quem precisa.</dd>
+    <dt>JDBC e ODBC</dt>
+    <dd>Java Database Connectivity e Open Database Connectivity: os <strong>drivers</strong>, programas que fazem a aplicação conversar com o banco. JDBC é para Java; ODBC é genérico.</dd>
+    <dt>TLS (Transport Layer Security)</dt>
+    <dd>A criptografia da conexão, a mesma do cadeado do navegador.</dd>
+    <dt>Autoridade certificadora (CA)</dt>
+    <dd>Quem emite e assina os certificados. Verificar o certificado do servidor contra a CA prova que você está falando com o banco certo.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>A analogia</h2>
+<h3>Um hospital moderno</h3>
+<p>Num hospital antigo, quem passava pela portaria andava por todo o prédio. No hospital moderno, <strong>cada porta</strong> tem leitor de crachá: a farmácia só abre para farmacêuticos, a UTI só para a equipe da UTI, e o leitor confere também o turno. Para pedir um remédio à farmácia, a enfermeira usa o <strong>telefone interno</strong>. Mas o telefone, sozinho, não garante nada: a <strong>linha precisa ser protegida</strong> para ninguém ouvir, quem atende precisa ser <strong>mesmo a farmácia</strong>, a enfermeira se identifica com uma <strong>senha do turno</strong> que vence, e o ramal da farmácia só aceita ligações dos ramais das alas.</p>
+<table>
+  <tr><th>No hospital</th><th>Na AWS</th></tr>
+  <tr><td>Leitor de crachá em cada porta, conferindo turno</td><td>Zero Trust: identidade e contexto em cada pedido (IAM, Verified Access)</td></tr>
+  <tr><td>Farmácia só para farmacêuticos</td><td>Microssegmentação com security groups por função</td></tr>
+  <tr><td>Telefone interno</td><td>Driver JDBC ou ODBC</td></tr>
+  <tr><td>Linha protegida</td><td>TLS na conexão</td></tr>
+  <tr><td>Confirmar que quem atende é a farmácia</td><td>Verificar o certificado do banco (verify-full)</td></tr>
+  <tr><td>Senha do turno que vence</td><td>Token de autenticação IAM do banco, válido por 15 minutos</td></tr>
+  <tr><td>Ramal que só aceita ligações das alas</td><td>Security group do banco que aceita só o security group da aplicação</td></tr>
+</table>
+
+<!-- CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>O relatório da Açaí Analytics</h3>
+<p>A empresa fictícia Açaí Analytics tem uma ferramenta de relatórios em Java que lê um RDS for PostgreSQL 14 por JDBC. O security group do banco aceita a porta 5432 de toda a faixa da VPC, "porque é rede interna". A senha do banco está num arquivo <code>config.properties</code> no servidor. A conexão usa as configurações padrão do driver. Numa revisão, o auditor pergunta: "como vocês sabem que a conexão está criptografada, e que estão falando com o banco de verdade?" Ninguém sabe responder. O engenheiro Rodrigo vai aplicar Zero Trust à conexão.</p>
+
+<!-- O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></svg></span>Por que é difícil</h2>
+<p>Quem invade um servidor qualquer da VPC passa a ser "interno". Se o banco aceita toda a VPC, a senha está num arquivo e a conexão pode ir sem TLS, o atacante tem tudo. O driver dá uma falsa sensação de segurança: ele conecta, mas por padrão pode aceitar conexão sem criptografia ou sem conferir o certificado. A prova pede que você reconheça que segurança da conexão são três coisas juntas: rede, criptografia verificada e credencial.</p>
+
+<!-- AS PEÇAS -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>As peças</h2>
+
+<h3>1. Zero Trust na AWS</h3>
+<ul class="clean">
+  <li>Na definição da AWS, Zero Trust é um modelo de segurança em que o acesso aos dados "should not be solely made based on network location": não deve depender só de onde o pedido vem. Usuários e sistemas precisam provar identidade e confiabilidade, com decisões de acesso contínuas e por pedido, e menor privilégio.</li>
+  <li><strong>Três pilares</strong> e as peças da AWS:
+    <ul class="clean">
+      <li><strong>Identidade forte em cada pedido</strong>: IAM com assinatura SigV4 entre serviços, IAM Identity Center para pessoas.</li>
+      <li><strong>Rede microssegmentada</strong>: security groups por função e endpoints privados (PrivateLink).</li>
+      <li><strong>Verificação contínua</strong>: logs e detecção (CloudTrail, GuardDuty, Domínio 1).</li>
+    </ul>
+  </li>
+  <li><strong>AWS Verified Access</strong>: acesso de pessoas a aplicações internas sem VPN. "Verified Access evaluates each application request" com base em provedores de confiança de identidade e de dispositivo; tudo é negado até existir uma política, e cada tentativa é registrada. Detalhes na aula 3.1.</li>
+  <li><strong>Amazon VPC Lattice</strong>: liga serviços a serviços com <strong>auth policies</strong>. Com o tipo de autenticação <code>AWS_IAM</code>, cada pedido precisa de assinatura SigV4, tudo é negado por padrão, e a auth policy e a política de identidade precisam permitir explicitamente.</li>
+  <li>Zero Trust <strong>não dispensa</strong> rede privada e criptografia: as camadas se somam (defesa em profundidade).</li>
+</ul>
+
+<h3>2. Microssegmentação com security groups</h3>
+<ul class="clean">
+  <li>Uma regra pode ter como origem "the ID of a security group": em vez de liberar uma faixa de IPs, o banco aceita só as instâncias que estão no security group da aplicação. Vale para todas as instâncias daquele grupo, inclusive as que forem criadas depois, e conta como uma regra só.</li>
+  <li>Security groups só têm regras de permissão; o que não for liberado fica fechado.</li>
+</ul>
+
+<h3>3. A conexão JDBC/ODBC: o driver não dá segurança sozinho</h3>
+<table>
+  <tr><th>Camada</th><th>O que configurar</th></tr>
+  <tr><td><strong>TLS ligado</strong></td><td>Parâmetro de SSL do driver e, no banco, a obrigação de TLS</td></tr>
+  <tr><td><strong>Certificado verificado</strong></td><td>O pacote de certificados da AWS (<code>global-bundle.pem</code>) no cliente, com verificação completa</td></tr>
+  <tr><td><strong>Credencial</strong></td><td>Autenticação IAM do banco, ou senha no Secrets Manager com rotação</td></tr>
+  <tr><td><strong>Rede</strong></td><td>Security group do banco liberando a porta só para o security group da aplicação</td></tr>
+</table>
+
+<h3>4. TLS de verdade: obrigar no banco e verificar no cliente</h3>
+<ul class="clean">
+  <li><strong>Obrigar no banco</strong>: no RDS for PostgreSQL, o parâmetro <code>rds.force_ssl</code> vem ligado (1) da versão 15 em diante, e desligado (0) até a 14. No RDS for MySQL, o parâmetro é <code>require_secure_transport</code>, desligado por padrão até a versão 8.4 e ligado a partir da 9.7; muda sem reiniciar. No SQL Server, <code>rds.force_ssl</code> vem desligado e exige reinício. No Redshift, o parâmetro <code>require_SSL</code>; por padrão o cluster aceita conexão com ou sem SSL.</li>
+  <li><strong>Verificar no cliente</strong>: drivers JDBC e bibliotecas do PostgreSQL usam por padrão o modo <code>prefer</code>, que tenta TLS mas aceita sem. Use <code>sslmode=verify-full</code> com o pacote de certificados da AWS: assim o driver exige TLS e confere que o certificado foi emitido por uma CA da AWS para aquele endereço, o que protege contra um servidor falso no meio do caminho. A documentação do Redshift diz: "We recommend using verify-full for SSL connections whenever possible".</li>
+  <li><strong>Certificados do RDS</strong>: a CA padrão é a <code>rds-ca-rsa2048-g1</code>; o pacote <code>global-bundle.pem</code> serve para todas as Regiões comerciais. No trust store da aplicação, registre só a CA raiz, não as intermediárias.</li>
+</ul>
+
+<h3>5. Credencial: sem senha em arquivo</h3>
+<ul class="clean">
+  <li><strong>Autenticação IAM do banco</strong> (MariaDB, MySQL e PostgreSQL): a aplicação gera um token assinado com SigV4 a partir da sua role; "Each token has a lifetime of 15 minutes". A permissão é a ação <code>rds-db:connect</code> no recurso <code>arn:aws:rds-db:&lt;região&gt;:&lt;conta&gt;:dbuser:&lt;DbiResourceId&gt;/&lt;usuário&gt;</code> (não confundir com as ações <code>rds:</code>). Pede de 300 a 1.000 MiB de memória extra no banco.</li>
+  <li><strong>Secrets Manager</strong>: a senha fica num segredo com <strong>rotação</strong>. Para o RDS, há rotação gerenciada, sem função Lambda; um segredo pode ser rotacionado com frequência de até uma vez a cada quatro horas. Os drivers JDBC do Secrets Manager embrulham o driver normal: a aplicação passa o ID do segredo em vez de usuário e senha, e o driver guarda a credencial em cache, atualizando a cada hora e quando o segredo é rotacionado. Mais na aula 5.6.</li>
+  <li>Em qualquer caso, a aplicação usa um usuário do banco com menor privilégio, nunca o usuário mestre.</li>
+</ul>
+
+<div class="key">
+  <strong>Ideia central</strong>
+  Zero Trust: estar dentro da rede não é motivo para confiar; cada pedido prova identidade e contexto (IAM e SigV4, Verified Access para pessoas, VPC Lattice com <code>AWS_IAM</code> entre serviços), com rede microssegmentada e monitoramento, sem abrir mão de rede privada e criptografia. Conexão JDBC/ODBC segura exige três coisas: TLS obrigado no banco (<code>rds.force_ssl</code>, <code>require_secure_transport</code>, <code>require_SSL</code>) e verificado no cliente (<code>verify-full</code> com <code>global-bundle.pem</code>); credencial por token IAM de 15 minutos (<code>rds-db:connect</code>) ou Secrets Manager com rotação; e security group do banco aceitando só o security group da aplicação.
+</div>
+
+<!-- COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<ol class="clean">
+  <li><strong>Rede</strong>: Rodrigo troca a regra "5432 de toda a VPC" por "5432 vinda do security group da ferramenta de relatórios".</li>
+  <li><strong>TLS no banco</strong>: cria um parameter group com <code>rds.force_ssl = 1</code> (o PostgreSQL 14 vem com 0) e reinicia o banco numa janela combinada.</li>
+  <li><strong>TLS no cliente</strong>: coloca o <code>global-bundle.pem</code> no servidor e muda a URL do JDBC para <code>sslmode=verify-full</code>.</li>
+  <li><strong>Credencial</strong>: liga a autenticação IAM no banco, cria o usuário de relatórios com permissão só de leitura e dá à role da instância a permissão <code>rds-db:connect</code> para esse usuário. O <code>config.properties</code> perde a senha, e a senha antiga é trocada.</li>
+  <li><strong>Resposta ao auditor</strong>: conexões sem TLS são recusadas pelo banco, o certificado é verificado pelo cliente, e não há senha guardada.</li>
+</ol>
+
+<h3>Consequências de fazer errado</h3>
+<table>
+  <tr><th>Erro</th><th>O que acontece</th></tr>
+  <tr><td>Liberar o banco para toda a VPC</td><td>Qualquer servidor invadido na VPC alcança o banco</td></tr>
+  <tr><td>Driver em <code>prefer</code> e banco sem TLS obrigatório</td><td>A conexão pode ir sem criptografia sem ninguém perceber</td></tr>
+  <tr><td>TLS sem verificar o certificado</td><td>Um servidor falso no meio do caminho pode se passar pelo banco</td></tr>
+  <tr><td>Achar que todo PostgreSQL já obriga TLS</td><td>Até a versão 14, <code>rds.force_ssl</code> vem desligado</td></tr>
+  <tr><td>Senha do banco em arquivo de configuração</td><td>Vaza junto com o servidor e não muda nunca</td></tr>
+  <tr><td>Aplicação usando o usuário mestre</td><td>Uma injeção de SQL ganha poder total no banco</td></tr>
+  <tr><td>Confundir <code>rds-db:connect</code> com ações <code>rds:</code></td><td>A política não libera a conexão com o token</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>Zero Trust</dt>
+  <dd>Modelo em que o acesso não depende só da localização na rede; cada pedido prova identidade e contexto. <span class="avoid">Evite: achar que dispensa rede privada e criptografia.</span></dd>
+  <dt>AWS Verified Access</dt>
+  <dd>Acesso de pessoas a aplicações internas sem VPN, avaliando identidade e dispositivo em cada pedido.</dd>
+  <dt>VPC Lattice auth policy</dt>
+  <dd>Política IAM num serviço ou rede de serviços do Lattice; com <code>AWS_IAM</code>, exige SigV4.</dd>
+  <dt>rds.force_ssl</dt>
+  <dd>Parâmetro do RDS (PostgreSQL, SQL Server) que recusa conexões sem TLS.</dd>
+  <dt>require_secure_transport</dt>
+  <dd>O equivalente no RDS for MySQL.</dd>
+  <dt>verify-full</dt>
+  <dd>Modo do cliente que exige TLS e confere CA e nome do servidor. <span class="avoid">Evite: confiar no padrão prefer.</span></dd>
+  <dt>Autenticação IAM do banco</dt>
+  <dd>Login no banco com token assinado de 15 minutos, autorizado por <code>rds-db:connect</code>.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Uma aplicação Java conecta por JDBC a um RDS for PostgreSQL 14. A segurança exige que nenhuma conexão sem criptografia seja aceita e que o cliente confirme a identidade do banco. O que configurar?</p>
+  <button data-ok="0">Só mudar o driver para a versão mais nova.</button>
+  <button data-ok="1">rds.force_ssl = 1 num parameter group do banco, e no cliente sslmode=verify-full com o pacote de certificados da AWS.</button>
+  <button data-ok="0">Criptografia em repouso com KMS no banco.</button>
+  <button data-ok="0">Um security group que só aceite a porta 5432.</button>
+  <div class="why">No PostgreSQL 14 o rds.force_ssl vem desligado; ligá-lo faz o banco recusar conexões sem TLS. O verify-full faz o cliente exigir TLS e conferir o certificado. Criptografia em repouso não protege a conexão.</div>
+</div>
+
+<div class="q">
+  <p>2. Uma empresa quer tirar a senha do banco MySQL de um arquivo de configuração, usando credenciais temporárias ligadas à role da instância EC2. O que usar?</p>
+  <button data-ok="0">Uma access key do IAM no lugar da senha.</button>
+  <button data-ok="0">A ação rds:Connect na role.</button>
+  <button data-ok="0">Guardar a senha numa variável de ambiente.</button>
+  <button data-ok="1">Autenticação IAM do banco: a aplicação gera um token de 15 minutos, autorizado pela ação rds-db:connect no ARN dbuser.</button>
+  <div class="why">A autenticação IAM troca a senha por um token assinado com SigV4, válido por 15 minutos. A ação certa tem o prefixo rds-db, não rds.</div>
+</div>
+
+<div class="q">
+  <p>3. O security group de um banco aceita a porta 3306 de toda a faixa de IPs da VPC. Um servidor web foi invadido e o atacante chegou ao banco. Qual mudança segue o princípio de Zero Trust e microssegmentação?</p>
+  <button data-ok="1">Liberar a porta 3306 só para o security group da aplicação que usa o banco.</button>
+  <button data-ok="0">Mover o banco para outra Região.</button>
+  <button data-ok="0">Adicionar uma regra de negação para o servidor invadido no security group.</button>
+  <button data-ok="0">Trocar a porta do banco para uma porta alta.</button>
+  <div class="why">Referenciar o security group da aplicação limita o acesso às instâncias certas, inclusive futuras. Security groups não têm regras de negação, e trocar a porta não é controle.</div>
+</div>
+
+<div class="q">
+  <p>4. Funcionários precisam acessar uma aplicação interna sem VPN, e o acesso deve depender da identidade e do estado do computador de cada um, a cada pedido. Qual serviço atende?</p>
+  <button data-ok="0">Um Network Load Balancer público.</button>
+  <button data-ok="0">VPC peering com a rede do escritório.</button>
+  <button data-ok="1">AWS Verified Access, com provedores de confiança de identidade e de dispositivo.</button>
+  <button data-ok="0">Um security group liberando o IP do escritório.</button>
+  <div class="why">O Verified Access avalia cada pedido com dados de identidade e de dispositivo, sem VPN, e registra cada tentativa. IP de origem não prova identidade.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03-domain3.html">SCS-C03 exam guide, Content Domain 3: Infrastructure Security</a> (início do guia: <a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03.html">exam guide</a>). Tarefas 3.2 e 3.3.</li>
+  <li><a href="https://aws.amazon.com/security/zero-trust/">Zero Trust on AWS</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/verified-access/latest/ug/what-is-verified-access.html">AWS Verified Access</a> e <a href="https://docs.aws.amazon.com/verified-access/latest/ug/how-it-works.html">how it works</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/vpc-lattice/latest/ug/what-is-vpc-lattice.html">Amazon VPC Lattice</a> e <a href="https://docs.aws.amazon.com/vpc-lattice/latest/ug/auth-policies.html">auth policies</a>; <a href="https://docs.aws.amazon.com/vpc/latest/userguide/security-group-rules.html">security group rules</a>.</li>
+  <li>RDS: <a href="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/UsingWithRDS.SSL.html">SSL/TLS</a>, <a href="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/PostgreSQL.Concepts.General.SSL.html">PostgreSQL</a>, <a href="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/mysql-ssl-connections.require-ssl.html">MySQL</a>, <a href="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/SQLServer.Concepts.General.SSL.Using.html">SQL Server</a>, <a href="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/UsingWithRDS.IAMDBAuth.html">IAM database authentication</a> e <a href="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/UsingWithRDS.IAMDBAuth.IAMPolicy.html">IAM policy</a>. <span class="next">Leia a seguir</span></li>
+  <li>Secrets Manager: <a href="https://docs.aws.amazon.com/secretsmanager/latest/userguide/retrieving-secrets_jdbc.html">JDBC drivers</a> e <a href="https://docs.aws.amazon.com/secretsmanager/latest/userguide/rotate-secrets_managed.html">managed rotation</a>; Redshift: <a href="https://docs.aws.amazon.com/redshift/latest/mgmt/connecting-ssl-support.html">SSL</a>.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>
