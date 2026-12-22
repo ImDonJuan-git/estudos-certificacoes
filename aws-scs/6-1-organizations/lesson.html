@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>6.1 AWS Organizations | SCS-C03</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  .note { color: var(--muted); font-size: 14.5px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, .box { break-inside: avoid; }
+  }
+</style>
+<style id="tl-css">.tempo-leitura{color:#5B6875;font-size:14px;margin:-4px 0 18px}</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">SCS-C03</a> / Domínio 6 / 6.1</p>
+<h1>6.1 AWS Organizations</h1>
+<p class="tempo-leitura">Tempo de leitura: cerca de 11 min</p>
+<p class="promise">Uma conta AWS é a parede corta-fogo mais forte que existe na nuvem: por padrão, nada passa de uma conta para outra. Esta aula mostra como o AWS Organizations junta muitas contas numa árvore, por que a conta de gerenciamento deve ficar quase vazia, quais unidades organizacionais e contas de segurança a AWS recomenda e que tipos de política a organização aplica.</p>
+
+<div class="box">
+  <strong>O que o guia oficial do exame pede aqui</strong>
+  <p>Domínio 6, tarefa 6.1: "Develop a strategy to centrally deploy and manage AWS accounts" (desenvolver uma estratégia para implantar e gerenciar contas AWS de forma central). Habilidade 6.1.1: "Deploy and configure organizations by using AWS Organizations."</p>
+</div>
+
+<figure aria-label="Mapa da aula: a raiz da organização, unidades organizacionais e contas, com a conta de gerenciamento à parte">
+<svg viewBox="0 0 720 250" role="img">
+  <rect x="270" y="14" width="180" height="44" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="360" y="41" text-anchor="middle" font-size="13" fill="#5B4630">Raiz (root)</text>
+  <rect x="10" y="14" width="200" height="44" rx="4" fill="#ECEAFB" stroke="#5A4BD1"/>
+  <text x="110" y="41" text-anchor="middle" font-size="12" fill="#5A4BD1">Management account</text>
+  <rect x="30" y="100" width="190" height="44" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="125" y="127" text-anchor="middle" font-size="12" fill="#263444">OU Security</text>
+  <rect x="265" y="100" width="190" height="44" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="360" y="127" text-anchor="middle" font-size="12" fill="#263444">OU Workloads</text>
+  <rect x="500" y="100" width="190" height="44" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="595" y="127" text-anchor="middle" font-size="12" fill="#263444">OU Sandbox</text>
+  <rect x="10" y="190" width="110" height="44" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="65" y="217" text-anchor="middle" font-size="11" fill="#2F8A5B">Log Archive</text>
+  <rect x="130" y="190" width="110" height="44" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="185" y="217" text-anchor="middle" font-size="11" fill="#2F8A5B">Security Tooling</text>
+  <rect x="270" y="190" width="85" height="44" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/>
+  <text x="312" y="217" text-anchor="middle" font-size="11" fill="#263444">Prod</text>
+  <rect x="365" y="190" width="85" height="44" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/>
+  <text x="407" y="217" text-anchor="middle" font-size="11" fill="#263444">Dev</text>
+  <rect x="540" y="190" width="110" height="44" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/>
+  <text x="595" y="217" text-anchor="middle" font-size="11" fill="#263444">Testes livres</text>
+  <line x1="360" y1="58" x2="125" y2="100" stroke="#CBD3DB" stroke-width="1.2"/>
+  <line x1="360" y1="58" x2="360" y2="100" stroke="#CBD3DB" stroke-width="1.2"/>
+  <line x1="360" y1="58" x2="595" y2="100" stroke="#CBD3DB" stroke-width="1.2"/>
+  <line x1="125" y1="144" x2="65" y2="190" stroke="#CBD3DB" stroke-width="1.2"/>
+  <line x1="125" y1="144" x2="185" y2="190" stroke="#CBD3DB" stroke-width="1.2"/>
+  <line x1="360" y1="144" x2="312" y2="190" stroke="#CBD3DB" stroke-width="1.2"/>
+  <line x1="360" y1="144" x2="407" y2="190" stroke="#CBD3DB" stroke-width="1.2"/>
+  <line x1="595" y1="144" x2="595" y2="190" stroke="#CBD3DB" stroke-width="1.2"/>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 6 palavras</strong>
+  <dl>
+    <dt>Conta AWS</dt>
+    <dd>O recipiente dos seus recursos e a fronteira de isolamento de identidade e acesso: por padrão, uma conta não acessa nada de outra.</dd>
+    <dt>Organização</dt>
+    <dd>Um conjunto de contas gerenciadas juntas, numa árvore com uma raiz no topo.</dd>
+    <dt>Management account (conta de gerenciamento)</dt>
+    <dd>A conta que criou a organização; administra e paga por todas. Não dá para trocar qual é.</dd>
+    <dt>Member account (conta-membro)</dt>
+    <dd>Qualquer outra conta da organização. Uma conta pertence a uma organização só por vez.</dd>
+    <dt>OU (Organizational Unit, unidade organizacional)</dt>
+    <dd>Uma "pasta" que agrupa contas; a política aplicada à pasta vale para as contas dentro dela.</dd>
+    <dt>Governança</dt>
+    <dd>Regras que valem para a empresa inteira, e a forma de verificar que estão sendo seguidas.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg></span>A analogia</h2>
+<h3>O condomínio de prédios</h3>
+<p>Um condomínio tem vários prédios, e cada prédio tem apartamentos. Cada <strong>apartamento</strong> tem a sua porta: o vizinho não entra sem ser convidado. O <strong>regulamento</strong> vale para todos, e cada prédio pode ter regras extras. A <strong>administradora</strong> do condomínio paga as contas de água em nome de todos e redige o regulamento, mas não deve morar lá dentro: quem controla a administradora controla o condomínio inteiro. Há um apartamento só para o <strong>arquivo de documentos</strong>, trancado, e outro para a <strong>sala de segurança</strong>, com as câmeras de todos os prédios.</p>
+<table>
+  <tr><th>No condomínio</th><th>Na AWS</th></tr>
+  <tr><td>Apartamento</td><td>Conta AWS (fronteira de isolamento)</td></tr>
+  <tr><td>Prédio</td><td>OU</td></tr>
+  <tr><td>Regulamento geral e regras de cada prédio</td><td>Políticas da organização na raiz e nas OUs</td></tr>
+  <tr><td>Administradora</td><td>Management account</td></tr>
+  <tr><td>Apartamento do arquivo</td><td>Conta Log Archive</td></tr>
+  <tr><td>Sala de segurança com as câmeras</td><td>Conta Security Tooling (Audit)</td></tr>
+</table>
+
+<!-- CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>Uma conta só no Grupo Jabuti</h3>
+<p>O Grupo Jabuti, uma rede fictícia de academias, roda tudo numa conta só: o site, o sistema de matrículas de 300 mil alunos, os testes dos desenvolvedores e os experimentos de um estagiário. Numa tarde, um script de teste com nome parecido apaga a tabela de produção. No mês seguinte, o financeiro não consegue dizer quanto custa cada sistema, e o serviço de e-mail bate no limite de envios porque os testes consumiram a cota. A engenheira Paula propõe dividir em várias contas, e a diretoria pergunta como manter regras iguais em todas.</p>
+
+<!-- O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></svg></span>O que quebra e por quê</h2>
+<p>Numa conta única, não existe parede entre teste e produção: qualquer permissão larga alcança tudo (o <strong>raio de impacto</strong> é a conta inteira). As cotas de serviço e os limites de requisição são <strong>por conta</strong>, então os testes consomem o que a produção precisa. E a conta é a unidade padrão de custo, por isso não dá para separar a fatura. A AWS recomenda usar várias contas desde cedo; e a cobrança é pelo uso, não pela quantidade de contas. O problema que sobra é administrar dezenas delas sem perder o controle, e é isso que o Organizations resolve.</p>
+
+<!-- AS PEÇAS -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg></span>As peças</h2>
+
+<h3>1. A árvore da organização</h3>
+<ul class="clean">
+  <li>No topo fica a <strong>raiz</strong>, criada sozinha. Abaixo dela, OUs, que podem ter OUs dentro, até <strong>cinco níveis</strong> (sem contar a raiz e as contas). São até 2.000 OUs por organização, e o limite inicial de contas é 10, que pode subir muito por pedido.</li>
+  <li><strong>All features × consolidated billing</strong>: "todas as funcionalidades" (o padrão recomendado) traz faturamento consolidado <strong>e</strong> políticas e integração com outros serviços. "Só faturamento consolidado" não permite políticas. Ligar all features numa organização antiga exige que cada conta convidada aceite, e não tem volta.</li>
+  <li><strong>Faturamento consolidado</strong>: uma fatura para todas as contas. A conta de gerenciamento pode desligar, por conta, o compartilhamento de descontos de Reserved Instances e Savings Plans (o que pode aumentar a fatura).</li>
+  <li>Recomendação: <strong>uma organização só</strong> para todas as contas, com OUs desenhadas por conjunto de controles, e não pelo organograma da empresa.</li>
+</ul>
+
+<h3>2. A conta de gerenciamento</h3>
+<ul class="clean">
+  <li><strong>Sem workloads</strong>: SCPs e RCPs não se aplicam à conta de gerenciamento (aula 6.2). Tudo que roda nela escapa dos limites da organização.</li>
+  <li><strong>Acesso mínimo</strong>: só os administradores que precisam, com revisão periódica (por exemplo, mensal ou trimestral).</li>
+  <li><strong>Delegar</strong>: serviços de segurança são administrados por uma conta-membro como administrador delegado (aula 6.12).</li>
+  <li><strong>Impedir fugas</strong>: uma SCP na raiz negando <code>organizations:LeaveOrganization</code> e <code>account:CloseAccount</code>. Pela documentação, organizações criadas no console depois de 10 de julho de 2026 já recebem essa SCP; as criadas antes, ou pela CLI, SDK ou CloudFormation, precisam adicioná-la.</li>
+</ul>
+
+<h3>3. As OUs recomendadas</h3>
+<table>
+  <tr><th>Grupo</th><th>OU</th><th>Para quê</th></tr>
+  <tr><td rowspan="2">Fundação</td><td>Security</td><td>Contas que aplicam controles de segurança e conformidade para a organização</td></tr>
+  <tr><td>Infrastructure</td><td>Rede e serviços de infraestrutura compartilhados</td></tr>
+  <tr><td>Aplicação</td><td>Workloads</td><td>Sistemas do negócio, em contas separadas para produção e para teste</td></tr>
+  <tr><td>Experimentos</td><td>Sandbox</td><td>Testes livres, com acesso limitado à produção</td></tr>
+  <tr><td rowspan="4">Procedimentos</td><td>Suspended</td><td>Contas suspensas por risco de segurança ou violação de política</td></tr>
+  <tr><td>Policy Staging</td><td>Testar políticas novas antes de aplicar na produção</td></tr>
+  <tr><td>Exceptions</td><td>Cargas que precisam fugir do padrão</td></tr>
+  <tr><td>Transitional</td><td>Contas em migração</td></tr>
+</table>
+<p>Nem toda empresa precisa de todas. Existem ainda OUs avançadas, como Deployments e Business Continuity.</p>
+
+<h3>4. As duas contas da OU Security</h3>
+<ul class="clean">
+  <li><strong>Log Archive</strong>: ponto central dos logs de todas as contas (CloudTrail, Config e outros com impacto de segurança), tratados como imutáveis. A recomendação é guardar <strong>só logs</strong> nela, com acesso muito restrito, uma SCP na OU Security impedindo alterar ou apagar os arquivos do bucket central e versionamento ligado.</li>
+  <li><strong>Security Tooling (Audit)</strong>: conta usada como administrador delegado das ferramentas de segurança (Security Hub, GuardDuty, Macie, Detective, Inspector, Firewall Manager, IAM Access Analyzer) e com acesso só de leitura às outras contas para investigação.</li>
+</ul>
+<p>Uma implantação padrão do Control Tower cria essas duas contas (aula 6.4).</p>
+
+<h3>5. Tipos de política da organização</h3>
+<table>
+  <tr><th>Grupo</th><th>Políticas</th><th>Afeta a management account?</th></tr>
+  <tr><td>Autorização</td><td><strong>SCP</strong>: teto de permissões para usuários e roles das contas. <strong>RCP</strong>: teto de permissões sobre os recursos das contas</td><td>Não</td></tr>
+  <tr><td>Configuração e gestão</td><td>Políticas de EC2 (declarative policies), de backup, de tags, de aplicativos de chat, de opt-out dos serviços de IA, e de serviços como Security Hub, Inspector, GuardDuty, S3 e Bedrock</td><td>Sim</td></tr>
+</table>
+<ul class="clean">
+  <li><strong>SCP em camadas</strong>: para uma ação valer, precisa haver um Allow em <strong>cada nível</strong> do caminho, da raiz até a conta; um Deny em qualquer nível vence. Toda raiz, OU e conta nasce com a SCP <code>FullAWSAccess</code>, que permite tudo. Os detalhes estão na aula 6.2 e a lógica completa de avaliação na aula 4.3.</li>
+  <li><strong>Opt-out dos serviços de IA</strong>: serviços de IA da AWS podem guardar e usar conteúdo do cliente para melhorar o serviço; a política desliga isso por serviço ou para todos, e o histórico já compartilhado é apagado.</li>
+  <li><strong>Tag policies</strong>: padronizam chaves e valores de tags e podem impedir marcações fora do padrão em tipos de recurso escolhidos; recursos sem tag não entram na avaliação (aula 6.3).</li>
+</ul>
+<p class="note">O guia de estudo trata "declarative policy" só como a política que fixa a configuração do EC2. A página atual do Organizations agrupa todas as políticas de configuração (EC2, backup, tags, chat, IA e outras) num mesmo bloco, diferente do bloco de autorização.</p>
+
+<div class="key">
+  <strong>Ideia central</strong>
+  A conta é a fronteira de isolamento: separe produção, teste e experimentos em contas diferentes, porque cotas, custos e raio de impacto são por conta. O Organizations junta as contas numa árvore (raiz, OUs até cinco níveis, contas) com all features ligado. A management account paga e administra, não roda workloads e não é limitada por SCP nem RCP. A OU Security guarda a Log Archive (só logs, imutáveis) e a Security Tooling (administrador delegado). SCP e RCP põem teto de permissões; as políticas de configuração fixam opções de serviços e valem até para a management account.
+</div>
+
+<!-- COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<ol class="clean">
+  <li><strong>Organização nova</strong>: Paula cria uma conta só para ser a management account, com all features, e convida a conta antiga como membro.</li>
+  <li><strong>OUs</strong>: Security (Log Archive e Security Tooling), Infrastructure (rede compartilhada), Workloads com contas separadas de produção e de teste para o sistema de matrículas, e Sandbox para o estagiário. O script de teste deixa de alcançar a tabela de produção.</li>
+  <li><strong>Cotas e custo</strong>: cada conta tem as próprias cotas, e a fatura consolidada mostra o custo de cada conta.</li>
+  <li><strong>Regras iguais</strong>: SCPs na raiz impedem sair da organização e desligar o CloudTrail; uma política de opt-out dos serviços de IA vale para todas as contas; e uma tag policy padroniza a tag de centro de custo.</li>
+  <li><strong>Segurança centralizada</strong>: o GuardDuty e o Security Hub ficam com a Security Tooling como administrador delegado, e o CloudTrail de toda a organização grava na Log Archive.</li>
+</ol>
+
+<h3>Consequências de fazer errado</h3>
+<table>
+  <tr><th>Erro</th><th>O que acontece</th></tr>
+  <tr><td>Tudo numa conta só</td><td>Teste alcança produção, cotas compartilhadas e custo sem separação</td></tr>
+  <tr><td>Workloads na management account</td><td>Escapam de SCPs e RCPs; quem invade essa conta controla a organização</td></tr>
+  <tr><td>Organização só com consolidated billing</td><td>Não dá para aplicar SCP, RCP nem outras políticas</td></tr>
+  <tr><td>OUs copiando o organograma</td><td>Controles diferentes misturados na mesma pasta</td></tr>
+  <tr><td>Workloads na Log Archive</td><td>Mais gente com acesso à conta que guarda as provas</td></tr>
+  <tr><td>Várias organizações sem necessidade</td><td>Regras e visibilidade espalhadas</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>Raiz (root) da organização</dt>
+  <dd>O topo da árvore. <span class="avoid">Evite: confundir com o usuário root de uma conta (aula 6.13).</span></dd>
+  <dt>All features</dt>
+  <dd>Modo da organização com faturamento consolidado, políticas e integrações; não tem volta.</dd>
+  <dt>Consolidated billing</dt>
+  <dd>Uma fatura para todas as contas, com descontos somados.</dd>
+  <dt>Management account</dt>
+  <dd>Conta que cria e administra a organização; fora do alcance de SCP e RCP.</dd>
+  <dt>Log Archive</dt>
+  <dd>Conta da OU Security que concentra os logs de todas as contas, só para logs.</dd>
+  <dt>Security Tooling (Audit)</dt>
+  <dd>Conta da OU Security que administra as ferramentas de segurança da organização.</dd>
+  <dt>FullAWSAccess</dt>
+  <dd>SCP padrão que permite tudo, anexada a toda raiz, OU e conta.</dd>
+  <dt>AI services opt-out policy</dt>
+  <dd>Política que impede serviços de IA da AWS de guardar e usar o seu conteúdo para melhorar o serviço.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Uma empresa aplicou uma SCP na raiz negando o desligamento do CloudTrail, mas um administrador ainda consegue desligar uma trilha que roda numa conta. Que conta é essa, provavelmente?</p>
+  <button data-ok="0">Uma conta da OU Sandbox.</button>
+  <button data-ok="1">A management account, que não é afetada por SCPs.</button>
+  <button data-ok="0">A conta Log Archive.</button>
+  <button data-ok="0">Uma conta com a SCP FullAWSAccess.</button>
+  <div class="why">SCPs não se aplicam à management account. Por isso ela não deve rodar workloads. Nas contas-membro, o Deny da raiz vence, mesmo com FullAWSAccess.</div>
+</div>
+
+<div class="q">
+  <p>2. Uma organização antiga foi criada só com faturamento consolidado e agora quer aplicar SCPs. O que é necessário?</p>
+  <button data-ok="0">Criar uma organização nova e mover as contas uma a uma.</button>
+  <button data-ok="0">Anexar a SCP diretamente em cada conta.</button>
+  <button data-ok="1">Ligar all features, com o aceite de cada conta convidada.</button>
+  <button data-ok="0">Ligar o Control Tower na management account.</button>
+  <div class="why">Políticas só funcionam com all features. Contas convidadas precisam aceitar a mudança; as criadas pela organização não.</div>
+</div>
+
+<div class="q">
+  <p>3. Onde a AWS recomenda concentrar os logs do CloudTrail e do Config de todas as contas, com acesso muito restrito?</p>
+  <button data-ok="0">Na management account.</button>
+  <button data-ok="0">Na conta Security Tooling, junto com o GuardDuty.</button>
+  <button data-ok="0">Em cada conta de workload, por 10 anos.</button>
+  <button data-ok="1">Numa conta Log Archive na OU Security, que só guarda logs.</button>
+  <div class="why">A Log Archive é o ponto central dos logs, tratados como imutáveis, e deve guardar só logs para que o acesso seja mínimo.</div>
+</div>
+
+<div class="q">
+  <p>4. Um time de testes consome a cota de chamadas de um serviço e derruba a produção, que está na mesma conta. Qual mudança resolve a causa?</p>
+  <button data-ok="1">Mover os testes para uma conta separada, já que as cotas são por conta.</button>
+  <button data-ok="0">Aplicar uma tag policy nos recursos de teste.</button>
+  <button data-ok="0">Ligar o faturamento consolidado.</button>
+  <button data-ok="0">Criar uma OU para a produção na mesma conta.</button>
+  <div class="why">Cotas e limites de requisição são por conta. Contas separadas distribuem esse impacto. OU agrupa contas, não divide uma conta.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03-domain6.html">SCS-C03 exam guide, Content Domain 6: Security Foundations and Governance</a> (início do guia: <a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03.html">exam guide</a>). Tarefa 6.1, habilidade 6.1.1.</li>
+  <li>Organizations: <a href="https://docs.aws.amazon.com/organizations/latest/userguide/orgs_getting-started_concepts.html">concepts</a>, <a href="https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_org_support-all-features.html">all features</a>, <a href="https://docs.aws.amazon.com/organizations/latest/userguide/orgs_best-practices.html">best practices</a>, <a href="https://docs.aws.amazon.com/organizations/latest/userguide/orgs_best-practices_mgmt-acct.html">management account</a>, <a href="https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies.html">policy types</a>, <a href="https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps_evaluation.html">SCP evaluation</a>, <a href="https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_ai-opt-out.html">AI opt-out</a>, <a href="https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_tag-policies.html">tag policies</a> e <a href="https://docs.aws.amazon.com/organizations/latest/userguide/orgs_reference_limits.html">quotas</a>.</li>
+  <li>Whitepaper Organizing Your AWS Environment: <a href="https://docs.aws.amazon.com/whitepapers/latest/organizing-your-aws-environment/organizing-your-aws-environment.html">introduction</a>, <a href="https://docs.aws.amazon.com/whitepapers/latest/organizing-your-aws-environment/benefits-of-using-multiple-aws-accounts.html">benefits of multiple accounts</a>, <a href="https://docs.aws.amazon.com/whitepapers/latest/organizing-your-aws-environment/recommended-ous-and-accounts.html">recommended OUs</a> e <a href="https://docs.aws.amazon.com/whitepapers/latest/organizing-your-aws-environment/foundational-ous.html">foundational OUs</a>. <span class="next">Leia a seguir</span></li>
+  <li>Outros: <a href="https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/ri-turn-off.html">RI e Savings Plans discount sharing</a> e <a href="https://docs.aws.amazon.com/controltower/latest/userguide/how-control-tower-works.html">how Control Tower works</a>.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>
