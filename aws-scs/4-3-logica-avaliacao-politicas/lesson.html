@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>4.3 Lógica de avaliação de políticas | SCS-C03</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; margin: 0 0 18px; }
+  pre .cm { color: #8C9BAB; } pre .kw { color: #9DB8E8; } pre .st { color: #E2C59A; }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  svg .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, pre, .box { break-inside: avoid; }
+  }
+</style>
+<style id="tl-css">.tempo-leitura{color:#5B6875;font-size:14px;margin:-4px 0 18px}</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">SCS-C03</a> / Domínio 4 / 4.3</p>
+<h1>4.3 Lógica de avaliação de políticas</h1>
+<p class="tempo-leitura">Tempo de leitura: cerca de 11 min</p>
+<p class="promise">Quando um pedido chega à AWS, várias políticas podem valer ao mesmo tempo: a do usuário, a do recurso, a da organização, o teto, a da sessão. Esta aula mostra a ordem exata em que a AWS decide, a diferença entre o "não" implícito e o "não" escrito, como funciona o acesso entre contas e as exceções que mais caem, como a chave do KMS que ignora o IAM.</p>
+
+<div class="box">
+  <strong>O que o guia oficial do exame pede aqui</strong>
+  <p>Domínio 4, tarefa 4.2 ("Design, implement, and troubleshoot authorization strategies"). Habilidade 4.2.1: controles de autorização, incluindo políticas de recurso para acesso entre contas e trust policies. Habilidade 4.2.4: analisar falhas de autorização. Entender a avaliação é o que permite explicar por que um pedido foi negado.</p>
+</div>
+
+<figure aria-label="Mapa da aula: a sequência de verificações, do Deny explícito até a session policy">
+<svg viewBox="0 0 720 230" role="img">
+  <defs>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+  </defs>
+  <rect x="10" y="20" width="160" height="50" rx="4" fill="#FBE6E3" stroke="#B83A31"/>
+  <text x="90" y="50" text-anchor="middle" font-size="13" fill="#B83A31">1. Algum Deny?</text>
+  <rect x="190" y="20" width="160" height="50" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="270" y="50" text-anchor="middle" font-size="13" fill="#5B4630">2. RCP e SCP</text>
+  <rect x="370" y="20" width="160" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="450" y="50" text-anchor="middle" font-size="13" fill="#263444">3. Resource-based</text>
+  <rect x="550" y="20" width="160" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="630" y="50" text-anchor="middle" font-size="13" fill="#263444">4. Identity-based</text>
+  <rect x="370" y="110" width="160" height="50" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="450" y="140" text-anchor="middle" font-size="13" fill="#5B4630">5. Boundary</text>
+  <rect x="190" y="110" width="160" height="50" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="270" y="140" text-anchor="middle" font-size="13" fill="#5B4630">6. Session policy</text>
+  <rect x="10" y="110" width="160" height="50" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="90" y="140" text-anchor="middle" font-size="13" fill="#2F8A5B">Allow</text>
+  <text x="360" y="200" text-anchor="middle" font-size="12" fill="#4A5D72">Sem Allow em nenhum ponto: deny implícito</text>
+  <line x1="170" y1="45" x2="188" y2="45" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="350" y1="45" x2="368" y2="45" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="530" y1="45" x2="548" y2="45" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="630" y1="70" x2="532" y2="125" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="370" y1="135" x2="352" y2="135" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="190" y1="135" x2="172" y2="135" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 5 palavras</strong>
+  <dl>
+    <dt>Deny implícito</dt>
+    <dd>O "não" padrão: tudo é negado até alguma política permitir. Ninguém precisa escrever.</dd>
+    <dt>Deny explícito</dt>
+    <dd>Um <code>"Effect": "Deny"</code> escrito numa política. Vence qualquer Allow.</dd>
+    <dt>Conta de origem e conta de destino</dt>
+    <dd>No acesso entre contas, a conta de quem pede (a "trusted", confiável) e a conta dona do recurso (a "trusting", que confia).</dd>
+    <dt>Sessão de role</dt>
+    <dd>As credenciais temporárias que alguém recebe ao assumir uma role; têm um ARN próprio, do tipo <code>assumed-role/NomeDaRole/NomeDaSessao</code>.</dd>
+    <dt>Key policy</dt>
+    <dd>A política de recurso de uma chave do KMS (aula 5.3).</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>A analogia</h2>
+<h3>A portaria de um prédio comercial</h3>
+<p>O porteiro começa sempre pelo "não": ninguém sobe sem motivo. Primeiro ele olha a <strong>lista de proibidos</strong>; se o nome está lá, acabou, não importa quem convidou. Depois confere as <strong>regras do condomínio</strong>, que valem para todos os prédios da administradora. Então procura um <strong>convite</strong> deixado pela empresa que a pessoa vai visitar, ou o <strong>crachá</strong> da própria pessoa. Se ela tem um <strong>teto de cargo</strong>, o acesso não passa dele, e um <strong>crachá de visitante</strong> do dia vale ainda menos. Quando a visita é a <strong>outra empresa</strong>, são duas portarias: a da sua empresa precisa deixar você sair para a visita, e a da empresa visitada precisa deixar você entrar.</p>
+<table>
+  <tr><th>Na portaria</th><th>Na AWS</th></tr>
+  <tr><td>Começar pelo "não"</td><td>Deny implícito</td></tr>
+  <tr><td>Lista de proibidos</td><td>Deny explícito em qualquer política</td></tr>
+  <tr><td>Regras do condomínio</td><td>RCPs e SCPs da organização</td></tr>
+  <tr><td>Convite da empresa visitada</td><td>Resource-based policy</td></tr>
+  <tr><td>Crachá da pessoa</td><td>Identity-based policy</td></tr>
+  <tr><td>Teto do cargo</td><td>Permission boundary</td></tr>
+  <tr><td>Crachá de visitante do dia</td><td>Session policy</td></tr>
+  <tr><td>Duas portarias numa visita entre empresas</td><td>Acesso entre contas: Allow dos dois lados</td></tr>
+</table>
+
+<!-- CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>Os quatro chamados de AccessDenied da Bacuri Logística</h3>
+<p>A transportadora fictícia Bacuri Logística tem uma organização com 12 contas. Numa segunda-feira, a analista Joana recebe quatro chamados. Um administrador com <code>AdministratorAccess</code> não consegue apagar um bucket. Uma role da conta de relatórios não lê um bucket da conta de dados, apesar de a bucket policy liberar. Um desenvolvedor tem uma política que permite <code>kms:Decrypt</code> em todas as chaves, mas uma chave específica recusa. E uma role com permission boundary consegue ler um bucket que o boundary não libera, o que deixa o time de segurança desconfiado.</p>
+
+<!-- O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></svg></span>Por que é difícil</h2>
+<p>A mesma ação pode ser negada por cinco lugares diferentes, e a mensagem de erro nem sempre diz qual. Dentro da mesma conta, um Allow em qualquer um de dois lugares basta; entre contas, precisa dos dois. E há exceções: a key policy do KMS e a trust policy de uma role não seguem a regra geral. Quem decora só "Deny vence" erra as questões que perguntam por que algo foi <strong>permitido</strong>.</p>
+
+<!-- AS PEÇAS -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>As peças</h2>
+
+<h3>1. As duas regras de partida</h3>
+<ul class="clean">
+  <li>"By default, all requests are implicitly denied with the exception of the AWS account root user, which has full access."</li>
+  <li>"An explicit deny overrides an explicit allow." Um Deny escrito em qualquer política que se aplique ao pedido encerra a decisão.</li>
+</ul>
+
+<h3>2. A ordem dentro de uma conta</h3>
+<ol class="clean">
+  <li><strong>Deny explícito</strong>: a AWS procura um Deny em todas as políticas que se aplicam (RCP, SCP, resource-based, identity-based, boundary, session). Achou um, a resposta é não.</li>
+  <li><strong>RCPs</strong>: se nenhuma RCP aplicável tem Allow para o pedido, é negado.</li>
+  <li><strong>SCPs</strong>: o mesmo. E o Allow precisa existir "at every level from the root through each OU in the direct path to the account": raiz, cada OU no caminho e a própria conta.</li>
+  <li><strong>Resource-based</strong>: se ela permite o principal, pode decidir sozinha (ver o item 3).</li>
+  <li><strong>Identity-based</strong>: sem Allow aqui (e sem o da etapa anterior), deny implícito.</li>
+  <li><strong>Permission boundary</strong>: se existir, a ação precisa estar permitida nele.</li>
+  <li><strong>Session policy</strong>: se existir, a ação precisa estar permitida nela.</li>
+</ol>
+<p>Fórmula: identity e resource-based se <strong>somam</strong> (união); boundary, SCP, RCP e session policy <strong>cortam</strong> (interseção); um Deny explícito <strong>remove</strong> qualquer coisa.</p>
+
+<h3>3. Resource-based policy na mesma conta: o detalhe do ARN</h3>
+<p>Dentro da mesma conta, "you only need an explicit Allow for the principal in either an identity-based policy or a resource-based policy". Ou seja, uma bucket policy pode liberar sozinha, mesmo que a política do usuário não diga nada. Mas o resultado depende de qual ARN a resource-based policy cita:</p>
+<table>
+  <tr><th>Principal citado na resource-based policy</th><th>Boundary e session policy limitam?</th></tr>
+  <tr><td>ARN de <strong>usuário IAM</strong></td><td>Não é limitado pela falta de permissão na política de identidade nem no boundary</td></tr>
+  <tr><td>ARN de <strong>role</strong></td><td>Sim: é limitado pelo boundary e pela session policy</td></tr>
+  <tr><td>ARN de <strong>sessão de role</strong></td><td>Não é limitado pela política de identidade, pelo boundary nem pela session policy</td></tr>
+</table>
+<p>Em todos os casos, um <strong>Deny explícito</strong> no boundary ou em qualquer outra política continua valendo.</p>
+
+<h3>4. Acesso entre contas: duas avaliações</h3>
+<ul class="clean">
+  <li>"The request is allowed only if both evaluations return a decision of Allow." A AWS avalia na conta de quem pede (a política de identidade e o que a limita, como o boundary e as SCPs dela) e na conta dona do recurso (a resource-based policy e o que a limita, como as RCPs dela).</li>
+  <li>Para assumir uma role em outra conta, a "resource-based policy" é a <strong>trust policy</strong> da role, e quem assume precisa de <code>sts:AssumeRole</code> na sua política de identidade.</li>
+</ul>
+
+<h3>5. As exceções que caem</h3>
+<ul class="clean">
+  <li><strong>SCPs</strong> não afetam a conta de gestão nem service-linked roles; afetam o usuário root das contas-membro. Uma SCP só com Deny na raiz, sem a <code>FullAWSAccess</code>, deixa as contas-membro sem acesso a nada.</li>
+  <li><strong>RCPs</strong> valem só para os serviços suportados (entre eles S3, STS, KMS, SQS e Secrets Manager; a lista cresce, confira a documentação), não afetam a conta de gestão, service-linked roles nem as chaves gerenciadas pela AWS no KMS. Para serviço fora da lista, use a política de recurso do próprio serviço. Na regra prática da documentação: SCP limita os principais da organização; RCP limita principais externos a ela.</li>
+  <li><strong>Trust policy e key policy</strong> são exceções à regra "basta um dos dois lados": elas precisam permitir o principal explicitamente.</li>
+  <li><strong>KMS</strong>: "Unless the key policy explicitly allows it, you cannot use IAM policies to allow access to a KMS key." A key policy padrão tem a statement "Enable IAM User Permissions", com o principal <code>arn:aws:iam::&lt;conta&gt;:root</code>: ela não dá acesso a ninguém diretamente, mas deixa a conta delegar o acesso por políticas IAM. Se essa statement foi removida, políticas IAM que permitem não têm efeito (as que negam continuam valendo).</li>
+</ul>
+
+<div class="key">
+  <strong>Ideia central</strong>
+  Começa negado (exceto o root da conta). Deny explícito em qualquer política vence tudo. Depois, RCP e SCP precisam ter Allow (a SCP em todos os níveis do caminho). Na mesma conta, um Allow na identity-based ou na resource-based basta, e boundary e session policy cortam; o ARN citado na resource-based (usuário, role ou sessão) muda se o corte se aplica. Entre contas, as duas avaliações precisam dar Allow. Exceções: SCP e RCP não pegam a conta de gestão nem service-linked roles; trust policy e key policy precisam permitir explicitamente; no KMS, sem a delegação na key policy, o IAM não dá acesso.
+</div>
+
+<!-- COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<ol class="clean">
+  <li><strong>Administrador que não apaga o bucket</strong>: Joana encontra um Deny explícito de <code>s3:DeleteBucket</code> numa SCP da OU de produção. <code>AdministratorAccess</code> é só um Allow; o Deny da SCP vence. Comportamento correto.</li>
+  <li><strong>Role de relatórios sem acesso ao bucket de outra conta</strong>: a bucket policy libera, mas a role, na conta de relatórios, não tem <code>s3:GetObject</code> em nenhuma política de identidade. Entre contas, os dois lados precisam permitir. Joana acrescenta a permissão na role.</li>
+  <li><strong>Chave KMS que recusa</strong>: a key policy daquela chave não tem a statement que delega à conta. A política IAM do desenvolvedor, por isso, não tem efeito. Joana adiciona o desenvolvedor na key policy, com as ações mínimas.</li>
+  <li><strong>Role com boundary lendo um bucket</strong>: a bucket policy cita o ARN da <strong>sessão</strong> da role, e permissões dadas diretamente a uma sessão não são cortadas pela falta de Allow no boundary. Joana troca o principal pelo ARN da role, que passa a ser limitado pelo boundary, e, por segurança, acrescenta um Deny explícito no boundary para buckets fora do escopo.</li>
+</ol>
+
+<h3>Consequências de fazer errado</h3>
+<table>
+  <tr><th>Erro</th><th>O que acontece</th></tr>
+  <tr><td>Achar que um Allow amplo vence um Deny de SCP</td><td>Tempo perdido mexendo na política errada</td></tr>
+  <tr><td>Liberar outra conta só na resource-based policy</td><td>AccessDenied na conta de origem</td></tr>
+  <tr><td>Remover a delegação "Enable IAM User Permissions" da key policy</td><td>Políticas IAM deixam de dar acesso à chave</td></tr>
+  <tr><td>SCP com Allow só na raiz, sem Allow nas OUs do caminho</td><td>As contas abaixo ficam negadas</td></tr>
+  <tr><td>Contar com boundary para limitar acesso dado a uma sessão por resource-based</td><td>O acesso passa; só um Deny explícito o corta</td></tr>
+  <tr><td>Contar com SCP para proteger a conta de gestão</td><td>Ela não é afetada por SCPs</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>Deny implícito</dt>
+  <dd>Negação padrão, quando nenhuma política permite.</dd>
+  <dt>Deny explícito</dt>
+  <dd>Negação escrita; vence qualquer Allow. <span class="avoid">Evite: confundir com a falta de Allow.</span></dd>
+  <dt>União e interseção</dt>
+  <dd>Identity e resource-based somam; boundary, SCP, RCP e session policy cortam.</dd>
+  <dt>Trusting e trusted account</dt>
+  <dd>Conta dona do recurso e conta de quem pede; no acesso entre contas, as duas precisam permitir.</dd>
+  <dt>Trust policy</dt>
+  <dd>Resource-based policy da role; precisa permitir explicitamente quem assume.</dd>
+  <dt>Enable IAM User Permissions</dt>
+  <dd>Statement da key policy padrão que deixa a conta delegar o acesso à chave por IAM.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Um usuário tem uma política com <code>"Allow" "s3:*"</code> em todos os recursos. A bucket policy de um bucket da mesma conta tem <code>"Deny" "s3:DeleteObject"</code> para todos. O usuário tenta apagar um objeto desse bucket. O que acontece?</p>
+  <button data-ok="0">É permitido, porque a política de identidade é mais específica.</button>
+  <button data-ok="1">É negado, porque um Deny explícito em qualquer política aplicável vence qualquer Allow.</button>
+  <button data-ok="0">É permitido, porque na mesma conta basta um Allow.</button>
+  <button data-ok="0">Depende de qual política foi criada por último.</button>
+  <div class="why">A primeira etapa procura Deny explícito em todas as políticas; achando um, a decisão é negar.</div>
+</div>
+
+<div class="q">
+  <p>2. Uma role na conta A tenta ler um objeto de um bucket na conta B. A bucket policy em B permite a role. A role não tem nenhuma política de identidade sobre o S3. Qual é o resultado?</p>
+  <button data-ok="0">Permitido, porque a bucket policy cita a role.</button>
+  <button data-ok="0">Permitido, se não houver SCP na conta B.</button>
+  <button data-ok="0">Negado, porque bucket policies não aceitam outras contas.</button>
+  <button data-ok="1">Negado, porque no acesso entre contas a avaliação na conta A também precisa dar Allow.</button>
+  <div class="why">Entre contas há duas avaliações, e as duas precisam permitir: identidade na conta de origem e resource-based na conta dona do recurso.</div>
+</div>
+
+<div class="q">
+  <p>3. Um usuário IAM tem uma política que permite kms:Decrypt em todas as chaves, mas recebe AccessDenied numa chave específica. A key policy dessa chave cita só a role de administração da chave. Qual é a causa?</p>
+  <button data-ok="1">A key policy não delega à conta (falta a statement com arn:aws:iam::conta:root), então políticas IAM não dão acesso a essa chave.</button>
+  <button data-ok="0">kms:Decrypt exige MFA.</button>
+  <button data-ok="0">Uma SCP deve estar negando o KMS.</button>
+  <button data-ok="0">O usuário precisa de um permission boundary com kms:Decrypt.</button>
+  <div class="why">No KMS, a key policy é obrigatória. Sem a delegação à conta, as políticas IAM que permitem não têm efeito.</div>
+</div>
+
+<div class="q">
+  <p>4. Uma SCP anexada à raiz permite todos os serviços. Uma OU intermediária no caminho de uma conta tem apenas uma SCP que permite o EC2. A conta tem a FullAWSAccess. Um usuário da conta, com AdministratorAccess, tenta usar o S3. O que acontece?</p>
+  <button data-ok="0">Permitido, porque a raiz permite tudo.</button>
+  <button data-ok="0">Permitido, porque a conta tem FullAWSAccess.</button>
+  <button data-ok="1">Negado, porque o Allow precisa existir em todos os níveis do caminho, e a OU intermediária só permite EC2.</button>
+  <button data-ok="0">Permitido, porque SCPs não afetam administradores.</button>
+  <div class="why">Na avaliação de SCPs, cada nível do caminho (raiz, cada OU, conta) precisa ter um Allow. A OU que só permite EC2 corta o S3.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03-domain4.html">SCS-C03 exam guide, Content Domain 4: Identity and Access Management</a> (início do guia: <a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03.html">exam guide</a>). Tarefa 4.2, habilidades 4.2.1 e 4.2.4.</li>
+  <li>IAM: <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html">policy evaluation logic</a>, <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic_policy-eval-denyallow.html">allowed or denied within an account</a>, <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic_policy-eval-basics.html">evaluation basics</a> e <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic-cross-account.html">cross-account evaluation</a>. <span class="next">Leia a seguir</span></li>
+  <li>Organizations: <a href="https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps_evaluation.html">SCP evaluation</a> e <a href="https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_rcps.html">RCPs</a>.</li>
+  <li>KMS: <a href="https://docs.aws.amazon.com/kms/latest/developerguide/key-policies.html">key policies</a> e <a href="https://docs.aws.amazon.com/kms/latest/developerguide/key-policy-default.html">default key policy</a>.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>
