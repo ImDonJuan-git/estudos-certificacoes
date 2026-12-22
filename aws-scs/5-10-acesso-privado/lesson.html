@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>5.10 Acesso privado | SCS-C03</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  .note { color: var(--muted); font-size: 14.5px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, .box { break-inside: avoid; }
+  }
+</style>
+<style id="tl-css">.tempo-leitura{color:#5B6875;font-size:14px;margin:-4px 0 18px}</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">SCS-C03</a> / Domínio 5 / 5.10</p>
+<h1>5.10 Acesso privado</h1>
+<p class="tempo-leitura">Tempo de leitura: cerca de 10 min</p>
+<p class="promise">O jeito mais seguro de um dado viajar é não passar pela internet. Esta aula mostra os caminhos privados até os serviços da AWS (gateway endpoints e interface endpoints do PrivateLink), como travar um bucket para só aceitar esse caminho, e as duas portas de entrada para pessoas: o Client VPN e o Verified Access.</p>
+
+<div class="box">
+  <strong>O que o guia oficial do exame pede aqui</strong>
+  <p>Domínio 5, tarefa 5.1: "Design and implement controls for data in transit". Habilidade 5.1.2: "Design and configure mechanisms for secure and private access to resources", com exemplos como AWS PrivateLink, VPC endpoints, AWS Client VPN e AWS Verified Access.</p>
+</div>
+
+<figure aria-label="Mapa da aula: a instância numa sub-rede privada alcança o S3 por um endpoint, sem passar pela internet">
+<svg viewBox="0 0 720 220" role="img">
+  <defs>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+  </defs>
+  <rect x="10" y="20" width="420" height="180" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="220" y="44" text-anchor="middle" font-size="12" fill="#4A5D72">VPC da empresa</text>
+  <rect x="40" y="80" width="150" height="70" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/>
+  <text x="115" y="110" text-anchor="middle" font-size="13" fill="#1B2632">Instância</text>
+  <text x="115" y="130" text-anchor="middle" font-size="11" fill="#4A5D72">sub-rede privada</text>
+  <rect x="250" y="80" width="150" height="70" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="325" y="110" text-anchor="middle" font-size="13" fill="#5B4630">VPC endpoint</text>
+  <text x="325" y="130" text-anchor="middle" font-size="11" fill="#5B4630">gateway ou interface</text>
+  <rect x="520" y="80" width="190" height="70" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="615" y="110" text-anchor="middle" font-size="13" fill="#2F8A5B">Amazon S3</text>
+  <text x="615" y="130" text-anchor="middle" font-size="11" fill="#2F8A5B">aceita só aws:SourceVpce</text>
+  <line x1="190" y1="115" x2="248" y2="115" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ab)"/>
+  <line x1="400" y1="115" x2="518" y2="115" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ab)"/>
+  <text x="460" y="104" text-anchor="middle" font-size="11" fill="#4A5D72">rede da AWS</text>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 6 palavras</strong>
+  <dl>
+    <dt>VPC (Virtual Private Cloud, nuvem privada virtual)</dt>
+    <dd>A sua rede isolada dentro da AWS, dividida em sub-redes (aula 3.1).</dd>
+    <dt>Sub-rede privada</dt>
+    <dd>Sub-rede sem rota para a internet; para sair, precisaria de um NAT gateway.</dd>
+    <dt>VPC endpoint</dt>
+    <dd>Uma "porta" dentro da VPC que leva a um serviço da AWS sem passar pela internet.</dd>
+    <dt>AWS PrivateLink</dt>
+    <dd>A tecnologia que cria interfaces de rede com IP privado na sua VPC ligadas a um serviço, da AWS ou de outra empresa.</dd>
+    <dt>ENI (Elastic Network Interface, interface de rede)</dt>
+    <dd>Uma "placa de rede" virtual com IP privado dentro de uma sub-rede.</dd>
+    <dt>Endpoint policy (política do endpoint)</dt>
+    <dd>Política anexada ao endpoint que limita o que pode passar por ele.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg></span>A analogia</h2>
+<h3>Dois prédios do mesmo condomínio</h3>
+<p>Uma empresa ocupa um prédio, e o arquivo central fica no prédio vizinho. Para buscar uma pasta, o funcionário pode <strong>sair pela portaria e atravessar a rua</strong>, onde qualquer um vê o que ele carrega. Ou usar o <strong>corredor interno</strong> que liga os dois prédios. Há dois tipos de corredor: uma <strong>passagem marcada no mapa do andar</strong>, gratuita, que só leva a dois arquivos famosos e só serve a quem já está no prédio; e um <strong>balcão de atendimento</strong> instalado no seu andar, com ramal próprio, que leva a muitos serviços e que até o pessoal da filial, ligando por linha dedicada, consegue usar. O arquivo, por sua vez, coloca um aviso: "só atendo quem chega pelo corredor". E para quem trabalha de casa, há duas opções: um <strong>túnel</strong> até dentro do prédio, ou um <strong>porteiro</strong> que confere crachá e estado do aparelho a cada porta que a pessoa quer abrir.</p>
+<table>
+  <tr><th>No condomínio</th><th>Na AWS</th></tr>
+  <tr><td>Atravessar a rua</td><td>Sair por NAT gateway e internet</td></tr>
+  <tr><td>Passagem marcada no mapa, gratuita</td><td>Gateway endpoint (S3 e DynamoDB), uma rota na tabela</td></tr>
+  <tr><td>Balcão com ramal próprio no seu andar</td><td>Interface endpoint (PrivateLink), uma ENI com IP privado</td></tr>
+  <tr><td>Aviso "só atendo quem vem pelo corredor"</td><td>Bucket policy com <code>aws:SourceVpce</code></td></tr>
+  <tr><td>Regras do corredor</td><td>Endpoint policy</td></tr>
+  <tr><td>Túnel de casa até o prédio</td><td>AWS Client VPN</td></tr>
+  <tr><td>Porteiro que confere a cada porta</td><td>AWS Verified Access</td></tr>
+</table>
+
+<!-- CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>Os sinistros da Seguradora Tucano</h3>
+<p>A seguradora fictícia Tucano processa fotos de sinistros em instâncias EC2 numa sub-rede privada. As instâncias leem e gravam 3 TB por mês no bucket <code>tucano-sinistros</code> passando por um NAT gateway. Analistas no escritório de Recife, ligado à AWS por Direct Connect, também abrem fotos desse bucket. E 200 peritos trabalham na rua e acessam um painel interno. A engenheira Marina recebe a exigência: as fotos não podem trafegar pela internet, e o bucket não pode aceitar acesso por nenhum outro caminho.</p>
+
+<!-- O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></svg></span>O que quebra e por quê</h2>
+<ul class="clean">
+  <li><strong>Pelo NAT</strong>, o tráfego sai da VPC para os endereços públicos do S3; a sub-rede precisa de rota para fora, e o NAT ainda cobra por gigabyte processado.</li>
+  <li><strong>O bucket aceita qualquer caminho</strong>: uma credencial vazada funciona de qualquer lugar do mundo.</li>
+  <li><strong>Os peritos</strong> entram por um painel exposto na internet, protegido só por senha.</li>
+</ul>
+
+<!-- AS PEÇAS -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><path d="M6 6h.01M6 18h.01"/></svg></span>As peças</h2>
+
+<h3>1. Gateway endpoint e interface endpoint</h3>
+<table>
+  <tr><th></th><th>Gateway endpoint</th><th>Interface endpoint (PrivateLink)</th></tr>
+  <tr><td>Serviços</td><td>Só S3 e DynamoDB</td><td>Muitos serviços da AWS, de parceiros e os seus próprios</td></tr>
+  <tr><td>Como funciona</td><td>Uma rota na tabela de rotas, para uma prefix list do serviço</td><td>Uma ENI com IP privado em cada sub-rede escolhida, achada por DNS</td></tr>
+  <tr><td>Custo</td><td>Sem cobrança adicional</td><td>Cobrado</td></tr>
+  <tr><td>Acesso do escritório (VPN ou Direct Connect)</td><td>Não</td><td>Sim</td></tr>
+  <tr><td>Acesso vindo de outra Região</td><td>Não: a prefix list é da Região</td><td>Sim</td></tr>
+</table>
+<p>Nos dois casos, o tráfego fica na rede da AWS, sem internet gateway, NAT nem IP público. Com o DNS privado ligado num interface endpoint do S3, os nomes regionais do S3 passam a resolver para os IPs privados do endpoint. Dá para usar os dois tipos juntos: o tráfego de dentro da VPC usa o gateway endpoint e o do escritório usa o interface endpoint.</p>
+
+<h3>2. Endpoint services e Gateway Load Balancer endpoints</h3>
+<p>Com o PrivateLink você também publica <strong>o seu próprio serviço</strong> para outras VPCs e contas: o provedor cria um endpoint service na frente de um load balancer, e o serviço só fica disponível para quem ele autorizar. Já o <strong>Gateway Load Balancer endpoint</strong> manda o tráfego, por rota, para uma frota de appliances de segurança, como firewalls de terceiros (aula 3.2).</p>
+
+<h3>3. Travar o caminho com políticas</h3>
+<ul class="clean">
+  <li><strong>Endpoint policy</strong>: a padrão libera tudo para todos. Uma política própria limita ações e buckets que passam pelo endpoint. Ela <strong>não substitui</strong> as políticas de identidade nem as de recurso: as três precisam permitir. Em gateway endpoints, o <code>Principal</code> é sempre <code>*</code>, e para restringir quem usa você filtra com <code>aws:PrincipalArn</code>.</li>
+  <li><strong>Bucket policy</strong> com Deny quando <code>aws:SourceVpce</code> não é o ID do endpoint (só o ID, sem ARN) ou com <code>aws:SourceVpc</code> para aceitar uma VPC inteira (detalhes das chaves na aula 4.2).</li>
+  <li><strong>Cuidado</strong>: a documentação avisa que essa política desliga o acesso pelo console ao bucket, porque o console não chega pelo endpoint, e pode bloquear todas as conexões se for escrita errada. Deixe uma exceção para uma role de administração.</li>
+</ul>
+
+<h3>4. Pessoas de fora: Client VPN e Verified Access</h3>
+<table>
+  <tr><th></th><th>AWS Client VPN</th><th>AWS Verified Access</th></tr>
+  <tr><td>O que é</td><td>VPN gerenciada, com cliente baseado em OpenVPN, que coloca o aparelho dentro da rede</td><td>Acesso a aplicações sem VPN, avaliando cada requisição em tempo real</td></tr>
+  <tr><td>Autenticação</td><td>Integração com Active Directory, autenticação federada ou certificados</td><td>Integração com serviços de identidade e de gestão de dispositivos</td></tr>
+  <tr><td>Quem acessa o quê</td><td>Regras de autorização por rede (por padrão não há nenhuma) e política em Cedar</td><td>Políticas que conferem usuário e dispositivo a cada pedido</td></tr>
+  <tr><td>Registros</td><td>Conexões do endpoint</td><td>Todas as tentativas de acesso</td></tr>
+  <tr><td>Pense em</td><td>"Funcionário remoto precisa da rede inteira"</td><td>"Acesso a uma aplicação, sem VPN, zero trust" (aula 3.13)</td></tr>
+</table>
+
+<div class="key">
+  <strong>Ideia central</strong>
+  Gateway endpoint: só S3 e DynamoDB, uma rota, gratuito, não atende o escritório nem outra Região. Interface endpoint (PrivateLink): ENI com IP privado, muitos serviços, cobrado, atende o escritório por VPN e Direct Connect. A endpoint policy limita o que passa, mas não substitui IAM nem bucket policy. Uma bucket policy com <code>aws:SourceVpce</code> faz o bucket só aceitar aquele caminho. Client VPN coloca a pessoa na rede; Verified Access dá acesso a uma aplicação conferindo cada pedido, sem VPN.
+</div>
+
+<!-- COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<ol class="clean">
+  <li><strong>Instâncias</strong>: um gateway endpoint do S3 nas tabelas de rota das sub-redes privadas. As fotos deixam de passar pelo NAT, e o custo por gigabyte do NAT some.</li>
+  <li><strong>Escritório de Recife</strong>: um interface endpoint do S3, alcançável pelo Direct Connect, porque o gateway endpoint não atende quem está fora da VPC.</li>
+  <li><strong>Endpoint policy</strong>: os dois endpoints só deixam passar ações no bucket <code>tucano-sinistros</code>, para que uma instância comprometida não copie fotos para um bucket de fora.</li>
+  <li><strong>Bucket policy</strong>: Deny para qualquer requisição cujo <code>aws:SourceVpce</code> não seja um dos dois endpoints, com exceção para a role de administração. Uma credencial vazada deixa de funcionar fora desse caminho.</li>
+  <li><strong>Peritos</strong>: o painel sai da internet e passa para trás do Verified Access, que confere identidade e o aparelho a cada pedido.</li>
+</ol>
+
+<h3>Consequências de fazer errado</h3>
+<table>
+  <tr><th>Erro</th><th>O que acontece</th></tr>
+  <tr><td>Contar com gateway endpoint para o escritório</td><td>Não funciona; quem está fora da VPC não usa a rota</td></tr>
+  <tr><td>Endpoint com a política padrão</td><td>Qualquer bucket do mundo é alcançável por ele, inclusive o de um invasor</td></tr>
+  <tr><td>Achar que a endpoint policy basta</td><td>Ela não concede nada sozinha; IAM e bucket policy ainda decidem</td></tr>
+  <tr><td>Bucket policy com aws:SourceVpce sem exceção</td><td>O console e os administradores perdem o acesso ao bucket</td></tr>
+  <tr><td>Esperar gateway endpoint para um serviço que não é S3 nem DynamoDB</td><td>Não existe; é preciso interface endpoint</td></tr>
+  <tr><td>Painel interno exposto na internet</td><td>Qualquer um tenta entrar; só a senha protege</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>Gateway endpoint</dt>
+  <dd>Endpoint de S3 e DynamoDB feito por rota e prefix list, sem custo. <span class="avoid">Evite: dizer que usa PrivateLink; não usa.</span></dd>
+  <dt>Interface endpoint</dt>
+  <dd>Endpoint do PrivateLink: uma ENI com IP privado na sua sub-rede.</dd>
+  <dt>Endpoint service</dt>
+  <dd>Serviço seu publicado pelo PrivateLink atrás de um load balancer.</dd>
+  <dt>Gateway Load Balancer endpoint</dt>
+  <dd>Endpoint que leva o tráfego, por rota, a appliances de segurança.</dd>
+  <dt>Endpoint policy</dt>
+  <dd>Política que limita o que passa pelo endpoint; a padrão libera tudo.</dd>
+  <dt>aws:SourceVpce</dt>
+  <dd>Chave de condição com o ID do endpoint por onde a requisição chegou.</dd>
+  <dt>Client VPN</dt>
+  <dd>VPN gerenciada da AWS para usuários remotos, com cliente baseado em OpenVPN.</dd>
+  <dt>Verified Access</dt>
+  <dd>Acesso a aplicações sem VPN, com avaliação de usuário e dispositivo a cada pedido.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Servidores num data center local, ligados à AWS por Direct Connect, precisam acessar o S3 por IP privado, sem internet. O que usar?</p>
+  <button data-ok="0">Um gateway endpoint do S3 na VPC.</button>
+  <button data-ok="0">Um NAT gateway na sub-rede pública.</button>
+  <button data-ok="1">Um interface endpoint do S3 (PrivateLink), alcançável pelo Direct Connect.</button>
+  <button data-ok="0">Uma bucket policy com aws:SourceVpc.</button>
+  <div class="why">Gateway endpoints não atendem quem está fora da VPC. Interface endpoints têm IP privado e são alcançáveis por VPN e Direct Connect.</div>
+</div>
+
+<div class="q">
+  <p>2. Uma empresa quer que um bucket só aceite requisições que chegam por um endpoint específico da VPC. O que configurar no bucket?</p>
+  <button data-ok="1">Uma bucket policy com Deny quando aws:SourceVpce é diferente do ID do endpoint.</button>
+  <button data-ok="0">Uma endpoint policy permitindo só esse bucket.</button>
+  <button data-ok="0">Bloqueio de acesso público do S3.</button>
+  <button data-ok="0">Um security group no bucket.</button>
+  <div class="why">A bucket policy com aws:SourceVpce faz o bucket recusar qualquer outro caminho. A endpoint policy limita o que passa pelo endpoint, mas não impede o bucket de ser acessado por outros caminhos.</div>
+</div>
+
+<div class="q">
+  <p>3. Instâncias numa sub-rede privada usam um gateway endpoint do S3. A equipe teme que uma instância invadida copie dados para um bucket de outra conta pelo mesmo endpoint. O que fazer?</p>
+  <button data-ok="0">Trocar o gateway endpoint por um NAT gateway.</button>
+  <button data-ok="0">Ligar o versionamento no bucket da empresa.</button>
+  <button data-ok="0">Apagar a rota do endpoint.</button>
+  <button data-ok="1">Uma endpoint policy que só permita acesso aos buckets da empresa.</button>
+  <div class="why">A endpoint policy padrão libera tudo, inclusive buckets de terceiros. Restringir os recursos na política do endpoint fecha esse caminho de exfiltração.</div>
+</div>
+
+<div class="q">
+  <p>4. Prestadores de serviço precisam acessar uma única aplicação web interna, sem receber acesso à rede, com checagem de identidade e do aparelho a cada pedido. O que usar?</p>
+  <button data-ok="0">AWS Client VPN com regras de autorização.</button>
+  <button data-ok="0">Um interface endpoint para a aplicação.</button>
+  <button data-ok="1">AWS Verified Access.</button>
+  <button data-ok="0">Um Site-to-Site VPN com a rede dos prestadores.</button>
+  <div class="why">Verified Access dá acesso a aplicações sem VPN e avalia cada requisição contra políticas de identidade e dispositivo. Client VPN coloca o aparelho dentro da rede.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03-domain5.html">SCS-C03 exam guide, Content Domain 5: Data Protection</a> (início do guia: <a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03.html">exam guide</a>). Tarefa 5.1, habilidade 5.1.2.</li>
+  <li>PrivateLink e endpoints: <a href="https://docs.aws.amazon.com/vpc/latest/privatelink/what-is-privatelink.html">what is PrivateLink</a>, <a href="https://docs.aws.amazon.com/vpc/latest/privatelink/concepts.html">concepts</a>, <a href="https://docs.aws.amazon.com/vpc/latest/privatelink/gateway-endpoints.html">gateway endpoints</a> e <a href="https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-access.html">endpoint policies</a>. <span class="next">Leia a seguir</span></li>
+  <li>S3: <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/example-bucket-policies-vpc-endpoint.html">bucket policies for VPC endpoints</a> e <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/privatelink-interface-endpoints.html">S3 interface endpoints</a>.</li>
+  <li>Acesso de pessoas: <a href="https://docs.aws.amazon.com/vpn/latest/clientvpn-admin/what-is.html">AWS Client VPN</a> e <a href="https://docs.aws.amazon.com/verified-access/latest/ug/what-is-verified-access.html">AWS Verified Access</a>.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>
