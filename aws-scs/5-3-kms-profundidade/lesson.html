@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>5.3 AWS KMS em profundidade | SCS-C03</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; margin: 0 0 18px; }
+  pre .cm { color: #8C9BAB; } pre .kw { color: #9DB8E8; } pre .st { color: #E2C59A; }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  svg .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, pre, .box { break-inside: avoid; }
+  }
+</style>
+<style id="tl-css">.tempo-leitura{color:#5B6875;font-size:14px;margin:-4px 0 18px}</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">SCS-C03</a> / Domínio 5 / 5.3</p>
+<h1>5.3 AWS KMS em profundidade</h1>
+<p class="tempo-leitura">Tempo de leitura: cerca de 13 min</p>
+<p class="promise">O KMS é o serviço mais cobrado da prova. Esta aula ensina o que é preciso para ler e escrever uma key policy, usar envelope encryption, grants e encryption context, rotacionar e apagar chaves com segurança, escolher entre chaves simétricas, assimétricas e HMAC, e não cair nas sutilezas de alias, Bucket Keys e cotas.</p>
+
+<div class="box">
+  <strong>O que o guia oficial do exame pede aqui</strong>
+  <p>Domínio 5. Habilidade 5.2.1: "Design, implement, and configure data encryption at rest based on specific requirements". Habilidade 5.3.5: "Create and manage encryption keys and certificates across a single AWS Region or multiple Regions", citando customer managed keys do KMS. Chaves em várias Regiões ficam na aula 5.4; material importado e external key store, na 5.5.</p>
+</div>
+
+<figure aria-label="Mapa da aula: envelope encryption, a KMS key protege a data key, e a data key protege o dado">
+<svg viewBox="0 0 720 200" role="img">
+  <defs>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+  </defs>
+  <rect x="10" y="70" width="150" height="60" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="85" y="96" text-anchor="middle" font-size="13" fill="#5B4630">KMS key</text>
+  <text x="85" y="114" text-anchor="middle" font-size="11" fill="#5B4630">nunca sai do KMS</text>
+  <rect x="220" y="20" width="200" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="320" y="50" text-anchor="middle" font-size="12" fill="#263444">Data key em claro: usa e descarta</text>
+  <rect x="220" y="130" width="200" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="320" y="160" text-anchor="middle" font-size="12" fill="#263444">Data key criptografada: guarda</text>
+  <rect x="490" y="70" width="220" height="60" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="600" y="96" text-anchor="middle" font-size="12" fill="#2F8A5B">Arquivo criptografado</text>
+  <text x="600" y="114" text-anchor="middle" font-size="11" fill="#2F8A5B">+ data key criptografada</text>
+  <line x1="160" y1="90" x2="218" y2="48" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="160" y1="110" x2="218" y2="152" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="420" y1="45" x2="488" y2="88" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="420" y1="155" x2="488" y2="112" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <text x="200" y="110" font-size="11" fill="#4A5D72">GenerateDataKey</text>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 6 palavras</strong>
+  <dl>
+    <dt>KMS key</dt>
+    <dd>A chave principal guardada no KMS, em HSMs validados FIPS 140-3 nível 3; o material dela nunca sai do serviço em claro.</dd>
+    <dt>Data key</dt>
+    <dd>Uma chave de uso local, gerada pelo KMS, que criptografa o dado de verdade.</dd>
+    <dt>Key policy</dt>
+    <dd>A política de recurso da KMS key; toda chave tem uma.</dd>
+    <dt>Grant</dt>
+    <dd>Uma permissão pontual para usar uma chave, criada sem mexer nas políticas; muito usada por serviços da AWS.</dd>
+    <dt>Encryption context</dt>
+    <dd>Pares chave-valor, não secretos, amarrados ao texto criptografado; precisam ser iguais na hora de descriptografar.</dd>
+    <dt>Alias</dt>
+    <dd>Um apelido para a chave, como <code>alias/financeiro</code>.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>A analogia</h2>
+<h3>A sala de chaves de um hotel</h3>
+<p>Um hotel guarda a <strong>chave mestra</strong> numa sala trancada, de onde ela nunca sai. Para cada hóspede, a sala grava um <strong>cartão de quarto</strong>; o hóspede usa o cartão, e uma <strong>cópia lacrada</strong> do cartão fica presa à ficha do quarto, que só a sala consegue abrir. Uma <strong>lista na porta da sala</strong> diz quem pode pedir cartões; os <strong>gerentes da sala</strong> mantêm a lista, mas não podem pedir cartões para si. Um <strong>vale</strong> deixa a camareira usar a sala só durante a limpeza. Cada cartão leva uma <strong>etiqueta</strong> com o número do quarto, e a sala só reabre o lacre se a etiqueta bater. Alguns pedidos só são aceitos se chegarem <strong>pelo balcão da recepção</strong>.</p>
+<table>
+  <tr><th>No hotel</th><th>No KMS</th></tr>
+  <tr><td>Chave mestra que nunca sai da sala</td><td>KMS key</td></tr>
+  <tr><td>Cartão de quarto e cópia lacrada na ficha</td><td>Data key em claro e data key criptografada (envelope encryption)</td></tr>
+  <tr><td>Lista na porta da sala</td><td>Key policy</td></tr>
+  <tr><td>Gerentes que mantêm a lista mas não pedem cartões</td><td>Administradores da chave, sem uso criptográfico</td></tr>
+  <tr><td>Vale da camareira</td><td>Grant</td></tr>
+  <tr><td>Etiqueta com o número do quarto</td><td>Encryption context</td></tr>
+  <tr><td>Só pelo balcão da recepção</td><td>Condição <code>kms:ViaService</code></td></tr>
+</table>
+
+<!-- CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>As chaves da Mangaba Software</h3>
+<p>A empresa fictícia Mangaba Software vende um sistema de gestão para 300 clínicas. Todos os clientes usam a mesma KMS key, e um bug deixou um cliente descriptografar arquivos de outro. O time de infraestrutura tem permissão de administrar as chaves e, por isso, também consegue descriptografar dados. Uma aplicação faz <code>Encrypt</code> direto em arquivos de 2 MB e recebe erro. Um estagiário agendou a exclusão de uma chave que ainda protege backups. E uma aplicação começou a receber erros de limite do KMS em horário de pico. A arquiteta Débora revisa o uso do KMS.</p>
+
+<!-- O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></svg></span>Por que é difícil</h2>
+<p>O KMS tem regras próprias que contrariam a intuição: o IAM só vale se a key policy deixar; quem administra a chave não deve usá-la; rotacionar não recriptografa nada; trocar o alias não muda os dados antigos; apagar uma chave apaga, para sempre, o acesso a tudo que ela protegeu. A prova cobra cada uma dessas regras com um cenário parecido com o da Mangaba.</p>
+
+<!-- AS PEÇAS -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>As peças</h2>
+
+<h3>1. Tipos de chave</h3>
+<table>
+  <tr><th>Tipo</th><th>Key policy</th><th>Rotação</th><th>Custo</th></tr>
+  <tr><td>AWS owned</td><td>Só o serviço vê e controla; você não audita</td><td>O serviço decide</td><td>Grátis</td></tr>
+  <tr><td>AWS managed (<code>aws/s3</code>, <code>aws/ebs</code>)</td><td>Você vê, não edita; não pode apagar</td><td>Anual, automática</td><td>Sem mensalidade; uso cobrado</td></tr>
+  <tr><td><strong>Customer managed</strong></td><td>Você controla</td><td>Opcional: automática de 90 a 2.560 dias (padrão 365) e sob demanda</td><td>Mensalidade + uso</td></tr>
+</table>
+<p>Para controle total do ciclo de vida e do uso, a documentação recomenda customer managed keys.</p>
+
+<h3>2. Envelope encryption e as APIs</h3>
+<ul class="clean">
+  <li>"Envelope encryption is the practice of encrypting plaintext data with a data key, and then encrypting the data key under another key." A chamada <code>Encrypt</code> aceita no máximo 4.096 bytes; para arquivos maiores, use data keys.</li>
+  <li><code>GenerateDataKey</code> devolve a data key em claro e uma cópia criptografada. A aplicação criptografa o arquivo com a cópia em claro, descarta-a e guarda a criptografada junto do arquivo. Para ler, <code>Decrypt</code> da data key.</li>
+  <li><code>GenerateDataKeyWithoutPlaintext</code> devolve só a cópia criptografada, para usar depois. <code>ReEncrypt</code> descriptografa e recriptografa dentro do KMS, para trocar de chave ou de contexto sem expor o dado. <code>GenerateRandom</code> devolve bytes aleatórios seguros.</li>
+  <li>O AWS Encryption SDK faz o envelope por você e oferece <strong>data key caching</strong>, que reduz chamadas ao KMS, mas reaproveita data keys; use só quando o desempenho exigir.</li>
+</ul>
+
+<h3>3. Key policy: quem pode o quê</h3>
+<ul class="clean">
+  <li>Toda chave tem key policy, e no KMS o IAM só vale se ela deixar. A política padrão tem a statement <strong>"Enable IAM User Permissions"</strong> com o principal <code>arn:aws:iam::&lt;conta&gt;:root</code>: ela não dá acesso a ninguém diretamente, mas permite que políticas IAM da conta deem (aula 4.3).</li>
+  <li>A política criada pelo console separa papéis: <strong>administradores</strong> (<code>kms:Create*</code>, <code>kms:Put*</code>, <code>kms:ScheduleKeyDeletion</code> e outras), que "do not have permissions to use the KMS key in cryptographic operations"; <strong>usuários</strong> (<code>kms:Encrypt</code>, <code>kms:Decrypt</code>, <code>kms:ReEncrypt*</code>, <code>kms:GenerateDataKey*</code>, <code>kms:DescribeKey</code>); e a permissão de criar grants para recursos da AWS, com <code>kms:GrantIsForAWSResource</code>. Atenção: quem pode mudar a policy pode se dar permissão, então administração também é poder.</li>
+  <li><strong>Outra conta</strong>: "Cross-account access requires permission in the key policy of the KMS key and in an IAM policy in the external user's account." A outra conta só faz operações de criptografia e algumas de grant e leitura; não administra a chave.</li>
+</ul>
+
+<h3>4. Grants, encryption context e condições</h3>
+<ul class="clean">
+  <li><strong>Grants</strong>: permissões criadas com <code>CreateGrant</code>, sem alterar políticas; serviços como o EBS criam um grant, usam e o retiram. Podem levar até cerca de cinco minutos para valer em todo lugar; o <strong>grant token</strong> devolvido pelo <code>CreateGrant</code> permite usar o grant na hora. Saem por <code>RetireGrant</code> (quem o grant indica) ou <code>RevokeGrant</code> (normalmente o administrador).</li>
+  <li><strong>Encryption context</strong>: usado como dado autenticado adicional (AAD); "the same encryption context is required to decrypt the data", e ele aparece em claro no CloudTrail (nunca coloque segredo ali). Só para chaves simétricas. Condições: <code>kms:EncryptionContext:&lt;chave&gt;</code> e <code>kms:EncryptionContextKeys</code>. Separar clientes que usam a mesma chave: exigir na key policy o contexto <code>cliente</code> igual a um atributo do chamador, e a aplicação enviar sempre o mesmo contexto.</li>
+  <li><strong><code>kms:ViaService</code></strong>: a chave só pode ser usada quando o pedido vem por um serviço integrado (por exemplo, <code>ec2.us-west-2.amazonaws.com</code> ou <code>rds.us-west-2.amazonaws.com</code>), bloqueando chamadas diretas ao KMS.</li>
+  <li><strong><code>kms:CallerAccount</code></strong>: libera todas as identidades de uma conta; aparece, junto com <code>kms:ViaService</code>, na key policy da chave gerenciada do EBS.</li>
+  <li><strong>ABAC</strong>: tags e aliases da chave em condições (<code>aws:ResourceTag</code>, <code>kms:ResourceAliases</code>, <code>kms:RequestAlias</code>); mudanças podem levar até cinco minutos para valer.</li>
+</ul>
+
+<h3>5. Rotação, alias e exclusão</h3>
+<ul class="clean">
+  <li><strong>Rotação automática</strong> (só simétricas com material gerado pelo KMS): mantém o mesmo key ID e guarda todo o material antigo para descriptografar. "It does not rotate the data keys that the KMS key generated or re-encrypt any data". Uma data key vazada continua abrindo o que protegeu. Chaves gerenciadas pela AWS rodam todo ano.</li>
+  <li><strong>Rotação sob demanda</strong>: até 25 vezes por chave, para customer managed simétricas (inclusive com material importado).</li>
+  <li><strong>Rotação manual</strong> (o caminho para assimétricas, HMAC e chaves em custom key store): criar uma chave nova, com key ID novo, e apontar o <strong>alias</strong> para ela com <code>UpdateAlias</code>. O alias é só um apelido: trocar o alvo não recriptografa os dados antigos, então a chave antiga precisa continuar disponível. O prefixo <code>alias/aws/</code> é reservado.</li>
+  <li><strong>Exclusão</strong>: espera de 7 a 30 dias (padrão 30). Em "Pending deletion", a chave "cannot be used in any cryptographic operations", e a exclusão pode ser cancelada até o fim do prazo. Chaves AWS managed e AWS owned não podem ser apagadas. Na dúvida, <strong>desabilite</strong> em vez de apagar.</li>
+  <li><strong>Alarme</strong>: um filtro de métrica no CloudWatch Logs sobre o CloudTrail com o padrão <code>{ $.eventSource = kms* &amp;&amp; $.errorMessage = "* is pending deletion."}</code> avisa quando alguém tenta usar uma chave marcada para exclusão: sinal de que ela ainda é necessária.</li>
+</ul>
+
+<h3>6. Tipos de material e cotas</h3>
+<ul class="clean">
+  <li><strong>Simétrica</strong> (AES de 256 bits): o padrão, usada pelos serviços.</li>
+  <li><strong>RSA</strong>: criptografar e descriptografar <strong>ou</strong> assinar e verificar (não os dois). <strong>ECC</strong>: assinar e verificar ou derivar segredos compartilhados. <strong>SM2</strong>: só Regiões da China. A chave privada nunca sai do KMS em claro; a pública pode ser baixada.</li>
+  <li><strong>HMAC</strong>: <code>GenerateMac</code> e <code>VerifyMac</code>, para provar integridade e autenticidade de mensagens.</li>
+  <li><strong>Cotas</strong>: operações criptográficas simétricas têm cota por conta e Região, compartilhada entre as operações: 10.000 por segundo por padrão, 20.000 ou 100.000 em algumas Regiões; RSA e ECC têm 1.000. Pedidos feitos por serviços em seu nome contam. Saídas: S3 Bucket Keys (aula 5.1), data key caching ou pedido de aumento. Observação: o guia cita 5.500, 10.000 ou 30.000; na documentação atual, esses números aparecem só como exemplo do S3, e as cotas são as listadas aqui.</li>
+  <li><strong>Multi-Region keys</strong>: mesmo material e mesmo key ID em várias Regiões, com key policy, grants e aliases independentes; detalhes na aula 5.4.</li>
+</ul>
+
+<div class="key">
+  <strong>Ideia central</strong>
+  Toda chave tem key policy, e o IAM só vale se ela delegar à conta (<code>:root</code>). Separe administradores (sem uso criptográfico) de usuários. Mais de 4 KB: envelope encryption com <code>GenerateDataKey</code>. Grants para permissões pontuais (até ~5 minutos para propagar; use o grant token). Encryption context precisa bater, aparece no CloudTrail e serve para separar clientes; <code>kms:ViaService</code> restringe ao serviço. Rotação automática (90 a 2.560 dias) não recriptografa nada; alias não muda dados antigos. Exclusão: 7 a 30 dias, cancelável; prefira desabilitar e crie alarme. Entre contas: key policy + IAM.
+</div>
+
+<!-- COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<ol class="clean">
+  <li><strong>Clientes misturados</strong>: toda operação passa a enviar o encryption context <code>clinica=&lt;id&gt;</code>, e a key policy exige que esse valor seja igual à tag <code>clinica</code> da sessão de quem chama. Um cliente não descriptografa mais o arquivo de outro.</li>
+  <li><strong>Administradores que descriptografam</strong>: a key policy é reescrita com o time de infraestrutura só nas ações de administração, e as roles das aplicações só nas de uso, com <code>kms:ViaService</code> para o S3.</li>
+  <li><strong>Arquivos de 2 MB</strong>: a aplicação passa a usar o AWS Encryption SDK, que gera uma data key por arquivo.</li>
+  <li><strong>Chave agendada para exclusão</strong>: Débora cancela a exclusão dentro do prazo, desabilita a chave em vez de apagá-la até os backups expirarem, e cria o alarme de tentativa de uso de chave pendente de exclusão.</li>
+  <li><strong>Limite no pico</strong>: liga Bucket Keys nos buckets com SSE-KMS e pede aumento de cota no Service Quotas.</li>
+</ol>
+
+<h3>Consequências de fazer errado</h3>
+<table>
+  <tr><th>Erro</th><th>O que acontece</th></tr>
+  <tr><td>Key policy sem a delegação à conta</td><td>Políticas IAM que permitem não têm efeito</td></tr>
+  <tr><td>Administrador da chave com <code>kms:Decrypt</code></td><td>Quem gerencia a chave lê todos os dados</td></tr>
+  <tr><td><code>Encrypt</code> direto em arquivo grande</td><td>Erro: o limite é 4.096 bytes</td></tr>
+  <tr><td>Achar que a rotação recriptografa os dados</td><td>Data keys antigas continuam valendo</td></tr>
+  <tr><td>Trocar o alias e apagar a chave antiga</td><td>Dados antigos ficam ilegíveis</td></tr>
+  <tr><td>Apagar chave em vez de desabilitar</td><td>Perda permanente do acesso a tudo que ela protegia</td></tr>
+  <tr><td>Segredo no encryption context</td><td>Ele aparece em claro no CloudTrail</td></tr>
+  <tr><td>Usar o grant logo após criar, sem o grant token</td><td>AccessDenied por alguns instantes</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>Envelope encryption</dt>
+  <dd>Dado criptografado por uma data key, que é criptografada pela KMS key.</dd>
+  <dt>GenerateDataKey</dt>
+  <dd>API que devolve uma data key em claro e criptografada.</dd>
+  <dt>Enable IAM User Permissions</dt>
+  <dd>Statement da key policy que deixa a conta delegar acesso por IAM.</dd>
+  <dt>Grant token</dt>
+  <dd>Token devolvido pelo CreateGrant para usar o grant antes da propagação.</dd>
+  <dt>Encryption context</dt>
+  <dd>AAD que precisa bater para descriptografar. <span class="avoid">Evite: colocar segredos nele.</span></dd>
+  <dt>kms:ViaService</dt>
+  <dd>Condição que só aceita pedidos vindos de um serviço integrado.</dd>
+  <dt>Rotação automática</dt>
+  <dd>Novo material no mesmo key ID, de 90 a 2.560 dias. <span class="avoid">Evite: achar que recriptografa dados.</span></dd>
+  <dt>Pending deletion</dt>
+  <dd>Estado de espera antes da exclusão, de 7 a 30 dias, em que a chave não funciona e pode ser recuperada.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Uma aplicação precisa criptografar arquivos de 50 MB com uma KMS key. O que usar?</p>
+  <button data-ok="0">A API Encrypt diretamente em cada arquivo.</button>
+  <button data-ok="0">ReEncrypt em partes de 4 KB.</button>
+  <button data-ok="1">Envelope encryption: GenerateDataKey, criptografar localmente com a data key em claro, guardar a data key criptografada junto do arquivo.</button>
+  <button data-ok="0">GenerateRandom para gerar a chave e guardá-la em claro.</button>
+  <div class="why">Encrypt aceita até 4.096 bytes. Para dados maiores, a data key criptografa localmente e só ela é protegida pelo KMS.</div>
+</div>
+
+<div class="q">
+  <p>2. Uma empresa ligou a rotação automática de uma customer managed key e descobriu que uma data key gerada há um ano vazou. A rotação resolve?</p>
+  <button data-ok="0">Sim, a rotação recriptografa todos os dados com material novo.</button>
+  <button data-ok="1">Não; a rotação não troca data keys já geradas nem recriptografa dados. É preciso recriptografar os dados afetados com data keys novas.</button>
+  <button data-ok="0">Sim, desde que se troque o alias.</button>
+  <button data-ok="0">Não, porque a rotação automática só existe em chaves AWS managed.</button>
+  <div class="why">A rotação guarda o material antigo para descriptografar e não mexe nas data keys já geradas; o que a data key vazada protegeu continua exposto.</div>
+</div>
+
+<div class="q">
+  <p>3. Um sistema multiempresa usa a mesma KMS key para todos os clientes e quer impedir que a sessão de um cliente descriptografe dados de outro. O que configurar?</p>
+  <button data-ok="0">Uma alias por cliente apontando para a mesma chave.</button>
+  <button data-ok="0">kms:ViaService com o S3.</button>
+  <button data-ok="0">Rotação sob demanda a cada novo cliente.</button>
+  <button data-ok="1">Enviar sempre um encryption context com o ID do cliente e exigir, na key policy, que ele bata com um atributo da sessão do chamador.</button>
+  <div class="why">O encryption context precisa ser igual para descriptografar e pode ser usado em condições da key policy, separando clientes que compartilham a chave.</div>
+</div>
+
+<div class="q">
+  <p>4. Um engenheiro agendou a exclusão de uma KMS key há 5 dias, com espera de 30 dias. Descobriu-se que ela ainda protege backups. O que fazer?</p>
+  <button data-ok="1">Cancelar a exclusão, pois a chave ainda está em Pending deletion, e desabilitá-la ou mantê-la até os dados serem migrados.</button>
+  <button data-ok="0">Nada pode ser feito; a exclusão agendada é irreversível.</button>
+  <button data-ok="0">Criar uma chave nova com o mesmo alias e descriptografar os backups com ela.</button>
+  <button data-ok="0">Ligar a rotação automática para recuperar o material.</button>
+  <div class="why">Durante a espera de 7 a 30 dias, a exclusão pode ser cancelada. Uma chave nova tem material diferente e não abre os dados antigos.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03-domain5.html">SCS-C03 exam guide, Content Domain 5: Data Protection</a> (início do guia: <a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03.html">exam guide</a>). Habilidades 5.2.1 e 5.3.5.</li>
+  <li>KMS: <a href="https://docs.aws.amazon.com/kms/latest/developerguide/concepts.html">concepts</a>, <a href="https://docs.aws.amazon.com/kms/latest/developerguide/kms-cryptography.html">cryptography essentials (envelope)</a>, <a href="https://docs.aws.amazon.com/kms/latest/developerguide/key-policy-default.html">default key policy</a>, <a href="https://docs.aws.amazon.com/kms/latest/developerguide/key-policy-modifying-external-accounts.html">other accounts</a>, <a href="https://docs.aws.amazon.com/kms/latest/developerguide/grants.html">grants</a>, <a href="https://docs.aws.amazon.com/kms/latest/developerguide/encrypt_context.html">encryption context</a>, <a href="https://docs.aws.amazon.com/kms/latest/developerguide/conditions-kms.html">condition keys</a> e <a href="https://docs.aws.amazon.com/kms/latest/developerguide/abac.html">ABAC</a>. <span class="next">Leia a seguir</span></li>
+  <li>KMS: <a href="https://docs.aws.amazon.com/kms/latest/developerguide/rotate-keys.html">rotating keys</a>, <a href="https://docs.aws.amazon.com/kms/latest/developerguide/rotating-keys-enable.html">automatic rotation</a>, <a href="https://docs.aws.amazon.com/kms/latest/developerguide/rotating-keys-on-demand.html">on-demand rotation</a>, <a href="https://docs.aws.amazon.com/kms/latest/developerguide/kms-alias.html">aliases</a>, <a href="https://docs.aws.amazon.com/kms/latest/developerguide/deleting-keys.html">deleting keys</a>, <a href="https://docs.aws.amazon.com/kms/latest/developerguide/deleting-keys-creating-cloudwatch-alarm.html">alarm on pending deletion</a>, <a href="https://docs.aws.amazon.com/kms/latest/developerguide/requests-per-second.html">request quotas</a>, <a href="https://docs.aws.amazon.com/kms/latest/developerguide/symmetric-asymmetric.html">key types</a> e <a href="https://docs.aws.amazon.com/kms/latest/developerguide/multi-region-keys-overview.html">multi-Region keys</a>.</li>
+  <li>APIs: <a href="https://docs.aws.amazon.com/kms/latest/APIReference/API_Encrypt.html">Encrypt</a>, <a href="https://docs.aws.amazon.com/kms/latest/APIReference/API_GenerateDataKeyWithoutPlaintext.html">GenerateDataKeyWithoutPlaintext</a>, <a href="https://docs.aws.amazon.com/kms/latest/APIReference/API_ReEncrypt.html">ReEncrypt</a> e <a href="https://docs.aws.amazon.com/kms/latest/APIReference/API_GenerateRandom.html">GenerateRandom</a>; <a href="https://docs.aws.amazon.com/encryption-sdk/latest/developer-guide/data-key-caching.html">Encryption SDK data key caching</a>.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>
