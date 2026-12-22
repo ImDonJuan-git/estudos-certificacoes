@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>2.4 EC2 key pairs e acesso perdido | SCS-C03</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; margin: 0 0 18px; }
+  pre .cm { color: #8C9BAB; } pre .kw { color: #9DB8E8; } pre .st { color: #E2C59A; }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  svg .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, pre, .box { break-inside: avoid; }
+  }
+</style>
+<style id="tl-css">.tempo-leitura{color:#5B6875;font-size:14px;margin:-4px 0 18px}</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">SCS-C03</a> / Domínio 2 / 2.4</p>
+<h1>2.4 EC2 key pairs e acesso perdido</h1>
+<p class="tempo-leitura">Tempo de leitura: cerca de 13 min</p>
+<p class="promise">A chave que abre um servidor Linux pode vazar, e a senha de um Windows pode se perder. Esta aula ensina como funciona o par de chaves do EC2, por que apagar a chave no console não fecha a porta, e as cinco formas de voltar a entrar num servidor quando o acesso normal falha.</p>
+
+<div class="box">
+  <strong>O que o guia oficial do exame pede aqui</strong>
+  <p>Domínio 2 (Resposta a Incidentes), tarefa 2.2 "Respond to security events". Habilidade 2.2.4: "Respond to affected resources by containing and eradicating threats, and recover resources" (conter, erradicar e recuperar recursos afetados). Trocar uma chave vazada é erradicação; recuperar o acesso perdido é recuperação.</p>
+</div>
+
+<figure aria-label="Mapa da aula: a chave pública fica no servidor, a privada com você; cinco caminhos para recuperar o acesso">
+<svg viewBox="0 0 720 220" role="img">
+  <defs>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+  </defs>
+  <rect x="10" y="20" width="160" height="56" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="90" y="44" text-anchor="middle" font-size="13" fill="#263444">Chave privada</text>
+  <text x="90" y="62" text-anchor="middle" font-size="12" fill="#4A5D72">fica só com você</text>
+  <rect x="230" y="20" width="200" height="56" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="330" y="44" text-anchor="middle" font-size="13" fill="#5B4630">Servidor Linux</text>
+  <text x="330" y="62" text-anchor="middle" font-size="12" fill="#5B4630">pública em authorized_keys</text>
+  <line x1="170" y1="48" x2="228" y2="48" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <rect x="490" y="10" width="220" height="200" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="600" y="34" text-anchor="middle" font-size="13" fill="#2F8A5B">Acesso perdido? 5 saídas</text>
+  <text x="600" y="62" text-anchor="middle" font-size="12" fill="#2F8A5B">1. User data</text>
+  <text x="600" y="88" text-anchor="middle" font-size="12" fill="#2F8A5B">2. Systems Manager</text>
+  <text x="600" y="114" text-anchor="middle" font-size="12" fill="#2F8A5B">3. EC2 Instance Connect</text>
+  <text x="600" y="140" text-anchor="middle" font-size="12" fill="#2F8A5B">4. EC2 Serial Console</text>
+  <text x="600" y="166" text-anchor="middle" font-size="12" fill="#2F8A5B">5. Trocar o volume</text>
+  <line x1="430" y1="48" x2="488" y2="60" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 6 palavras</strong>
+  <dl>
+    <dt>SSH (Secure Shell)</dt>
+    <dd>Acesso remoto seguro por linha de comando a servidores Linux, na porta 22.</dd>
+    <dt>RDP (Remote Desktop Protocol)</dt>
+    <dd>O acesso remoto com tela a servidores Windows, na porta 3389.</dd>
+    <dt>Key pair (par de chaves)</dt>
+    <dd>Uma chave pública, que fica no servidor como uma fechadura, e uma privada, que fica com você como a chave da porta.</dd>
+    <dt>authorized_keys</dt>
+    <dd>O arquivo <code>~/.ssh/authorized_keys</code> do servidor Linux, onde ficam as chaves públicas aceitas.</dd>
+    <dt>User data</dt>
+    <dd>Instruções que a instância executa ao iniciar, como um script de configuração.</dd>
+    <dt>Volume raiz</dt>
+    <dd>O disco EBS onde está o sistema operacional da instância.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>A analogia</h2>
+<h3>A fechadura copiada em várias portas</h3>
+<p>Uma empresa instala a mesma fechadura em 30 salas e dá uma cópia da chave para cada técnico. A loja de fechaduras <strong>não guarda cópia</strong> da chave. Se uma chave cai na rua, tirar o nome dela do cadastro da loja não adianta: as 30 fechaduras continuam aceitando a chave perdida. É preciso <strong>trocar o miolo</strong> de cada porta. E, se um técnico perde a chave e precisa entrar numa sala, há saídas: deixar um <strong>bilhete com o zelador</strong> para instalar um miolo novo na próxima vez que abrir o prédio, chamar um <strong>serviço autorizado</strong> que tem acesso por dentro, usar uma <strong>chave provisória</strong> de um minuto, entrar pela <strong>porta de serviço</strong> que não depende do corredor, ou <strong>tirar a porta</strong>, trocar o miolo na oficina e recolocar.</p>
+<table>
+  <tr><th>Na empresa</th><th>No EC2</th></tr>
+  <tr><td>Fechadura igual em várias salas</td><td>A mesma chave pública em várias instâncias</td></tr>
+  <tr><td>A loja não guarda cópia</td><td>A AWS não guarda a chave privada</td></tr>
+  <tr><td>Tirar o nome do cadastro da loja</td><td>Apagar o key pair no console</td></tr>
+  <tr><td>Trocar o miolo de cada porta</td><td>Editar o <code>authorized_keys</code> em cada instância</td></tr>
+  <tr><td>Bilhete para o zelador</td><td>User data</td></tr>
+  <tr><td>Serviço autorizado com acesso por dentro</td><td>Systems Manager (runbook <code>AWSSupport-ResetAccess</code>)</td></tr>
+  <tr><td>Chave provisória de um minuto</td><td>EC2 Instance Connect</td></tr>
+  <tr><td>Porta de serviço</td><td>EC2 Serial Console</td></tr>
+  <tr><td>Tirar a porta e levar para a oficina</td><td>Desanexar o volume raiz e editar em outra instância</td></tr>
+</table>
+
+<!-- CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>A chave no repositório da Carambola Fretes</h3>
+<p>Na transportadora fictícia Carambola, o arquivo <code>frota-prod.pem</code>, a chave privada usada para entrar em 30 servidores Linux, foi parar num repositório público. O engenheiro Rui apaga o key pair <code>frota-prod</code> no console e acha que resolveu. No mesmo dia, outro problema: o servidor <code>rastreio-07</code> não aceita mais SSH depois de uma mudança na configuração de rede do sistema operacional, e um servidor Windows antigo teve a senha do Administrator perdida.</p>
+
+<!-- O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></svg></span>Por que é difícil</h2>
+<p>O key pair no console é só um registro. A chave pública já foi copiada para dentro de cada servidor no primeiro boot, e também para as AMIs criadas a partir deles. Apagar o registro não tira nada de dentro das máquinas: quem tem o arquivo vazado continua entrando. E cada forma de recuperar acesso tem uma exigência: uma precisa de agente, outra de rede, outra de senha no sistema operacional, outra de parar a instância. Na prova, o enunciado dá a situação (sem rede, sem agente, Windows ou Linux) e pede o método que funciona.</p>
+
+<!-- AS PEÇAS -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>As peças</h2>
+
+<h3>1. Como o key pair funciona</h3>
+<ul class="clean">
+  <li><strong>A AWS não guarda a privada:</strong> "Because Amazon EC2 doesn't keep a copy of your private key, there is no way to recover a private key if you lose it" (como o EC2 não guarda cópia, não há como recuperar uma chave privada perdida).</li>
+  <li><strong>A pública vai para dentro:</strong> no primeiro boot, ela é gravada numa linha de <code>~/.ssh/authorized_keys</code>.</li>
+  <li><strong>Tipos:</strong> RSA de 2048 bits (SSH-2) para Linux e Windows, e ED25519 só para Linux. Dá para importar uma chave criada fora (RSA de 1024, 2048 ou 4096 bits); chaves DSA não são aceitas.</li>
+  <li><strong>Apagar não fecha a porta:</strong> "Deleting a public key doesn't remove the public key from any instances to which you've added it" (apagar a chave pública não a remove das instâncias); quem tem o arquivo <code>.pem</code> continua conectando.</li>
+  <li><strong>AMIs levam a chave:</strong> ao criar uma AMI Linux a partir de uma instância, a chave pública é copiada para a AMI. Servidores novos dessa AMI aceitam a chave antiga.</li>
+</ul>
+<p><strong>Remediar uma chave exposta:</strong> crie um par novo, adicione a pública nova e remova a antiga do <code>authorized_keys</code> em todas as instâncias (e refaça as AMIs). Em dezenas de servidores, automatize com o Systems Manager Run Command (aula 2.6). Cuidado: se remover todas as chaves e desconectar sem outro caminho de acesso, você fica trancado para fora.</p>
+
+<h3>2. EC2 Instance Connect</h3>
+<p>A API do Instance Connect empurra uma chave pública para os metadados da instância, onde ela "remains for 60 seconds" (fica 60 segundos): tempo de abrir a sessão. Pontos de prova:</p>
+<ul class="clean">
+  <li>pelo console, o security group precisa aceitar SSH vindo do serviço EC2 Instance Connect, pela prefix list gerenciada <code>com.amazonaws.&lt;região&gt;.ec2-instance-connect</code> (o guia fala da faixa de IPs do serviço no <code>ip-ranges.json</code>; a documentação atual indica a prefix list);</li>
+  <li>todas as conexões ficam registradas no CloudTrail, para auditoria;</li>
+  <li>a instância precisa ter o Instance Connect instalado (algumas AMIs já vêm com ele);</li>
+  <li>para instâncias sem IP público, o <strong>EC2 Instance Connect Endpoint</strong> permite SSH ou RDP sem endereço público.</li>
+</ul>
+<p>Para recuperar acesso, você entra pela chave de 60 segundos e grava uma chave nova permanente no <code>authorized_keys</code>.</p>
+
+<h3>3. EC2 Serial Console</h3>
+<p>Dá acesso à porta serial da instância, como se você tivesse teclado e monitor ligados nela, e "does not require your instance to have any networking capabilities" (não exige que a instância tenha rede). Serve para problemas de boot e de configuração de rede, como o do <code>rastreio-07</code>. Exigências:</p>
+<ul class="clean">
+  <li>vem <strong>desligado por padrão</strong> no nível da conta, e é ligado por Região;</li>
+  <li>só em instâncias virtualizadas do <strong>Nitro System</strong>, em estado <code>running</code>;</li>
+  <li>no Linux, precisa de um usuário do sistema com <strong>senha</strong> (as AMIs da AWS não vêm assim);</li>
+  <li>o usuário do IAM precisa da permissão <code>ec2-instance-connect:SendSerialConsoleSSHPublicKey</code>, de preferência restrita a instâncias específicas.</li>
+</ul>
+
+<h3>4. Systems Manager: AWSSupport-ResetAccess</h3>
+<p>O runbook de automação <code>AWSSupport-ResetAccess</code> usa o EC2Rescue para, no Linux, "generate and add a new SSH key pair" (gerar e adicionar um par de chaves SSH novo) e, no Windows, reativar a decifragem da senha pelo console. Como funciona: ele <strong>para a instância</strong>, cria uma AMI de segurança antes de mexer, usa uma instância auxiliar do EC2Rescue numa sub-rede da mesma zona de disponibilidade com acesso aos endpoints do Systems Manager, e informa o nome do parâmetro do SSM onde ficou a chave nova. Atenção: parar a instância perde os dados de volumes de instance store, e o IP público muda se não houver Elastic IP.</p>
+
+<h3>5. User data e troca de volume</h3>
+<ul class="clean">
+  <li><strong>User data</strong> (método do guia; a página de solução de problemas da AWS detalha a troca de volume e diz que há outros caminhos): parar a instância, colocar a chave pública nova no user data (em formato cloud-config), iniciar, e depois limpar o user data.</li>
+  <li><strong>Troca de volume</strong> (o método da página de solução de problemas do EC2): criar um par novo; parar a instância; desanexar o volume raiz e anexá-lo a uma instância temporária; adicionar a chave pública nova ao <code>authorized_keys</code> no volume montado; devolver o volume como raiz da instância original e iniciar. Só funciona com volume raiz EBS; com instance store, só com a chave privada.</li>
+</ul>
+
+<h3>6. Senha do Administrator perdida (Windows)</h3>
+<table>
+  <tr><th>Agente do Windows</th><th>Como redefinir (com troca de volume)</th></tr>
+  <tr><td>EC2Launch v2</td><td>Apagar o arquivo <code>.run-once</code> na pasta de estado do EC2Launch; no próximo boot, ele roda de novo as tarefas de "uma vez", inclusive definir a senha. Cuidado: outros scripts de "uma vez" também rodam</td></tr>
+  <tr><td>EC2Config (Windows anterior ao Server 2016)</td><td>Mudar o plugin <code>Ec2SetPassword</code> de <code>Disabled</code> para <code>Enabled</code> no <code>config.xml</code></td></tr>
+  <tr><td>EC2Launch (Server 2016 e posteriores)</td><td>Usar o EC2Rescue sobre o volume (aula 2.5)</td></tr>
+</table>
+<p>Sem trocar volume, o Systems Manager também resolve: o runbook <code>AWSSupport-RunEC2RescueForWindowsTool</code>, com o comando <code>ResetAccess</code>, redefine a senha do Administrator local e a guarda no Parameter Store; ou o <code>AWSSupport-ResetAccess</code>.</p>
+
+<h3>7. Qual método, em qual situação</h3>
+<table>
+  <tr><th>Situação</th><th>Método</th></tr>
+  <tr><td>Instância sem rede funcionando (erro de configuração de rede ou de boot)</td><td>EC2 Serial Console</td></tr>
+  <tr><td>Instância gerenciada pelo Systems Manager, pode parar</td><td><code>AWSSupport-ResetAccess</code></td></tr>
+  <tr><td>Rede ok, Instance Connect instalado, sem a chave</td><td>EC2 Instance Connect e gravar chave nova</td></tr>
+  <tr><td>Sem agente nenhum, volume raiz EBS</td><td>Troca de volume, ou user data</td></tr>
+  <tr><td>Chave privada vazada em muitos servidores</td><td>Trocar a chave em todos com Run Command e refazer as AMIs</td></tr>
+</table>
+
+<div class="key">
+  <strong>Ideia central</strong>
+  A AWS não guarda a chave privada, e apagar o key pair no console não tira a chave pública de dentro das instâncias nem das AMIs: chave vazada se resolve editando o <code>authorized_keys</code> em todas, de preferência com Run Command. Para voltar a entrar: Instance Connect (chave de 60 segundos), Serial Console (sem rede, Nitro, ligado na conta, usuário com senha), <code>AWSSupport-ResetAccess</code> (Systems Manager, para a instância), user data, ou troca do volume raiz.
+</div>
+
+<!-- COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<table>
+  <tr><th>Problema</th><th>Solução de Rui</th></tr>
+  <tr><td>Chave <code>frota-prod.pem</code> vazada</td><td>Cria o par <code>frota-prod-2026</code>; um comando do Run Command adiciona a chave nova e remove a antiga do <code>authorized_keys</code> nos 30 servidores; recria as AMIs da frota; procura no CloudTrail e nos logs dos servidores qualquer login com a chave antiga</td></tr>
+  <tr><td><code>rastreio-07</code> sem SSH por erro de rede</td><td>Liga o Serial Console na conta, entra com o usuário de emergência que tem senha e corrige o arquivo de rede</td></tr>
+  <tr><td>Windows com senha perdida</td><td>Roda o <code>AWSSupport-RunEC2RescueForWindowsTool</code> com <code>ResetAccess</code>; a senha nova fica no Parameter Store</td></tr>
+</table>
+
+<h3>Consequências de fazer errado</h3>
+<table>
+  <tr><th>Erro</th><th>O que acontece</th></tr>
+  <tr><td>Apagar o key pair no console e parar por aí</td><td>Quem tem a chave vazada continua entrando em todos os servidores</td></tr>
+  <tr><td>Esquecer as AMIs</td><td>Servidores novos nascem aceitando a chave vazada</td></tr>
+  <tr><td>Remover todas as chaves sem outro caminho de acesso</td><td>O time se tranca para fora</td></tr>
+  <tr><td>Tentar o Serial Console sem ligá-lo na conta ou sem usuário com senha</td><td>Não conecta</td></tr>
+  <tr><td>Rodar o <code>AWSSupport-ResetAccess</code> em instância com dados em instance store</td><td>Os dados do instance store se perdem ao parar</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>Key pair</dt>
+  <dd>Chave pública no servidor e privada com você; a AWS não guarda a privada. <span class="avoid">Evite: achar que apagar o key pair revoga o acesso.</span></dd>
+  <dt>EC2 Instance Connect</dt>
+  <dd>Empurra uma chave pública temporária, válida por 60 segundos, para abrir uma sessão SSH; registrado no CloudTrail.</dd>
+  <dt>EC2 Instance Connect Endpoint</dt>
+  <dd>Permite SSH ou RDP a instâncias sem IP público.</dd>
+  <dt>EC2 Serial Console</dt>
+  <dd>Acesso pela porta serial, sem rede; desligado por padrão na conta; só Nitro.</dd>
+  <dt>AWSSupport-ResetAccess</dt>
+  <dd>Runbook que gera chave SSH nova (Linux) ou reativa a senha (Windows) usando o EC2Rescue.</dd>
+  <dt>.run-once</dt>
+  <dd>Arquivo do EC2Launch v2; apagá-lo faz as tarefas de "uma vez" rodarem de novo, inclusive a senha.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. A chave privada de um key pair usado em 40 instâncias Linux vazou. Um engenheiro apagou o key pair no console do EC2. O que ainda precisa ser feito?</p>
+  <button data-ok="0">Nada: apagar o key pair revoga o acesso em todas as instâncias.</button>
+  <button data-ok="0">Reiniciar as instâncias para que leiam a nova lista de chaves.</button>
+  <button data-ok="1">Remover a chave pública antiga do authorized_keys em todas as instâncias (por exemplo, com Run Command) e recriar as AMIs que a contêm.</button>
+  <button data-ok="0">Pedir à AWS que invalide a chave privada.</button>
+  <div class="why">Apagar o key pair não tira a chave pública das instâncias, e AMIs criadas delas carregam a chave. A AWS nem guarda a chave privada.</div>
+</div>
+
+<div class="q">
+  <p>2. Uma instância Linux baseada em Nitro parou de aceitar conexões depois de uma mudança errada na configuração de rede do sistema operacional. Não há SSM Agent funcionando. Qual opção permite corrigir o arquivo sem rede?</p>
+  <button data-ok="1">EC2 Serial Console, ligado no nível da conta, com um usuário do sistema que tenha senha.</button>
+  <button data-ok="0">EC2 Instance Connect.</button>
+  <button data-ok="0">Systems Manager Session Manager.</button>
+  <button data-ok="0">AWSSupport-ResetAccess sem parar a instância.</button>
+  <div class="why">O Serial Console não depende da rede da instância. Instance Connect e Session Manager precisam de conectividade; o ResetAccess para a instância e precisa da estrutura do Systems Manager.</div>
+</div>
+
+<div class="q">
+  <p>3. Um usuário perdeu a chave privada de uma instância Linux com volume raiz EBS. A instância não tem agente do Systems Manager nem EC2 Instance Connect. Qual método recupera o acesso?</p>
+  <button data-ok="0">Baixar de novo a chave privada no console do EC2.</button>
+  <button data-ok="0">Recuperar a chave privada pelo AWS Support.</button>
+  <button data-ok="0">Criar uma AMI e lançar com o mesmo key pair.</button>
+  <button data-ok="1">Parar a instância, anexar o volume raiz a uma instância temporária, adicionar uma chave pública nova ao authorized_keys e devolver o volume.</button>
+  <div class="why">A AWS não guarda a chave privada. Sem agente, a troca de volume (ou o user data) permite gravar uma chave nova; criar uma AMI copia a chave antiga, que ninguém tem.</div>
+</div>
+
+<div class="q">
+  <p>4. Um administrador quer usar o EC2 Instance Connect pelo console para entrar numa instância, mas a conexão não abre. O security group só libera SSH a partir do IP do escritório. O que ajustar?</p>
+  <button data-ok="0">Ligar o Serial Console da conta.</button>
+  <button data-ok="1">Liberar SSH no security group a partir da prefix list gerenciada do EC2 Instance Connect da Região.</button>
+  <button data-ok="0">Aumentar a validade da chave temporária para 10 minutos.</button>
+  <button data-ok="0">Apagar o key pair da instância.</button>
+  <div class="why">Pelo console, a conexão vem do serviço EC2 Instance Connect, e o security group precisa aceitar SSH da prefix list <code>com.amazonaws.&lt;região&gt;.ec2-instance-connect</code>.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03-domain2.html">SCS-C03 exam guide, Content Domain 2: Incident Response</a> (início do guia: <a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03.html">exam guide</a>). Tarefa 2.2, habilidade 2.2.4.</li>
+  <li><a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-key-pairs.html">Amazon EC2 key pairs</a>, <a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/create-key-pairs.html">create</a>, <a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/delete-key-pair.html">delete</a> e <a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/replacing-key-pair.html">add or replace a public key</a>. <span class="next">Leia a seguir</span></li>
+  <li><a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/connect-linux-inst-eic.html">Connect using EC2 Instance Connect</a> e <a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-connect-prerequisites.html">prerequisites</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-serial-console.html">EC2 Serial Console</a>, <a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-serial-console-prerequisites.html">prerequisites</a> e <a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/configure-access-to-serial-console.html">configure access</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/systems-manager-automation-runbooks/latest/userguide/automation-awssupport-resetaccess.html">AWSSupport-ResetAccess</a> e <a href="https://docs.aws.amazon.com/systems-manager-automation-runbooks/latest/userguide/automation-awssupport-runec2rescueforwindowstool.html">AWSSupport-RunEC2RescueForWindowsTool</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/replacing-lost-key-pair.html">I've lost my private key</a> (troubleshooting).</li>
+  <li><a href="https://docs.aws.amazon.com/AWSEC2/latest/WindowsGuide/ResettingAdminPassword.html">Reset a lost Windows administrator password</a>, <a href="https://docs.aws.amazon.com/AWSEC2/latest/WindowsGuide/ResettingAdminPassword_EC2Launchv2.html">EC2Launch v2</a> e <a href="https://docs.aws.amazon.com/AWSEC2/latest/WindowsGuide/ResettingAdminPassword_EC2Config.html">EC2Config</a>.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>
