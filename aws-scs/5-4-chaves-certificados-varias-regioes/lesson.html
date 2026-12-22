@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>5.4 Chaves e certificados em várias Regiões | SCS-C03</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; margin: 0 0 18px; }
+  pre .cm { color: #8C9BAB; } pre .kw { color: #9DB8E8; } pre .st { color: #E2C59A; }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  svg .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, pre, .box { break-inside: avoid; }
+  }
+</style>
+<style id="tl-css">.tempo-leitura{color:#5B6875;font-size:14px;margin:-4px 0 18px}</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">SCS-C03</a> / Domínio 5 / 5.4</p>
+<h1>5.4 Chaves e certificados em várias Regiões</h1>
+<p class="tempo-leitura">Tempo de leitura: cerca de 10 min</p>
+<p class="promise">Chaves do KMS, certificados do ACM e autoridades certificadoras privadas pertencem a uma Região. Quando os dados ou o site estão em mais de uma, é preciso saber o que replicar e o que criar de novo. Esta aula mostra as multi-Region keys do KMS, a regra dos certificados do ACM (inclusive a do CloudFront) e como montar uma hierarquia de CAs privadas em várias Regiões e contas.</p>
+
+<div class="box">
+  <strong>O que o guia oficial do exame pede aqui</strong>
+  <p>Domínio 5, tarefa 5.3: "Design and implement controls to protect confidential data, credentials, secrets, and cryptographic key materials". Habilidade 5.3.5: "Create and manage encryption keys and certificates across a single AWS Region or multiple Regions", citando customer managed keys do KMS e o AWS Private CA.</p>
+</div>
+
+<figure aria-label="Mapa da aula: a chave primária é replicada para outra Região com o mesmo key ID; cada réplica tem política própria">
+<svg viewBox="0 0 720 200" role="img">
+  <defs>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+  </defs>
+  <rect x="10" y="40" width="300" height="120" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="160" y="66" text-anchor="middle" font-size="13" fill="#5B4630">São Paulo: chave primária</text>
+  <text x="160" y="94" text-anchor="middle" font-size="12" fill="#5B4630">mrk-1234...</text>
+  <text x="160" y="118" text-anchor="middle" font-size="11" fill="#5B4630">key policy e grants próprios</text>
+  <rect x="410" y="40" width="300" height="120" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="560" y="66" text-anchor="middle" font-size="13" fill="#2F8A5B">Virgínia: réplica</text>
+  <text x="560" y="94" text-anchor="middle" font-size="12" fill="#2F8A5B">mrk-1234... (mesmo material)</text>
+  <text x="560" y="118" text-anchor="middle" font-size="11" fill="#2F8A5B">key policy e grants próprios</text>
+  <line x1="310" y1="100" x2="408" y2="100" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <text x="360" y="90" text-anchor="middle" font-size="11" fill="#4A5D72">ReplicateKey</text>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 5 palavras</strong>
+  <dl>
+    <dt>Recurso regional</dt>
+    <dd>Algo que existe numa Região só; em outra Região, ele não aparece nem funciona.</dd>
+    <dt>ACM (AWS Certificate Manager)</dt>
+    <dd>Serviço que emite e renova certificados TLS públicos e guarda certificados importados, para usar em load balancers, CloudFront e API Gateway.</dd>
+    <dt>AWS Private CA</dt>
+    <dd>Serviço de autoridade certificadora privada: emite certificados para uso interno da empresa, como mTLS entre serviços.</dd>
+    <dt>CA raiz e CA subordinada</dt>
+    <dd>A raiz é o topo da confiança e assina poucas coisas; as subordinadas assinam os certificados do dia a dia.</dd>
+    <dt>Recuperação de desastre (DR)</dt>
+    <dd>Plano para continuar funcionando em outra Região se a principal cair (aula 2.13).</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>A analogia</h2>
+<h3>Uma rede de lojas em duas cidades</h3>
+<p>Uma rede tem lojas em São Paulo e em Nova York. O cofre de cada loja tem sua chave, e a chave de uma cidade não abre o cofre da outra. Para o estoque transferido entre cidades, a rede manda fazer uma <strong>chave gêmea</strong>: mesmo segredo, mesmo número de série, mas cada loja tem a <strong>sua lista</strong> de quem pode usá-la. O <strong>alvará</strong> de funcionamento é emitido pela prefeitura de cada cidade; o da vitrine online sai sempre de um único cartório central. E o <strong>carimbo interno</strong> da empresa tem uma matriz guardada no cofre da sede, usada raramente, e carimbos de filial que cada loja usa no dia a dia.</p>
+<table>
+  <tr><th>Na rede de lojas</th><th>Na AWS</th></tr>
+  <tr><td>Chave de cada cofre</td><td>KMS key de uma Região</td></tr>
+  <tr><td>Chave gêmea com lista própria</td><td>Multi-Region key: mesmo material e key ID, key policy independente</td></tr>
+  <tr><td>Alvará de cada cidade</td><td>Certificado do ACM em cada Região</td></tr>
+  <tr><td>Cartório central da vitrine online</td><td>Certificado do CloudFront sempre em us-east-1</td></tr>
+  <tr><td>Matriz do carimbo na sede</td><td>CA raiz do Private CA, pouco usada e bem protegida</td></tr>
+  <tr><td>Carimbos de filial</td><td>CAs subordinadas criadas em cada Região</td></tr>
+</table>
+
+<!-- CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>A segunda Região da Tamarindo Viagens</h3>
+<p>A agência fictícia Tamarindo Viagens roda em São Paulo e decidiu ter uma cópia em Virgínia do Norte para recuperação de desastre. Os dados de clientes são criptografados pela própria aplicação antes de ir para o DynamoDB, e precisam ser lidos nas duas Regiões. O site usa um ALB em cada Região e o CloudFront na frente. Os microsserviços conversam com mTLS usando certificados de uma CA interna, em 6 contas. O engenheiro Ícaro descobre que a chave de São Paulo "não existe" em Virgínia e que o certificado do ALB não aparece na outra Região.</p>
+
+<!-- O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></svg></span>Por que é difícil</h2>
+<p>A regra geral é o isolamento por Região, que é bom para a segurança e para falhas. Mas ela quebra quem copia dados criptografados no cliente para outra Região. A saída do KMS tem nuances (política de cada réplica, quem pode replicar, quando não usar), o ACM não copia certificados, e a CA privada também é regional. A prova testa essas fronteiras.</p>
+
+<!-- AS PEÇAS -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>As peças</h2>
+
+<h3>1. Multi-Region keys do KMS</h3>
+<ul class="clean">
+  <li>Chaves comuns do KMS são de uma Região. Uma multi-Region key tem réplicas em outras Regiões "with the same key ID and other shared properties". O key ID começa com <code>mrk-</code>.</li>
+  <li><strong>Compartilhado</strong> entre primária e réplicas: material, key ID, origem do material, tipo de chave, uso e rotação (ligada ou feita só na primária). <strong>Independente</strong>: descrição, key policy, grants, estado ligado ou desligado, aliases e tags. "AWS KMS does not copy or synchronize key policies among related multi-Region keys."</li>
+  <li><strong>Criar réplica</strong>: <code>ReplicateKey</code>, com <code>kms:ReplicateKey</code> na key policy da primária e <code>kms:CreateKey</code> numa política IAM na Região da réplica. Não pode ser na mesma Região da primária, e precisa ser na mesma partição.</li>
+  <li><strong>Promover uma réplica</strong> (por exemplo, num DR): <code>UpdatePrimaryRegion</code>, com essa permissão nas duas Regiões e as duas chaves ligadas.</li>
+  <li><strong>Limites</strong>: não dá para converter uma chave comum em multi-Region nem o contrário; a primária só é apagada depois de todas as réplicas; chaves gerenciadas pela AWS são sempre de uma Região só; e "multi-Region keys are not global".</li>
+  <li><strong>Quando não usar</strong>: a documentação recomenda chaves de uma Região para a maioria dos casos e multi-Region só quando houver plano de replicar, bloqueando a criação delas por política onde não forem necessárias. Casos típicos: DR, dados globais criptografados no cliente (como tabelas globais do DynamoDB), aplicações ativas em várias Regiões e assinatura distribuída.</li>
+</ul>
+
+<h3>2. Certificados do ACM</h3>
+<ul class="clean">
+  <li>Certificados do ACM são regionais. Para usar o mesmo domínio em load balancers de Regiões diferentes, peça ou importe um certificado <strong>em cada Região</strong>; certificados emitidos pelo ACM precisam ter o domínio validado em cada uma.</li>
+  <li><strong>CloudFront</strong>: só aceita certificados do ACM em <strong>US East (N. Virginia), us-east-1</strong>; de lá, o certificado é distribuído para todos os pontos de presença da distribuição (aula 3.4).</li>
+</ul>
+
+<h3>3. AWS Private CA em várias Regiões e contas</h3>
+<ul class="clean">
+  <li>"Private certificate authorities (CAs) are Regional resources. To use private CAs in more than one Region, you must create your CAs in those Regions. You cannot copy private CAs between Regions."</li>
+  <li><strong>Hierarquia</strong>: uma CA raiz bem protegida e usada raramente (assina CAs subordinadas, na criação da estrutura ou numa troca), e CAs subordinadas que emitem os certificados do dia a dia; dá para ter regras mais rígidas na raiz e mais flexíveis nas subordinadas. O caminho de certificação vai até cinco níveis. Com uma raiz global e CAs intermediárias por Região, não é preciso multi-Region key para isso.</li>
+  <li><strong>Outras contas</strong>: compartilhe a CA pelo AWS RAM; a política de recurso necessária é anexada sozinha, e a outra conta passa a emitir certificados gerenciados pelo ACM com ela. O destinatário precisa aceitar o compartilhamento.</li>
+</ul>
+
+<div class="key">
+  <strong>Ideia central</strong>
+  KMS keys, certificados do ACM e CAs privadas são regionais. Multi-Region key: mesmo material e key ID (<code>mrk-</code>) em várias Regiões, mas key policy, grants, aliases e estado independentes; <code>ReplicateKey</code> para criar réplica, <code>UpdatePrimaryRegion</code> para promover; não converte chaves existentes; use só quando for replicar. ACM: um certificado por Região; CloudFront sempre em us-east-1. Private CA: crie CAs em cada Região (não copia), com raiz protegida e subordinadas, e compartilhe entre contas pelo RAM.
+</div>
+
+<!-- COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<ol class="clean">
+  <li><strong>Dados de clientes</strong>: como a chave antiga não pode ser convertida, Ícaro cria uma multi-Region key em São Paulo, replica para Virgínia e recriptografa os dados com ela. A key policy da réplica é escrita à parte, com as roles da aplicação de Virgínia. Uma SCP impede criar multi-Region keys nas contas que não precisam.</li>
+  <li><strong>Plano de DR</strong>: o runbook inclui <code>UpdatePrimaryRegion</code> para promover a réplica se São Paulo ficar indisponível por muito tempo.</li>
+  <li><strong>Site</strong>: um certificado do ACM pedido em cada Região para os ALBs, com validação do domínio em cada uma, e outro em us-east-1 para o CloudFront.</li>
+  <li><strong>mTLS interno</strong>: uma CA raiz no Private CA, quase nunca usada, e CAs subordinadas em São Paulo e em Virgínia, compartilhadas com as 6 contas pelo AWS RAM.</li>
+</ol>
+
+<h3>Consequências de fazer errado</h3>
+<table>
+  <tr><th>Erro</th><th>O que acontece</th></tr>
+  <tr><td>Copiar dados criptografados no cliente sem chave na outra Região</td><td>Os dados não podem ser lidos lá</td></tr>
+  <tr><td>Achar que a key policy da réplica segue a da primária</td><td>Acesso diferente entre Regiões, negado ou liberado demais</td></tr>
+  <tr><td>Tentar transformar uma chave existente em multi-Region</td><td>Não é possível; é preciso uma chave nova e recriptografar</td></tr>
+  <tr><td>Multi-Region keys em toda parte</td><td>Perde-se o isolamento regional sem necessidade</td></tr>
+  <tr><td>Certificado do CloudFront fora de us-east-1</td><td>A distribuição não encontra o certificado</td></tr>
+  <tr><td>Esperar que o certificado do ALB apareça em outra Região</td><td>Não aparece; peça ou importe um em cada Região</td></tr>
+  <tr><td>Usar a CA raiz para emitir certificados do dia a dia</td><td>A chave mais sensível fica exposta ao uso frequente</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>Multi-Region key</dt>
+  <dd>Chaves do KMS em várias Regiões com o mesmo material e key ID. <span class="avoid">Evite: achar que são globais ou que a política é compartilhada.</span></dd>
+  <dt>ReplicateKey</dt>
+  <dd>API que cria a réplica de uma multi-Region key em outra Região.</dd>
+  <dt>UpdatePrimaryRegion</dt>
+  <dd>API que troca qual chave é a primária.</dd>
+  <dt>Certificado regional do ACM</dt>
+  <dd>Certificado que só vale na Região onde foi pedido ou importado.</dd>
+  <dt>us-east-1 para CloudFront</dt>
+  <dd>A única Região de onde o CloudFront aceita certificados do ACM.</dd>
+  <dt>Hierarquia de CAs</dt>
+  <dd>Raiz protegida e pouco usada; subordinadas para o dia a dia; até cinco níveis.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Uma aplicação criptografa dados no cliente com o KMS em us-west-2 e os replica para eu-west-1, onde precisam ser descriptografados sem recriptografar a cada cópia. O que usar?</p>
+  <button data-ok="0">Copiar a KMS key para eu-west-1 com CopyKey.</button>
+  <button data-ok="1">Uma multi-Region key com réplica em eu-west-1.</button>
+  <button data-ok="0">A chave aws/dynamodb, que é global.</button>
+  <button data-ok="0">Um alias com o mesmo nome nas duas Regiões.</button>
+  <div class="why">Multi-Region keys compartilham material e key ID entre Regiões, então o dado criptografado numa abre na outra. Chaves gerenciadas pela AWS são sempre de uma Região.</div>
+</div>
+
+<div class="q">
+  <p>2. Depois de replicar uma multi-Region key, uma role em outra Região recebe AccessDenied, embora esteja na key policy da chave primária. Por quê?</p>
+  <button data-ok="0">A réplica ainda está sendo criada há mais de um dia.</button>
+  <button data-ok="0">A role precisa de kms:ReplicateKey.</button>
+  <button data-ok="1">A key policy da réplica é independente; ela não copia a da primária, e precisa incluir a role.</button>
+  <button data-ok="0">Multi-Region keys não aceitam roles.</button>
+  <div class="why">Key policy, grants, aliases e estado são propriedades independentes de cada chave; o KMS não sincroniza as políticas.</div>
+</div>
+
+<div class="q">
+  <p>3. Uma empresa tem ALBs em sa-east-1 e us-east-2 para o mesmo domínio e um CloudFront na frente. Onde ficam os certificados do ACM?</p>
+  <button data-ok="0">Um único certificado em sa-east-1, compartilhado com tudo.</button>
+  <button data-ok="0">Um certificado copiado de sa-east-1 para as outras Regiões.</button>
+  <button data-ok="0">Só em us-east-1, porque ele vale para os ALBs também.</button>
+  <button data-ok="1">Um em sa-east-1 e outro em us-east-2 para os ALBs, e um em us-east-1 para o CloudFront.</button>
+  <div class="why">Certificados do ACM são regionais e não são copiados; o CloudFront só aceita certificados de us-east-1.</div>
+</div>
+
+<div class="q">
+  <p>4. Uma empresa quer emitir certificados internos em duas Regiões e em oito contas, protegendo ao máximo a CA principal. Qual desenho?</p>
+  <button data-ok="1">Uma CA raiz no AWS Private CA, pouco usada, e CAs subordinadas criadas em cada Região, compartilhadas com as contas pelo AWS RAM.</button>
+  <button data-ok="0">Uma CA raiz copiada para a segunda Região, emitindo todos os certificados.</button>
+  <button data-ok="0">Uma multi-Region key do KMS no lugar da CA.</button>
+  <button data-ok="0">Certificados públicos do ACM para uso interno.</button>
+  <div class="why">CAs privadas são regionais e não podem ser copiadas; a raiz deve ser protegida e as subordinadas emitem. O compartilhamento entre contas é pelo RAM.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03-domain5.html">SCS-C03 exam guide, Content Domain 5: Data Protection</a> (início do guia: <a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03.html">exam guide</a>). Tarefa 5.3, habilidade 5.3.5.</li>
+  <li>KMS: <a href="https://docs.aws.amazon.com/kms/latest/developerguide/multi-region-keys-overview.html">multi-Region keys</a>, <a href="https://docs.aws.amazon.com/kms/latest/developerguide/multi-region-keys-auth.html">controlling access</a>, <a href="https://docs.aws.amazon.com/kms/latest/developerguide/multi-region-keys-replicate.html">creating replicas</a> e <a href="https://docs.aws.amazon.com/kms/latest/developerguide/multi-region-update.html">updating the primary Region</a>. <span class="next">Leia a seguir</span></li>
+  <li>ACM e CloudFront: <a href="https://docs.aws.amazon.com/acm/latest/userguide/acm-regions.html">ACM supported Regions</a>, <a href="https://docs.aws.amazon.com/cloudfront/latest/APIReference/API_ViewerCertificate.html">ViewerCertificate</a> e <a href="https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/cnames-and-https-procedures.html">HTTPS no CloudFront</a>.</li>
+  <li>AWS Private CA: <a href="https://docs.aws.amazon.com/privateca/latest/userguide/PcaWelcome.html">what is</a>, <a href="https://docs.aws.amazon.com/privateca/latest/userguide/ca-hierarchy.html">CA hierarchy</a> e <a href="https://docs.aws.amazon.com/privateca/latest/userguide/pca-ram.html">sharing with AWS RAM</a>.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>
