@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>4.8 Autenticação de humanos | SCS-C03</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; margin: 0 0 18px; }
+  pre .cm { color: #8C9BAB; } pre .kw { color: #9DB8E8; } pre .st { color: #E2C59A; }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  svg .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, pre, .box { break-inside: avoid; }
+  }
+</style>
+<style id="tl-css">.tempo-leitura{color:#5B6875;font-size:14px;margin:-4px 0 18px}</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">SCS-C03</a> / Domínio 4 / 4.8</p>
+<h1>4.8 Autenticação de humanos</h1>
+<p class="tempo-leitura">Tempo de leitura: cerca de 12 min</p>
+<p class="promise">Funcionários precisam entrar em várias contas da AWS com o login que já usam na empresa, de preferência uma vez só e com MFA. Esta aula mostra o IAM Identity Center como resposta padrão, a federação SAML direta no IAM e seus problemas, os tipos de MFA e o MFA Delete do S3, e as três opções do AWS Directory Service para quem usa Active Directory.</p>
+
+<div class="box">
+  <strong>O que o guia oficial do exame pede aqui</strong>
+  <p>Domínio 4, tarefa 4.1 ("Design, implement, and troubleshoot authentication strategies"). Habilidade 4.1.1: identidades e autenticação para humanos, aplicações e sistemas, citando o IAM Identity Center, o MFA e a integração com provedores de identidade. Habilidade 4.1.3 (aula 4.9): investigar falhas de autenticação, citando permission sets e o Directory Service.</p>
+</div>
+
+<figure aria-label="Mapa da aula: o IdP da empresa autentica; o Identity Center entrega acesso às contas por permission sets">
+<svg viewBox="0 0 720 210" role="img">
+  <defs>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+  </defs>
+  <rect x="10" y="80" width="120" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="70" y="110" text-anchor="middle" font-size="13" fill="#263444">Funcionário</text>
+  <rect x="170" y="10" width="190" height="60" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="265" y="36" text-anchor="middle" font-size="13" fill="#263444">IdP da empresa</text>
+  <text x="265" y="55" text-anchor="middle" font-size="11" fill="#4A5D72">SAML para login, SCIM para cadastro</text>
+  <rect x="170" y="140" width="190" height="60" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="265" y="166" text-anchor="middle" font-size="13" fill="#263444">Active Directory</text>
+  <text x="265" y="185" text-anchor="middle" font-size="11" fill="#4A5D72">via Directory Service</text>
+  <rect x="400" y="70" width="140" height="70" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="470" y="100" text-anchor="middle" font-size="13" fill="#5B4630">IAM Identity</text>
+  <text x="470" y="118" text-anchor="middle" font-size="13" fill="#5B4630">Center</text>
+  <rect x="580" y="20" width="130" height="40" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="645" y="45" text-anchor="middle" font-size="12" fill="#2F8A5B">Conta A: Leitura</text>
+  <rect x="580" y="85" width="130" height="40" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="645" y="110" text-anchor="middle" font-size="12" fill="#2F8A5B">Conta B: Admin</text>
+  <rect x="580" y="150" width="130" height="40" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="645" y="175" text-anchor="middle" font-size="12" fill="#2F8A5B">Conta C: Dev</text>
+  <line x1="130" y1="95" x2="168" y2="45" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="360" y1="45" x2="398" y2="90" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="360" y1="170" x2="398" y2="122" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="540" y1="90" x2="578" y2="42" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="540" y1="105" x2="578" y2="105" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="540" y1="120" x2="578" y2="168" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 7 palavras</strong>
+  <dl>
+    <dt>SSO (Single Sign-On)</dt>
+    <dd>Login único: entrar uma vez e acessar vários sistemas.</dd>
+    <dt>IdP (Identity Provider)</dt>
+    <dd>Provedor de identidade: onde ficam os logins da empresa, como Microsoft Entra ID, Okta ou Google.</dd>
+    <dt>SAML 2.0</dt>
+    <dd>O "idioma" em que o IdP diz à AWS "esta pessoa já fez login".</dd>
+    <dt>SCIM (System for Cross-domain Identity Management)</dt>
+    <dd>Padrão que copia automaticamente usuários e grupos do IdP para a AWS.</dd>
+    <dt>Permission set</dt>
+    <dd>"Pacote de permissões", como Somente leitura ou Administrador, que o Identity Center aplica nas contas.</dd>
+    <dt>Active Directory (AD)</dt>
+    <dd>O diretório da Microsoft onde muitas empresas guardam usuários, senhas e computadores.</dd>
+    <dt>MFA (Multi-Factor Authentication)</dt>
+    <dd>Autenticação com mais de um fator: a senha e algo que você tem, como uma chave de segurança ou um aplicativo de códigos.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>A analogia</h2>
+<h3>A portaria única de um grupo de empresas</h3>
+<p>Um grupo tem 30 empresas em prédios diferentes. Antes, cada prédio tinha sua portaria, com seu cadastro e sua senha. Agora há uma <strong>portaria única</strong>: o funcionário mostra o <strong>crachá do grupo</strong>, emitido pelo <strong>RH</strong>, e escolhe o prédio e a função do dia. O RH manda a lista de funcionários para a portaria todo dia, sozinho, e quem é demitido some da lista. Cada função é um <strong>kit de chaves</strong> padrão, entregue igual em todos os prédios. Para salas críticas, além do crachá, pede-se a <strong>digital</strong>. E alguns prédios antigos ainda usam o <strong>arquivo de funcionários</strong> da matriz, por isso a portaria tem uma linha direta com ele.</p>
+<table>
+  <tr><th>No grupo de empresas</th><th>Na AWS</th></tr>
+  <tr><td>Portaria única</td><td>IAM Identity Center</td></tr>
+  <tr><td>Crachá emitido pelo RH</td><td>Login no IdP externo, por SAML 2.0</td></tr>
+  <tr><td>Lista de funcionários enviada sozinha</td><td>Provisionamento automático por SCIM</td></tr>
+  <tr><td>Kit de chaves padrão por função</td><td>Permission set</td></tr>
+  <tr><td>Escolher prédio e função</td><td>Atribuição: usuário ou grupo + permission set + conta</td></tr>
+  <tr><td>Digital nas salas críticas</td><td>MFA</td></tr>
+  <tr><td>Arquivo de funcionários da matriz</td><td>Active Directory, ligado pelo Directory Service</td></tr>
+</table>
+
+<!-- CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>Os 400 usuários IAM da Sapoti Engenharia</h3>
+<p>A construtora fictícia Sapoti Engenharia tem 30 contas na AWS e 400 usuários IAM espalhados, criados conta a conta. Funcionários demitidos continuam com acesso, porque ninguém lembra de apagar todos os usuários. A empresa já usa o Microsoft Entra ID para o e-mail e um Active Directory no datacenter para os servidores Windows. Uma conta antiga usa federação SAML direta no IAM e, desde ontem, ninguém entra: o erro diz "Response signature invalid". E a auditoria quer que ninguém consiga apagar de vez as versões dos contratos guardados no S3 sem MFA. A gerente de TI Larissa lidera a mudança.</p>
+
+<!-- O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></svg></span>Por que é difícil</h2>
+<p>Usuários IAM por conta não escalam: cada conta é uma ilha, e desligar uma pessoa exige lembrar de todas. A federação direta no IAM resolve o login, mas precisa ser configurada conta a conta e quebra quando o certificado do IdP muda. E existem três formas de ligar um Active Directory, com limitações diferentes. A prova apresenta o cenário da empresa e pergunta qual combinação usar.</p>
+
+<!-- AS PEÇAS -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>As peças</h2>
+
+<h3>1. IAM Identity Center: a resposta padrão para funcionários</h3>
+<ul class="clean">
+  <li><strong>Identity source</strong>, uma só por organização: o diretório do próprio Identity Center (padrão), um Active Directory (gerenciado na AWS ou o da empresa, via Directory Service) ou um <strong>IdP externo</strong> (Okta, Entra ID), com login por SAML 2.0 e cadastro automático por <strong>SCIM</strong> v2.0. O token de acesso do SCIM vale um ano.</li>
+  <li><strong>Permission set</strong>: modelo de permissão que o Identity Center transforma em roles em cada conta atribuída. Pode ter políticas gerenciadas pela AWS, referências a <strong>customer managed policies</strong> (que precisam existir com o mesmo nome e caminho em cada conta), uma política inline e um permission boundary. Duração da sessão: 1 hora por padrão, até 12 horas.</li>
+  <li><strong>Atribuição</strong>: usuário ou grupo + permission set + conta. Depois de mudar um permission set, atualize-o nas contas onde ele já está aplicado.</li>
+  <li><strong>ABAC</strong>: atributos do usuário (departamento, centro de custo) viram session tags, usadas com <code>aws:PrincipalTag</code> (aula 4.4).</li>
+  <li><strong>Administrador delegado</strong>: tira o dia a dia da conta de gestão, mas "can't alter permission sets provisioned in the management account". Boas práticas: menor privilégio na conta de gestão e, nela, atribuir usuários (não grupos) aos permission sets.</li>
+  <li>Também dá login único para aplicativos SAML e faz a <strong>trusted identity propagation</strong>: serviços como Redshift, Athena, Lake Formation e S3 Access Grants recebem a identidade do usuário e dão permissões por grupo dele.</li>
+</ul>
+
+<h3>2. Federação SAML direta no IAM: o jeito antigo</h3>
+<ul class="clean">
+  <li>Em cada conta: criar um <strong>SAML identity provider</strong> no IAM com o arquivo de metadados do IdP, e roles que confiam nele. O usuário entra pelo endpoint de login SAML da AWS (a documentação recomenda os endpoints regionais), e por API usa <code>AssumeRoleWithSAML</code>.</li>
+  <li>Funciona, mas é configurado conta a conta. A AWS recomenda gerenciar o acesso de pessoas no Identity Center com federação, em vez de usuários IAM.</li>
+  <li><strong>Erro clássico</strong>: "Response signature invalid ... InvalidIdentityToken". Causa: os metadados do IdP mudaram (por exemplo, certificado renovado) e não batem com os do IAM. Correção: baixar os metadados novos e rodar <code>aws iam update-saml-provider</code>.</li>
+  <li><strong>Intermediário próprio</strong> (custom identity broker): só se o diretório da empresa não for compatível com SAML 2.0; ele chama <code>AssumeRole</code> ou <code>GetFederationToken</code>.</li>
+</ul>
+
+<h3>3. MFA</h3>
+<ul class="clean">
+  <li>Tipos: <strong>passkeys e chaves de segurança</strong> (FIDO, como uma YubiKey; só pelo console), <strong>aplicativos autenticadores</strong> (TOTP) e <strong>tokens TOTP de hardware</strong>. O MFA por SMS não pode mais ser ativado. Até 8 dispositivos por usuário ou root.</li>
+  <li>"MFA is enforced for all account types for their root user": o root de qualquer conta precisa de MFA.</li>
+  <li>Exigir MFA por política: Deny com <code>BoolIfExists</code> em <code>aws:MultiFactorAuthPresent</code> (aula 4.2); <code>aws:MultiFactorAuthAge</code> exige MFA recente. Para API com usuário IAM: <code>sts:GetSessionToken</code> com o código (aula 4.6).</li>
+  <li><strong>S3 MFA Delete</strong>: exige MFA para "Changing the versioning state of your bucket" e "Permanently deleting an object version". Precisa de versionamento; "only the bucket owner (root account) can enable MFA delete", e só pela CLI ou API, não pelo console. Não combina com regras de ciclo de vida.</li>
+</ul>
+
+<h3>4. AWS Directory Service: três jeitos de ter AD</h3>
+<table>
+  <tr><th>Opção</th><th>O que é</th><th>Quando</th><th>Limitações que caem</th></tr>
+  <tr><td><strong>AWS Managed Microsoft AD</strong></td><td>Um Active Directory real da Microsoft, com dois controladores de domínio em zonas de disponibilidade diferentes</td><td>Aplicações que precisam de AD na AWS, trusts com o AD da empresa, Identity Center com AD</td><td>Trusts de uma ou duas vias; duas vias é exigido por Identity Center e WorkSpaces, entre outros</td></tr>
+  <tr><td><strong>AD Connector</strong></td><td>Proxy para o AD da empresa, "without caching any information in the cloud"</td><td>Usar os usuários do AD local em aplicações da AWS sem replicar</td><td>Não é compatível com RDS for SQL Server; não suporta trusts transitivos; não é compartilhado entre contas; MFA via RADIUS</td></tr>
+  <tr><td><strong>Simple AD</strong></td><td>Diretório compatível, baseado em Samba 4; até 500 ou 5.000 usuários</td><td>Ambientes pequenos e baratos</td><td>Sem trusts, sem MFA, sem RDS for SQL Server, sem Identity Center. Atenção: não aceita novos clientes</td></tr>
+</table>
+<ul class="clean">
+  <li>Trust não é sincronização: o trust deixa um domínio confiar nos logins do outro, sem copiar usuários.</li>
+</ul>
+
+<h3>5. Autenticou, mas não vê a conta</h3>
+<p>Entrar no portal e ter acesso a uma conta são etapas diferentes. Confira nesta ordem: o usuário foi provisionado no Identity Center (com SCIM, usuários sem atribuição ou sem nome, sobrenome, username e display name não são provisionados)? A participação no grupo foi provisionada? O grupo tem atribuição (permission set) àquela conta? Não resolva com permissão de administrador. Detalhes de investigação na aula 4.9.</p>
+
+<div class="key">
+  <strong>Ideia central</strong>
+  Funcionários em muitas contas: IAM Identity Center, com IdP externo (SAML para login, SCIM para cadastro) ou AD como fonte única, permission sets (roles em cada conta; customer managed policies precisam existir com o mesmo nome em cada conta; sessão de 1 a 12 h) e atribuições usuário ou grupo + permission set + conta. Federação SAML direta no IAM é o jeito antigo; "Response signature invalid" pede <code>update-saml-provider</code>. MFA: FIDO, TOTP e hardware; obrigatório no root; S3 MFA Delete só pelo root, pela CLI ou API. AD: Managed Microsoft AD (AD real, trusts), AD Connector (proxy, sem cache, sem RDS SQL Server), Simple AD (Samba, pequeno, sem trusts nem MFA, fechado a novos clientes).
+</div>
+
+<!-- COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<ol class="clean">
+  <li><strong>Login único</strong>: Larissa ativa o Identity Center com o Entra ID como IdP externo e SCIM ligado. Demitidos são desativados no Entra ID e perdem o acesso às 30 contas de uma vez.</li>
+  <li><strong>Permissões</strong>: permission sets "Leitura", "Desenvolvedor" e "Administrador", atribuídos a grupos do Entra ID por conta. A customer managed policy de rede é criada com o mesmo nome em todas as contas.</li>
+  <li><strong>Usuários IAM</strong>: os 400 são desativados aos poucos, depois de cada pessoa migrar.</li>
+  <li><strong>SAML antigo</strong>: o certificado do IdP tinha sido renovado. Baixar os metadados novos e rodar <code>aws iam update-saml-provider</code> resolve hoje; a conta entra no Identity Center no mês seguinte.</li>
+  <li><strong>Servidores Windows</strong>: um AWS Managed Microsoft AD com trust de duas vias com o AD do datacenter.</li>
+  <li><strong>Contratos</strong>: com o root e o MFA dele, Larissa liga versionamento e MFA Delete no bucket pela CLI.</li>
+</ol>
+
+<h3>Consequências de fazer errado</h3>
+<table>
+  <tr><th>Erro</th><th>O que acontece</th></tr>
+  <tr><td>Usuários IAM por conta para funcionários</td><td>Demitidos esquecidos com acesso, senhas espalhadas</td></tr>
+  <tr><td>Customer managed policy ausente numa conta</td><td>O permission set falha naquela conta</td></tr>
+  <tr><td>Não atualizar o SAML provider após troca de certificado</td><td>Ninguém entra; "Response signature invalid"</td></tr>
+  <tr><td>Escolher AD Connector para RDS for SQL Server</td><td>Não é compatível; use Managed Microsoft AD</td></tr>
+  <tr><td>Escolher Simple AD esperando MFA ou trust</td><td>Não tem; e ele não aceita novos clientes</td></tr>
+  <tr><td>Tentar ligar MFA Delete pelo console ou com usuário IAM</td><td>Só o root, pela CLI ou API</td></tr>
+  <tr><td>Dar administrador a quem "não vê a conta"</td><td>O problema era provisionamento ou atribuição, e agora há acesso demais</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>IAM Identity Center</dt>
+  <dd>Login único dos funcionários para todas as contas da organização e aplicativos SAML.</dd>
+  <dt>Identity source</dt>
+  <dd>De onde vêm os usuários: diretório próprio, AD ou IdP externo; só uma por organização.</dd>
+  <dt>SCIM</dt>
+  <dd>Provisionamento automático de usuários e grupos do IdP.</dd>
+  <dt>Permission set</dt>
+  <dd>Modelo de permissão aplicado como role nas contas atribuídas.</dd>
+  <dt>Trusted identity propagation</dt>
+  <dd>Repassar a identidade do usuário a serviços que dão permissão por grupo.</dd>
+  <dt>SAML identity provider (IAM)</dt>
+  <dd>Federação direta numa conta; atualize com os metadados novos quando o IdP mudar.</dd>
+  <dt>MFA Delete</dt>
+  <dd>MFA exigido para suspender versionamento e apagar versões no S3. <span class="avoid">Evite: achar que um usuário IAM pode ligar.</span></dd>
+  <dt>AD Connector</dt>
+  <dd>Proxy para o AD local, sem cache. <span class="avoid">Evite: usar com RDS for SQL Server.</span></dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Uma empresa com 50 contas na AWS usa o Okta para o login dos funcionários. Quer login único, permissões padronizadas por função e que a saída de um funcionário no Okta remova o acesso automaticamente. Qual solução?</p>
+  <button data-ok="0">Um SAML identity provider no IAM de cada conta.</button>
+  <button data-ok="1">IAM Identity Center com o Okta como IdP externo, SCIM ligado e permission sets atribuídos a grupos.</button>
+  <button data-ok="0">Usuários IAM sincronizados por script.</button>
+  <button data-ok="0">Cognito user pool com federação SAML.</button>
+  <div class="why">O Identity Center centraliza o acesso de funcionários a muitas contas; SAML cuida do login e SCIM do cadastro e da remoção automática.</div>
+</div>
+
+<div class="q">
+  <p>2. Desde hoje, os usuários de uma conta com federação SAML direta no IAM recebem "Response signature invalid (InvalidIdentityToken)". Ontem o time do IdP renovou o certificado. O que fazer?</p>
+  <button data-ok="0">Recriar todas as roles da conta.</button>
+  <button data-ok="0">Ativar MFA nos usuários.</button>
+  <button data-ok="1">Baixar os metadados atualizados do IdP e atualizar o provedor com aws iam update-saml-provider.</button>
+  <button data-ok="0">Aumentar a duração máxima das roles.</button>
+  <div class="why">O erro indica que os metadados do IdP não batem mais com os cadastrados no IAM; atualizar o SAML provider resolve.</div>
+</div>
+
+<div class="q">
+  <p>3. Uma empresa quer usar os usuários do Active Directory do datacenter para autenticar no Amazon RDS for SQL Server e no IAM Identity Center. Qual opção do Directory Service atende?</p>
+  <button data-ok="0">AD Connector apontando para o AD local.</button>
+  <button data-ok="0">Simple AD com sincronização.</button>
+  <button data-ok="0">Um usuário IAM por funcionário.</button>
+  <button data-ok="1">AWS Managed Microsoft AD com trust de duas vias com o AD local.</button>
+  <div class="why">O AD Connector não é compatível com RDS for SQL Server, e o Simple AD não suporta trusts nem Identity Center. O Managed Microsoft AD aceita trusts e as integrações.</div>
+</div>
+
+<div class="q">
+  <p>4. A auditoria exige que nenhuma versão de objeto de um bucket possa ser apagada de vez sem MFA. Um administrador IAM tenta ligar o MFA Delete pelo console e não encontra a opção. Por quê?</p>
+  <button data-ok="1">MFA Delete só pode ser ligado pelo usuário root do dono do bucket, pela CLI ou API, com o bucket versionado.</button>
+  <button data-ok="0">MFA Delete só existe para buckets com Object Lock.</button>
+  <button data-ok="0">O administrador precisa de um permission set de Administrador.</button>
+  <button data-ok="0">MFA Delete foi substituído por regras de ciclo de vida.</button>
+  <div class="why">A documentação diz que só o dono do bucket (root) liga o MFA Delete e que isso não é possível pelo console.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03-domain4.html">SCS-C03 exam guide, Content Domain 4: Identity and Access Management</a> (início do guia: <a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03.html">exam guide</a>). Tarefa 4.1, habilidade 4.1.1.</li>
+  <li>IAM Identity Center: <a href="https://docs.aws.amazon.com/singlesignon/latest/userguide/what-is.html">what is</a>, <a href="https://docs.aws.amazon.com/singlesignon/latest/userguide/manage-your-identity-source.html">identity source</a>, <a href="https://docs.aws.amazon.com/singlesignon/latest/userguide/provision-automatically.html">SCIM</a>, <a href="https://docs.aws.amazon.com/singlesignon/latest/userguide/permissionsetsconcept.html">permission sets</a>, <a href="https://docs.aws.amazon.com/singlesignon/latest/userguide/permissionsetcustom.html">custom permission sets</a>, <a href="https://docs.aws.amazon.com/singlesignon/latest/userguide/attributesforaccesscontrol.html">attributes for access control</a>, <a href="https://docs.aws.amazon.com/singlesignon/latest/userguide/delegated-admin.html">delegated administration</a> e <a href="https://docs.aws.amazon.com/singlesignon/latest/userguide/trustedidentitypropagation.html">trusted identity propagation</a>. <span class="next">Leia a seguir</span></li>
+  <li>IAM: <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_mfa.html">MFA</a>, <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_providers_saml.html">SAML 2.0 federation</a>, <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_providers_enable-console-saml.html">SAML console access</a>, <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/troubleshoot_saml.html">troubleshooting SAML</a> e <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_common-scenarios_federated-users.html">federated users</a>.</li>
+  <li>S3: <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/MultiFactorAuthenticationDelete.html">MFA delete</a>.</li>
+  <li>Directory Service: <a href="https://docs.aws.amazon.com/directoryservice/latest/admin-guide/what_is.html">what is</a>, <a href="https://docs.aws.amazon.com/directoryservice/latest/admin-guide/directory_microsoft_ad.html">AWS Managed Microsoft AD</a>, <a href="https://docs.aws.amazon.com/directoryservice/latest/admin-guide/ms_ad_setup_trust.html">trusts</a>, <a href="https://docs.aws.amazon.com/directoryservice/latest/admin-guide/directory_ad_connector.html">AD Connector</a> e <a href="https://docs.aws.amazon.com/directoryservice/latest/admin-guide/directory_simple_ad.html">Simple AD</a>.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>
