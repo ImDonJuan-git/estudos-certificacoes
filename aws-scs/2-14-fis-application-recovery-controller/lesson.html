@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>2.14 FIS e Amazon Application Recovery Controller (ARC) | SCS-C03</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; margin: 0 0 18px; }
+  pre .cm { color: #8C9BAB; } pre .kw { color: #9DB8E8; } pre .st { color: #E2C59A; }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  svg .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, pre, .box { break-inside: avoid; }
+  }
+</style>
+<style id="tl-css">.tempo-leitura{color:#5B6875;font-size:14px;margin:-4px 0 18px}</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">SCS-C03</a> / Domínio 2 / 2.14</p>
+<h1>2.14 FIS e Amazon Application Recovery Controller (ARC)</h1>
+<p class="tempo-leitura">Tempo de leitura: cerca de 8 min</p>
+<p class="promise">Duas ferramentas da prova que costumam ser confundidas. O Fault Injection Service provoca falhas de propósito para testar se o sistema e o plano aguentam. O Application Recovery Controller tira o tráfego de onde há problema e verifica se o lugar de destino está pronto. Esta aula mostra as peças de cada uma e como decidir entre exercício de mesa e teste técnico.</p>
+
+<div class="box">
+  <strong>O que o guia oficial do exame pede aqui</strong>
+  <p>Domínio 2, tarefa 2.1. Habilidade 2.1.3: testar e validar o plano "for example, AWS Fault Injection Service, AWS Resilience Hub". Habilidade 2.1.4: remediar automaticamente "for example... Amazon Application Recovery Controller".</p>
+</div>
+
+<figure aria-label="Mapa da aula: o FIS injeta falhas com freio; o ARC desvia tráfego e verifica prontidão">
+<svg viewBox="0 0 720 200" role="img">
+  <rect x="10" y="20" width="340" height="160" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="180" y="48" text-anchor="middle" font-size="13" fill="#5B4630">AWS FIS: testar</text>
+  <text x="180" y="78" text-anchor="middle" font-size="12" fill="#5B4630">experiment template</text>
+  <text x="180" y="100" text-anchor="middle" font-size="12" fill="#5B4630">ações, alvos, role do IAM</text>
+  <text x="180" y="122" text-anchor="middle" font-size="12" fill="#5B4630">stop condition: alarme do CloudWatch</text>
+  <rect x="370" y="20" width="340" height="160" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="540" y="48" text-anchor="middle" font-size="13" fill="#2F8A5B">ARC: recuperar</text>
+  <text x="540" y="78" text-anchor="middle" font-size="12" fill="#2F8A5B">zonal shift e autoshift (zona)</text>
+  <text x="540" y="100" text-anchor="middle" font-size="12" fill="#2F8A5B">routing control (Região)</text>
+  <text x="540" y="122" text-anchor="middle" font-size="12" fill="#2F8A5B">readiness check (réplica pronta?)</text>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 4 palavras</strong>
+  <dl>
+    <dt>Fault injection (injeção de falhas)</dt>
+    <dd>Provocar uma falha de propósito, de forma controlada, para ver a reação do sistema.</dd>
+    <dt>Failover</dt>
+    <dd>Passar a operação de um lugar com problema para outro saudável.</dd>
+    <dt>Réplica regional</dt>
+    <dd>Uma cópia da aplicação em outra Região, pronta para assumir.</dd>
+    <dt>Exercício de mesa (tabletop)</dt>
+    <dd>Simulação por conversa, sem tocar em sistemas (aula 2.10).</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>A analogia</h2>
+<h3>O teste de freio e o controlador de tráfego</h3>
+<p>Numa autoestrada, a concessionária faz <strong>testes de freio</strong> com caminhões de verdade numa pista separada, com um <strong>botão de parar</strong> se algo sair do esperado. E tem um <strong>controlador de tráfego</strong>: se uma faixa tem um buraco, ele fecha a faixa por algumas horas e manda os carros para a do lado; se a estrada inteira fecha, ele aciona as <strong>placas de desvio</strong> para a rodovia alternativa, depois de conferir que ela tem pista livre e pedágio funcionando.</p>
+<table>
+  <tr><th>Na autoestrada</th><th>Na AWS</th></tr>
+  <tr><td>O teste de freio na pista separada</td><td>Experimento do FIS em pré-produção</td></tr>
+  <tr><td>O botão de parar</td><td>Stop condition (alarme do CloudWatch)</td></tr>
+  <tr><td>Fechar uma faixa por algumas horas</td><td>Zonal shift: tirar tráfego de uma zona por tempo limitado</td></tr>
+  <tr><td>A concessionária fechar a faixa sozinha</td><td>Zonal autoshift</td></tr>
+  <tr><td>As placas de desvio para a outra rodovia</td><td>Routing controls entre Regiões</td></tr>
+  <tr><td>Conferir que a rodovia alternativa está pronta</td><td>Readiness checks</td></tr>
+</table>
+
+<!-- CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>O checkout em duas Regiões da Pequi Store</h3>
+<p>A loja online fictícia Pequi roda o checkout em São Paulo, com uma réplica em Norte da Virgínia (warm standby, aula 2.13). O engenheiro Ítalo quer três coisas: saber se a aplicação aguenta perder uma zona de disponibilidade; poder tirar uma zona doente do tráfego em segundos; e, se São Paulo inteira cair, mudar o tráfego para Norte da Virgínia com confiança de que a réplica dá conta.</p>
+
+<!-- O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></svg></span>Por que é difícil</h2>
+<p>Testar falha real assusta: um experimento sem freio vira incidente. Desviar tráfego no meio de um problema exige uma ferramenta que funcione justamente quando tudo está instável. E mudar para uma réplica que não tem capacidade ou cota suficiente transforma um problema em dois. Na prova, a confusão típica é usar o FIS para recuperar ou o ARC para testar; e confundir "testar decisões e comunicação" (exercício de mesa) com "testar o comportamento técnico" (FIS).</p>
+
+<!-- AS PEÇAS -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>As peças</h2>
+
+<h3>1. FIS: o experimento</h3>
+<p>Um <strong>experiment template</strong> define:</p>
+<ul class="clean">
+  <li><strong>ações</strong>, em sequência ou ao mesmo tempo. Exemplos reais da referência de ações: <code>aws:ec2:stop-instances</code> (parar instâncias), <code>aws:network:disrupt-connectivity</code> (negar tráfego às sub-redes clonando a NACL temporariamente), latência e perda de pacotes em tarefas do ECS e pods do EKS, e <code>aws:fis:inject-api-throttle-error</code> (erros de throttling em chamadas feitas por uma role);</li>
+  <li><strong>alvos</strong>, por ID ou tag;</li>
+  <li><strong>stop conditions</strong>: alarmes do CloudWatch; se disparar, o experimento para, e não dá para retomar;</li>
+  <li><strong>experiment role</strong>: role do IAM que confia em <code>fis.amazonaws.com</code>, com permissão só sobre os alvos (a AWS recomenda as condições <code>aws:SourceAccount</code> e <code>aws:SourceArn</code> no trust, contra o "confused deputy").</li>
+</ul>
+<p>Lembre: o FIS "carries out real actions on real AWS resources"; comece em pré-produção. O Resilience Hub recomenda e roda experimentos do FIS a partir das metas de RTO e RPO (aulas 2.10 e 6.6).</p>
+
+<h3>2. Exercício de mesa ou teste técnico?</h3>
+<table>
+  <tr><th>O enunciado pede</th><th>Resposta</th></tr>
+  <tr><td>Testar decisões, papéis e comunicação, sem tocar em produção</td><td>Exercício de mesa (tabletop)</td></tr>
+  <tr><td>Validar o comportamento técnico do sistema diante de uma falha</td><td>Teste técnico com o FIS, dentro dos limites aprovados e com stop conditions</td></tr>
+</table>
+
+<h3>3. ARC: recuperação multi-AZ</h3>
+<ul class="clean">
+  <li><strong>Zonal shift</strong>: "temporarily shifts traffic from an impaired AZ to a healthy AZ". Toda mudança é temporária: você define a expiração, de 1 minuto até 3 dias (72 horas), e pode estender ou cancelar. Os recursos precisam ser habilitados para o zonal shift.</li>
+  <li><strong>Zonal autoshift</strong>: a AWS inicia o desvio quando a telemetria interna indica problema numa zona, e encerra quando ele passa.</li>
+</ul>
+
+<h3>4. ARC: recuperação multi-Região</h3>
+<ul class="clean">
+  <li><strong>Routing controls</strong>: "simple on-off switches that enable you to switch your client traffic from one Regional replica to another" (chaves simples de liga e desliga que mudam o tráfego entre réplicas regionais), mudando o DNS. Ficam agrupados em painéis de controle e têm regras de segurança (safety rules) para evitar efeitos indesejados, como desligar as duas Regiões ao mesmo tempo.</li>
+  <li><strong>Readiness checks</strong>: monitoram continuamente cotas, capacidade e políticas de roteamento, para saber se a réplica está pronta para receber o tráfego.</li>
+  <li>O ARC também oferece a troca de Região (Region switch) como capacidade de recuperação multi-Região.</li>
+</ul>
+<p>O ARC é recuperação: ele não detecta ataques nem falhas; ele muda para onde o tráfego vai.</p>
+
+<div class="key">
+  <strong>Ideia central</strong>
+  FIS testa: experiment template com ações, alvos, stop conditions (alarmes do CloudWatch, sem retomada) e role do IAM; ações reais, comece em pré-produção. Exercício de mesa testa decisões; FIS testa o comportamento técnico. ARC recupera: zonal shift (temporário, até 72 horas, estendível) e autoshift para zonas; routing controls (chaves liga e desliga com safety rules) e readiness checks (a réplica está pronta?) para Regiões.
+</div>
+
+<!-- COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<ol class="clean">
+  <li><strong>Teste de zona:</strong> em pré-produção, um template do FIS com <code>aws:network:disrupt-connectivity</code> nas sub-redes de uma zona e stop condition num alarme de erro do checkout acima de 2%. O checkout aguenta, com latência maior por 40 segundos.</li>
+  <li><strong>Zona doente:</strong> Ítalo habilita o ALB do checkout para zonal shift e liga o zonal autoshift.</li>
+  <li><strong>Região inteira:</strong> cria um painel de controle com dois routing controls (São Paulo e Norte da Virgínia) e uma safety rule que exige pelo menos um ligado.</li>
+  <li><strong>Prontidão:</strong> readiness checks comparam cotas e capacidade das duas Regiões; um alerta mostra que a cota de instâncias em Norte da Virgínia era pequena demais, e ela é aumentada antes de qualquer desastre.</li>
+</ol>
+
+<h3>Consequências de fazer errado</h3>
+<table>
+  <tr><th>Erro</th><th>O que acontece</th></tr>
+  <tr><td>FIS em produção sem stop condition</td><td>O teste vira incidente</td></tr>
+  <tr><td>Role do FIS com permissão ampla</td><td>Um template errado afeta recursos fora do alvo</td></tr>
+  <tr><td>Usar o ARC esperando detecção</td><td>Nada detecta o problema; o ARC só desvia</td></tr>
+  <tr><td>Failover sem readiness check</td><td>A réplica não tem capacidade e cai junto</td></tr>
+  <tr><td>Routing controls sem safety rules</td><td>Um clique errado desliga as duas Regiões</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>AWS FIS</dt>
+  <dd>Experimentos de injeção de falhas com ações reais, controlados por stop conditions. <span class="avoid">Evite: usar o FIS para recuperar.</span></dd>
+  <dt>Zonal shift</dt>
+  <dd>Desvio temporário de tráfego de uma zona com problema.</dd>
+  <dt>Zonal autoshift</dt>
+  <dd>Zonal shift iniciado pela AWS a partir da telemetria interna.</dd>
+  <dt>Routing control</dt>
+  <dd>Chave liga e desliga do ARC para mover tráfego entre réplicas regionais.</dd>
+  <dt>Safety rule</dt>
+  <dd>Regra que impede combinações perigosas de routing controls.</dd>
+  <dt>Readiness check</dt>
+  <dd>Verificação contínua de cotas, capacidade e roteamento da réplica.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Uma empresa quer confirmar, antes de precisar, que a Região de recuperação tem cotas e capacidade suficientes para receber todo o tráfego. Qual recurso usar?</p>
+  <button data-ok="0">Zonal shift.</button>
+  <button data-ok="1">Readiness checks do Application Recovery Controller.</button>
+  <button data-ok="0">Stop conditions do FIS.</button>
+  <button data-ok="0">Um tabletop exercise.</button>
+  <div class="why">Readiness checks monitoram continuamente cotas, capacidade e políticas de roteamento da réplica para saber se ela está pronta.</div>
+</div>
+
+<div class="q">
+  <p>2. Uma aplicação atrás de um balanceador está sofrendo por problemas numa zona de disponibilidade. A empresa quer que a AWS desvie o tráfego da zona automaticamente quando detectar o problema. O que habilitar?</p>
+  <button data-ok="0">Routing controls.</button>
+  <button data-ok="0">Um experimento do FIS.</button>
+  <button data-ok="1">Zonal autoshift do ARC.</button>
+  <button data-ok="0">Regras de supressão do GuardDuty.</button>
+  <div class="why">Com o zonal autoshift, a AWS inicia o desvio quando a telemetria interna indica problema numa zona, e encerra quando passa.</div>
+</div>
+
+<div class="q">
+  <p>3. O time quer validar como o sistema se comporta quando chamadas de API de uma role recebem erros de throttling, parando o teste se a taxa de erros da aplicação passar de 5%. O que configurar?</p>
+  <button data-ok="1">Um experiment template do FIS com a ação de throttling de API na role e uma stop condition num alarme do CloudWatch.</button>
+  <button data-ok="0">Um zonal shift.</button>
+  <button data-ok="0">Uma safety rule do ARC.</button>
+  <button data-ok="0">Um conformance pack do Config.</button>
+  <div class="why">O FIS injeta erros de throttling em chamadas de uma role; a stop condition, um alarme do CloudWatch, interrompe o experimento ao passar do limite.</div>
+</div>
+
+<div class="q">
+  <p>4. A empresa quer praticar quem decide e quem comunica num incidente regional, sem tocar em nenhum ambiente. O que fazer?</p>
+  <button data-ok="0">Rodar o FIS em produção.</button>
+  <button data-ok="0">Desligar um routing control.</button>
+  <button data-ok="0">Criar readiness checks.</button>
+  <button data-ok="1">Um exercício de mesa (tabletop).</button>
+  <div class="why">Testar decisões e comunicação sem tocar em sistemas é o exercício de mesa; o FIS valida o comportamento técnico.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03-domain2.html">SCS-C03 exam guide, Content Domain 2: Incident Response</a> (início do guia: <a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03.html">exam guide</a>). Habilidades 2.1.3 e 2.1.4.</li>
+  <li><a href="https://docs.aws.amazon.com/fis/latest/userguide/what-is.html">What is AWS FIS?</a>, <a href="https://docs.aws.amazon.com/fis/latest/userguide/experiment-templates.html">experiment templates</a>, <a href="https://docs.aws.amazon.com/fis/latest/userguide/stop-conditions.html">stop conditions</a>, <a href="https://docs.aws.amazon.com/fis/latest/userguide/getting-started-iam-service-role.html">experiment role</a> e <a href="https://docs.aws.amazon.com/fis/latest/userguide/fis-actions-reference.html">actions reference</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/r53recovery/latest/dg/what-is-route53-recovery.html">What is Application Recovery Controller?</a> <span class="next">Leia a seguir</span></li>
+  <li><a href="https://docs.aws.amazon.com/r53recovery/latest/dg/arc-zonal-shift.html">Zonal shift</a> e <a href="https://docs.aws.amazon.com/r53recovery/latest/dg/routing-control.html">routing control</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/resilience-hub/latest/userguide/what-is.html">AWS Resilience Hub</a>.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>
