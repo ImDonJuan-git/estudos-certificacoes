@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>3.3 Rede: segmentação e acesso desnecessário | SCS-C03</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; margin: 0 0 18px; }
+  pre .cm { color: #8C9BAB; } pre .kw { color: #9DB8E8; } pre .st { color: #E2C59A; }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  svg .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, pre, .box { break-inside: avoid; }
+  }
+</style>
+<style id="tl-css">.tempo-leitura{color:#5B6875;font-size:14px;margin:-4px 0 18px}</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">SCS-C03</a> / Domínio 3 / 3.3</p>
+<h1>3.3 Rede: segmentação e acesso desnecessário</h1>
+<p class="tempo-leitura">Tempo de leitura: cerca de 8 min</p>
+<p class="promise">Segmentar é dividir a rede em partes separadas, como as alas de um hospital, para que um problema numa parte não alcance as outras. Esta aula ensina os dois sentidos de tráfego (norte e sul, leste e oeste), os tipos de sub-rede, e as ferramentas que acham caminhos de rede que não deveriam existir.</p>
+
+<div class="box">
+  <strong>O que o guia oficial do exame pede aqui</strong>
+  <p>Domínio 3, tarefa 3.3 de rede. Habilidade 3.3.4: segmentação de rede (norte e sul, leste e oeste, sub-redes isoladas). Habilidade 3.3.5: encontrar acesso de rede desnecessário (Verified Access, Network Access Analyzer, Inspector).</p>
+</div>
+
+<figure aria-label="Mapa da aula: tráfego norte e sul entre a internet e a VPC; leste e oeste entre cargas internas; sub-redes pública, privada e isolada">
+<svg viewBox="0 0 720 230" role="img">
+  <defs>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+  </defs>
+  <rect x="270" y="10" width="180" height="40" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="360" y="35" text-anchor="middle" font-size="13" fill="#263444">Internet e escritório</text>
+  <line x1="360" y1="50" x2="360" y2="78" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <text x="400" y="68" font-size="12" fill="#4A5D72">norte e sul</text>
+  <rect x="10" y="80" width="700" height="140" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <rect x="30" y="110" width="200" height="80" rx="4" fill="#FFFFFF" stroke="#C9A96E"/>
+  <text x="130" y="140" text-anchor="middle" font-size="13" fill="#5B4630">Sub-rede pública</text>
+  <text x="130" y="160" text-anchor="middle" font-size="12" fill="#5B4630">rota para o IGW</text>
+  <rect x="260" y="110" width="200" height="80" rx="4" fill="#FFFFFF" stroke="#C9A96E"/>
+  <text x="360" y="140" text-anchor="middle" font-size="13" fill="#5B4630">Sub-rede privada</text>
+  <text x="360" y="160" text-anchor="middle" font-size="12" fill="#5B4630">sem rota direta ao IGW</text>
+  <rect x="490" y="110" width="200" height="80" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="590" y="140" text-anchor="middle" font-size="13" fill="#2F8A5B">Sub-rede isolada</text>
+  <text x="590" y="160" text-anchor="middle" font-size="12" fill="#2F8A5B">só dentro da VPC</text>
+  <line x1="230" y1="150" x2="258" y2="150" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="460" y1="150" x2="488" y2="150" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <text x="360" y="208" text-anchor="middle" font-size="12" fill="#4A5D72">leste e oeste: entre cargas internas</text>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 4 palavras</strong>
+  <dl>
+    <dt>Norte e sul</dt>
+    <dd>Tráfego que entra ou sai da sua rede: de e para a internet ou o escritório.</dd>
+    <dt>Leste e oeste</dt>
+    <dd>Tráfego entre sistemas internos: um servidor falando com outro, uma VPC com outra.</dd>
+    <dt>Segmentação</dt>
+    <dd>Separar a rede em partes, com controles entre elas, para limitar o raio de impacto.</dd>
+    <dt>Movimento lateral</dt>
+    <dd>Quando o invasor, depois de entrar num sistema, pula para os vizinhos.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>A analogia</h2>
+<h3>As alas de um hospital</h3>
+<p>Um hospital controla quem <strong>entra e sai pela porta da rua</strong> e também quem <strong>anda entre as alas</strong>: o paciente da emergência não entra na UTI, a visita não passa para o centro cirúrgico. Há alas abertas ao público, alas internas e uma <strong>ala isolada</strong>, sem porta para a rua. Um <strong>auditor</strong> estuda a planta procurando portas que não deveriam existir, e um <strong>técnico</strong> testa uma rota específica quando alguém reclama que não consegue chegar a um lugar.</p>
+<table>
+  <tr><th>No hospital</th><th>Na AWS</th></tr>
+  <tr><td>Porta da rua</td><td>Tráfego norte e sul: WAF, Network Firewall na borda, NAT</td></tr>
+  <tr><td>Passagem entre alas</td><td>Tráfego leste e oeste: security groups, route tables do Transit Gateway, VPC Lattice</td></tr>
+  <tr><td>Ala aberta, interna, isolada</td><td>Sub-rede pública, privada e isolada</td></tr>
+  <tr><td>Auditor estudando a planta</td><td>Network Access Analyzer</td></tr>
+  <tr><td>Técnico testando uma rota</td><td>Reachability Analyzer</td></tr>
+</table>
+
+<!-- CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>A rede plana da Pupunha Saúde</h3>
+<p>Na operadora de saúde fictícia Pupunha, produção e desenvolvimento estão ligados ao mesmo Transit Gateway numa única route table: tudo fala com tudo. O banco de prontuários fica numa sub-rede privada que sai para a internet pelo NAT, embora não precise. Uma auditoria pergunta: existe algum caminho da internet até os bancos? E um desenvolvedor reclama que o serviço de faturamento não alcança o de cadastro. O arquiteto Ciro precisa segmentar e provar.</p>
+
+<!-- O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></svg></span>Por que é difícil</h2>
+<p>Rede plana facilita o movimento lateral: um servidor de desenvolvimento invadido alcança a produção. Tirar caminhos à mão, em dezenas de VPCs e regras, sem uma ferramenta que mostre o que é possível, é adivinhação. E as duas ferramentas de análise têm nomes parecidos e servem a perguntas diferentes. Na prova, a pergunta típica é "qual ferramenta acha todos os caminhos indevidos" contra "qual ferramenta diz por que A não chega em B".</p>
+
+<!-- AS PEÇAS -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>As peças</h2>
+
+<h3>1. Norte e sul, leste e oeste</h3>
+<table>
+  <tr><th>Sentido</th><th>O que é</th><th>Controles</th></tr>
+  <tr><td>Norte e sul</td><td>Entra ou sai da VPC (internet, escritório)</td><td>WAF (aula 3.5), Network Firewall na borda, NAT, filtro de saída por domínio (aula 3.2)</td></tr>
+  <tr><td>Leste e oeste</td><td>Entre cargas internas (VPC com VPC, sub-rede com sub-rede)</td><td>Security groups referenciando security groups, Network Firewall central no Transit Gateway, <strong>route tables do Transit Gateway</strong> separando ambientes, e o VPC Lattice com auth policies</td></tr>
+</table>
+<p>O <strong>Amazon VPC Lattice</strong> é "a fully managed application networking service" (um serviço gerenciado de rede de aplicações) para conectar, proteger e monitorar serviços. Serviços e clientes associados à mesma <strong>service network</strong> se comunicam se tiverem autorização. As <strong>auth policies</strong> são documentos de política do IAM presos à service network ou ao serviço, que decidem se um principal pode acessar; uma por service network ou serviço. É segmentação leste e oeste por identidade, não só por IP.</p>
+
+<h3>2. Tipos de sub-rede</h3>
+<ul class="clean">
+  <li><strong>Pública</strong>: tem rota direta para um internet gateway.</li>
+  <li><strong>Privada</strong>: não tem rota direta para o internet gateway (pode sair por um NAT).</li>
+  <li><strong>Isolada</strong>: "has no routes to destinations outside its VPC" (não tem rotas para fora da VPC); só fala com recursos da mesma VPC. Para usar serviços da AWS, usa VPC endpoints (aula 3.2).</li>
+  <li>A documentação também cita a sub-rede só de VPN, com rota para uma Site-to-Site VPN e sem rota para o internet gateway.</li>
+</ul>
+
+<h3>3. Achar acesso desnecessário</h3>
+<table>
+  <tr><th>Ferramenta</th><th>Pergunta que responde</th></tr>
+  <tr><td>Network Access Analyzer</td><td>"Existe algum caminho que viola a minha intenção?" Você define um escopo ("da internet até as sub-redes de banco") e ele acha todos os caminhos que batem, por análise estática, sem mandar pacotes. Auditoria contínua (aula 1.12)</td></tr>
+  <tr><td>Reachability Analyzer</td><td>"A origem A alcança o destino B? Se não, o que bloqueia?" Teste de um caminho, para solução de problemas</td></tr>
+  <tr><td>Inspector, alcance de rede</td><td>Findings de "network reachability": caminhos de rede abertos até instâncias EC2, só para EC2, varridos a cada 12 horas (aula 1.4)</td></tr>
+  <tr><td>Logs do Verified Access</td><td>Cada tentativa de acesso às aplicações, com identidade e dispositivo (aula 3.1)</td></tr>
+</table>
+
+<div class="key">
+  <strong>Ideia central</strong>
+  Norte e sul é o que entra e sai (WAF, Network Firewall, NAT); leste e oeste é o que anda por dentro (security groups por referência, route tables do Transit Gateway, VPC Lattice com auth policies). Sub-rede isolada não tem rota para fora da VPC e usa endpoints. Para achar todo caminho indevido, Network Access Analyzer; para entender por que um caminho específico falha, Reachability Analyzer; para portas abertas em EC2, os findings de alcance de rede do Inspector.
+</div>
+
+<!-- COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<ol class="clean">
+  <li><strong>Leste e oeste:</strong> Ciro cria duas route tables no Transit Gateway, uma para produção e outra para desenvolvimento, e só os serviços compartilhados aparecem nas duas.</li>
+  <li><strong>Bancos:</strong> a sub-rede dos prontuários vira <strong>isolada</strong>: sai a rota para o NAT, e o acesso ao S3 e ao Secrets Manager passa por endpoints.</li>
+  <li><strong>Auditoria:</strong> um escopo do Network Access Analyzer "do internet gateway até as interfaces com tag <code>camada=dados</code>" não encontra nenhum caminho. O relatório vai para a auditoria e a análise passa a rodar toda semana.</li>
+  <li><strong>Faturamento sem cadastro:</strong> o Reachability Analyzer mostra que a NACL nova da sub-rede do cadastro não liberava as portas efêmeras de volta. Corrigido.</li>
+  <li><strong>Entre microsserviços:</strong> os serviços internos passam para uma service network do VPC Lattice, com auth policy permitindo só as roles que devem chamar cada serviço.</li>
+</ol>
+
+<h3>Consequências de fazer errado</h3>
+<table>
+  <tr><th>Erro</th><th>O que acontece</th></tr>
+  <tr><td>Uma route table só no Transit Gateway para tudo</td><td>Desenvolvimento alcança produção; movimento lateral fácil</td></tr>
+  <tr><td>Banco em sub-rede com saída para a internet sem necessidade</td><td>Um canal de exfiltração aberto</td></tr>
+  <tr><td>Usar o Reachability Analyzer para provar que não há caminho algum</td><td>Ele testa um par; o Network Access Analyzer cobre todos</td></tr>
+  <tr><td>Segmentar só por IP entre microsserviços</td><td>Qualquer coisa com o IP certo entra; auth policies por identidade fecham melhor</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>Norte e sul / leste e oeste</dt>
+  <dd>Tráfego de entrada e saída / tráfego interno entre cargas.</dd>
+  <dt>Sub-rede isolada</dt>
+  <dd>Sem rotas para fora da VPC; usa endpoints para serviços da AWS.</dd>
+  <dt>VPC Lattice</dt>
+  <dd>Rede de aplicações gerenciada, com service networks e auth policies do IAM.</dd>
+  <dt>Network Access Analyzer</dt>
+  <dd>Acha todos os caminhos que violam um escopo. <span class="avoid">Evite: confundir com o Reachability Analyzer, que testa um caminho.</span></dd>
+  <dt>Network reachability (Inspector)</dt>
+  <dd>Findings de caminhos de rede abertos até instâncias EC2.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Uma empresa quer verificar continuamente que nenhuma interface de banco de dados, em nenhuma VPC da conta, pode ser alcançada a partir de um internet gateway. Qual ferramenta usar?</p>
+  <button data-ok="1">Network Access Analyzer com um escopo de internet gateways até as interfaces dos bancos.</button>
+  <button data-ok="0">Reachability Analyzer entre um IP da internet e um banco.</button>
+  <button data-ok="0">VPC Flow Logs.</button>
+  <button data-ok="0">Traffic Mirroring.</button>
+  <div class="why">O Network Access Analyzer acha todos os caminhos que batem com um escopo, por análise da configuração. O Reachability Analyzer testa um par origem e destino.</div>
+</div>
+
+<div class="q">
+  <p>2. Ambientes de produção e desenvolvimento estão ligados ao mesmo Transit Gateway e se comunicam livremente. Como separá-los sem desmontar o Transit Gateway?</p>
+  <button data-ok="0">Criar um NAT gateway por VPC.</button>
+  <button data-ok="0">Ligar o VPC Flow Logs.</button>
+  <button data-ok="1">Usar route tables separadas no Transit Gateway para produção e desenvolvimento.</button>
+  <button data-ok="0">Trocar o Transit Gateway por peering em malha.</button>
+  <div class="why">Route tables próprias do Transit Gateway isolam grupos de anexos: produção não aprende rotas de desenvolvimento.</div>
+</div>
+
+<div class="q">
+  <p>3. Um banco de dados não deve ter nenhuma rota para fora da VPC, mas precisa ler segredos do Secrets Manager. Como desenhar a sub-rede?</p>
+  <button data-ok="0">Sub-rede pública com security group restrito.</button>
+  <button data-ok="0">Sub-rede privada com rota para um NAT gateway.</button>
+  <button data-ok="0">Sub-rede privada com rota para o internet gateway.</button>
+  <button data-ok="1">Sub-rede isolada, sem rotas para fora da VPC, com um interface endpoint do Secrets Manager.</button>
+  <div class="why">A sub-rede isolada não tem rotas para fora da VPC; os serviços da AWS são alcançados por VPC endpoints.</div>
+</div>
+
+<div class="q">
+  <p>4. Um serviço não consegue se conectar a outro na mesma VPC, e o time quer saber exatamente qual componente bloqueia. Qual ferramenta?</p>
+  <button data-ok="0">Network Access Analyzer.</button>
+  <button data-ok="1">Reachability Analyzer.</button>
+  <button data-ok="0">Amazon Inspector.</button>
+  <button data-ok="0">AWS Config.</button>
+  <div class="why">O Reachability Analyzer testa a conectividade entre uma origem e um destino e mostra o componente que bloqueia.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03-domain3.html">SCS-C03 exam guide, Content Domain 3: Infrastructure Security</a> (início do guia: <a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03.html">exam guide</a>). Tarefa 3.3, habilidades 3.3.4 e 3.3.5.</li>
+  <li><a href="https://docs.aws.amazon.com/vpc/latest/userguide/configure-subnets.html">Subnets for your VPC (tipos de sub-rede)</a>. <span class="next">Leia a seguir</span></li>
+  <li><a href="https://docs.aws.amazon.com/vpc-lattice/latest/ug/what-is-vpc-lattice.html">What is Amazon VPC Lattice?</a> e <a href="https://docs.aws.amazon.com/vpc-lattice/latest/ug/auth-policies.html">auth policies</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/vpc/latest/network-access-analyzer/what-is-network-access-analyzer.html">Network Access Analyzer</a> e <a href="https://docs.aws.amazon.com/vpc/latest/reachability/what-is-reachability-analyzer.html">Reachability Analyzer</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/inspector/latest/user/findings-types.html">Inspector finding types (network reachability)</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/vpc/latest/tgw/how-transit-gateways-work.html">How transit gateways work (route tables)</a> e <a href="https://docs.aws.amazon.com/verified-access/latest/ug/what-is-verified-access.html">Verified Access</a>.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>
