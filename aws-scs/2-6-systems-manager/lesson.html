@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>2.6 AWS Systems Manager | SCS-C03</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; margin: 0 0 18px; }
+  pre .cm { color: #8C9BAB; } pre .kw { color: #9DB8E8; } pre .st { color: #E2C59A; }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  svg .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, pre, .box { break-inside: avoid; }
+  }
+</style>
+<style id="tl-css">.tempo-leitura{color:#5B6875;font-size:14px;margin:-4px 0 18px}</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">SCS-C03</a> / Domínio 2 / 2.6</p>
+<h1>2.6 AWS Systems Manager</h1>
+<p class="tempo-leitura">Tempo de leitura: cerca de 12 min</p>
+<p class="promise">Responder a um incidente em 300 servidores entrando em um por um não funciona. O Systems Manager é a caixa de ferramentas que administra todos de uma vez: roda comandos, guarda segredos, aplica correções e abre um terminal sem porta aberta. Esta aula mostra as ferramentas dele que caem na prova e o que cada uma exige para funcionar.</p>
+
+<div class="box">
+  <strong>O que o guia oficial do exame pede aqui</strong>
+  <p>Domínio 2 (Resposta a Incidentes). Habilidade 2.1.1: "Design and implement response plans and runbooks to respond to security incidents (for example, Systems Manager OpsCenter...)". Habilidade 2.1.4: "Use AWS services to automatically remediate incidents (for example, Systems Manager...)" (remediar incidentes automaticamente, por exemplo com o Systems Manager).</p>
+</div>
+
+<figure aria-label="Mapa da aula: o SSM Agent nos servidores conversa com o Systems Manager, que oferece Run Command, Session Manager, Parameter Store, Patch Manager, Automation e Inventory">
+<svg viewBox="0 0 720 230" role="img">
+  <defs>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+  </defs>
+  <rect x="10" y="80" width="170" height="70" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="95" y="108" text-anchor="middle" font-size="13" fill="#263444">Servidores</text>
+  <text x="95" y="128" text-anchor="middle" font-size="12" fill="#4A5D72">SSM Agent + permissão</text>
+  <rect x="240" y="80" width="170" height="70" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="325" y="120" text-anchor="middle" font-size="13" fill="#5B4630">Systems Manager</text>
+  <line x1="180" y1="115" x2="238" y2="115" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <rect x="470" y="10" width="240" height="32" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="590" y="31" text-anchor="middle" font-size="12" fill="#2F8A5B">Run Command: comando em todos</text>
+  <rect x="470" y="46" width="240" height="32" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="590" y="67" text-anchor="middle" font-size="12" fill="#2F8A5B">Session Manager: terminal sem porta</text>
+  <rect x="470" y="82" width="240" height="32" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="590" y="103" text-anchor="middle" font-size="12" fill="#2F8A5B">Parameter Store: configurações</text>
+  <rect x="470" y="118" width="240" height="32" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="590" y="139" text-anchor="middle" font-size="12" fill="#2F8A5B">Patch Manager: correções</text>
+  <rect x="470" y="154" width="240" height="32" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="590" y="175" text-anchor="middle" font-size="12" fill="#2F8A5B">Automation: runbooks</text>
+  <rect x="470" y="190" width="240" height="32" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="590" y="211" text-anchor="middle" font-size="12" fill="#2F8A5B">Inventory, State Manager, OpsCenter</text>
+  <line x1="410" y1="115" x2="468" y2="115" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 6 palavras</strong>
+  <dl>
+    <dt>SSM Agent</dt>
+    <dd>O programa instalado no servidor que conversa com o Systems Manager. SSM é a sigla antiga do serviço (Simple Systems Manager).</dd>
+    <dt>Nó gerenciado (managed node)</dt>
+    <dd>Um servidor, da AWS ou do seu datacenter, que tem o agente e permissão para falar com o Systems Manager.</dd>
+    <dt>Documento SSM</dt>
+    <dd>Um arquivo JSON ou YAML que descreve o que fazer; é a base do Run Command, State Manager, Patch Manager e Automation.</dd>
+    <dt>Runbook</dt>
+    <dd>Um documento de Automation: um roteiro de passos que o Systems Manager executa na AWS por você.</dd>
+    <dt>Patch</dt>
+    <dd>Uma correção de software, muitas vezes de segurança.</dd>
+    <dt>Bastion host</dt>
+    <dd>Um servidor "porteiro" com SSH aberto, usado só para entrar nos outros servidores. É um alvo a mais.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>A analogia</h2>
+<h3>A central de uma rede de farmácias</h3>
+<p>Uma rede tem 300 farmácias. Em cada uma, há um <strong>gerente de plantão</strong> que obedece à central. A central manda uma <strong>ordem para todas de uma vez</strong> ("conferir o estoque do remédio X"), em lotes, e para se muitas derem erro. Guarda num <strong>cofre de recados</strong> as senhas e configurações, com prazo de validade. Manda o <strong>técnico das atualizações</strong> com uma lista do que pode instalar. Tem <strong>roteiros prontos</strong> para emergências. E, para falar com uma farmácia, usa uma <strong>linha direta</strong> que não exige deixar a porta da loja aberta.</p>
+<table>
+  <tr><th>Na rede de farmácias</th><th>No Systems Manager</th></tr>
+  <tr><td>O gerente de plantão em cada loja</td><td>O SSM Agent no servidor</td></tr>
+  <tr><td>A autorização para obedecer à central</td><td>A permissão (<code>AmazonSSMManagedInstanceCore</code>)</td></tr>
+  <tr><td>Ordem para todas, em lotes</td><td>Run Command, com controle de concorrência e de erros</td></tr>
+  <tr><td>O cofre de recados com validade</td><td>Parameter Store, com políticas de expiração</td></tr>
+  <tr><td>O técnico com a lista aprovada</td><td>Patch Manager e a baseline de patches</td></tr>
+  <tr><td>Os roteiros de emergência</td><td>Runbooks de Automation</td></tr>
+  <tr><td>A linha direta sem porta aberta</td><td>Session Manager</td></tr>
+</table>
+
+<!-- CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>A vulnerabilidade de segunda-feira no Hospital Ingá</h3>
+<p>O hospital fictício Ingá tem 300 servidores EC2, muitos em sub-redes privadas sem acesso à internet. Numa segunda, sai uma vulnerabilidade crítica num pacote usado por todos. A analista Lia precisa: descobrir em quais servidores o pacote está instalado; aplicar a correção sem derrubar tudo de uma vez; tirar a senha do banco que está escrita num arquivo de configuração; e acabar com o bastion host que o time usa para SSH. Ao abrir o console, 40 servidores nem aparecem como gerenciados.</p>
+
+<!-- O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></svg></span>Por que é difícil</h2>
+<p>O Systems Manager só enxerga servidores que têm agente, permissão e caminho de rede até ele. Sem um dos três, o servidor some da lista, e nenhuma ferramenta funciona nele. Em sub-rede sem internet, o caminho precisa de VPC endpoints. E cada ferramenta tem um papel: rodar comando não é aplicar patch, guardar parâmetro não é guardar segredo com rotação, e o Session Manager não grava log de sessões feitas por SSH ou redirecionamento de porta. Na prova, o enunciado traz o sintoma e pede a peça.</p>
+
+<!-- AS PEÇAS -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>As peças</h2>
+
+<h3>1. O que um servidor precisa para ser gerenciado</h3>
+<p>"Nodes must be managed, which means SSM Agent is installed on the machine and the agent can communicate with the Systems Manager service" (o nó precisa ter o SSM Agent instalado e conseguir falar com o serviço). E "by default, AWS Systems Manager doesn't have permission to perform actions on your instances" (por padrão, ele não tem permissão). Duas formas de dar permissão:</p>
+<ul class="clean">
+  <li><strong>Default Host Management Configuration</strong> (a recomendada): exige IMDSv2 (a versão 2 do serviço de metadados) e um SSM Agent recente;</li>
+  <li><strong>perfil de instância</strong> com a política gerenciada <code>AmazonSSMManagedInstanceCore</code>.</li>
+</ul>
+<p>Servidor que não aparece como gerenciado? Confira, nesta ordem: agente instalado e rodando, permissão, e rede até os endpoints do serviço. O Systems Manager tem um runbook de diagnóstico para isso.</p>
+
+<h3>2. Run Command: o mesmo comando em muitos servidores</h3>
+<ul class="clean">
+  <li>Escolhe os alvos por <strong>tags</strong>, <strong>resource groups</strong> ou IDs; várias chaves funcionam como "e".</li>
+  <li><strong>Controle de concorrência</strong> (<code>max-concurrency</code>, padrão 50, número ou porcentagem) e <strong>controle de erros</strong> (<code>max-errors</code>, padrão 0): com 3, ele para de mandar o comando no quarto erro.</li>
+  <li>A saída vai para um bucket S3 ou para o CloudWatch Logs.</li>
+  <li>Não precisa de SSH; em instâncias EC2, não tem custo adicional.</li>
+</ul>
+<p>Em incidentes, é com ele que se troca uma chave SSH vazada em todos os servidores (aula 2.4) ou se coleta a memória de uma instância suspeita (aula 2.8).</p>
+
+<h3>3. Session Manager: terminal sem porta aberta</h3>
+<p>"Session Manager provides secure node management without the need to open inbound ports, maintain bastion hosts, or manage SSH keys" (sem abrir portas de entrada, sem bastion e sem chaves SSH). O acesso é controlado por políticas do IAM, por exemplo liberando <code>ssm:StartSession</code> só para instâncias específicas. Registro:</p>
+<ul class="clean">
+  <li>o CloudTrail registra as chamadas de API do Session Manager;</li>
+  <li>o conteúdo das sessões pode ir para o S3 e para o CloudWatch Logs, com ou sem KMS;</li>
+  <li>atenção: "Logging isn't available for Session Manager sessions that connect through port forwarding or SSH" (não há log de sessões por redirecionamento de porta ou SSH).</li>
+</ul>
+<p><strong>Em sub-rede privada sem internet</strong>, o agente precisa de VPC endpoints de interface: <code>ssm</code>, <code>ssmmessages</code> e <code>ec2messages</code> (agentes a partir da versão 3.3.40.0 usam o <code>ssmmessages</code> no lugar do <code>ec2messages</code> quando disponível). Opcionais: <code>kms</code> (criptografia), <code>logs</code> (CloudWatch Logs) e <code>s3</code>. O security group dos endpoints precisa aceitar a porta 443 da sub-rede privada. Mais na aula 3.10.</p>
+
+<h3>4. Parameter Store: configurações e segredos simples</h3>
+<ul class="clean">
+  <li>Tipos: <code>String</code>, <code>StringList</code> e <code>SecureString</code>, que o Parameter Store cifra com o KMS.</li>
+  <li><strong>Hierarquias</strong> por caminho, como <code>/hospital/prontuario/prod/db-senha</code>; a API <code>GetParametersByPath</code> busca todos de um caminho.</li>
+  <li>Guarda as <strong>100 versões</strong> mais recentes de cada parâmetro.</li>
+  <li>Referência a segredos do Secrets Manager pelo caminho <code>/aws/reference/secretsmanager/&lt;nome&gt;</code>. Para credenciais de banco, chaves de API e tokens, a própria documentação recomenda o Secrets Manager (aula 5.6).</li>
+  <li>Parâmetros públicos da AWS e de fornecedores acompanham as versões atuais de AMIs.</li>
+</ul>
+<table>
+  <tr><th></th><th>Standard</th><th>Advanced</th></tr>
+  <tr><td>Quantidade por conta e Região</td><td>10.000</td><td>100.000</td></tr>
+  <tr><td>Tamanho máximo do valor</td><td>4 KB</td><td>8 KB</td></tr>
+  <tr><td>Políticas de parâmetro</td><td>Não</td><td>Sim</td></tr>
+  <tr><td>Custo</td><td>Sem custo adicional</td><td>Cobrado</td></tr>
+</table>
+<p>As <strong>políticas de parâmetro</strong> (só Advanced, até 10 por parâmetro): <code>Expiration</code> (apaga numa data), <code>ExpirationNotification</code> (evento no EventBridge antes de expirar) e <code>NoChangeNotification</code> (evento se o parâmetro não mudar há um tempo, útil para lembrar de rotacionar). Dá para subir de Standard para Advanced, mas não voltar: o valor seria cortado de 8 KB para 4 KB.</p>
+
+<h3>5. Patch Manager: correções com regra</h3>
+<ul class="clean">
+  <li>Aplica atualizações de segurança e outras nos nós gerenciados. A forma recomendada hoje são as <strong>patch policies</strong>, configuradas pelo Quick Setup; também dá para usar janelas de manutenção ou o "Patch now".</li>
+  <li>A <strong>baseline</strong> diz o que é aprovado. Há uma baseline pronta por sistema operacional; a do Amazon Linux 2023 aprova patches de segurança "Critical" e "Important" (e correções de bugs) sete dias depois do lançamento, e a do Ubuntu aprova as de segurança na hora. A AWS avisa que as baselines prontas são exemplos, não recomendações; para regras próprias, crie uma baseline personalizada.</li>
+  <li>Um nó só pode ter uma baseline. Os <strong>patch groups</strong> são definidos pela tag de chave <code>Patch Group</code> ou <code>PatchGroup</code>.</li>
+  <li>O documento <code>AWS-RunPatchBaseline</code> aplica os patches em Linux, macOS e Windows.</li>
+  <li>A AWS não testa os patches antes de disponibilizá-los: teste em ambientes menos críticos primeiro.</li>
+</ul>
+
+<h3>6. Automation, Inventory, State Manager e OpsCenter</h3>
+<table>
+  <tr><th>Ferramenta</th><th>O que faz</th></tr>
+  <tr><td>Automation</td><td>Roda runbooks: à mão, como alvo de regras do EventBridge, em janelas de manutenção, com aprovação manual, e como remediação de regras do AWS Config (aula 1.16). Também controla concorrência e limite de erros</td></tr>
+  <tr><td>Inventory</td><td>Coleta <strong>só metadados</strong> dos nós (aplicações, arquivos, rede, atualizações do Windows, serviços), no mínimo a cada 30 minutos; com o resource data sync, centraliza num bucket S3 e consulta pelo Athena entre contas e Regiões</td></tr>
+  <tr><td>State Manager</td><td>Mantém um estado definido (antivírus instalado, agente atualizado) por agenda (aula 1.16)</td></tr>
+  <tr><td>OpsCenter</td><td>Lugar central para ver, investigar e resolver itens operacionais (OpsItems); alarmes do CloudWatch e eventos do EventBridge criam OpsItems, e cada um liga runbooks de Automation para remediar</td></tr>
+</table>
+<p>Avisos de mudança: a página antiga do Session Manager no console será descontinuada em 31 de dezembro de 2026 (tudo foi para o console unificado), e o nível gratuito do Automation não vale para clientes novos desde 14 de agosto de 2025.</p>
+
+<div class="key">
+  <strong>Ideia central</strong>
+  Sem agente, permissão (<code>AmazonSSMManagedInstanceCore</code> ou Default Host Management Configuration) e rede, nada funciona; em sub-rede privada, endpoints <code>ssm</code>, <code>ssmmessages</code> e <code>ec2messages</code>. Run Command roda comandos em lotes com controle de erros; Session Manager dá terminal sem porta, bastion ou chave, com log no S3 e CloudWatch (não em port forwarding); Parameter Store guarda configurações, com políticas de expiração só no Advanced; Patch Manager aplica correções por baseline; Automation roda runbooks, inclusive como remediação.
+</div>
+
+<!-- COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<ol class="clean">
+  <li><strong>Os 40 invisíveis:</strong> estavam em sub-redes sem internet. Lia cria os endpoints <code>ssm</code>, <code>ssmmessages</code> e <code>ec2messages</code>, com security group aceitando a 443, e confere o perfil com <code>AmazonSSMManagedInstanceCore</code>. Todos aparecem.</li>
+  <li><strong>Onde está o pacote:</strong> o Inventory, já ligado, mostra a versão instalada em cada servidor; uma consulta no Athena lista os 220 afetados.</li>
+  <li><strong>Correção:</strong> uma baseline personalizada aprova o patch da vulnerabilidade; o <code>AWS-RunPatchBaseline</code> roda por tag, com concorrência de 10% e parada no quinto erro, primeiro nos servidores de teste.</li>
+  <li><strong>Senha do banco:</strong> vai para um parâmetro <code>SecureString</code> em <code>/inga/prontuario/prod/db-senha</code>; a aplicação lê o parâmetro, e o arquivo é limpo. Para rotação automática, a equipe planeja migrar o segredo para o Secrets Manager.</li>
+  <li><strong>Fim do bastion:</strong> o time passa a usar o Session Manager, com log no CloudWatch Logs cifrado com KMS e permissão de <code>ssm:StartSession</code> só para as instâncias de cada equipe. O bastion e a porta 22 são removidos.</li>
+</ol>
+
+<h3>Consequências de fazer errado</h3>
+<table>
+  <tr><th>Erro</th><th>O que acontece</th></tr>
+  <tr><td>Esquecer os endpoints em sub-rede privada</td><td>Os servidores não aparecem no Systems Manager</td></tr>
+  <tr><td>Run Command em todos de uma vez, sem limite de erros</td><td>Um script com defeito derruba a frota inteira</td></tr>
+  <tr><td>Usar política de parâmetro no tier Standard</td><td>Não é suportado; precisa ser Advanced</td></tr>
+  <tr><td>Acessar por port forwarding e esperar log da sessão</td><td>Esse tipo de sessão não é registrado pelo Session Manager</td></tr>
+  <tr><td>Confiar cegamente na baseline pronta</td><td>Ela é exemplo; pode não aprovar o patch urgente no prazo que você precisa</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>AmazonSSMManagedInstanceCore</dt>
+  <dd>Política gerenciada que dá ao perfil da instância as permissões básicas do Systems Manager.</dd>
+  <dt>Run Command</dt>
+  <dd>Executa documentos em muitos nós, com controle de concorrência e de erros.</dd>
+  <dt>Session Manager</dt>
+  <dd>Terminal no servidor sem porta de entrada, bastion ou chave SSH. <span class="avoid">Evite: achar que sessões por SSH ou port forwarding são gravadas.</span></dd>
+  <dt>Parameter Store Advanced</dt>
+  <dd>Até 100.000 parâmetros de até 8 KB, com políticas de expiração e notificação.</dd>
+  <dt>Patch baseline</dt>
+  <dd>Regras de quais patches são aprovados; um nó tem uma só.</dd>
+  <dt>OpsCenter</dt>
+  <dd>Central de itens operacionais (OpsItems), com runbooks para remediar.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Instâncias EC2 numa sub-rede privada sem NAT nem internet gateway não aparecem como gerenciadas no Systems Manager. Elas têm o SSM Agent e o perfil com AmazonSSMManagedInstanceCore. O que falta?</p>
+  <button data-ok="0">Abrir a porta 22 no security group das instâncias.</button>
+  <button data-ok="1">Criar VPC endpoints de interface para ssm, ssmmessages e ec2messages, com security group aceitando a porta 443.</button>
+  <button data-ok="0">Criar um bastion host na sub-rede pública.</button>
+  <button data-ok="0">Mudar o tier do Parameter Store para Advanced.</button>
+  <div class="why">O agente precisa de caminho de rede até o serviço. Sem internet, isso vem pelos endpoints <code>ssm</code>, <code>ssmmessages</code> e <code>ec2messages</code>. Porta 22 e bastion não têm relação.</div>
+</div>
+
+<div class="q">
+  <p>2. Uma empresa quer eliminar o bastion host e as chaves SSH, sem abrir portas de entrada, e guardar o registro das sessões de terminal. O que usar?</p>
+  <button data-ok="0">EC2 Instance Connect com a porta 22 aberta para a internet.</button>
+  <button data-ok="0">Run Command com saída no S3.</button>
+  <button data-ok="1">Session Manager, com log das sessões no S3 ou no CloudWatch Logs.</button>
+  <button data-ok="0">EC2 Serial Console para todos os usuários.</button>
+  <div class="why">O Session Manager não precisa de portas de entrada, bastion ou chaves SSH, e grava as sessões no S3 ou no CloudWatch Logs (exceto as feitas por SSH ou port forwarding).</div>
+</div>
+
+<div class="q">
+  <p>3. Um time quer que um parâmetro com uma credencial temporária seja apagado automaticamente numa data e que o time seja avisado dois dias antes. Qual configuração atende?</p>
+  <button data-ok="1">Parâmetro no tier Advanced com as políticas Expiration e ExpirationNotification.</button>
+  <button data-ok="0">Parâmetro no tier Standard com a política Expiration.</button>
+  <button data-ok="0">Um alarme do CloudWatch sobre o parâmetro.</button>
+  <button data-ok="0">Uma association do State Manager.</button>
+  <div class="why">Políticas de parâmetro existem só no tier Advanced. Expiration apaga na data; ExpirationNotification gera um evento no EventBridge antes.</div>
+</div>
+
+<div class="q">
+  <p>4. Um script precisa ser executado em 500 instâncias marcadas com a tag Ambiente=Prod, no máximo 25 por vez, parando se mais de 5 falharem. Como fazer?</p>
+  <button data-ok="0">Entrar por SSH em cada instância a partir de um bastion.</button>
+  <button data-ok="0">Criar uma regra do Config para cada instância.</button>
+  <button data-ok="0">Usar o Inventory para executar o script.</button>
+  <button data-ok="1">Run Command com alvo pela tag, max-concurrency 25 e max-errors 5.</button>
+  <div class="why">O Run Command escolhe alvos por tag e tem controle de concorrência e de erros. O Inventory só coleta metadados.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03-domain2.html">SCS-C03 exam guide, Content Domain 2: Incident Response</a> (início do guia: <a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03.html">exam guide</a>). Habilidades 2.1.1 e 2.1.4.</li>
+  <li><a href="https://docs.aws.amazon.com/systems-manager/latest/userguide/what-is-systems-manager.html">What is AWS Systems Manager?</a> e <a href="https://docs.aws.amazon.com/systems-manager/latest/userguide/setup-instance-permissions.html">instance permissions</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/systems-manager/latest/userguide/execute-remote-commands.html">Run Command</a>, <a href="https://docs.aws.amazon.com/systems-manager/latest/userguide/send-commands-multiple.html">running commands at scale</a> e <a href="https://docs.aws.amazon.com/systems-manager/latest/userguide/sysman-rc-setting-up-cwlogs.html">output to CloudWatch Logs</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager.html">Session Manager</a>, <a href="https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager-logging.html">session logging</a> e <a href="https://docs.aws.amazon.com/systems-manager/latest/userguide/setup-create-vpc.html">VPC endpoints</a>. <span class="next">Leia a seguir</span></li>
+  <li><a href="https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-parameter-store.html">Parameter Store</a>, <a href="https://docs.aws.amazon.com/systems-manager/latest/userguide/parameter-store-advanced-parameters.html">tiers</a>, <a href="https://docs.aws.amazon.com/systems-manager/latest/userguide/parameter-store-policies.html">parameter policies</a> e <a href="https://docs.aws.amazon.com/systems-manager/latest/userguide/integration-ps-secretsmanager.html">referencing Secrets Manager secrets</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/systems-manager/latest/userguide/patch-manager.html">Patch Manager</a>, <a href="https://docs.aws.amazon.com/systems-manager/latest/userguide/patch-manager-predefined-and-custom-patch-baselines.html">patch baselines</a>, <a href="https://docs.aws.amazon.com/systems-manager/latest/userguide/patch-manager-patch-groups.html">patch groups</a> e <a href="https://docs.aws.amazon.com/systems-manager/latest/userguide/patch-manager-aws-runpatchbaseline.html">AWS-RunPatchBaseline</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-automation.html">Automation</a>, <a href="https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-inventory.html">Inventory</a> e <a href="https://docs.aws.amazon.com/systems-manager/latest/userguide/OpsCenter.html">OpsCenter</a>.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>
