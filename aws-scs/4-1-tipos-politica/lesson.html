@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>4.1 Tipos de política | SCS-C03</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; margin: 0 0 18px; }
+  pre .cm { color: #8C9BAB; } pre .kw { color: #9DB8E8; } pre .st { color: #E2C59A; }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  svg .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, pre, .box { break-inside: avoid; }
+  }
+</style>
+<style id="tl-css">.tempo-leitura{color:#5B6875;font-size:14px;margin:-4px 0 18px}</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">SCS-C03</a> / Domínio 4 / 4.1</p>
+<h1>4.1 Tipos de política</h1>
+<p class="tempo-leitura">Tempo de leitura: cerca de 13 min</p>
+<p class="promise">Na AWS, as permissões vivem em documentos chamados políticas, presos em lugares diferentes: na pessoa, no recurso, na conta inteira, numa sessão. Alguns desses documentos dão permissão; outros só colocam um teto. Esta aula ensina cada tipo, onde ele fica, se concede ou só limita, e quando usar cada um. A lógica de como todos são avaliados juntos vem na aula 4.3.</p>
+
+<div class="box">
+  <strong>O que o guia oficial do exame pede aqui</strong>
+  <p>Domínio 4 (Identity and Access Management, 20% da prova), tarefa 4.2: "Design, implement, and troubleshoot authorization strategies" (projetar, implementar e investigar estratégias de autorização). Habilidade 4.2.1: controles de autorização, citando políticas de recurso para acesso entre contas e trust policies de roles. Habilidade 4.2.3: políticas de menor privilégio, citando permission boundaries e session policies.</p>
+</div>
+
+<figure aria-label="Mapa da aula: políticas que concedem (identidade e recurso) e políticas que só limitam (boundary, SCP, RCP, session policy)">
+<svg viewBox="0 0 720 210" role="img">
+  <rect x="10" y="10" width="330" height="190" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="175" y="36" text-anchor="middle" font-size="13" fill="#2F8A5B">Concedem permissão</text>
+  <rect x="30" y="55" width="290" height="40" rx="4" fill="#FFFFFF" stroke="#2F8A5B"/>
+  <text x="175" y="80" text-anchor="middle" font-size="13" fill="#263444">Identity-based (na pessoa ou role)</text>
+  <rect x="30" y="105" width="290" height="40" rx="4" fill="#FFFFFF" stroke="#2F8A5B"/>
+  <text x="175" y="130" text-anchor="middle" font-size="13" fill="#263444">Resource-based (no recurso)</text>
+  <rect x="30" y="155" width="290" height="35" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/>
+  <text x="175" y="177" text-anchor="middle" font-size="12" fill="#4A5D72">ACL do S3 (legado, desligada)</text>
+  <rect x="380" y="10" width="330" height="190" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="545" y="36" text-anchor="middle" font-size="13" fill="#5B4630">Só limitam (tetos)</text>
+  <text x="545" y="70" text-anchor="middle" font-size="13" fill="#5B4630">Permission boundary</text>
+  <text x="545" y="100" text-anchor="middle" font-size="13" fill="#5B4630">SCP (principais da conta)</text>
+  <text x="545" y="130" text-anchor="middle" font-size="13" fill="#5B4630">RCP (recursos da conta)</text>
+  <text x="545" y="160" text-anchor="middle" font-size="13" fill="#5B4630">Session policy</text>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 6 palavras</strong>
+  <dl>
+    <dt>IAM (Identity and Access Management)</dt>
+    <dd>Gestão de identidade e acesso: o serviço que responde "quem é você" e "o que você pode fazer".</dd>
+    <dt>Política</dt>
+    <dd>Documento JSON com regras de permissão: <code>Effect</code> (Allow ou Deny), <code>Action</code>, <code>Resource</code> e, às vezes, <code>Condition</code> e <code>Principal</code> (detalhes na aula 4.2).</dd>
+    <dt>Principal</dt>
+    <dd>Quem faz o pedido: usuário IAM, role, sessão de role, serviço da AWS ou outra conta.</dd>
+    <dt>Role</dt>
+    <dd>Identidade sem senha fixa que alguém assume para receber credenciais temporárias. A <strong>trust policy</strong> da role diz quem pode assumi-la.</dd>
+    <dt>AWS Organizations</dt>
+    <dd>Serviço que agrupa várias contas de uma empresa sob uma conta de gestão (management account), organizadas em OUs (unidades organizacionais).</dd>
+    <dt>Conceder e limitar</dt>
+    <dd>Conceder é dar uma permissão. Limitar é pôr um teto: mesmo que algo seja concedido, não passa dele.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>A analogia</h2>
+<h3>As regras de acesso de uma rede de escritórios</h3>
+<p>Uma empresa com várias filiais controla o acesso de muitos jeitos. O <strong>crachá</strong> de cada funcionário diz quais salas ele abre. Na porta de algumas salas há uma <strong>lista de convidados</strong>, que pode incluir gente de outras empresas. Cada cargo tem um <strong>teto</strong>: mesmo que o gerente libere tudo no crachá de um estagiário, o estagiário nunca abre a sala do cofre. A <strong>matriz</strong> manda regras que valem para todos os funcionários de uma filial, e outras regras que valem para as salas da filial, mesmo para visitantes de fora. Um <strong>crachá de visitante</strong> de um dia abre só uma parte do que a pessoa abriria normalmente. E caixas antigas ainda têm uma <strong>etiqueta</strong> colada dizendo quem pode mexer, um sistema que a empresa está aposentando.</p>
+<table>
+  <tr><th>Na empresa</th><th>Na AWS</th></tr>
+  <tr><td>Crachá do funcionário</td><td>Identity-based policy (no usuário, grupo ou role)</td></tr>
+  <tr><td>Lista de convidados na porta da sala</td><td>Resource-based policy (no bucket, chave, fila)</td></tr>
+  <tr><td>Teto do cargo</td><td>Permission boundary</td></tr>
+  <tr><td>Regra da matriz para os funcionários da filial</td><td>SCP (service control policy)</td></tr>
+  <tr><td>Regra da matriz para as salas da filial, até para visitantes</td><td>RCP (resource control policy)</td></tr>
+  <tr><td>Crachá de visitante de um dia</td><td>Session policy</td></tr>
+  <tr><td>Etiqueta antiga em cada caixa</td><td>ACL do S3 (legado)</td></tr>
+</table>
+
+<!-- CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>Os pedidos de acesso da Seriguela Games</h3>
+<p>O estúdio fictício Seriguela Games tem 8 contas na AWS. Numa mesma semana, a analista de segurança Marina recebe quatro pedidos. O time de jogos quer criar as próprias roles para as funções Lambda, sem pedir ao time de segurança toda vez. Um parceiro de publicação, em outra conta, precisa ler os arquivos de build de um bucket. A diretoria quer que nenhuma conta, nem por engano, desligue o CloudTrail, e que nenhum bucket da empresa possa ser lido por contas de fora da organização. E o suporte precisa de acesso temporário, só de leitura, a uma conta de produção. Marina precisa escolher o tipo de política certo para cada pedido.</p>
+
+<!-- O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></svg></span>Por que é difícil</h2>
+<p>Todos esses tipos usam o mesmo formato JSON, então parecem iguais. A diferença está em onde ficam e no que fazem. O erro mais comum é achar que um teto dá permissão: uma SCP com Allow, sozinha, não libera nada. O segundo erro é esquecer quem cada teto alcança: a SCP não atinge a conta de gestão, a RCP só vale para certos serviços. A prova cobra exatamente essas fronteiras.</p>
+
+<!-- AS PEÇAS -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>As peças</h2>
+
+<h3>1. A tabela que resume tudo</h3>
+<table>
+  <tr><th>Tipo</th><th>Presa em</th><th>Concede?</th><th>Para quê</th></tr>
+  <tr><td>Identity-based (managed ou inline)</td><td>Usuário, grupo, role</td><td>Sim</td><td>O que aquele principal pode fazer</td></tr>
+  <tr><td>Resource-based</td><td>Recurso (bucket, chave KMS, fila, função, segredo; a trust policy da role também é uma)</td><td>Sim</td><td>Quem, inclusive outra conta, pode usar o recurso</td></tr>
+  <tr><td>Permission boundary</td><td>Usuário ou role</td><td><strong>Não</strong></td><td>Teto das políticas de identidade; delegar criação de roles com segurança</td></tr>
+  <tr><td>SCP</td><td>Conta, OU ou raiz da organização</td><td><strong>Não</strong></td><td>Teto para os principais das contas-membro</td></tr>
+  <tr><td>RCP</td><td>Conta, OU ou raiz da organização</td><td><strong>Não</strong></td><td>Teto para o que se faz com os recursos das contas-membro, por qualquer principal</td></tr>
+  <tr><td>Session policy</td><td>Uma sessão temporária do STS</td><td><strong>Não</strong></td><td>Reduzir as permissões de uma sessão</td></tr>
+  <tr><td>ACL (S3, legado)</td><td>Bucket ou objeto</td><td>Sim, só entre contas</td><td>Legado; mantenha desligada</td></tr>
+</table>
+<p>Regra de ouro: tetos (boundary, SCP, RCP, session policy) <strong>nunca dão</strong> permissão, só limitam. Nas palavras da documentação, "SCPs do not grant permissions" e "RCPs do not grant permissions". Quem concede é a política de identidade ou a de recurso.</p>
+<p>Observação: a documentação atual do IAM lista dez tipos de política. Além dos da tabela, há a política de VPC endpoint (aula 5.10), o compartilhamento pelo AWS RAM (aula 6.10) e as scope down policies; para a prova, os sete da tabela são o centro.</p>
+
+<h3>2. Identity-based: AWS managed, customer managed e inline</h3>
+<table>
+  <tr><th>Tipo</th><th>Quem cria e altera</th><th>Quando usar</th></tr>
+  <tr><td>AWS managed</td><td>A AWS; você não pode alterar, e ela pode atualizar</td><td>Começar rápido; a própria documentação diz que elas não dão menor privilégio</td></tr>
+  <tr><td>Customer managed</td><td>Sua conta; guarda até 5 versões</td><td>O padrão recomendado: "the most secure way to grant least privilege"</td></tr>
+  <tr><td>Inline</td><td>Escrita dentro de uma identidade; some quando a identidade é apagada</td><td>Relação estrita de um para um entre política e identidade</td></tr>
+</table>
+<ul class="clean">
+  <li>A documentação recomenda, na maioria dos casos, políticas gerenciadas em vez de inline.</li>
+  <li>Limites que caem: uma política gerenciada tem no máximo 6.144 caracteres (espaços não contam). Por padrão, até 10 políticas gerenciadas por usuário e 20 por role (aumentáveis para 20 e 25). Inline somadas: 2.048 caracteres por usuário, 5.120 por grupo, 10.240 por role. A trust policy de uma role tem 2.048 caracteres por padrão, até 8.192.</li>
+</ul>
+
+<h3>3. Resource-based: a política presa no recurso</h3>
+<ul class="clean">
+  <li>São sempre inline e precisam do elemento <code>Principal</code>, dizendo quem recebe o acesso.</li>
+  <li>São a forma de liberar acesso para <strong>outra conta</strong>. No acesso entre contas, os dois lados precisam permitir: a resource-based policy na conta dona do recurso e a identity-based policy na conta de quem pede. Dentro da mesma conta, as duas são avaliadas juntas.</li>
+  <li>A <strong>trust policy</strong> de uma role é uma resource-based policy: o recurso é a role, e ela diz quem pode assumi-la.</li>
+</ul>
+
+<h3>4. Permission boundary: o teto de uma identidade</h3>
+<ul class="clean">
+  <li>"A permissions boundary is an advanced feature for using a managed policy to set the maximum permissions that an identity-based policy can grant to an IAM entity." A permissão efetiva é a <strong>interseção</strong> da política de identidade com o boundary.</li>
+  <li>Uso clássico: <strong>delegar</strong> a criação de roles. O time pode criar roles, mas uma condição <code>iam:PermissionsBoundary</code> na política dele exige que toda role criada receba o boundary da empresa. Assim, ninguém cria uma role mais poderosa que o teto.</li>
+  <li>Detalhe: o boundary limita as políticas de identidade. Uma resource-based policy que cita diretamente o ARN de um usuário da mesma conta não é limitada pela ausência de permissão no boundary; já quando cita o ARN de uma role, é limitada. Um Deny explícito no boundary vale sempre.</li>
+</ul>
+
+<h3>5. SCP e RCP: os tetos da organização</h3>
+<table>
+  <tr><th></th><th>SCP</th><th>RCP</th></tr>
+  <tr><td>Limita</td><td>O que os <strong>principais</strong> das contas-membro podem fazer</td><td>O que pode ser feito com os <strong>recursos</strong> das contas-membro, por qualquer principal, de dentro ou de fora da organização</td></tr>
+  <tr><td>Usuário root da conta-membro</td><td>Afetado</td><td>Afetado</td></tr>
+  <tr><td>Conta de gestão</td><td>Não afetada</td><td>Não afetada</td></tr>
+  <tr><td>Service-linked roles</td><td>Não afetadas</td><td>Não afetadas</td></tr>
+  <tr><td>Serviços</td><td>Todos</td><td>Só os da lista, entre eles S3, STS, KMS, SQS e Secrets Manager; não vale para as chaves gerenciadas pela AWS no KMS</td></tr>
+  <tr><td>Política padrão</td><td><code>FullAWSAccess</code>, anexada a tudo; não a remova sem colocar outra no lugar</td><td>Detalhes na aula 6.2</td></tr>
+</table>
+<ul class="clean">
+  <li>Por a SCP não atingir a conta de gestão, não rode cargas de trabalho nela.</li>
+  <li>Exemplo de uso: SCP negando <code>cloudtrail:StopLogging</code> nas contas-membro; RCP negando acesso aos buckets da organização para quem não for da organização (perímetro de dados, aula 6.2).</li>
+</ul>
+
+<h3>6. Session policy e ACL</h3>
+<ul class="clean">
+  <li><strong>Session policy</strong>: passada ao criar uma sessão temporária com <code>AssumeRole</code>, <code>AssumeRoleWithSAML</code>, <code>AssumeRoleWithWebIdentity</code> ou <code>GetFederationToken</code>: uma política inline e até 10 ARNs de políticas gerenciadas, somando até 2.048 caracteres. A sessão fica com a interseção entre as permissões da role e a session policy. Útil para dar a uma tarefa só parte do que a role pode.</li>
+  <li><strong>ACL do S3</strong>: sistema antigo de permissões por bucket e objeto, que só concede entre contas. Todo bucket novo nasce com Object Ownership em <strong>Bucket owner enforced</strong>: ACLs desligadas e o dono do bucket dono de todos os objetos. A AWS recomenda manter assim, salvo quando for preciso controlar o acesso objeto a objeto.</li>
+</ul>
+
+<div class="key">
+  <strong>Ideia central</strong>
+  Concedem: identity-based (prefira customer managed; inline só para um a um) e resource-based (inline, com <code>Principal</code>; é como se libera outra conta, e entre contas os dois lados precisam permitir). Só limitam: permission boundary (teto da identidade; delegue criação de roles exigindo <code>iam:PermissionsBoundary</code>), SCP (principais das contas-membro, inclusive root; não a conta de gestão nem service-linked roles), RCP (recursos das contas-membro, por qualquer principal; só alguns serviços) e session policy (interseção numa sessão). ACL do S3: legado, desligada por padrão.
+</div>
+
+<!-- COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<ol class="clean">
+  <li><strong>Time de jogos criando roles</strong>: Marina dá ao time uma customer managed policy que permite <code>iam:CreateRole</code> só com a condição <code>iam:PermissionsBoundary</code> igual ao boundary <code>SeriguelaLambdaBoundary</code>. As roles criadas nunca passam desse teto.</li>
+  <li><strong>Parceiro lendo o bucket</strong>: uma bucket policy (resource-based) com o <code>Principal</code> da role do parceiro e só <code>s3:GetObject</code> no prefixo de builds. Na conta do parceiro, a role dele precisa de uma identity-based policy que também permita.</li>
+  <li><strong>Ninguém desliga o CloudTrail</strong>: uma SCP na raiz negando <code>cloudtrail:StopLogging</code> e <code>cloudtrail:DeleteTrail</code>. Marina lembra que a conta de gestão não é atingida e não roda nada nela.</li>
+  <li><strong>Buckets fechados para fora da organização</strong>: uma RCP para o S3 negando acesso a principais de fora da organização, com as exceções necessárias. Isso vale até se alguém colocar uma bucket policy aberta por engano, desde que o parceiro seja tratado como exceção.</li>
+  <li><strong>Suporte temporário</strong>: o suporte assume uma role de leitura passando uma session policy que reduz o acesso a CloudWatch e logs daquela aplicação.</li>
+</ol>
+
+<h3>Consequências de fazer errado</h3>
+<table>
+  <tr><th>Erro</th><th>O que acontece</th></tr>
+  <tr><td>Achar que uma SCP com Allow libera algo</td><td>Nada é liberado sem uma política de identidade ou de recurso</td></tr>
+  <tr><td>Rodar cargas na conta de gestão</td><td>Nenhuma SCP protege aquela conta</td></tr>
+  <tr><td>Remover a <code>FullAWSAccess</code> sem substituir</td><td>Tudo nas contas atingidas fica negado</td></tr>
+  <tr><td>Liberar outra conta só na bucket policy</td><td>O pedido falha se a role do outro lado não tiver permissão</td></tr>
+  <tr><td>Deixar o time criar roles sem boundary</td><td>Alguém cria uma role de administrador e escala privilégio</td></tr>
+  <tr><td>Usar RCP para um serviço fora da lista</td><td>A RCP não tem efeito ali</td></tr>
+  <tr><td>Religar ACLs no S3 sem necessidade</td><td>Permissões espalhadas por objeto, difíceis de auditar</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>Identity-based policy</dt>
+  <dd>Política presa num usuário, grupo ou role; concede.</dd>
+  <dt>Resource-based policy</dt>
+  <dd>Política presa num recurso, com <code>Principal</code>; concede, inclusive para outra conta.</dd>
+  <dt>Customer managed policy</dt>
+  <dd>Política reutilizável criada pela sua conta; o padrão recomendado.</dd>
+  <dt>Permission boundary</dt>
+  <dd>Teto para as políticas de identidade de um usuário ou role. <span class="avoid">Evite: achar que concede.</span></dd>
+  <dt>SCP</dt>
+  <dd>Teto para os principais das contas-membro. <span class="avoid">Evite: esquecer que a conta de gestão fica fora.</span></dd>
+  <dt>RCP</dt>
+  <dd>Teto para os recursos das contas-membro, por qualquer principal, em serviços suportados.</dd>
+  <dt>Session policy</dt>
+  <dd>Política passada ao criar uma sessão temporária, que reduz o que a sessão pode.</dd>
+  <dt>Object Ownership</dt>
+  <dd>Configuração do bucket S3; em Bucket owner enforced, as ACLs ficam desligadas.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Desenvolvedores precisam criar roles IAM para suas aplicações, mas a segurança quer garantir que nenhuma role criada por eles tenha mais permissões que um limite definido pela empresa. Qual é a solução?</p>
+  <button data-ok="0">Uma SCP que permite iam:CreateRole.</button>
+  <button data-ok="1">Um permission boundary obrigatório: a política dos desenvolvedores só permite criar roles com a condição iam:PermissionsBoundary apontando para o boundary da empresa.</button>
+  <button data-ok="0">Uma session policy anexada a cada role criada.</button>
+  <button data-ok="0">Uma resource-based policy em cada role.</button>
+  <div class="why">O boundary é o teto das políticas de identidade, e a condição iam:PermissionsBoundary obriga quem cria a anexá-lo. A SCP não concede permissão e não serve para exigir boundary em cada role.</div>
+</div>
+
+<div class="q">
+  <p>2. Uma SCP na raiz da organização nega ec2:TerminateInstances. Mesmo assim, um administrador conseguiu encerrar uma instância. Qual é a explicação mais provável?</p>
+  <button data-ok="0">O administrador usou o usuário root de uma conta-membro.</button>
+  <button data-ok="0">SCPs só valem para usuários IAM, não para roles.</button>
+  <button data-ok="1">A instância estava na conta de gestão, que não é afetada por SCPs.</button>
+  <button data-ok="0">A SCP precisava de um Allow para funcionar.</button>
+  <div class="why">SCPs afetam todos os usuários e roles das contas-membro, inclusive o root, mas não a conta de gestão.</div>
+</div>
+
+<div class="q">
+  <p>3. Uma empresa quer garantir que nenhum bucket S3 das contas-membro possa ser acessado por principais de fora da organização, mesmo que alguém escreva uma bucket policy aberta. Qual tipo de política atende?</p>
+  <button data-ok="0">Uma SCP, que limita os principais das contas-membro.</button>
+  <button data-ok="0">Um permission boundary em cada usuário.</button>
+  <button data-ok="0">Uma ACL em cada bucket.</button>
+  <button data-ok="1">Uma RCP, que limita o que se pode fazer com os recursos das contas-membro, inclusive por principais externos.</button>
+  <div class="why">A SCP limita os principais da própria organização; um principal de outra conta não é atingido por ela. A RCP limita o acesso aos recursos, seja quem for o principal, e o S3 está entre os serviços suportados.</div>
+</div>
+
+<div class="q">
+  <p>4. Um bucket na conta A tem uma bucket policy permitindo s3:GetObject para uma role da conta B. A role na conta B não tem nenhuma política que mencione o S3. O acesso funciona?</p>
+  <button data-ok="0">Sim, a bucket policy basta.</button>
+  <button data-ok="1">Não; no acesso entre contas, a identity-based policy na conta B também precisa permitir.</button>
+  <button data-ok="0">Sim, desde que a ACL do bucket esteja ligada.</button>
+  <button data-ok="0">Não, porque bucket policies não aceitam outras contas.</button>
+  <div class="why">Entre contas, precisa haver permissão nos dois lados: a resource-based policy na conta dona do recurso e a identity-based policy na conta de quem pede.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03-domain4.html">SCS-C03 exam guide, Content Domain 4: Identity and Access Management</a> (início do guia: <a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03.html">exam guide</a>). Tarefa 4.2, habilidades 4.2.1 e 4.2.3.</li>
+  <li>IAM: <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies.html">policies and permissions</a> (inclui session policies), <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_managed-vs-inline.html">managed and inline policies</a>, <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies-choosing-managed-or-inline.html">choosing</a>, <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_identity-vs-resource.html">identity-based vs resource-based</a>, <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_boundaries.html">permissions boundaries</a> e <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_iam-quotas.html">quotas</a>. <span class="next">Leia a seguir</span></li>
+  <li>Organizations: <a href="https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html">SCPs</a> e <a href="https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_rcps.html">RCPs</a>.</li>
+  <li>S3: <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/about-object-ownership.html">Object Ownership</a>.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>
