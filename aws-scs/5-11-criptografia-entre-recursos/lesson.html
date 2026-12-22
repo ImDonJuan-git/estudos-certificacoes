@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>5.11 Criptografia entre recursos | SCS-C03</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  .note { color: var(--muted); font-size: 14.5px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, .box { break-inside: avoid; }
+  }
+</style>
+<style id="tl-css">.tempo-leitura{color:#5B6875;font-size:14px;margin:-4px 0 18px}</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">SCS-C03</a> / Domínio 5 / 5.11</p>
+<h1>5.11 Criptografia entre recursos</h1>
+<p class="tempo-leitura">Tempo de leitura: cerca de 12 min</p>
+<p class="promise">Proteger a conexão do cliente não basta quando o dado depois viaja entre as máquinas de um cluster. Esta aula mostra quando o hardware Nitro já criptografa sozinho, o que é preciso ligar no EMR, no EKS, no SageMaker AI e no OpenSearch, e como os Nitro Enclaves isolam o processamento mais sensível.</p>
+
+<div class="box">
+  <strong>O que o guia oficial do exame pede aqui</strong>
+  <p>Domínio 5, tarefa 5.1: "Design and implement controls for data in transit". Habilidade 5.1.3: "Design and configure inter-resource encryption in transit", com exemplos como as configurações de criptografia entre nós do Amazon EMR, do Amazon EKS e do SageMaker AI, e a criptografia do Nitro.</p>
+</div>
+
+<figure aria-label="Mapa da aula: tráfego entre nós de um cluster; cada trecho precisa da própria proteção">
+<svg viewBox="0 0 720 220" role="img">
+  <defs>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+  </defs>
+  <rect x="10" y="80" width="140" height="60" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="80" y="115" text-anchor="middle" font-size="13" fill="#1B2632">Cliente</text>
+  <rect x="230" y="20" width="480" height="180" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="470" y="44" text-anchor="middle" font-size="12" fill="#5B4630">Cluster (EMR, EKS, SageMaker AI, OpenSearch)</text>
+  <rect x="260" y="80" width="120" height="60" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/>
+  <text x="320" y="115" text-anchor="middle" font-size="13" fill="#1B2632">Nó 1</text>
+  <rect x="430" y="80" width="120" height="60" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/>
+  <text x="490" y="115" text-anchor="middle" font-size="13" fill="#1B2632">Nó 2</text>
+  <rect x="590" y="80" width="100" height="60" rx="4" fill="#ECEAFB" stroke="#5A4BD1"/>
+  <text x="640" y="115" text-anchor="middle" font-size="12" fill="#5A4BD1">Enclave</text>
+  <line x1="150" y1="110" x2="258" y2="110" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ab)"/>
+  <text x="204" y="100" text-anchor="middle" font-size="11" fill="#4A5D72">TLS</text>
+  <line x1="380" y1="110" x2="428" y2="110" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ab)"/>
+  <line x1="550" y1="110" x2="588" y2="110" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ab)"/>
+  <text x="405" y="170" text-anchor="middle" font-size="11" fill="#5B4630">entre nós: ligar ou confiar no Nitro?</text>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 6 palavras</strong>
+  <dl>
+    <dt>Cluster e nó</dt>
+    <dd>Cluster é um grupo de servidores trabalhando juntos; cada servidor é um nó.</dd>
+    <dt>Criptografia entre nós (node-to-node)</dt>
+    <dd>Criptografar o tráfego que um nó do cluster manda para outro, dentro da própria rede.</dd>
+    <dt>Nitro</dt>
+    <dd>O sistema de hardware e software dos servidores modernos da AWS; em tipos compatíveis, ele criptografa sozinho o tráfego entre instâncias.</dd>
+    <dt>Security configuration (configuração de segurança do EMR)</dt>
+    <dd>Um conjunto salvo de opções de criptografia e autenticação que o EMR aplica ao criar um cluster.</dd>
+    <dt>Envelope encryption (criptografia em envelope)</dt>
+    <dd>O dado é criptografado com uma chave de dados, e essa chave é criptografada por uma KMS key (aula 5.3).</dd>
+    <dt>Nitro Enclave</dt>
+    <dd>Uma área isolada dentro de uma instância EC2, sem disco permanente, sem acesso interativo e sem rede externa.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20h20M4 20V10l5 3V10l5 3V10l5 3v7"/></svg></span>A analogia</h2>
+<h3>A fábrica com esteiras</h3>
+<p>Uma fábrica recebe matéria-prima por caminhão blindado. Lá dentro, as peças passam de uma estação para outra por <strong>esteiras</strong>. Na ala nova, as esteiras já vêm <strong>cobertas de fábrica</strong>, mas só entre máquinas do mesmo galpão, sem passar por nenhum desvio. Na ala antiga, alguém precisa <strong>instalar a cobertura antes de ligar a linha</strong>, seguindo um manual; depois de ligada, não dá para trocar o manual. E a fórmula secreta é misturada numa <strong>sala sem janelas</strong>, sem porta para a rua, com só uma portinhola para a sala vizinha; o cofre da fórmula só abre para quem prova, com uma impressão digital da própria sala, que é aquela sala.</p>
+<table>
+  <tr><th>Na fábrica</th><th>Na AWS</th></tr>
+  <tr><td>Caminhão blindado na entrada</td><td>TLS do cliente até o serviço (aula 5.9)</td></tr>
+  <tr><td>Esteira coberta de fábrica, no mesmo galpão</td><td>Criptografia automática do Nitro entre instâncias compatíveis, na mesma VPC ou em VPCs pareadas</td></tr>
+  <tr><td>Desvio pelo meio do caminho</td><td>Load balancer ou transit gateway, onde a cobertura automática não vale</td></tr>
+  <tr><td>Manual seguido antes de ligar a linha</td><td>Security configuration do EMR, usada na criação do cluster</td></tr>
+  <tr><td>Sala sem janelas com portinhola</td><td>Nitro Enclave, que só fala com a instância-mãe</td></tr>
+  <tr><td>Impressão digital da sala</td><td>Documento de atestação com os PCRs, conferido na key policy do KMS</td></tr>
+</table>
+
+<!-- CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>Os genomas da Guará Diagnósticos</h3>
+<p>A empresa fictícia Guará Diagnósticos analisa o DNA de 50 mil pacientes por ano. Um cluster EMR de 20 nós processa os arquivos brutos; um treinamento distribuído no SageMaker AI, com 8 instâncias, cria um modelo de risco; os resultados ficam num domínio do OpenSearch; e a aplicação web roda num cluster EKS. Os nomes dos pacientes são criptografados à parte e só deveriam ser abertos por um pedaço mínimo de código. O auditor pergunta ao engenheiro Tiago: "o tráfego entre os nós desses clusters vai criptografado?"</p>
+
+<!-- O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></svg></span>O que quebra e por quê</h2>
+<p>O TLS do cliente termina na porta do serviço. Dali para dentro, cada serviço tem a própria regra: no OpenSearch, por exemplo, a documentação diz que, por padrão, o tráfego dentro da VPC não é criptografado. Algumas opções só podem ser escolhidas na criação, e outras não podem ser desligadas depois. E a criptografia automática do Nitro depende do tipo de instância e do caminho: passou por um load balancer ou um transit gateway, ela não vale. A regra prática: mapeie cada trecho; onde uma conexão protegida termina, outra precisa começar.</p>
+
+<!-- AS PEÇAS -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>As peças</h2>
+
+<h3>1. Criptografia automática do Nitro</h3>
+<p>Entre tipos de instância compatíveis, o tráfego é criptografado automaticamente com algoritmos AEAD (criptografia autenticada) de 256 bits, sem impacto no desempenho da rede e sem configuração. As condições: as duas instâncias são de tipos compatíveis, estão na <strong>mesma Região</strong>, na <strong>mesma VPC ou em VPCs pareadas</strong>, e o tráfego <strong>não passa</strong> por um dispositivo ou serviço de rede virtual, como um load balancer ou um transit gateway. Para saber quais tipos são compatíveis, filtre por <code>network-info.encryption-in-transit-supported</code> no <code>describe-instance-types</code>.</p>
+<p class="note">O guia de estudo diz "AES-256"; a página atual do EC2 fala em algoritmos AEAD com criptografia de 256 bits, sem citar o AES.</p>
+
+<h3>2. Amazon EMR: security configuration</h3>
+<ul class="clean">
+  <li>A security configuration fica guardada no EMR, separada do cluster, e é reutilizada sempre que você cria um cluster com ela.</li>
+  <li><strong>Em trânsito</strong>: TLS entre os componentes, com certificados de três origens: o próprio EMR cria e gerencia; um arquivo zip com certificados PEM no S3 (<code>privateKey.pem</code>, <code>certificateChain.pem</code> e, opcionalmente, <code>trustedCertificates.pem</code>); ou uma classe Java personalizada. A leitura e gravação no S3 pelo EMRFS já vai sempre por TLS.</li>
+  <li><strong>Em repouso, no S3</strong>: SSE-S3, SSE-KMS, CSE-KMS ou CSE-Custom (SSE-C não é aceito).</li>
+  <li><strong>Em repouso, nos discos locais</strong>: LUKS nos volumes de instance store, criptografia do EBS (inclusive o volume raiz, na versão 5.24.0 em diante) e, no HDFS, RPC em modo <code>Privacy</code> e transferência de blocos com AES-256. Volumes NVMe de instance store já são sempre criptografados.</li>
+</ul>
+
+<h3>3. Amazon EKS</h3>
+<p>Em clusters com Kubernetes 1.28 ou mais novo, o EKS aplica <strong>envelope encryption por padrão</strong> a todos os dados da API do Kubernetes, não só aos Secrets, com uma chave da AWS; você pode trocar por uma chave do KMS gerenciada por você. Isso não cobre dados nos nós nem volumes EBS. Se a sua chave for desativada, o cluster degrada. Para o tráfego entre pods, a base é a criptografia do Nitro entre nós compatíveis; para outros recursos, use a opção <code>tls</code> ao montar o EFS (aula 5.9), e o FSx for Lustre já faz isso por padrão.</p>
+<p class="note">O guia de estudo fala em criptografar os Secrets com o KMS; a documentação atual diz que, desde a versão 1.28, o EKS faz envelope encryption de todos os dados da API por padrão. O guia também cita service mesh com mTLS entre pods; não confirmei isso nas páginas oficiais lidas, então ficou de fora.</p>
+
+<h3>4. SageMaker AI</h3>
+<ul class="clean">
+  <li><strong>Criptografia do tráfego entre contêineres</strong>: <code>EnableInterContainerTrafficEncryption=True</code> no job de treinamento ou de ajuste de hiperparâmetros. Exige uma VPC privada e regras no grupo de segurança para UDP 500 e ESP 50 vindos do próprio grupo. Pode aumentar o tempo e o custo do treino; não afeta jobs com uma instância só.</li>
+  <li><strong>Isolamento de rede</strong>: <code>EnableNetworkIsolation=True</code> impede que os contêineres façam qualquer chamada de rede para fora, inclusive para o S3, e nenhuma credencial da AWS fica disponível dentro deles. O próprio SageMaker baixa e envia os dados do S3 por fora do contêiner.</li>
+</ul>
+
+<h3>5. OpenSearch e outros serviços com cluster</h3>
+<p>No OpenSearch, a <strong>node-to-node encryption</strong> liga TLS 1.2 em toda a comunicação dentro da VPC. Pode ser ligada em domínios novos e existentes (OpenSearch, ou Elasticsearch 6.7 em diante para existentes), mas <strong>não pode ser desligada</strong>; é obrigatória com o controle de acesso refinado. Outros serviços com cluster têm opções parecidas, como a criptografia em trânsito do ElastiCache (aula 5.9).</p>
+
+<h3>6. Nitro Enclaves</h3>
+<ul class="clean">
+  <li>Um enclave é uma área isolada dentro de uma instância-mãe: sem armazenamento persistente, sem acesso interativo (nem SSH) e sem rede externa. Ele só conversa com a instância-mãe por um canal local seguro. São até 4 enclaves por instância, e eles param quando a instância para.</li>
+  <li>O enclave nasce de um <strong>arquivo de imagem (EIF)</strong> gerado com <code>nitro-cli build-enclave</code>, que também devolve as medidas da imagem.</li>
+  <li><strong>Atestação</strong>: o enclave pede ao hypervisor Nitro um documento assinado com medidas chamadas PCRs (Platform Configuration Registers): PCR0 é a imagem, PCR1 o kernel, PCR2 a aplicação, PCR3 a role da instância-mãe, PCR4 o ID da instância e PCR8 o certificado que assinou a imagem. A <strong>key policy do KMS</strong> pode exigir esses valores, e só aquele código consegue usar <code>Decrypt</code> ou <code>GenerateDataKey</code>.</li>
+  <li>Enclaves em modo de depuração têm PCRs zerados e não servem para atestação.</li>
+</ul>
+
+<div class="key">
+  <strong>Ideia central</strong>
+  Onde uma conexão protegida termina, outra precisa começar. O Nitro criptografa sozinho entre instâncias compatíveis na mesma Região, na mesma VPC ou em VPCs pareadas, sem load balancer nem transit gateway no meio. EMR: security configuration com TLS (certificados do EMR, PEM no S3 ou classe própria) e criptografia em repouso, escolhida na criação. EKS 1.28+: envelope encryption de todos os dados da API por padrão. SageMaker AI: <code>EnableInterContainerTrafficEncryption</code> e isolamento de rede. OpenSearch: node-to-node, que não se desliga. Nitro Enclaves: sem disco, sem acesso, sem rede, e o KMS confere a atestação.
+</div>
+
+<!-- COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<ol class="clean">
+  <li><strong>EMR</strong>: Tiago cria uma security configuration com TLS (certificados PEM da CA interna num zip no S3) e criptografia do EBS e do S3 com SSE-KMS, e recria o cluster com ela.</li>
+  <li><strong>SageMaker AI</strong>: o treino distribuído passa a rodar numa VPC privada com <code>EnableInterContainerTrafficEncryption</code> e <code>EnableNetworkIsolation</code>, e o grupo de segurança libera UDP 500 e ESP 50 entre os próprios membros.</li>
+  <li><strong>OpenSearch</strong>: liga a node-to-node encryption e exige HTTPS dos clientes.</li>
+  <li><strong>EKS</strong>: confere que o cluster está na versão 1.28 ou mais nova e troca a chave padrão por uma KMS key da Guará; os nós passam para um tipo de instância com criptografia Nitro em trânsito.</li>
+  <li><strong>Nomes dos pacientes</strong>: o código que abre os nomes roda num Nitro Enclave; a key policy da chave só libera <code>Decrypt</code> quando a atestação traz o PCR0 da imagem aprovada.</li>
+</ol>
+
+<h3>Consequências de fazer errado</h3>
+<table>
+  <tr><th>Erro</th><th>O que acontece</th></tr>
+  <tr><td>Achar que o TLS do cliente protege o cluster</td><td>O tráfego entre nós pode andar aberto dentro da VPC</td></tr>
+  <tr><td>Contar com o Nitro num caminho com load balancer ou transit gateway</td><td>Aquele trecho não tem a criptografia automática</td></tr>
+  <tr><td>Criar o cluster EMR sem security configuration</td><td>É preciso recriar o cluster para aplicar a criptografia</td></tr>
+  <tr><td>Ligar a node-to-node do OpenSearch num teste</td><td>Não dá para desligar; só migrando para um domínio novo</td></tr>
+  <tr><td>Criptografia entre contêineres sem as regras UDP 500 e ESP 50</td><td>O treino distribuído não consegue se comunicar</td></tr>
+  <tr><td>Desativar a KMS key do EKS</td><td>O cluster degrada e não reinicia sem acesso à chave</td></tr>
+  <tr><td>Usar enclave em modo de depuração em produção</td><td>PCRs zerados; a atestação não serve para o KMS</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>Criptografia em trânsito do Nitro</dt>
+  <dd>Criptografia automática entre instâncias compatíveis na mesma VPC ou em VPCs pareadas, sem dispositivo de rede no meio.</dd>
+  <dt>Security configuration</dt>
+  <dd>Configuração salva do EMR com opções de criptografia em trânsito e em repouso. <span class="avoid">Evite: confundir com security group.</span></dd>
+  <dt>EnableInterContainerTrafficEncryption</dt>
+  <dd>Opção do SageMaker AI que criptografa o tráfego entre os contêineres de um treino distribuído.</dd>
+  <dt>EnableNetworkIsolation</dt>
+  <dd>Opção do SageMaker AI que corta toda chamada de rede de dentro do contêiner.</dd>
+  <dt>Node-to-node encryption</dt>
+  <dd>TLS entre os nós de um domínio do OpenSearch; não pode ser desligada.</dd>
+  <dt>Nitro Enclave</dt>
+  <dd>Área isolada de uma instância, sem disco permanente, sem acesso interativo e sem rede externa.</dd>
+  <dt>Atestação</dt>
+  <dd>Documento assinado com as medidas (PCRs) do enclave, que o KMS pode exigir.</dd>
+  <dt>EIF</dt>
+  <dd>Enclave Image File, a imagem a partir da qual o enclave é criado.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Um time precisa que o tráfego entre os nós de um cluster EMR seja criptografado com certificados da CA da empresa. O que fazer?</p>
+  <button data-ok="1">Criar uma security configuration com criptografia em trânsito usando um zip de certificados PEM no S3, e criar o cluster com ela.</button>
+  <button data-ok="0">Ligar SSE-KMS no bucket de entrada.</button>
+  <button data-ok="0">Colocar um ALB na frente do cluster.</button>
+  <button data-ok="0">Ligar a criptografia padrão do EBS na conta.</button>
+  <div class="why">A criptografia em trânsito do EMR vem da security configuration, com certificados do EMR, PEM no S3 ou uma classe própria. SSE-KMS e EBS são criptografia em repouso.</div>
+</div>
+
+<div class="q">
+  <p>2. Duas instâncias de um tipo compatível com a criptografia do Nitro estão na mesma VPC, mas o tráfego entre elas passa por um Network Load Balancer. O tráfego é criptografado automaticamente?</p>
+  <button data-ok="0">Sim, sempre que os dois tipos de instância forem compatíveis.</button>
+  <button data-ok="0">Sim, desde que o NLB use listener TCP.</button>
+  <button data-ok="1">Não; a criptografia automática não vale quando o tráfego passa por um load balancer ou transit gateway.</button>
+  <button data-ok="0">Não, porque ela só funciona entre Regiões.</button>
+  <div class="why">A condição exige que o tráfego não passe por um dispositivo ou serviço de rede virtual. Com o NLB no meio, use TLS na aplicação.</div>
+</div>
+
+<div class="q">
+  <p>3. Um treino distribuído no SageMaker AI com 4 instâncias precisa criptografar a comunicação entre os contêineres. Qual configuração?</p>
+  <button data-ok="0">EnableNetworkIsolation=True, sem VPC.</button>
+  <button data-ok="0">Uma KMS key no volume de saída.</button>
+  <button data-ok="0">Um interface endpoint do SageMaker.</button>
+  <button data-ok="1">EnableInterContainerTrafficEncryption=True numa VPC privada, com UDP 500 e ESP 50 liberados no grupo de segurança.</button>
+  <div class="why">É essa opção que criptografa o tráfego entre contêineres, e ela exige a VPC e as regras de segurança. O isolamento de rede só corta chamadas para fora.</div>
+</div>
+
+<div class="q">
+  <p>4. Uma aplicação precisa descriptografar números de cartão de forma que nem um administrador com acesso root à instância consiga ver o dado ou usar a chave fora daquele código. O que usar?</p>
+  <button data-ok="0">Uma instância dedicada com volume EBS criptografado.</button>
+  <button data-ok="1">Um Nitro Enclave, com a key policy do KMS exigindo os PCRs da atestação da imagem aprovada.</button>
+  <button data-ok="0">Secrets Manager com rotação automática.</button>
+  <button data-ok="0">Um CloudHSM key store.</button>
+  <div class="why">O enclave não tem acesso interativo nem rede externa, e a atestação faz o KMS só atender aquele código medido.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03-domain5.html">SCS-C03 exam guide, Content Domain 5: Data Protection</a> (início do guia: <a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03.html">exam guide</a>). Tarefa 5.1, habilidade 5.1.3.</li>
+  <li><a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/data-protection.html#encryption-transit">EC2: encryption in transit</a>. <span class="next">Leia a seguir</span></li>
+  <li>EMR: <a href="https://docs.aws.amazon.com/emr/latest/ManagementGuide/emr-data-encryption-options.html">encryption options</a> e <a href="https://docs.aws.amazon.com/emr/latest/ManagementGuide/emr-create-security-configuration.html">create a security configuration</a>.</li>
+  <li>EKS: <a href="https://docs.aws.amazon.com/eks/latest/userguide/envelope-encryption.html">envelope encryption</a> e <a href="https://docs.aws.amazon.com/eks/latest/best-practices/data-encryption-and-secrets-management.html">data encryption best practices</a>.</li>
+  <li>SageMaker AI: <a href="https://docs.aws.amazon.com/sagemaker/latest/dg/train-encrypt.html">inter-container traffic encryption</a> e <a href="https://docs.aws.amazon.com/sagemaker/latest/dg/mkt-algo-model-internet-free.html">network isolation</a>.</li>
+  <li>Nitro Enclaves: <a href="https://docs.aws.amazon.com/enclaves/latest/user/nitro-enclave.html">what is</a> e <a href="https://docs.aws.amazon.com/enclaves/latest/user/set-up-attestation.html">attestation</a>. OpenSearch: <a href="https://docs.aws.amazon.com/opensearch-service/latest/developerguide/ntn.html">node-to-node encryption</a>.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>
