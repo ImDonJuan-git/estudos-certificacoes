@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>5.9 Criptografia em trânsito | SCS-C03</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  .note { color: var(--muted); font-size: 14.5px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, .box { break-inside: avoid; }
+  }
+</style>
+<style id="tl-css">.tempo-leitura{color:#5B6875;font-size:14px;margin:-4px 0 18px}</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">SCS-C03</a> / Domínio 5 / 5.9</p>
+<h1>5.9 Criptografia em trânsito</h1>
+<p class="tempo-leitura">Tempo de leitura: cerca de 13 min</p>
+<p class="promise">Dado em trânsito é dado viajando pela rede, e quem está no caminho pode ler o que não estiver criptografado. Esta aula mostra onde o TLS começa e termina num load balancer, como escolher a política de segurança, como exigir TLS em S3, RDS, EFS e outros serviços, e como o ACM e o Private CA cuidam dos certificados.</p>
+
+<div class="box">
+  <strong>O que o guia oficial do exame pede aqui</strong>
+  <p>Domínio 5, tarefa 5.1: "Design and implement controls for data in transit" (projetar e implementar controles para dados em trânsito). Habilidade 5.1.1: projetar e configurar mecanismos que exigem criptografia ao fazer conexões, por exemplo com as políticas de segurança do Elastic Load Balancing e as configurações de TLS.</p>
+</div>
+
+<figure aria-label="Mapa da aula: o cliente fala TLS com o load balancer; dali, o tráfego segue recriptografado ou passa direto até o servidor">
+<svg viewBox="0 0 720 220" role="img">
+  <defs>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+  </defs>
+  <rect x="10" y="80" width="150" height="64" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="85" y="108" text-anchor="middle" font-size="13" fill="#1B2632">Cliente</text>
+  <text x="85" y="128" text-anchor="middle" font-size="11" fill="#4A5D72">navegador ou app</text>
+  <rect x="270" y="70" width="180" height="84" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="360" y="100" text-anchor="middle" font-size="13" fill="#5B4630">Load balancer</text>
+  <text x="360" y="120" text-anchor="middle" font-size="11" fill="#5B4630">certificado do ACM</text>
+  <text x="360" y="138" text-anchor="middle" font-size="11" fill="#5B4630">security policy</text>
+  <rect x="560" y="80" width="150" height="64" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="635" y="108" text-anchor="middle" font-size="13" fill="#2F8A5B">Servidor</text>
+  <text x="635" y="128" text-anchor="middle" font-size="11" fill="#2F8A5B">EC2 ou contêiner</text>
+  <line x1="160" y1="112" x2="268" y2="112" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ab)"/>
+  <text x="214" y="100" text-anchor="middle" font-size="11" fill="#4A5D72">TLS</text>
+  <line x1="450" y1="112" x2="558" y2="112" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ab)"/>
+  <text x="504" y="100" text-anchor="middle" font-size="11" fill="#4A5D72">TLS de novo?</text>
+  <rect x="190" y="176" width="340" height="34" rx="4" fill="#ECEAFB" stroke="#5A4BD1"/>
+  <text x="360" y="198" text-anchor="middle" font-size="12" fill="#5A4BD1">S3, RDS, EFS: exigir TLS por política ou parâmetro</text>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 6 palavras</strong>
+  <dl>
+    <dt>TLS (Transport Layer Security, segurança da camada de transporte)</dt>
+    <dd>O protocolo que criptografa uma conexão; é o cadeado do HTTPS. O nome antigo é SSL.</dd>
+    <dt>Certificado</dt>
+    <dd>Documento digital que prova a identidade de um servidor (ou de um cliente) e carrega a chave pública usada para abrir a conexão segura.</dd>
+    <dt>Terminar o TLS</dt>
+    <dd>Ser o ponto onde a conexão criptografada acaba e o conteúdo fica legível. Quem termina precisa ter o certificado.</dd>
+    <dt>Security policy (política de segurança do load balancer)</dt>
+    <dd>Lista das versões de TLS e cifras que o load balancer aceita do cliente.</dd>
+    <dt>ALB e NLB</dt>
+    <dd>Application Load Balancer (lê HTTP e HTTPS, camada 7) e Network Load Balancer (repassa TCP, UDP e TLS, camada 4).</dd>
+    <dt>mTLS (mutual TLS, TLS mútuo)</dt>
+    <dd>TLS em que o cliente também mostra certificado, e não só o servidor.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 3h15v13H1zM16 8h4l3 3v5h-7z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></span>A analogia</h2>
+<h3>O carro-forte e o portão da empresa</h3>
+<p>Dinheiro viaja de carro-forte. Na empresa, o carro chega ao <strong>portão</strong>. Há três jeitos de seguir. No primeiro, o carro para no portão, o malote é aberto e um funcionário leva o dinheiro a pé pelo pátio, à vista. No segundo, o portão abre o malote, confere e coloca o dinheiro num <strong>segundo carro-forte</strong> interno até o cofre. No terceiro, o portão deixa o <strong>carro-forte passar fechado</strong> até o cofre, sem abrir nada. O motorista mostra um <strong>crachá oficial</strong> emitido por um órgão que o renova sozinho; o portão tem uma <strong>lista de modelos de carro-forte</strong> aceitos e recusa os antigos; e em alguns portões o <strong>vigia também mostra crachá</strong> ao motorista.</p>
+<table>
+  <tr><th>No portão</th><th>Na AWS</th></tr>
+  <tr><td>Carro-forte</td><td>Conexão TLS</td></tr>
+  <tr><td>Portão que abre o malote</td><td>Load balancer que termina o TLS</td></tr>
+  <tr><td>Funcionário a pé pelo pátio</td><td>Load balancer para o servidor em HTTP, sem criptografia</td></tr>
+  <tr><td>Segundo carro-forte interno</td><td>ALB recriptografando até um target group HTTPS</td></tr>
+  <tr><td>Carro que passa fechado</td><td>NLB com listener TCP na 443 (passthrough)</td></tr>
+  <tr><td>Crachá oficial renovado sozinho</td><td>Certificado do ACM com renovação gerenciada</td></tr>
+  <tr><td>Lista de modelos aceitos</td><td>Security policy</td></tr>
+  <tr><td>Vigia que também mostra crachá</td><td>mTLS</td></tr>
+</table>
+
+<!-- CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>A loja Arara e o auditor de pagamentos</h3>
+<p>A loja virtual fictícia Arara recebe 15 mil pedidos por dia. O site passa por um ALB com HTTPS, que fala HTTP simples com 6 instâncias EC2. As notas ficam num bucket S3, os pedidos num RDS PostgreSQL 14 e as imagens dos produtos num EFS. Um auditor de pagamentos faz três perguntas à engenheira Bruna: o número do cartão viaja criptografado <strong>até o servidor</strong>? O site ainda aceita versões antigas de TLS? E o que impede um programa interno de falar com o S3, o banco e o EFS sem criptografia?</p>
+
+<!-- O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></svg></span>O que quebra e por quê</h2>
+<ul class="clean">
+  <li><strong>O cadeado acaba no ALB</strong>: entre o ALB e as instâncias, o número do cartão anda em texto aberto dentro da VPC.</li>
+  <li><strong>Política antiga</strong>: o listener foi criado pela linha de comando anos atrás, e a política padrão desse caminho, <code>ELBSecurityPolicy-2016-08</code>, aceita TLS 1.0 e 1.1.</li>
+  <li><strong>Nada obriga TLS nos serviços</strong>: no PostgreSQL 14 o padrão de <code>rds.force_ssl</code> é desligado; o EFS foi montado sem a opção de TLS; e o bucket aceita HTTP.</li>
+</ul>
+
+<!-- AS PEÇAS -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>As peças</h2>
+
+<h3>1. Onde o TLS termina no load balancer</h3>
+<table>
+  <tr><th>Desenho</th><th>Quem vê o tráfego aberto</th><th>Quando usar</th></tr>
+  <tr><td>ALB com listener HTTPS e alvo HTTP</td><td>O ALB e o trecho até o servidor</td><td>Sem exigência de criptografia até o servidor</td></tr>
+  <tr><td>ALB com listener HTTPS e alvo <strong>HTTPS</strong></td><td>Só o ALB, que abre, lê e recriptografa</td><td>Criptografia ponta a ponta com roteamento por caminho, cabeçalho e WAF</td></tr>
+  <tr><td>NLB com listener <strong>TLS</strong></td><td>O NLB, que termina o TLS com certificado</td><td>TLS na camada 4, sem precisar ler HTTP</td></tr>
+  <tr><td>NLB com listener <strong>TCP na 443</strong></td><td>Ninguém além do servidor: o tráfego passa sem ser aberto</td><td>"Só a instância pode ver o dado em claro" ou mTLS feito no próprio servidor</td></tr>
+</table>
+<p>Dois detalhes do ALB: ele aceita certificados do ACM ou do IAM e vários certificados no mesmo listener por SNI (Server Name Indication, que escolhe o certificado pelo nome do site); e, ao falar HTTPS com os alvos, ele <strong>não valida</strong> o certificado deles, então os alvos podem usar certificado autoassinado.</p>
+
+<h3>2. Security policies</h3>
+<ul class="clean">
+  <li>Pelo console, o padrão atual do ALB e do NLB é <code>ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09</code> (TLS 1.3 e 1.2). Pela CLI e pelo CloudFormation, quando você não escolhe, o padrão continua <code>ELBSecurityPolicy-2016-08</code>, que aceita versões antigas. Sempre escolha a política de forma explícita.</li>
+  <li><strong>Só TLS 1.3</strong>: <code>ELBSecurityPolicy-TLS13-1-3-2021-06</code>. Políticas com <strong>FIPS</strong> no nome usam o módulo criptográfico validado AWS-LC FIPS. Políticas com <strong>PQ</strong> no nome fazem troca de chaves híbrida pós-quântica, só em TLS 1.3.</li>
+  <li><strong>Forward secrecy</strong> (sigilo futuro: uma chave roubada amanhã não abre o tráfego gravado hoje): toda política só de TLS 1.3 tem, e também as que usam só cifras ECDHE.</li>
+  <li>O ALB não aceita política personalizada. A política vale para o lado do cliente; para o lado dos alvos, o load balancer usa uma política fixa (<code>ELBSecurityPolicy-TLS13-1-0-2021-06</code> se algum listener usa TLS 1.3, senão <code>ELBSecurityPolicy-2016-08</code>).</li>
+</ul>
+
+<h3>3. mTLS no ALB</h3>
+<p>O ALB tem dois modos. Em <strong>verify</strong>, ele mesmo autentica o certificado do cliente contra uma <strong>trust store</strong> (o pacote de CAs em que você confia) e recusa certificados expirados. Em <strong>passthrough</strong> (o padrão), ele não confere nada e manda a cadeia inteira ao alvo no cabeçalho <code>X-Amzn-Mtls-Clientcert</code>; a aplicação valida.</p>
+
+<h3>4. Exigir TLS nos serviços</h3>
+<table>
+  <tr><th>Serviço</th><th>Como obrigar</th></tr>
+  <tr><td>S3</td><td>Bucket policy com Deny quando <code>aws:SecureTransport</code> é <code>false</code>; versão mínima com <code>s3:TlsVersion</code>. A regra do Config <code>s3-bucket-ssl-requests-only</code> confere</td></tr>
+  <tr><td>RDS PostgreSQL</td><td><code>rds.force_ssl=1</code> no parameter group (padrão ligado a partir da versão 15; desligado na 14 e anteriores)</td></tr>
+  <tr><td>RDS MySQL</td><td><code>require_secure_transport=ON</code> (padrão desligado na 8.4 e anteriores)</td></tr>
+  <tr><td>EFS</td><td>Montar com o mount helper e a opção <code>tls</code>; file system policy com Deny quando <code>aws:SecureTransport</code> é <code>false</code></td></tr>
+  <tr><td>ElastiCache</td><td>Criptografia em trânsito ligada; em Valkey 7.2+ e Redis OSS 7+ dá para ligar num cluster existente em dois passos (modo <code>preferred</code>, depois <code>required</code>); no Memcached, só na criação</td></tr>
+  <tr><td>API Gateway</td><td>Security policy do domínio personalizado, como <code>SecurityPolicy_TLS13_1_3_2025_09</code> (só TLS 1.3)</td></tr>
+  <tr><td>SNS e SQS</td><td>Política do tópico ou da fila com Deny quando <code>aws:SecureTransport</code> é <code>false</code></td></tr>
+</table>
+<p class="note">Cuidado com o Deny de <code>aws:SecureTransport</code> no S3: a documentação avisa que ele pode barrar serviços da AWS que acessam o bucket, a menos que a condição considere <code>aws:PrincipalIsAWSService</code>.</p>
+
+<h3>5. Certificados com o ACM</h3>
+<ul class="clean">
+  <li>Certificados públicos do ACM são gratuitos e servem os serviços integrados: ELB, CloudFront, API Gateway, App Runner, Cognito e outros. São regionais, e o CloudFront só usa os de us-east-1 (aula 5.4).</li>
+  <li><strong>Validação</strong>: por DNS (um registro CNAME), por e-mail ou, só para CloudFront, por HTTP. A renovação automática completa é a da validação por DNS, enquanto o certificado estiver em uso e o CNAME existir. Pela documentação, a validação por e-mail será descontinuada ao longo de 2027 para certificados públicos novos e renovações.</li>
+  <li><strong>Renovação gerenciada</strong>: começa 45 dias antes do vencimento (60 para certificados privados); o certificado renovado mantém o mesmo ARN. A falha mais comum é o CNAME apagado ou errado, inclusive o nome duplicado (<code>...example.com.example.com.</code>) que alguns provedores de DNS geram.</li>
+  <li><strong>Certificados importados</strong> não renovam: monitore a métrica <code>DaysToExpiry</code> no CloudWatch, o evento diário de vencimento próximo no EventBridge (a partir de 45 dias, configurável) ou a regra do Config <code>acm-certificate-expiration-check</code> (padrão de 14 dias).</li>
+  <li><strong>Exportáveis</strong>: o ACM emite certificados públicos exportáveis, com a chave privada, para instalar em EC2, contêineres ou servidores locais; você cuida da instalação.</li>
+</ul>
+<p class="note">O guia de estudo diz que o certificado público exportável é cobrado; a página atual do ACM diz que ele sai sem custo adicional, inclusive na renovação.</p>
+
+<h3>6. AWS Private CA</h3>
+<p>CA privada gerenciada para mTLS interno, dispositivos e serviços (a hierarquia de raiz e subordinadas está na aula 5.4). Além do modo de uso geral, há o modo de <strong>certificados de vida curta</strong>, com validade de no máximo 7 dias, mais barato e sem necessidade de revogação; o ACM não emite certificados por uma CA nesse modo.</p>
+
+<h3>7. NLB e o IP do cliente</h3>
+<p>Com alvos registrados por instância, o NLB preserva o IP do cliente. Com alvos registrados por IP, a preservação vem desligada para TCP e TLS e ligada para UDP. Isso importa para regras de grupo de segurança e logs nos servidores.</p>
+
+<div class="key">
+  <strong>Ideia central</strong>
+  Quem termina o TLS vê o dado. ALB com alvo HTTPS recriptografa; NLB com listener TCP na 443 deixa passar fechado até o servidor. Escolha a security policy de forma explícita, porque o padrão fora do console ainda é a 2016-08. Exija TLS nos serviços com <code>aws:SecureTransport</code> (S3, EFS, SNS, SQS), parâmetros do RDS e a opção do ElastiCache. ACM renova sozinho o que foi validado por DNS e está em uso; importados você monitora.
+</div>
+
+<!-- COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<ol class="clean">
+  <li><strong>Até o servidor</strong>: Bruna troca o target group para HTTPS e instala um certificado nas 6 instâncias. O ALB continua lendo o HTTP para rotear e aplicar o WAF, e o trecho interno passa a ir criptografado. Se o auditor exigisse que nem o load balancer visse o cartão, a saída seria um NLB com listener TCP na 443.</li>
+  <li><strong>Versões antigas</strong>: o listener passa para <code>ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09</code>, que recusa TLS 1.0 e 1.1.</li>
+  <li><strong>S3</strong>: bucket policy negando requisições sem <code>aws:SecureTransport</code> e com <code>s3:TlsVersion</code> menor que 1.2.</li>
+  <li><strong>Banco</strong>: um parameter group com <code>rds.force_ssl=1</code> e reinício na janela de manutenção, já que o PostgreSQL 14 vem desligado.</li>
+  <li><strong>EFS</strong>: montagem com a opção <code>tls</code> nas instâncias e file system policy negando quem não usa TLS (antes, confere que todos remontaram, senão perdem o acesso).</li>
+  <li><strong>Certificado do site</strong>: pedido no ACM com validação por DNS, para renovar sozinho.</li>
+</ol>
+
+<h3>Consequências de fazer errado</h3>
+<table>
+  <tr><th>Erro</th><th>O que acontece</th></tr>
+  <tr><td>ALB com alvo HTTP quando a regra é "criptografado até o servidor"</td><td>Dado sensível em texto aberto dentro da VPC</td></tr>
+  <tr><td>Criar listener pela CLI sem escolher a política</td><td>Fica a <code>ELBSecurityPolicy-2016-08</code>, que aceita TLS 1.0 e 1.1</td></tr>
+  <tr><td>Usar ALB quando nem o load balancer pode ver o dado</td><td>O ALB precisa abrir o TLS; a regra é descumprida</td></tr>
+  <tr><td>Política de EFS com Deny sem TLS antes de remontar</td><td>Clientes montados sem TLS perdem o acesso</td></tr>
+  <tr><td>Achar que o RDS já obriga TLS</td><td>No PostgreSQL 14 e no MySQL 8.4, conexões sem TLS são aceitas</td></tr>
+  <tr><td>Certificado importado sem monitoramento</td><td>Vence e o site para de abrir</td></tr>
+  <tr><td>Apagar o CNAME de validação</td><td>A renovação gerenciada falha</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>Terminação de TLS</dt>
+  <dd>Ponto onde a conexão criptografada acaba e o conteúdo fica legível.</dd>
+  <dt>Passthrough</dt>
+  <dd>O load balancer repassa a conexão criptografada sem abri-la (NLB com TCP na 443).</dd>
+  <dt>Security policy</dt>
+  <dd>Versões de TLS e cifras aceitas pelo listener. <span class="avoid">Evite: confundir com security group.</span></dd>
+  <dt>Forward secrecy</dt>
+  <dd>Propriedade em que uma chave roubada depois não abre o tráfego gravado antes.</dd>
+  <dt>SNI</dt>
+  <dd>Extensão do TLS que permite vários certificados num listener, escolhidos pelo nome do site.</dd>
+  <dt>Trust store</dt>
+  <dd>Pacote de CAs que o ALB usa para validar certificados de clientes no mTLS.</dd>
+  <dt>aws:SecureTransport</dt>
+  <dd>Chave de condição que diz se a requisição veio por TLS; usada em Deny para exigir criptografia.</dd>
+  <dt>Renovação gerenciada</dt>
+  <dd>Renovação automática do ACM para certificados validados por DNS e em uso. <span class="avoid">Evite: esperar isso de certificados importados.</span></dd>
+  <dt>DaysToExpiry</dt>
+  <dd>Métrica do ACM com os dias até o vencimento do certificado.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Um requisito diz que o tráfego HTTPS dos clientes só pode ser descriptografado nas instâncias EC2, nunca num componente intermediário. Qual load balancer e listener?</p>
+  <button data-ok="0">ALB com listener HTTPS e target group HTTPS.</button>
+  <button data-ok="1">NLB com listener TCP na porta 443, com o TLS terminado nas instâncias.</button>
+  <button data-ok="0">NLB com listener TLS e certificado do ACM.</button>
+  <button data-ok="0">ALB com listener HTTP e redirecionamento.</button>
+  <div class="why">Só o passthrough do NLB com TCP mantém o tráfego fechado até a instância. ALB e NLB com listener TLS abrem a conexão no load balancer.</div>
+</div>
+
+<div class="q">
+  <p>2. Um time precisa garantir que nenhum cliente consiga gravar no bucket S3 sem TLS e que conexões com TLS abaixo de 1.2 também sejam recusadas. O que fazer?</p>
+  <button data-ok="0">Ligar SSE-KMS como criptografia padrão do bucket.</button>
+  <button data-ok="0">Ligar o Object Lock.</button>
+  <button data-ok="1">Bucket policy com Deny quando aws:SecureTransport é false e quando s3:TlsVersion é menor que 1.2.</button>
+  <button data-ok="0">Um security group no bucket aceitando só a porta 443.</button>
+  <div class="why">aws:SecureTransport recusa requisições sem TLS e s3:TlsVersion recusa versões antigas. SSE-KMS protege em repouso, não em trânsito, e bucket não tem security group.</div>
+</div>
+
+<div class="q">
+  <p>3. O certificado de um site expirou e o site parou. Era um certificado comprado de outra CA e importado no ACM. Como evitar que aconteça de novo?</p>
+  <button data-ok="1">Monitorar DaysToExpiry ou o evento de vencimento próximo do ACM e reimportar antes, ou trocar por um certificado do ACM validado por DNS.</button>
+  <button data-ok="0">Ligar a renovação gerenciada no certificado importado.</button>
+  <button data-ok="0">Copiar o certificado para us-east-1.</button>
+  <button data-ok="0">Trocar a security policy do listener.</button>
+  <div class="why">O ACM não renova certificados importados. Ou você monitora e reimporta, ou usa um certificado emitido pelo ACM com validação por DNS, que renova sozinho.</div>
+</div>
+
+<div class="q">
+  <p>4. Uma API precisa aceitar só clientes com certificado emitido pela CA interna da empresa, e a equipe quer que o próprio load balancer recuse os demais. O que configurar?</p>
+  <button data-ok="0">ALB com mTLS em modo passthrough.</button>
+  <button data-ok="0">Uma security policy FIPS no listener.</button>
+  <button data-ok="0">Um certificado do ACM com validação por e-mail.</button>
+  <button data-ok="1">ALB com mTLS em modo verify e uma trust store com a CA interna.</button>
+  <div class="why">No modo verify o ALB autentica o certificado do cliente contra a trust store. No passthrough ele só repassa a cadeia para a aplicação validar.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03-domain5.html">SCS-C03 exam guide, Content Domain 5: Data Protection</a> (início do guia: <a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03.html">exam guide</a>). Tarefa 5.1, habilidade 5.1.1.</li>
+  <li>Elastic Load Balancing: <a href="https://docs.aws.amazon.com/elasticloadbalancing/latest/application/create-https-listener.html">ALB HTTPS listener</a>, <a href="https://docs.aws.amazon.com/elasticloadbalancing/latest/application/describe-ssl-policies.html">ALB security policies</a>, <a href="https://docs.aws.amazon.com/elasticloadbalancing/latest/application/mutual-authentication.html">mutual TLS</a>, <a href="https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-target-groups.html">ALB target groups</a>, <a href="https://docs.aws.amazon.com/elasticloadbalancing/latest/network/describe-ssl-policies.html">NLB security policies</a> e <a href="https://docs.aws.amazon.com/elasticloadbalancing/latest/network/edit-target-group-attributes.html">NLB target group attributes</a>. <span class="next">Leia a seguir</span></li>
+  <li>Exigir TLS: <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/security-best-practices.html">S3 best practices</a>, <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/amazon-s3-policy-keys.html">S3 condition keys</a>, <a href="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/PostgreSQL.Concepts.General.SSL.html">RDS PostgreSQL SSL</a>, <a href="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/mysql-ssl-connections.require-ssl.html">RDS MySQL</a>, <a href="https://docs.aws.amazon.com/efs/latest/ug/encryption-in-transit.html">EFS in transit</a>, <a href="https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/in-transit-encryption.html">ElastiCache</a>, <a href="https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-custom-domain-tls-version.html">API Gateway</a>, <a href="https://docs.aws.amazon.com/sns/latest/dg/sns-security-best-practices.html">SNS</a> e <a href="https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-security-best-practices.html">SQS</a>.</li>
+  <li>Certificados: <a href="https://docs.aws.amazon.com/acm/latest/userguide/acm-overview.html">ACM</a>, <a href="https://docs.aws.amazon.com/acm/latest/userguide/domain-ownership-validation.html">validation</a>, <a href="https://docs.aws.amazon.com/acm/latest/userguide/managed-renewal.html">managed renewal</a>, <a href="https://docs.aws.amazon.com/acm/latest/userguide/import-certificate.html">imported certificates</a>, <a href="https://docs.aws.amazon.com/acm/latest/userguide/supported-events.html">events</a>, <a href="https://docs.aws.amazon.com/acm/latest/userguide/cloudwatch-metrics.html">metrics</a>, <a href="https://docs.aws.amazon.com/acm/latest/userguide/acm-exportable-certificates.html">exportable certificates</a>, <a href="https://docs.aws.amazon.com/privateca/latest/userguide/short-lived-certificates.html">Private CA short-lived</a> e <a href="https://docs.aws.amazon.com/config/latest/developerguide/acm-certificate-expiration-check.html">Config rule</a>.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>
