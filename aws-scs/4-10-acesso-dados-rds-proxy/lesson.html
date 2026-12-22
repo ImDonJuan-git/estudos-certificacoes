@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>4.10 Acesso a dados: RDS Proxy, Transfer Family, Lake Formation e Data API | SCS-C03</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; margin: 0 0 18px; }
+  pre .cm { color: #8C9BAB; } pre .kw { color: #9DB8E8; } pre .st { color: #E2C59A; }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  svg .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, pre, .box { break-inside: avoid; }
+  }
+</style>
+<style id="tl-css">.tempo-leitura{color:#5B6875;font-size:14px;margin:-4px 0 18px}</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">SCS-C03</a> / Domínio 4 / 4.10</p>
+<h1>4.10 Acesso a dados: RDS Proxy, Transfer Family, Lake Formation e Data API</h1>
+<p class="tempo-leitura">Tempo de leitura: cerca de 11 min</p>
+<p class="promise">Quatro serviços ficam "na frente" dos dados e decidem como pessoas e aplicações chegam até eles: o RDS Proxy na frente do banco, o Transfer Family na frente do S3 para parceiros que usam SFTP, o Lake Formation na frente do data lake e as Data APIs na frente do Redshift e do Aurora. Esta aula mostra a identidade e o controle de acesso de cada um, e o que continua sendo responsabilidade sua.</p>
+
+<div class="box">
+  <strong>O que o guia oficial do exame pede aqui</strong>
+  <p>Domínio 4, tarefas 4.1 e 4.2 (autenticação e autorização). Habilidade 4.1.1: identidades para aplicações e sistemas. Habilidade 4.2.1: controles de autorização para humanos, aplicações e sistemas. Estes serviços aparecem nos simulados como o "jeito certo" de dar acesso a dados.</p>
+</div>
+
+<figure aria-label="Mapa da aula: cada serviço fica na frente de um tipo de dado e tem seu modelo de identidade">
+<svg viewBox="0 0 720 220" role="img">
+  <rect x="10" y="10" width="340" height="95" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="180" y="36" text-anchor="middle" font-size="13" fill="#5B4630">RDS Proxy</text>
+  <text x="180" y="60" text-anchor="middle" font-size="11" fill="#5B4630">app no banco: pool de conexões</text>
+  <text x="180" y="80" text-anchor="middle" font-size="11" fill="#5B4630">IAM no proxy, segredo no Secrets Manager</text>
+  <rect x="370" y="10" width="340" height="95" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="540" y="36" text-anchor="middle" font-size="13" fill="#5B4630">Transfer Family</text>
+  <text x="540" y="60" text-anchor="middle" font-size="11" fill="#5B4630">parceiro por SFTP: S3 ou EFS</text>
+  <text x="540" y="80" text-anchor="middle" font-size="11" fill="#5B4630">role por usuário, diretório lógico</text>
+  <rect x="10" y="115" width="340" height="95" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="180" y="141" text-anchor="middle" font-size="13" fill="#5B4630">Lake Formation</text>
+  <text x="180" y="165" text-anchor="middle" font-size="11" fill="#5B4630">data lake: tabela, coluna, linha, célula</text>
+  <text x="180" y="185" text-anchor="middle" font-size="11" fill="#5B4630">LF-Tags, compartilhamento entre contas</text>
+  <rect x="370" y="115" width="340" height="95" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="540" y="141" text-anchor="middle" font-size="13" fill="#5B4630">Data API</text>
+  <text x="540" y="165" text-anchor="middle" font-size="11" fill="#5B4630">SQL por HTTPS, sem conexão aberta</text>
+  <text x="540" y="185" text-anchor="middle" font-size="11" fill="#5B4630">segredo ou credencial IAM temporária</text>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 6 palavras</strong>
+  <dl>
+    <dt>Conexão de banco</dt>
+    <dd>Um "canal" aberto entre a aplicação e o banco; abrir canais custa memória e tempo do banco.</dd>
+    <dt>Pool de conexões</dt>
+    <dd>Um conjunto de canais abertos que são reaproveitados por vários pedidos, em vez de abrir um novo a cada vez.</dd>
+    <dt>SFTP (SSH File Transfer Protocol)</dt>
+    <dd>Protocolo de transferência de arquivos criptografado, muito usado entre empresas. FTPS é o FTP com TLS; FTP puro não criptografa.</dd>
+    <dt>Data lake</dt>
+    <dd>Um grande depósito de dados em arquivos no S3, organizado por um catálogo de bancos e tabelas (o AWS Glue Data Catalog).</dd>
+    <dt>Failover</dt>
+    <dd>A troca automática do banco principal por uma cópia de reserva quando o principal cai.</dd>
+    <dt>Cadeia de credenciais do SDK</dt>
+    <dd>A lista de lugares onde o SDK da AWS procura credenciais, em ordem, até achar uma.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>A analogia</h2>
+<h3>As entradas de um arquivo público</h3>
+<p>Um arquivo público guarda documentos e tem quatro entradas. Na sala de consulta, um <strong>atendente</strong> recebe os pedidos de muitos pesquisadores e busca os documentos usando poucas mesas, em vez de abrir uma mesa nova para cada pessoa; se uma sala fecha, ele leva o pesquisador para outra sem ele perder a vez. Na <strong>doca de entrega</strong>, transportadoras deixam caixas, cada uma só na sua baia. Na <strong>biblioteca</strong>, o bibliotecário libera livros, mas pode cobrir algumas colunas ou páginas para quem não pode vê-las, e empresta a outras unidades sem tirar cópia. E no <strong>balcão de pedidos</strong>, você entrega um formulário e volta depois para buscar a resposta, sem ficar sentado ocupando lugar.</p>
+<table>
+  <tr><th>No arquivo</th><th>Na AWS</th></tr>
+  <tr><td>Atendente com poucas mesas</td><td>RDS Proxy com pool de conexões</td></tr>
+  <tr><td>Levar o pesquisador para outra sala</td><td>Failover sem derrubar conexões ociosas</td></tr>
+  <tr><td>Doca de entrega, cada um na sua baia</td><td>Transfer Family com diretório lógico por usuário</td></tr>
+  <tr><td>Bibliotecário que cobre colunas</td><td>Lake Formation com permissões por coluna, linha e célula</td></tr>
+  <tr><td>Emprestar a outras unidades sem cópia</td><td>Compartilhamento entre contas do Lake Formation</td></tr>
+  <tr><td>Balcão de pedidos sem ocupar lugar</td><td>Redshift Data API e RDS Data API</td></tr>
+</table>
+
+<!-- CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>Os dados da Ingá Varejo</h3>
+<p>A varejista fictícia Ingá Varejo tem quatro dores. Na Black Friday, 3 mil funções Lambda abrem conexões ao mesmo tempo num RDS for PostgreSQL e o banco cai; a senha do banco está numa variável de ambiente. Os 25 fornecedores enviam notas por SFTP para um servidor EC2 que ninguém atualiza, e todos enxergam as pastas uns dos outros. No data lake, analistas de marketing veem a coluna de CPF dos clientes, e o time de outra conta quer ler as vendas sem receber cópia. E um script de relatório mantém uma conexão aberta com o Redshift o dia todo, com usuário e senha no código. O arquiteto Marcos redesenha o acesso.</p>
+
+<!-- O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></svg></span>Por que é difícil</h2>
+<p>Cada caminho até os dados tem um jeito antigo, cheio de senhas e servidores para cuidar, e um serviço gerenciado que resolve. Mas nenhum deles dispensa o resto: o proxy não substitui as permissões dentro do banco, o Transfer Family depende da role do usuário, o Lake Formation convive com IAM e S3. A prova pergunta qual serviço encaixa e o que ainda precisa ser configurado.</p>
+
+<!-- AS PEÇAS -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>As peças</h2>
+
+<h3>1. Amazon RDS Proxy</h3>
+<ul class="clean">
+  <li>"RDS Proxy establishes a database connection pool and reuses connections in this pool." Muitas Lambdas deixam de sobrecarregar o banco; por padrão, uma conexão pode ser reaproveitada após cada transação (multiplexação).</li>
+  <li><strong>Credenciais</strong>: o proxy entra no banco com segredos do <strong>Secrets Manager</strong> (até 200 por proxy) ou com autenticação IAM. A aplicação pode se autenticar no proxy com <strong>IAM</strong>, sem senha no código. Na autenticação IAM de ponta a ponta, a role do proxy precisa de <code>rds-db:connect</code> (não vale para SQL Server).</li>
+  <li><strong>TLS</strong>: a opção "Require Transport Layer Security" obriga TLS.</li>
+  <li><strong>Failover</strong>: quando a instância principal cai, o proxy liga na reserva "without dropping idle application connections" e mantém o mesmo endereço, evitando atraso de DNS.</li>
+  <li>Fica na mesma VPC do banco e "can't be publicly accessible".</li>
+  <li>O proxy <strong>não substitui</strong> os usuários e permissões dentro do banco (os GRANTs do SQL).</li>
+</ul>
+
+<h3>2. AWS Transfer Family</h3>
+<ul class="clean">
+  <li>Servidor gerenciado de SFTP, FTPS, FTP e AS2 que grava direto no <strong>S3</strong> ou no <strong>EFS</strong>. Os parceiros continuam usando o cliente SFTP; você não administra servidor.</li>
+  <li><strong>Provedores de identidade</strong>: gerenciado pelo serviço (usuários e chaves SSH no próprio Transfer Family), AWS Directory Service (Managed Microsoft AD) ou personalizado, por uma função Lambda ou pelo API Gateway.</li>
+  <li><strong>Autorização</strong>: cada usuário tem uma <strong>role IAM</strong> (o que pode fazer no S3 ou EFS) e pode ter uma <strong>session policy</strong>. O <strong>diretório lógico</strong> prende o usuário à própria pasta: "Logical directory mappings only allow users to access their designated logical paths ... and forbid relative paths that traverse the logical roots". A documentação recomenda somar roles únicas ou session policies.</li>
+  <li><strong>Endpoints</strong>: público (só SFTP), VPC com acesso pela internet (SFTP, FTPS, AS2; aceita Elastic IPs) e VPC interno (inclui FTP). FTP e FTPS exigem endpoint na VPC.</li>
+  <li><strong>Workflows</strong> gerenciados rodam passos após o envio (copiar, marcar, verificar, descriptografar). <strong>SFTP connectors</strong> fazem o caminho inverso: enviam e buscam arquivos em servidores SFTP de parceiros.</li>
+</ul>
+
+<h3>3. AWS Lake Formation</h3>
+<ul class="clean">
+  <li>"Lake Formation provides its own permissions model that augments the IAM permissions model." Em vez de bucket policies complicadas, você concede acesso a bancos, tabelas e <strong>colunas</strong> do catálogo, e, com <strong>data filters</strong>, a combinações de colunas e <strong>linhas</strong> (segurança por linha e por célula).</li>
+  <li><strong>LF-Tags</strong>: rótulos em bancos, tabelas e colunas para conceder por tag, no estilo ABAC, e escalar para milhares de permissões.</li>
+  <li><strong>Entre contas</strong>: compartilha com outras contas, organizações ou principais de outra conta. No método por recurso nomeado, o Lake Formation usa o AWS RAM; os dados não são copiados.</li>
+  <li>Serviços que respeitam as permissões: Athena, Redshift Spectrum, EMR, Glue e Quick, entre outros. O acesso efetivo combina Lake Formation e IAM; o modo híbrido permite ligar o Lake Formation tabela a tabela.</li>
+</ul>
+
+<h3>4. SDKs e Data APIs</h3>
+<ul class="clean">
+  <li><strong>SDKs</strong> procuram credenciais numa sequência de lugares (variáveis de ambiente, arquivos de configuração, Identity Center, roles de contêiner e da instância) e param na primeira que acham. Em produção, use roles e credenciais temporárias, nunca chaves no código.</li>
+  <li><strong>Redshift Data API</strong>: "doesn't require a persistent connection to your database"; executa SQL por um endpoint HTTPS. Autenticação por segredo do Secrets Manager ou por credenciais temporárias (<code>redshift:GetClusterCredentials</code>, <code>GetClusterCredentialsWithIAM</code> ou, no Serverless, <code>redshift-serverless:GetCredentials</code>), ou Identity Center. Resultados ficam até 24 horas; consulta de até 200 KB. Chamadas aparecem no CloudTrail como <code>ExecuteStatement</code>, sem o texto do SQL.</li>
+  <li><strong>RDS Data API</strong> (Aurora MySQL e PostgreSQL): também sem conexão persistente, com credenciais do banco no Secrets Manager. Permissões <code>rds-data:ExecuteStatement</code> e afins, mais <code>secretsmanager:GetSecretValue</code>. No CloudTrail são eventos de dados, que não são registrados por padrão, e o evento não mostra o SQL.</li>
+</ul>
+
+<div class="key">
+  <strong>Ideia central</strong>
+  RDS Proxy: pool de conexões, segredo no Secrets Manager, IAM da aplicação até o proxy, TLS obrigatório, failover sem derrubar conexões ociosas, só dentro da VPC; não substitui os GRANTs do banco. Transfer Family: SFTP, FTPS, FTP e AS2 gravando no S3 ou EFS; identidade gerenciada, Directory Service ou personalizada (Lambda, API Gateway); role por usuário mais diretório lógico e session policy; FTP só na VPC. Lake Formation: permissões por banco, tabela, coluna, linha e célula, LF-Tags, compartilhamento entre contas sem cópia. Data APIs: SQL por HTTPS sem conexão aberta, com Secrets Manager ou credenciais IAM temporárias.
+</div>
+
+<!-- COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<ol class="clean">
+  <li><strong>Lambdas e banco</strong>: Marcos coloca um RDS Proxy na frente do PostgreSQL, com a senha no Secrets Manager e TLS obrigatório. As Lambdas se autenticam no proxy com IAM; a variável de ambiente com senha some. O usuário do banco usado pelo proxy só tem os GRANTs da aplicação.</li>
+  <li><strong>Fornecedores</strong>: um servidor do Transfer Family com SFTP gravando no S3, usuários gerenciados com chave SSH, uma role por fornecedor e diretório lógico em <code>/notas/&lt;fornecedor&gt;</code>. Um workflow verifica cada arquivo recebido. O EC2 antigo é desligado.</li>
+  <li><strong>Data lake</strong>: o Lake Formation concede ao marketing a tabela de clientes sem a coluna de CPF, e a conta de finanças recebe a tabela de vendas por compartilhamento entre contas, sem cópia.</li>
+  <li><strong>Relatório</strong>: o script passa a usar a Redshift Data API com credenciais temporárias da sua role, sem conexão aberta e sem senha no código.</li>
+</ol>
+
+<h3>Consequências de fazer errado</h3>
+<table>
+  <tr><th>Erro</th><th>O que acontece</th></tr>
+  <tr><td>Milhares de Lambdas conectando direto no banco</td><td>O banco esgota conexões e cai</td></tr>
+  <tr><td>Achar que o proxy controla o que cada um faz no banco</td><td>Sem GRANTs mínimos, a aplicação pode tudo no banco</td></tr>
+  <tr><td>Usuários SFTP com a mesma role e sem diretório lógico</td><td>Um fornecedor lê as notas dos outros</td></tr>
+  <tr><td>Precisar de FTP num endpoint público</td><td>Não é possível; FTP só em endpoint VPC interno</td></tr>
+  <tr><td>Esconder colunas com bucket policy</td><td>Não funciona por coluna; isso é do Lake Formation</td></tr>
+  <tr><td>Copiar dados para outra conta para compartilhar</td><td>Cópias divergentes e mais lugares para proteger</td></tr>
+  <tr><td>Esperar ver o SQL no CloudTrail da Data API</td><td>O evento não traz o texto da consulta</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>RDS Proxy</dt>
+  <dd>Proxy gerenciado com pool de conexões para RDS e Aurora. <span class="avoid">Evite: achar que substitui as permissões do banco.</span></dd>
+  <dt>Autenticação IAM de ponta a ponta</dt>
+  <dd>IAM da aplicação até o banco, passando pelo proxy; a role do proxy precisa de <code>rds-db:connect</code>.</dd>
+  <dt>AWS Transfer Family</dt>
+  <dd>Servidor gerenciado de SFTP, FTPS, FTP e AS2 para S3 e EFS.</dd>
+  <dt>Diretório lógico</dt>
+  <dd>Mapeamento que prende o usuário do Transfer Family à sua pasta.</dd>
+  <dt>AWS Lake Formation</dt>
+  <dd>Permissões finas sobre o data lake: tabela, coluna, linha e célula.</dd>
+  <dt>LF-Tags</dt>
+  <dd>Tags do Lake Formation para conceder acesso em escala.</dd>
+  <dt>Data API</dt>
+  <dd>Executar SQL por HTTPS no Redshift ou no Aurora, sem conexão persistente.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Milhares de funções Lambda acessam um RDS for MySQL e esgotam as conexões nos picos. A empresa também quer tirar a senha do banco do código e usar IAM. O que usar?</p>
+  <button data-ok="1">RDS Proxy com o segredo do banco no Secrets Manager e autenticação IAM das funções no proxy.</button>
+  <button data-ok="0">Aumentar a classe da instância e guardar a senha numa variável de ambiente criptografada.</button>
+  <button data-ok="0">Um Network Load Balancer na frente do banco.</button>
+  <button data-ok="0">Transfer Family com endpoint VPC.</button>
+  <div class="why">O RDS Proxy reaproveita conexões num pool, lê a senha do Secrets Manager e aceita IAM das aplicações, sem senha no código.</div>
+</div>
+
+<div class="q">
+  <p>2. Parceiros enviam arquivos por SFTP para um bucket S3 através do Transfer Family. Cada parceiro deve ver só a própria pasta. Qual configuração atende?</p>
+  <button data-ok="0">Uma bucket policy pública com prefixos por parceiro.</button>
+  <button data-ok="0">Um endpoint FTP público por parceiro.</button>
+  <button data-ok="1">Diretório lógico por usuário apontando para a pasta do parceiro, com role ou session policy limitada a esse prefixo.</button>
+  <button data-ok="0">Lake Formation com LF-Tags no bucket.</button>
+  <div class="why">Diretórios lógicos impedem o usuário de sair da sua raiz, e a documentação recomenda somar roles únicas ou session policies para o menor privilégio no armazenamento.</div>
+</div>
+
+<div class="q">
+  <p>3. Analistas consultam um data lake pelo Athena. Um grupo não pode ver as colunas de documento e telefone, e outro só pode ver linhas da sua região. Qual serviço atende com menos esforço?</p>
+  <button data-ok="0">Bucket policies com condições por prefixo.</button>
+  <button data-ok="0">Criar cópias das tabelas para cada grupo.</button>
+  <button data-ok="0">Macie com identificadores personalizados.</button>
+  <button data-ok="1">AWS Lake Formation, com permissões por coluna e data filters por linha.</button>
+  <div class="why">O Lake Formation concede acesso por coluna e, com data filters, por linha e célula, e o Athena respeita essas permissões.</div>
+</div>
+
+<div class="q">
+  <p>4. Um script executa consultas no Amazon Redshift mantendo uma conexão JDBC aberta o dia todo, com usuário e senha no código. A empresa quer acabar com a conexão persistente e com a senha. O que usar?</p>
+  <button data-ok="0">RDS Proxy na frente do Redshift.</button>
+  <button data-ok="1">A Redshift Data API, com credenciais temporárias da role do script ou um segredo do Secrets Manager.</button>
+  <button data-ok="0">Transfer Family para enviar as consultas como arquivos.</button>
+  <button data-ok="0">Um usuário IAM com access key para o Redshift.</button>
+  <div class="why">A Data API executa SQL por HTTPS, sem conexão persistente nem driver, e autentica por segredo ou credenciais temporárias.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03-domain4.html">SCS-C03 exam guide, Content Domain 4: Identity and Access Management</a> (início do guia: <a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03.html">exam guide</a>). Tarefas 4.1 e 4.2.</li>
+  <li>RDS Proxy: <a href="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-proxy.html">overview</a> e <a href="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-proxy.howitworks.html">how it works</a>. <span class="next">Leia a seguir</span></li>
+  <li>Transfer Family: <a href="https://docs.aws.amazon.com/transfer/latest/userguide/what-is-aws-transfer-family.html">what is</a>, <a href="https://docs.aws.amazon.com/transfer/latest/userguide/logical-dir-mappings.html">logical directories</a>, <a href="https://docs.aws.amazon.com/transfer/latest/userguide/configuring-servers-edit-custom-idp.html">identity providers</a>, <a href="https://docs.aws.amazon.com/transfer/latest/userguide/sftp-for-transfer-family.html">server endpoints</a> e <a href="https://docs.aws.amazon.com/transfer/latest/userguide/creating-connectors.html">SFTP connectors</a>.</li>
+  <li>Lake Formation: <a href="https://docs.aws.amazon.com/lake-formation/latest/dg/what-is-lake-formation.html">what is</a> e <a href="https://docs.aws.amazon.com/lake-formation/latest/dg/crosss-account-how-works.html">cross-account access</a>.</li>
+  <li>Data APIs: <a href="https://docs.aws.amazon.com/redshift/latest/mgmt/data-api.html">Redshift Data API</a>, <a href="https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/data-api.html">RDS Data API</a>, <a href="https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/data-api.access.html">permissões</a> e <a href="https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/logging-using-cloudtrail-data-api.html">CloudTrail</a>; <a href="https://docs.aws.amazon.com/sdkref/latest/guide/standardized-credentials.html">SDK credential providers</a>.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>
