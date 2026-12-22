@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>2.1 O ciclo de resposta a incidentes | SCS-C03</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; margin: 0 0 18px; }
+  pre .cm { color: #8C9BAB; } pre .kw { color: #9DB8E8; } pre .st { color: #E2C59A; }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  svg .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, pre, .box { break-inside: avoid; }
+  }
+</style>
+<style id="tl-css">.tempo-leitura{color:#5B6875;font-size:14px;margin:-4px 0 18px}</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">SCS-C03</a> / Domínio 2 / 2.1</p>
+<h1>2.1 O ciclo de resposta a incidentes</h1>
+<p class="tempo-leitura">Tempo de leitura: cerca de 11 min</p>
+<p class="promise">Quando algo de ruim de fato acontece, a pressa leva ao erro clássico: apagar o servidor invadido e, junto, as provas. Esta aula apresenta o ciclo que a AWS usa, vindo da norma do NIST, mostra o que muda na nuvem e ensina a ordem certa dos passos, que é o que o domínio 2 mais cobra.</p>
+
+<div class="box">
+  <strong>O que o guia oficial do exame pede aqui</strong>
+  <p>Domínio 2 (Resposta a Incidentes) tem duas tarefas: 2.1 "Design and test an incident response plan" (desenhar e testar um plano de resposta a incidentes) e 2.2 "Respond to security events" (responder a eventos de segurança). Esta aula dá o mapa das duas; por exemplo, a habilidade 2.2.4 pede "containing and eradicating threats, and recover resources" (conter e erradicar ameaças e recuperar recursos).</p>
+</div>
+
+<figure aria-label="Mapa da aula: preparação, operações com cinco fases, e atividade pós-incidente voltando à preparação">
+<svg viewBox="0 0 720 230" role="img">
+  <defs>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+  </defs>
+  <rect x="10" y="80" width="130" height="60" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="75" y="106" text-anchor="middle" font-size="13" fill="#263444">Preparação</text>
+  <text x="75" y="124" text-anchor="middle" font-size="12" fill="#4A5D72">antes do incidente</text>
+  <rect x="180" y="20" width="390" height="180" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="375" y="44" text-anchor="middle" font-size="13" fill="#5B4630">Operações</text>
+  <rect x="200" y="60" width="110" height="40" rx="4" fill="#FFFFFF" stroke="#C9A96E"/>
+  <text x="255" y="85" text-anchor="middle" font-size="12" fill="#5B4630">Detecção</text>
+  <rect x="320" y="60" width="110" height="40" rx="4" fill="#FFFFFF" stroke="#C9A96E"/>
+  <text x="375" y="85" text-anchor="middle" font-size="12" fill="#5B4630">Análise</text>
+  <rect x="440" y="60" width="110" height="40" rx="4" fill="#FFFFFF" stroke="#C9A96E"/>
+  <text x="495" y="85" text-anchor="middle" font-size="12" fill="#5B4630">Contenção</text>
+  <rect x="260" y="130" width="110" height="40" rx="4" fill="#FFFFFF" stroke="#C9A96E"/>
+  <text x="315" y="155" text-anchor="middle" font-size="12" fill="#5B4630">Erradicação</text>
+  <rect x="390" y="130" width="110" height="40" rx="4" fill="#FFFFFF" stroke="#C9A96E"/>
+  <text x="445" y="155" text-anchor="middle" font-size="12" fill="#5B4630">Recuperação</text>
+  <rect x="610" y="80" width="100" height="60" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="660" y="106" text-anchor="middle" font-size="13" fill="#2F8A5B">Pós-</text>
+  <text x="660" y="124" text-anchor="middle" font-size="13" fill="#2F8A5B">incidente</text>
+  <line x1="140" y1="110" x2="178" y2="110" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="570" y1="110" x2="608" y2="110" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <path d="M660 140 L660 218 L75 218 L75 142" fill="none" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 6 palavras</strong>
+  <dl>
+    <dt>Evento de segurança e incidente</dt>
+    <dd>Um evento é algo que pode ser um problema (um alerta, um login estranho). Um incidente é quando se confirma que algo de ruim aconteceu de fato.</dd>
+    <dt>NIST (National Institute of Standards and Technology)</dt>
+    <dd>Instituto do governo dos Estados Unidos que publica normas de segurança usadas no mundo todo. A SP 800-61 é o guia dele para tratar incidentes.</dd>
+    <dt>Evidência (forense)</dt>
+    <dd>Tudo o que prova o que aconteceu: logs, cópias de disco, memória do servidor. Forense é a investigação técnica dessas provas.</dd>
+    <dt>Playbook</dt>
+    <dd>Um roteiro pronto de passos para um tipo de incidente, como "chave de acesso vazada".</dd>
+    <dt>Plano de controle (control plane)</dt>
+    <dd>A parte da AWS onde se configura tudo: criar usuários, mudar permissões, ligar e desligar serviços. É o que o CloudTrail registra como management events (aula 1.9).</dd>
+    <dt>Blast radius (raio de impacto)</dt>
+    <dd>Até onde o estrago de um problema consegue chegar.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>A analogia</h2>
+<h3>O pronto-socorro</h3>
+<p>Um pronto-socorro não espera o acidente para comprar a ambulância. Antes, ele tem <strong>equipe treinada, protocolos e equipamento</strong>. Quando chega um paciente, alguém <strong>percebe</strong> o problema e <strong>avalia a gravidade</strong>. Primeiro se <strong>estanca o sangramento</strong>, sem jogar fora o que vai ajudar no diagnóstico. Depois se <strong>trata a causa</strong>. O paciente <strong>volta para casa</strong> e é acompanhado para ver se não piora. E, no fim, a equipe <strong>revisa o caso</strong> para atender melhor o próximo.</p>
+<table>
+  <tr><th>No pronto-socorro</th><th>Na resposta a incidentes</th></tr>
+  <tr><td>Equipe, protocolos e equipamento prontos</td><td>Preparação: pessoas, processos e tecnologia</td></tr>
+  <tr><td>Perceber o problema</td><td>Detecção</td></tr>
+  <tr><td>Avaliar a gravidade</td><td>Análise: é incidente? qual o escopo?</td></tr>
+  <tr><td>Estancar o sangramento, guardando os exames</td><td>Contenção, preservando evidências</td></tr>
+  <tr><td>Tratar a causa</td><td>Erradicação</td></tr>
+  <tr><td>Alta e acompanhamento</td><td>Recuperação e monitoramento</td></tr>
+  <tr><td>Revisar o caso</td><td>Atividade pós-incidente (lições aprendidas)</td></tr>
+</table>
+
+<!-- CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>A chave vazada da Pitanga Pagamentos</h3>
+<p>Num domingo às 22h, o GuardDuty da fintech fictícia Pitanga avisa: a chave de acesso do usuário do IAM <code>deploy-ci</code> está sendo usada a partir de um IP desconhecido, e três instâncias EC2 grandes foram criadas em outra Região para minerar criptomoeda. O analista de plantão, Téo, quer resolver rápido. A primeira ideia dele é terminar as três instâncias e apagar o usuário <code>deploy-ci</code>.</p>
+
+<!-- O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></svg></span>Por que é difícil</h2>
+<p>Terminar as instâncias apaga os discos e a memória, que diriam o que o invasor instalou e de onde veio. Apagar o usuário pode quebrar o pipeline de deploy da empresa e não responde a pergunta mais importante: o que mais essa chave fez? Sem preparação, Téo também não sabe quem acordar, se pode mexer na conta de produção, nem onde guardar as provas. A prova adora perguntas de <strong>ordem</strong>: o que vem primeiro, conter ou investigar? Desativar ou apagar? Guardar a memória antes ou depois de desligar?</p>
+
+<!-- AS PEÇAS -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>As peças</h2>
+
+<h3>1. O ciclo, do jeito da AWS</h3>
+<p>A AWS organiza a resposta em três aspectos, alinhados à norma NIST SP 800-61 (o guia de tratamento de incidentes do NIST):</p>
+<ul class="clean">
+  <li><strong>Preparação:</strong> deixar a equipe pronta para detectar e responder, com controles de detecção ligados, acesso garantido às ferramentas e playbooks manuais e automatizados.</li>
+  <li><strong>Operações:</strong> agir sobre eventos seguindo as fases do NIST: detecção, análise, contenção, erradicação e recuperação.</li>
+  <li><strong>Atividade pós-incidente:</strong> iterar sobre o resultado dos incidentes e das simulações para responder melhor da próxima vez.</li>
+</ul>
+<p>As cinco fases de operações, com o objetivo de cada uma, segundo a documentação:</p>
+<table>
+  <tr><th>Fase</th><th>Objetivo</th></tr>
+  <tr><td>Detecção</td><td>Identificar um possível evento de segurança</td></tr>
+  <tr><td>Análise</td><td>Decidir se o evento é um incidente e avaliar o escopo</td></tr>
+  <tr><td>Contenção</td><td>Minimizar e limitar o alcance do evento</td></tr>
+  <tr><td>Erradicação</td><td>Remover recursos e artefatos não autorizados e corrigir o que causou o incidente</td></tr>
+  <tr><td>Recuperação</td><td>Restaurar os sistemas a um estado seguro conhecido e monitorar para ver se a ameaça não volta</td></tr>
+</table>
+<p>As fases "do not necessarily happen sequentially" (não acontecem necessariamente em sequência): depois de conter e erradicar, pode ser preciso voltar à análise para ver se as ações funcionaram. O guia lista seis fases (preparação, detecção e análise, contenção, erradicação, recuperação e pós-incidente); é o mesmo ciclo, só agrupado de outro jeito.</p>
+
+<h3>2. Preparação: pessoas, processos, tecnologia</h3>
+<p>A documentação divide a preparação em três domínios, e diz que nenhum programa de resposta é completo sem os três:</p>
+<table>
+  <tr><th>Domínio</th><th>O que preparar</th></tr>
+  <tr><td>Pessoas</td><td>Quem participa e o treinamento delas. Papéis-chave: <strong>incident manager</strong> (gerente do incidente, com autoridade sobre a resposta), <strong>incident responders</strong> (quem investiga e corrige) e <strong>communications lead</strong> (quem fala com a empresa, clientes e reguladores). Lista de contatos atualizada e caminho de escalonamento</td></tr>
+  <tr><td>Processos</td><td>Arquitetura documentada, plano de resposta e playbooks para respostas consistentes</td></tr>
+  <tr><td>Tecnologia</td><td>Acessos já criados, logs reunidos e monitorados, alertas eficazes e capacidade de investigar e responder</td></tr>
+</table>
+<p>As boas práticas de segurança da AWS (o grupo SEC10) incluem: identificar pessoas-chave, desenvolver planos, preparar capacidade forense, criar e testar playbooks, <strong>pré-provisionar acesso</strong>, <strong>pré-implantar ferramentas</strong> e <strong>rodar simulações</strong>. Cada uma tem aula própria neste domínio (2.7 a 2.10).</p>
+
+<h3>3. O que muda na nuvem</h3>
+<p>O processo do NIST continua valendo, mas a AWS lista objetivos de desenho próprios da nuvem. Os que mais caem:</p>
+<ul class="clean">
+  <li><strong>Responder usando a nuvem:</strong> agir onde o evento e os dados acontecem.</li>
+  <li><strong>Saber o que tem e o que precisa:</strong> preservar logs, recursos, snapshots e outras evidências copiando-os para uma <strong>conta dedicada à resposta</strong>, com tags e retenção garantida.</li>
+  <li><strong>Usar reimplantação:</strong> se a causa foi uma configuração errada, a correção pode ser reimplantar o recurso certo; se houve comprometimento, confirmar que a causa raiz foi resolvida.</li>
+  <li><strong>Automatizar onde der:</strong> automação para o que se repete, pessoas para o que é único, complexo ou sensível.</li>
+  <li><strong>Aprender e melhorar:</strong> simulações são a forma segura de achar falhas no processo.</li>
+</ul>
+<p>Na prática, tudo na AWS é API. Isso permite conter sem ir ao datacenter (trocar o security group, revogar sessões) e coletar evidência sem acesso físico (snapshot de disco, logs). E faz do <strong>plano de controle</strong> as duas coisas ao mesmo tempo: um <strong>alvo</strong> (quem tem permissão de IAM controla a conta) e uma <strong>fonte de evidência</strong> (o CloudTrail registra cada chamada).</p>
+
+<h3>4. A ordem que a prova cobra</h3>
+<ul class="clean">
+  <li><strong>Isolar e preservar antes de investigar a fundo.</strong> A documentação do AWS Security Incident Response descreve a contenção como "reversible, automated actions that isolate compromised resources without destroying them" (ações reversíveis que isolam os recursos comprometidos sem destruí-los).</li>
+  <li><strong>Memória antes de desligar.</strong> O que está na memória some quando a máquina desliga; a coleta vem antes (aula 2.8).</li>
+  <li><strong>Desativar antes de apagar.</strong> Desativar uma chave é reversível e mantém o histórico; apagar não.</li>
+  <li><strong>"Terminar a instância" quase nunca é a primeira resposta:</strong> destrói a evidência. A erradicação pergunta antes "Is there a requirement for forensics on the impacted resources?" (é preciso fazer forense nos recursos afetados?). Só depois se substitui o sistema infectado por um limpo.</li>
+  <li><strong>Erradicar em fases:</strong> primeiro as mudanças rápidas e de alto valor (dias a semanas), depois as de longo prazo.</li>
+</ul>
+
+<h3>5. O serviço AWS Security Incident Response</h3>
+<p>A AWS também tem um serviço gerenciado com esse nome. Ele não gera findings: recebe os do GuardDuty e de ferramentas integradas ao Security Hub CSPM, faz a triagem, e chama você só quando precisa. Ele segue o NIST 800-61, e sua equipe investiga, ajuda a conter e orienta a recuperação. A contenção feita por ele vem <strong>desligada por padrão</strong>: você precisa autorizar, e todas as ações suportadas são reversíveis.</p>
+
+<div class="key">
+  <strong>Ideia central</strong>
+  Preparação (pessoas, processos, tecnologia), operações (detecção, análise, contenção, erradicação, recuperação, sem ordem rígida) e pós-incidente (aprender e ajustar). Na nuvem, tudo é API: dá para conter e coletar evidência sem tocar em hardware, e o plano de controle é alvo e testemunha. Ordem de ouro: isolar e preservar, memória antes de desligar, desativar antes de apagar, e não terminar a instância antes da forense.
+</div>
+
+<!-- COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<table>
+  <tr><th>Fase</th><th>O que Téo faz</th></tr>
+  <tr><td>Preparação (já existia)</td><td>Abre o playbook "chave de acesso vazada", aciona a gerente do incidente pela lista de contatos e entra com a role de resposta pré-criada na conta de produção</td></tr>
+  <tr><td>Detecção e análise</td><td>Confirma o finding no GuardDuty; no CloudTrail, lista tudo o que a chave fez (aula 1.7): criou as três instâncias e tentou criar um usuário novo, sem sucesso</td></tr>
+  <tr><td>Contenção</td><td><strong>Desativa</strong> a chave (não apaga); troca o security group das instâncias por um sem regras, isolando-as da rede</td></tr>
+  <tr><td>Preservação</td><td>Coleta a memória e tira snapshots dos discos, copiados para a conta forense</td></tr>
+  <tr><td>Erradicação</td><td>Depois da coleta, termina as instâncias; cria uma credencial nova para o pipeline e corrige o vazamento no repositório</td></tr>
+  <tr><td>Recuperação</td><td>Confere que nada mais foi criado e monitora a conta nas semanas seguintes</td></tr>
+  <tr><td>Pós-incidente</td><td>Reunião de lições aprendidas: o pipeline passa a usar uma role com credenciais temporárias, e o playbook ganha um passo novo</td></tr>
+</table>
+
+<h3>Consequências de fazer errado</h3>
+<table>
+  <tr><th>Erro</th><th>O que acontece</th></tr>
+  <tr><td>Terminar as instâncias logo de cara</td><td>Discos e memória somem; ninguém descobre o que foi instalado</td></tr>
+  <tr><td>Apagar a chave em vez de desativar</td><td>Perde a reversibilidade e pode quebrar sistemas legítimos sem necessidade</td></tr>
+  <tr><td>Investigar com a ameaça ainda ativa</td><td>O invasor continua criando recursos enquanto o time lê logs</td></tr>
+  <tr><td>Pular a preparação</td><td>Ninguém tem acesso nem sabe quem decide; a resposta atrasa horas</td></tr>
+  <tr><td>Não fazer o pós-incidente</td><td>A mesma falha volta no mês seguinte</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>NIST SP 800-61</dt>
+  <dd>O guia do NIST para tratar incidentes de segurança, base do ciclo usado pela AWS.</dd>
+  <dt>Contenção</dt>
+  <dd>Limitar o alcance do incidente, de preferência com ações reversíveis que preservam evidência. <span class="avoid">Evite: confundir com apagar o recurso.</span></dd>
+  <dt>Erradicação</dt>
+  <dd>Remover o que o invasor deixou e corrigir a causa.</dd>
+  <dt>Recuperação</dt>
+  <dd>Voltar a um estado seguro conhecido e monitorar.</dd>
+  <dt>Pessoas, processos, tecnologia</dt>
+  <dd>Os três domínios da preparação.</dd>
+  <dt>Conta forense (de resposta)</dt>
+  <dd>Conta dedicada onde se guardam cópias de evidências, com retenção garantida.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. O GuardDuty indica que uma instância EC2 está se comunicando com um servidor de comando e controle. A empresa precisa conter a ameaça e preservar evidências para investigação. Qual deve ser a primeira ação?</p>
+  <button data-ok="0">Terminar a instância imediatamente.</button>
+  <button data-ok="1">Isolar a instância da rede, trocando o security group por um restritivo, e preservar as evidências.</button>
+  <button data-ok="0">Reiniciar a instância para encerrar os processos maliciosos.</button>
+  <button data-ok="0">Apagar o volume EBS da instância.</button>
+  <div class="why">Contenção deve limitar o alcance sem destruir a evidência. Terminar, reiniciar ou apagar o disco perde memória e dados que mostram o que aconteceu.</div>
+</div>
+
+<div class="q">
+  <p>2. Segundo a orientação da AWS, a preparação para incidentes se divide em três domínios. Quais são?</p>
+  <button data-ok="0">Detecção, contenção e recuperação.</button>
+  <button data-ok="0">Contas, Regiões e serviços.</button>
+  <button data-ok="1">Pessoas, processos e tecnologia.</button>
+  <button data-ok="0">Prevenção, detecção e correção.</button>
+  <div class="why">A AWS diz que a preparação é feita em pessoas (quem e treinamento), processos (planos e playbooks) e tecnologia (acessos, logs, alertas e ferramentas), e que nenhum programa é completo sem os três.</div>
+</div>
+
+<div class="q">
+  <p>3. Uma chave de acesso de um usuário do IAM vazou. O time quer interromper o uso dela agora, sem perder a possibilidade de voltar atrás nem o histórico. Qual ação é a mais adequada como primeiro passo?</p>
+  <button data-ok="0">Apagar o usuário do IAM.</button>
+  <button data-ok="0">Apagar a chave de acesso.</button>
+  <button data-ok="0">Mudar a senha do console do usuário.</button>
+  <button data-ok="1">Desativar a chave de acesso.</button>
+  <div class="why">Desativar é imediato e reversível, e mantém o histórico para a investigação. Apagar não tem volta. Trocar a senha do console não afeta a chave de acesso.</div>
+</div>
+
+<div class="q">
+  <p>4. Depois de conter e erradicar um incidente, o time percebe que a ameaça pode ter deixado um segundo acesso. O que a orientação da AWS diz sobre as fases?</p>
+  <button data-ok="0">As fases são estritamente sequenciais; não se volta atrás.</button>
+  <button data-ok="0">Depois da erradicação, só resta a recuperação.</button>
+  <button data-ok="1">As fases não acontecem necessariamente em sequência; pode ser preciso voltar à análise para ver se as ações foram eficazes.</button>
+  <button data-ok="0">A análise só pode ser feita antes da contenção.</button>
+  <div class="why">A documentação diz que as fases não são necessariamente sequenciais: após conter e erradicar, pode ser necessário voltar à análise.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03-domain2.html">SCS-C03 exam guide, Content Domain 2: Incident Response</a> (início do guia: <a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03.html">exam guide</a>). Tarefas 2.1 e 2.2.</li>
+  <li><a href="https://docs.aws.amazon.com/wellarchitected/latest/security-pillar/incident-response.html">Security Pillar: Incident response</a>, <a href="https://docs.aws.amazon.com/wellarchitected/latest/security-pillar/aspects-of-aws-incident-response.html">aspects of AWS incident response</a> e <a href="https://docs.aws.amazon.com/wellarchitected/latest/security-pillar/design-goals-of-cloud-response.html">design goals of cloud response</a>. <span class="next">Leia a seguir</span></li>
+  <li><a href="https://docs.aws.amazon.com/wellarchitected/latest/security-pillar/preparation.html">Preparation</a>, <a href="https://docs.aws.amazon.com/wellarchitected/latest/security-pillar/operations.html">Operations</a>, <a href="https://docs.aws.amazon.com/wellarchitected/latest/security-pillar/post-incident-activity.html">Post-incident activity</a> e <a href="https://docs.aws.amazon.com/wellarchitected/latest/security-pillar/sec_incident_response_identify_personnel.html">SEC10-BP01</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/security-ir/latest/userguide/what-is.html">What is AWS Security Incident Response?</a> e <a href="https://docs.aws.amazon.com/security-ir/latest/userguide/monitoring-and-investigation.html">monitoring and investigation</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/id-credentials-access-keys-update.html">Rotating access keys</a> (desativar e reativar chaves).</li>
+  <li><a href="https://docs.aws.amazon.com/security-ir/latest/userguide/contain.html">Contain</a>, <a href="https://docs.aws.amazon.com/security-ir/latest/userguide/eradicate.html">Eradicate</a> e <a href="https://docs.aws.amazon.com/security-ir/latest/userguide/recover.html">Recover</a>.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>
