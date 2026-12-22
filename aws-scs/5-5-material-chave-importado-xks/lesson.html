@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>5.5 Material de chave importado e XKS | SCS-C03</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; margin: 0 0 18px; }
+  pre .cm { color: #8C9BAB; }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  .note { color: var(--muted); font-size: 14.5px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, pre, .box { break-inside: avoid; }
+  }
+</style>
+<style id="tl-css">.tempo-leitura{color:#5B6875;font-size:14px;margin:-4px 0 18px}</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">SCS-C03</a> / Domínio 5 / 5.5</p>
+<h1>5.5 Material de chave importado e XKS</h1>
+<p class="tempo-leitura">Tempo de leitura: cerca de 16 min</p>
+<p class="promise">Normalmente o KMS cria o segredo da chave e cuida dele para sempre. Esta aula mostra as duas saídas para quem precisa de mais controle: trazer o próprio segredo (material importado) ou deixá-lo fora da AWS (external key store), e o preço de cada uma em durabilidade, rotação e disponibilidade.</p>
+
+<div class="box">
+  <strong>O que o guia oficial do exame pede aqui</strong>
+  <p>Domínio 5, tarefa 5.3: "Design and implement controls to protect confidential data, credentials, secrets, and cryptographic key materials". Habilidade 5.3.2: "Manage and use imported key material", por exemplo gerenciando e rotacionando material importado e configurando external key stores. Habilidade 5.3.3: "Describe the differences between imported key material and AWS generated key material."</p>
+</div>
+
+<figure aria-label="Mapa da aula: três origens do material de uma KMS key, do mais simples ao mais controlado">
+<svg viewBox="0 0 720 230" role="img">
+  <defs>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+  </defs>
+  <rect x="10" y="20" width="700" height="44" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="360" y="47" text-anchor="middle" font-size="13" fill="#263444">KMS key: a aplicação sempre chama o KMS (Encrypt, Decrypt)</text>
+  <rect x="10" y="100" width="215" height="110" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="117" y="126" text-anchor="middle" font-size="13" fill="#1B2632">AWS_KMS</text>
+  <text x="117" y="150" text-anchor="middle" font-size="12" fill="#4A5D72">o KMS gera o segredo</text>
+  <text x="117" y="172" text-anchor="middle" font-size="12" fill="#4A5D72">a AWS garante a cópia</text>
+  <rect x="252" y="100" width="215" height="110" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="359" y="126" text-anchor="middle" font-size="13" fill="#5B4630">EXTERNAL (importado)</text>
+  <text x="359" y="150" text-anchor="middle" font-size="12" fill="#5B4630">você gera e envia cópia</text>
+  <text x="359" y="172" text-anchor="middle" font-size="12" fill="#5B4630">você guarda a original</text>
+  <rect x="494" y="100" width="216" height="110" rx="4" fill="#ECEAFB" stroke="#5A4BD1"/>
+  <text x="602" y="126" text-anchor="middle" font-size="13" fill="#5A4BD1">EXTERNAL_KEY_STORE</text>
+  <text x="602" y="150" text-anchor="middle" font-size="12" fill="#5A4BD1">o segredo fica fora da AWS</text>
+  <text x="602" y="172" text-anchor="middle" font-size="12" fill="#5A4BD1">o KMS pede via proxy</text>
+  <line x1="117" y1="64" x2="117" y2="98" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ab)"/>
+  <line x1="359" y1="64" x2="359" y2="98" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ab)"/>
+  <line x1="602" y1="64" x2="602" y2="98" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ab)"/>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 6 palavras</strong>
+  <dl>
+    <dt>KMS (Key Management Service, serviço de gerenciamento de chaves)</dt>
+    <dd>Serviço da AWS que guarda chaves de criptografia e faz as operações com elas, sem nunca entregar o segredo para quem pede (aula 5.3).</dd>
+    <dt>Material de chave</dt>
+    <dd>O segredo de verdade, os bits que criptografam. A KMS key é a "ficha" com ID, política e estado; o material é o que vai dentro dela.</dd>
+    <dt>HSM (Hardware Security Module, módulo de segurança de hardware)</dt>
+    <dd>Aparelho feito para gerar e guardar chaves sem deixá-las sair. O KMS usa HSMs validados no FIPS 140-3 nível 3, um padrão do governo americano.</dd>
+    <dt>Origem (origin)</dt>
+    <dd>Campo da KMS key que diz de onde veio o material: <code>AWS_KMS</code>, <code>EXTERNAL</code>, <code>AWS_CLOUDHSM</code> ou <code>EXTERNAL_KEY_STORE</code>. É escolhido na criação e nunca muda.</dd>
+    <dt>BYOK (Bring Your Own Key, traga a sua chave)</dt>
+    <dd>Nome comum para importar o próprio material para o KMS.</dd>
+    <dt>Custom key store (repositório de chaves personalizado)</dt>
+    <dd>Lugar fora do armazenamento padrão do KMS onde o material vive: um cluster do CloudHSM (aula 5.2) ou um gerenciador externo (XKS).</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg></span>A analogia</h2>
+<h3>O cofre do hotel</h3>
+<p>Você se hospeda num hotel e precisa guardar documentos no cofre do quarto. Há três jeitos de fazer isso. No <strong>primeiro</strong>, o hotel cria o segredo do cofre e guarda uma cópia de segurança na gerência; você nunca se preocupa. No <strong>segundo</strong>, você leva de casa uma <strong>cópia</strong> da sua própria chave e a entrega na recepção; o hotel usa a cópia, mas não faz outra. Se a cópia vencer ou for destruída, o cofre só abre de novo quando você trouxer a original, que ficou na sua gaveta. No <strong>terceiro</strong>, a chave nunca sai da sua casa: toda vez que o cofre precisa abrir, o hotel liga para um <strong>mensageiro</strong> que vai até a sua casa. Se ninguém atender, o cofre não abre.</p>
+<table>
+  <tr><th>No hotel</th><th>Na AWS</th></tr>
+  <tr><td>Hotel cria o segredo e guarda cópia</td><td>Material gerado pelo KMS (<code>AWS_KMS</code>)</td></tr>
+  <tr><td>Cópia da sua chave entregue na recepção</td><td>Material importado (<code>EXTERNAL</code>)</td></tr>
+  <tr><td>A original na sua gaveta</td><td>A cópia que você mantém fora da AWS; a AWS não tem outra</td></tr>
+  <tr><td>Cópia com data de validade</td><td>Expiração do material importado (até 365 dias)</td></tr>
+  <tr><td>Chave que nunca sai de casa</td><td>Material num gerenciador externo (<code>EXTERNAL_KEY_STORE</code>)</td></tr>
+  <tr><td>O mensageiro</td><td>O XKS proxy, que leva cada pedido do KMS ao seu gerenciador</td></tr>
+</table>
+
+<!-- CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>Duas exigências na Cooperativa Ipê</h3>
+<p>A Cooperativa Ipê, uma fintech fictícia de crédito, guarda 2 milhões de contratos no S3 criptografados com uma KMS key. Duas exigências chegam no mesmo mês. A auditoria interna quer que a chave dos contratos seja <strong>gerada no HSM da própria cooperativa</strong>, com prova da fonte de aleatoriedade, e que a cooperativa possa <strong>destruí-la na hora</strong> se um contrato for encerrado. E um parceiro europeu, que vai processar dados de 40 mil clientes de lá, exige que <strong>o segredo nunca fique dentro da AWS</strong>. A engenheira Lívia precisa atender as duas sem trocar a aplicação, que continua chamando o KMS.</p>
+
+<!-- O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></svg></span>O que quebra</h2>
+<p>A chave atual tem origem <code>AWS_KMS</code>: o material nasceu dentro do KMS, e a origem não pode ser trocada. Lívia tenta "colocar o material da cooperativa" na chave existente e não consegue. Ela também lembra que apagar uma KMS key normal exige uma espera de 7 a 30 dias, o que não atende a "destruir na hora". E para o parceiro europeu nenhuma das duas opções conhecidas serve, porque nas duas o segredo está dentro do KMS.</p>
+<p>O risco do outro lado também existe. Um colega sugere importar o material e jogar fora a cópia "por segurança". Se o material importado expirar ou for apagado depois disso, os 2 milhões de contratos ficam ilegíveis para sempre: a AWS não guarda cópia do que você importou.</p>
+
+<!-- AS PEÇAS -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.6 18.4A2 2 0 0 0 2 19.8V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.2a2 2 0 0 0 1.4-.6l.8-.8a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/></svg></span>As peças</h2>
+
+<h3>1. Material importado (origem EXTERNAL)</h3>
+<p>Você cria uma KMS key <strong>sem material</strong> e depois importa o seu. Os motivos que a documentação lista: provar que o material veio de uma fonte de aleatoriedade que atende às suas regras, usar chaves que você já tem (por exemplo, de assinatura de código), poder definir expiração e apagar o material sem esperar e, depois, trazê-lo de volta, e ter a cópia original fora da AWS. Vale para chaves simétricas, assimétricas (menos ML-DSA e ML-KEM), HMAC e multi-Region keys. Não vale para chaves em custom key stores.</p>
+<p>O passo a passo tem quatro etapas:</p>
+<ol class="clean">
+  <li><strong>Criar a chave vazia</strong>: <code>CreateKey</code> com <code>Origin=EXTERNAL</code>. Ela fica no estado <code>PendingImport</code> e não criptografa nada até receber o material.</li>
+  <li><strong>Pegar o kit de envio</strong>: <code>GetParametersForImport</code> devolve uma <strong>chave pública de embrulho</strong> (wrapping public key) e um <strong>import token</strong>. Os dois andam juntos e valem por 24 horas. A especificação recomendada para a chave de embrulho é <code>RSA_4096</code>; para material simétrico, o algoritmo é <code>RSAES_OAEP_SHA_256</code> ou <code>RSAES_OAEP_SHA_1</code>.</li>
+  <li><strong>Embrulhar o material</strong>: no seu ambiente, você criptografa o material com essa chave pública. Para chave simétrica, o material tem 32 bytes (AES de 256 bits).</li>
+  <li><strong>Importar</strong>: <code>ImportKeyMaterial</code> com o material embrulhado e o token. A chave passa a <code>Enabled</code>.</li>
+</ol>
+<p>Na importação você escolhe a <strong>expiração</strong>: <code>KEY_MATERIAL_EXPIRES</code> (o padrão) com uma data <code>ValidTo</code> de no máximo 365 dias, ou <code>KEY_MATERIAL_DOES_NOT_EXPIRE</code>. A data não pode ser mudada depois; para mudar, importe de novo. Quando o material expira, o KMS o apaga e a chave volta a <code>PendingImport</code>. Você também pode apagar quando quiser com <code>DeleteImportedKeyMaterial</code>: a chave fica inutilizável na hora, sem a espera de 7 a 30 dias que a exclusão da chave inteira exige. Nos dois casos, reimportar <strong>o mesmo material</strong> devolve tudo; sem ele, os dados ficam irrecuperáveis.</p>
+<p>Três regras fecham o quadro. A <strong>origem é imutável</strong>: não dá para converter uma chave importada em gerada pela AWS nem o contrário. O material importado <strong>não pode ser exportado</strong>. E chaves assimétricas e HMAC só aceitam um material para sempre; reimportar só o mesmo.</p>
+
+<h3>2. Rotação de material importado</h3>
+<p>A <strong>rotação automática</strong> (todo ano, sem você fazer nada) só existe para chaves simétricas com material gerado pelo KMS. Material importado não tem. Para chaves <strong>simétricas</strong> importadas existe a <strong>rotação sob demanda</strong>:</p>
+<ol class="clean">
+  <li>Importe o material novo com <code>ImportType=NEW_KEY_MATERIAL</code>. Ele fica em <code>PENDING_ROTATION</code>; só pode haver um assim por vez.</li>
+  <li>Chame <code>RotateKeyOnDemand</code>. O material novo vira o atual, com o mesmo key ID.</li>
+  <li>Confira com <code>GetKeyRotationStatus</code> e <code>ListKeyRotations</code>.</li>
+</ol>
+<p>O limite é de 25 rotações sob demanda por chave. Dados antigos continuam abrindo, porque o KMS usa o material com que cada dado foi criptografado; por isso você precisa guardar <strong>todos</strong> os materiais importados, não só o último. Chaves assimétricas e HMAC importadas não têm rotação no KMS: a saída é criar outra chave e trocar o alias (rotação manual, aula 5.3).</p>
+<p class="note">O guia de estudo diz que a rotação sob demanda de material importado existe desde junho de 2025; a página atual da documentação não traz data, só confirma que o recurso existe.</p>
+
+<h3>3. Material importado em multi-Region keys</h3>
+<p>A réplica de uma multi-Region key (aula 5.4) recebe o mesmo key ID, mas <strong>não</strong> recebe o material importado: você importa o mesmo material na primária e em cada réplica, uma por uma. Na rotação, o material novo entra primeiro na primária (<code>NEW_KEY_MATERIAL</code>) e depois em cada réplica (<code>EXISTING_KEY_MATERIAL</code>); até chegar em todas, ele fica em <code>PENDING_MULTI_REGION_IMPORT_AND_ROTATION</code>.</p>
+
+<h3>4. Gerado pela AWS e importado, lado a lado</h3>
+<table>
+  <tr><th></th><th>Gerado pela AWS (<code>AWS_KMS</code>)</th><th>Importado (<code>EXTERNAL</code>)</th></tr>
+  <tr><td>Quem gera</td><td>O KMS, nos seus HSMs</td><td>Você, fora da AWS, e envia embrulhado</td></tr>
+  <tr><td>Durabilidade</td><td>A AWS garante</td><td><strong>Você</strong> guarda a cópia; a AWS não recupera o que foi apagado</td></tr>
+  <tr><td>Expiração</td><td>Não existe</td><td>Opcional, até 365 dias; depois, <code>PendingImport</code></td></tr>
+  <tr><td>Apagar só o segredo, na hora</td><td>Não; só a chave inteira, com espera de 7 a 30 dias</td><td>Sim, <code>DeleteImportedKeyMaterial</code>, e dá para reimportar</td></tr>
+  <tr><td>Rotação automática</td><td>Sim (simétrica)</td><td>Não</td></tr>
+  <tr><td>Rotação sob demanda</td><td>Sim (simétrica)</td><td>Sim (simétrica), importando material novo antes</td></tr>
+  <tr><td>Multi-Region</td><td>A réplica recebe o material</td><td>Você importa o mesmo material em cada réplica</td></tr>
+</table>
+
+<h3>5. External key store (XKS)</h3>
+<p>Um <strong>external key store</strong> é um custom key store apoiado num <strong>gerenciador de chaves externo</strong> que você possui e opera fora da AWS, como um HSM físico ou virtual. A documentação chama isso de "hold your own keys" (HYOK, guarde as suas chaves): o material <strong>nunca</strong> entra na AWS. O KMS nem conversa com o gerenciador diretamente. Quem faz a ponte é o <strong>XKS proxy</strong>, um software que você fornece e que traduz os pedidos do KMS para o formato do seu fabricante.</p>
+<ul class="clean">
+  <li><strong>Criptografia dupla</strong>: o KMS criptografa primeiro com material dele e depois manda o resultado para o gerenciador externo criptografar com a sua chave. Nem o KMS nem o dono da chave externa conseguem abrir o dado sozinhos.</li>
+  <li><strong>Conexão do proxy</strong>: por <strong>endpoint público</strong> (internet, porta 443, certificado TLS de uma CA pública) ou por <strong>VPC endpoint service</strong>, usando o AWS PrivateLink, sem passar pela internet. O KMS assina cada pedido ao proxy com uma credencial própria de autenticação (SigV4), que não deve ser uma credencial do IAM.</li>
+  <li><strong>Cada KMS key aponta para uma chave externa diferente</strong>, AES de 256 bits, habilitada, com uso de criptografar e descriptografar. A KMS key tem origem <code>EXTERNAL_KEY_STORE</code>.</li>
+  <li><strong>Limites dos custom key stores</strong> (XKS e CloudHSM): só chaves simétricas; não aceitam chaves assimétricas, HMAC, material importado, rotação automática nem multi-Region keys. Até 10 custom key stores por conta e Região, somando os dois tipos.</li>
+  <li><strong>Desligar de propósito</strong>: desconectar o key store (estados <code>CONNECTED</code>, <code>CONNECTING</code>, <code>DISCONNECTED</code>, <code>DISCONNECTING</code>, <code>FAILED</code>) deixa as chaves no estado <code>Unavailable</code> na hora. Se o seu gerenciador ou o proxy cair, as operações também falham. Se você perder o acesso de vez, tudo o que foi criptografado com essas chaves fica irrecuperável.</li>
+</ul>
+<p>A documentação é direta: o XKS é "a major departure from the standard shared responsibility model". Você responde pela disponibilidade, durabilidade e latência; ele tem o menor número de operações por segundo e a maior latência entre as opções, sem SLA (Service Level Agreement, acordo de nível de serviço). A AWS só recomenda o XKS quando existe uma exigência explícita e imutável de manter o material fora da AWS. Se o pedido é só "um HSM dedicado a mim", a resposta é o CloudHSM key store (aula 5.2), que a documentação prefere ao XKS.</p>
+
+<h3>6. Os três lugares do material, lado a lado</h3>
+<table>
+  <tr><th></th><th>Padrão do KMS</th><th>CloudHSM key store</th><th>External key store</th></tr>
+  <tr><td>Onde o material vive</td><td>HSMs do KMS (FIPS 140-3 nível 3)</td><td>Seu cluster CloudHSM, dentro da AWS</td><td>Seu gerenciador, fora da AWS</td></tr>
+  <tr><td>Quem cuida da disponibilidade</td><td>A AWS, com SLA de 99,999%</td><td>Você (sem SLA)</td><td>Você (sem SLA)</td></tr>
+  <tr><td>Desempenho</td><td>O maior</td><td>Baixo</td><td>O menor, com a maior latência</td></tr>
+  <tr><td>Palavra-gatilho na prova</td><td>"FIPS nível 3 com integração nativa"</td><td>"HSM dedicado, de um só cliente"</td><td>"Chave fora da AWS"</td></tr>
+</table>
+
+<div class="key">
+  <strong>Ideia central</strong>
+  A origem da KMS key é escolhida na criação e nunca muda. Material importado (<code>EXTERNAL</code>): você gera, embrulha com a chave pública e o token de <code>GetParametersForImport</code> (24 horas) e importa; pode expirar (até 365 dias) e ser apagado na hora, mas a durabilidade é sua, não tem rotação automática e a rotação sob demanda exige importar material novo antes (simétricas, até 25 vezes). External key store (<code>EXTERNAL_KEY_STORE</code>): o material nunca entra na AWS, o KMS fala com ele por um proxy, só chaves simétricas, e se o seu lado cair os dados ficam inacessíveis.
+</div>
+
+<!-- COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<ol class="clean">
+  <li><strong>Contratos (auditoria interna)</strong>: Lívia cria uma chave nova com <code>Origin=EXTERNAL</code>, gera os 32 bytes no HSM da cooperativa, embrulha com a chave pública de <code>GetParametersForImport</code> e importa dentro das 24 horas. Ela escolhe expiração de 365 dias e agenda a reimportação anual. Os contratos são recriptografados com a chave nova, porque a antiga não pode mudar de origem. Isso resolve "gerar no próprio HSM" e "destruir na hora" (<code>DeleteImportedKeyMaterial</code>).</li>
+  <li><strong>Durabilidade</strong>: a cópia original do material fica em dois cofres físicos da cooperativa, e o campo de descrição do material registra onde ela está. Isso remove o risco de perder os contratos se o material expirar.</li>
+  <li><strong>Rotação</strong>: todo ano, um material novo entra com <code>NEW_KEY_MATERIAL</code> e <code>RotateKeyOnDemand</code>; os materiais antigos continuam guardados, porque contratos antigos ainda dependem deles.</li>
+  <li><strong>Parceiro europeu</strong>: só o pedido "o segredo nunca na AWS" exige o XKS. Lívia cria um external key store ligado ao HSM do parceiro por um proxy acessado via VPC endpoint service, com uma chave externa AES de 256 bits para a KMS key desses dados. O runbook registra que, se o proxy cair, os dados europeus param, e que desconectar o key store é o "botão de pânico" do parceiro.</li>
+</ol>
+
+<h3>Consequências de fazer errado</h3>
+<table>
+  <tr><th>Erro</th><th>O que acontece</th></tr>
+  <tr><td>Importar e não guardar a cópia do material</td><td>Na expiração ou exclusão, os dados ficam irrecuperáveis</td></tr>
+  <tr><td>Guardar só o material mais recente depois de rotacionar</td><td>Dados antigos deixam de abrir se for preciso reimportar</td></tr>
+  <tr><td>Contar com rotação automática em chave importada</td><td>Ela não existe; o material nunca troca</td></tr>
+  <tr><td>Deixar o token de importação passar de 24 horas</td><td>A importação falha; é preciso pedir um kit novo</td></tr>
+  <tr><td>Criar réplica multi-Region e não importar o material nela</td><td>A réplica fica em <code>PendingImport</code> e não abre os dados</td></tr>
+  <tr><td>Escolher XKS só para "ter mais segurança"</td><td>Mais latência, sem SLA, e risco de parar tudo se o seu lado cair</td></tr>
+  <tr><td>Esperar chave assimétrica ou multi-Region no XKS</td><td>Não é aceito; custom key stores só têm chaves simétricas</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>Material de chave importado</dt>
+  <dd>Segredo gerado por você e enviado ao KMS numa chave de origem <code>EXTERNAL</code>. <span class="avoid">Evite: "chave exportável"; o material importado não sai do KMS.</span></dd>
+  <dt>Origem (origin)</dt>
+  <dd>Campo que diz de onde vem o material; escolhido na criação, imutável.</dd>
+  <dt>GetParametersForImport</dt>
+  <dd>API que entrega a chave pública de embrulho e o import token, válidos por 24 horas.</dd>
+  <dt>Import token</dt>
+  <dd>Ficha que acompanha a chave pública e precisa ir junto na <code>ImportKeyMaterial</code>.</dd>
+  <dt>PendingImport</dt>
+  <dd>Estado da chave importada sem material: nunca importado, apagado ou expirado.</dd>
+  <dt>DeleteImportedKeyMaterial</dt>
+  <dd>API que apaga só o material importado, na hora, deixando a chave reimportável.</dd>
+  <dt>RotateKeyOnDemand</dt>
+  <dd>API de rotação sob demanda; em chave importada, precisa de material novo em <code>PENDING_ROTATION</code>.</dd>
+  <dt>External key store (XKS)</dt>
+  <dd>Custom key store cujo material fica num gerenciador externo, fora da AWS. <span class="avoid">Evite: confundir com CloudHSM key store, que fica dentro da AWS.</span></dd>
+  <dt>XKS proxy</dt>
+  <dd>Software seu que recebe os pedidos do KMS e os leva ao gerenciador externo.</dd>
+  <dt>Criptografia dupla</dt>
+  <dd>Dado criptografado pelo KMS e depois pela chave externa; nenhum dos dois abre sozinho.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Uma empresa importou material numa KMS key simétrica com expiração de 90 dias. No dia 91, as chamadas Decrypt falham. A equipe ainda tem a cópia do material. O que fazer para voltar a ler os dados sem recriptografar?</p>
+  <button data-ok="0">Pedir ao suporte da AWS que restaure o material expirado.</button>
+  <button data-ok="0">Ligar a rotação automática na chave.</button>
+  <button data-ok="1">Pegar um novo kit com GetParametersForImport e reimportar o mesmo material.</button>
+  <button data-ok="0">Criar uma chave nova com origem AWS_KMS e o mesmo alias.</button>
+  <div class="why">Ao expirar, o KMS apaga o material e a chave vai para PendingImport. Reimportar o mesmo material, com um novo token, devolve o acesso. A AWS não tem cópia, e material importado não tem rotação automática.</div>
+</div>
+
+<div class="q">
+  <p>2. Um regulador exige que o material das chaves que protegem dados no S3 nunca seja armazenado dentro da AWS. Qual solução atende?</p>
+  <button data-ok="1">Uma KMS key num external key store, ligado ao HSM da empresa por um XKS proxy.</button>
+  <button data-ok="0">Uma KMS key com material importado do HSM da empresa.</button>
+  <button data-ok="0">Uma KMS key num CloudHSM key store.</button>
+  <button data-ok="0">Uma KMS key padrão com rotação automática anual.</button>
+  <div class="why">No material importado e no CloudHSM, o segredo fica dentro da AWS. Só o external key store mantém o material num gerenciador fora da AWS.</div>
+</div>
+
+<div class="q">
+  <p>3. Uma equipe quer rotacionar todo ano a chave simétrica com material importado, mantendo o mesmo key ID. Qual o caminho?</p>
+  <button data-ok="0">EnableKeyRotation com período de 365 dias.</button>
+  <button data-ok="0">ReplicateKey para uma nova Região e trocar a primária.</button>
+  <button data-ok="0">DeleteImportedKeyMaterial e importar outro material com EXISTING_KEY_MATERIAL.</button>
+  <button data-ok="1">Importar o material novo com NEW_KEY_MATERIAL e chamar RotateKeyOnDemand.</button>
+  <div class="why">Rotação automática não vale para material importado. A rotação sob demanda de chaves simétricas importadas exige o material novo em PENDING_ROTATION antes de RotateKeyOnDemand; o limite é de 25 rotações por chave.</div>
+</div>
+
+<div class="q">
+  <p>4. Uma empresa usa um external key store. O link entre o XKS proxy e o HSM local cai por duas horas. O que acontece com os objetos do S3 criptografados com chaves desse key store?</p>
+  <button data-ok="0">O KMS usa a cópia de segurança do material guardada na AWS.</button>
+  <button data-ok="1">As operações que dependem da chave externa falham, e os dados ficam inacessíveis até o link voltar.</button>
+  <button data-ok="0">O KMS passa a criptografar com uma chave padrão até o link voltar.</button>
+  <button data-ok="0">Nada muda, porque o XKS tem SLA de 99,999%.</button>
+  <div class="why">No XKS a disponibilidade é responsabilidade do cliente e não há SLA. A AWS não tem o material; sem o gerenciador externo, os dados não abrem (salvo chaves de dados que algum serviço ainda tenha em cache por pouco tempo).</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03-domain5.html">SCS-C03 exam guide, Content Domain 5: Data Protection</a> (início do guia: <a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03.html">exam guide</a>). Tarefa 5.3, habilidades 5.3.2 e 5.3.3.</li>
+  <li>Material importado: <a href="https://docs.aws.amazon.com/kms/latest/developerguide/importing-keys.html">importing key material</a>, <a href="https://docs.aws.amazon.com/kms/latest/developerguide/importing-keys-considerations.html">special considerations</a>, <a href="https://docs.aws.amazon.com/kms/latest/developerguide/importing-keys-create-cmk.html">create a key with no material</a>, <a href="https://docs.aws.amazon.com/kms/latest/developerguide/importing-keys-get-public-key-and-token.html">wrapping public key and import token</a>, <a href="https://docs.aws.amazon.com/kms/latest/developerguide/importing-keys-encrypt-key-material.html">encrypt the key material</a>, <a href="https://docs.aws.amazon.com/kms/latest/developerguide/importing-keys-import-key-material.html">import key material</a> e <a href="https://docs.aws.amazon.com/kms/latest/developerguide/importing-keys-delete-key-material.html">delete imported key material</a>. <span class="next">Leia a seguir</span></li>
+  <li>Rotação e estados: <a href="https://docs.aws.amazon.com/kms/latest/developerguide/rotate-keys.html">rotate keys</a>, <a href="https://docs.aws.amazon.com/kms/latest/developerguide/rotating-keys-on-demand.html">on-demand rotation</a>, <a href="https://docs.aws.amazon.com/kms/latest/developerguide/key-state.html">key states</a>, <a href="https://docs.aws.amazon.com/kms/latest/developerguide/create-keys.html">key material origin</a> e <a href="https://docs.aws.amazon.com/kms/latest/developerguide/multi-region-keys-overview.html">multi-Region keys</a>.</li>
+  <li>Key stores: <a href="https://docs.aws.amazon.com/kms/latest/developerguide/key-store-overview.html">key stores overview</a>, <a href="https://docs.aws.amazon.com/kms/latest/developerguide/keystore-external.html">external key stores</a>, <a href="https://docs.aws.amazon.com/kms/latest/developerguide/choose-xks-connectivity.html">proxy connectivity</a>, <a href="https://docs.aws.amazon.com/kms/latest/developerguide/create-xks-keys.html">create KMS keys in an external key store</a>, <a href="https://docs.aws.amazon.com/kms/latest/developerguide/xks-connect-disconnect.html">connect and disconnect</a> e <a href="https://docs.aws.amazon.com/kms/latest/developerguide/keystore-cloudhsm.html">CloudHSM key stores</a>.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>
