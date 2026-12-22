@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>6.8 Evidências e auditoria | SCS-C03</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  .note { color: var(--muted); font-size: 14.5px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, .box { break-inside: avoid; }
+  }
+</style>
+<style id="tl-css">.tempo-leitura{color:#5B6875;font-size:14px;margin:-4px 0 18px}</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">SCS-C03</a> / Domínio 6 / 6.8</p>
+<h1>6.8 Evidências e auditoria</h1>
+<p class="tempo-leitura">Tempo de leitura: cerca de 10 min</p>
+<p class="promise">Numa auditoria, não basta estar certo: é preciso provar. Há dois tipos de prova: as que mostram que a parte da AWS é segura e as que mostram que a sua parte é. Esta aula mostra onde buscar cada uma (AWS Artifact e AWS Audit Manager), como as trilhas de log viram evidência e como proteger essas provas de quem tem motivo para apagá-las.</p>
+
+<div class="box">
+  <strong>O que o guia oficial do exame pede aqui</strong>
+  <p>Domínio 6, tarefa 6.3: "Evaluate the compliance of AWS resources". Habilidade 6.3.2: "Use AWS audit services to collect and organize evidence (for example, AWS Audit Manager, AWS Artifact)."</p>
+</div>
+
+<figure aria-label="Mapa da aula: o auditor recebe provas da AWS pelo Artifact e provas do cliente pelo Audit Manager, Config e CloudTrail">
+<svg viewBox="0 0 720 220" role="img">
+  <defs>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#C9A96E"/></marker>
+  </defs>
+  <rect x="260" y="80" width="200" height="60" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="360" y="106" text-anchor="middle" font-size="13" fill="#5B4630">Auditor</text>
+  <text x="360" y="126" text-anchor="middle" font-size="11" fill="#5B4630">pede evidências</text>
+  <rect x="10" y="30" width="200" height="60" rx="4" fill="#ECEAFB" stroke="#5A4BD1"/>
+  <text x="110" y="56" text-anchor="middle" font-size="12" fill="#5A4BD1">AWS Artifact</text>
+  <text x="110" y="76" text-anchor="middle" font-size="11" fill="#5A4BD1">provas da AWS</text>
+  <rect x="510" y="30" width="200" height="60" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="610" y="56" text-anchor="middle" font-size="12" fill="#2F8A5B">Audit Manager</text>
+  <text x="610" y="76" text-anchor="middle" font-size="11" fill="#2F8A5B">provas do cliente</text>
+  <rect x="510" y="140" width="200" height="60" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="610" y="166" text-anchor="middle" font-size="12" fill="#263444">Config e CloudTrail</text>
+  <text x="610" y="186" text-anchor="middle" font-size="11" fill="#4A5D72">estado e ações</text>
+  <line x1="210" y1="65" x2="258" y2="100" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#ab)"/>
+  <line x1="510" y1="65" x2="462" y2="100" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#ab)"/>
+  <line x1="510" y1="170" x2="462" y2="125" stroke="#C9A96E" stroke-width="1.6" marker-end="url(#ab)"/>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 5 palavras</strong>
+  <dl>
+    <dt>Auditoria</dt>
+    <dd>Verificação feita por alguém independente de que a empresa cumpre uma norma.</dd>
+    <dt>Evidência</dt>
+    <dd>Prova de que um controle funciona: relatório, registro, configuração, documento.</dd>
+    <dt>Framework (de conformidade)</dt>
+    <dd>Uma norma traduzida em lista de controles, como PCI DSS, HIPAA, SOC 2 ou ISO 27001.</dd>
+    <dt>Relatório SOC</dt>
+    <dd>Relatório de um auditor independente sobre os controles de um fornecedor; aqui, da própria AWS.</dd>
+    <dt>BAA (Business Associate Addendum)</dt>
+    <dd>Acordo exigido pela lei americana de saúde (HIPAA) para um fornecedor processar dados de saúde de pacientes.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 15l2 2 4-4"/></svg></span>A analogia</h2>
+<h3>A vistoria do restaurante num shopping</h3>
+<p>A vigilância sanitária vistoria um restaurante dentro de um shopping. Ela pede duas pastas. A primeira é do <strong>shopping</strong>: o laudo do prédio, a certificação da água, o contrato que o restaurante assinou com a administração. O restaurante só pede essas cópias na administração. A segunda é do <strong>próprio restaurante</strong>: as temperaturas da geladeira, os registros de limpeza, os comprovantes de treinamento. Um gerente organizado junta essas provas todo dia numa pasta, separada por item da norma. E o livro de registros fica guardado onde o cozinheiro não consegue arrancar páginas.</p>
+<table>
+  <tr><th>Na vistoria</th><th>Na AWS</th></tr>
+  <tr><td>Pasta do shopping (laudos e certificados)</td><td>AWS Artifact Reports</td></tr>
+  <tr><td>Contrato com a administração</td><td>AWS Artifact Agreements (BAA, NDA)</td></tr>
+  <tr><td>Pasta do restaurante, montada todo dia</td><td>AWS Audit Manager (ou conformance packs do Config)</td></tr>
+  <tr><td>Itens da norma</td><td>Controles de um framework</td></tr>
+  <tr><td>Livro de registros guardado longe do cozinheiro</td><td>Logs centrais na conta Log Archive, com retenção travada</td></tr>
+</table>
+
+<!-- CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>As duas auditorias da Jaçanã Saúde</h3>
+<p>A empresa fictícia de telemedicina Jaçanã Saúde vai atender pacientes nos Estados Unidos e, ao mesmo tempo, passar por uma auditoria de cartões. O parceiro americano exige um BAA assinado com a AWS e o relatório SOC 2 da AWS. O auditor de cartões quer provas de que, nos últimos 12 meses, as 10 contas da empresa mantiveram criptografia, registros e acessos de acordo com o PCI DSS. A engenheira Larissa descobre que as provas estão espalhadas em prints e planilhas, e que os logs do CloudTrail ficam em buckets que os próprios administradores das contas podem apagar.</p>
+
+<!-- O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></svg></span>O que quebra e por quê</h2>
+<ul class="clean">
+  <li><strong>Prova da AWS pedida à AWS por e-mail</strong>: os relatórios e acordos já estão num portal de autoatendimento; esperar por eles atrasa o contrato.</li>
+  <li><strong>Prints e planilhas</strong>: mostram um instante, não 12 meses, e ninguém garante que não foram editados.</li>
+  <li><strong>Log que o investigado pode apagar</strong>: se o administrador de uma conta pode apagar a trilha, a trilha não serve de prova contra ele.</li>
+</ul>
+
+<!-- AS PEÇAS -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></span>As peças</h2>
+
+<h3>1. AWS Artifact: as provas da AWS</h3>
+<ul class="clean">
+  <li><strong>Artifact Reports</strong>: download de autoatendimento dos relatórios de conformidade da AWS, como SOC, ISO e PCI, além de certificações de organismos credenciados. Também há documentos de fornecedores que vendem no AWS Marketplace. Para baixar relatórios, aceita-se o NDA do Artifact.</li>
+  <li><strong>Artifact Agreements</strong>: revisar, aceitar e acompanhar acordos com a AWS, como o <strong>BAA</strong>. Aceitar o BAA marca as contas que podem processar legalmente dados de saúde protegidos.</li>
+  <li><strong>Conta ou organização</strong>: um acordo aceito para a organização vale para todas as contas-membro, atuais e futuras. Só a <strong>management account</strong> aceita acordos da organização, que precisa estar com all features.</li>
+  <li>Os documentos e acordos do Artifact não têm custo.</li>
+</ul>
+
+<h3>2. AWS Audit Manager: as provas do cliente</h3>
+<ul class="clean">
+  <li>Uma <strong>assessment</strong> (avaliação) coleta evidências automaticamente, de forma contínua, desde a criação até ser marcada como inativa.</li>
+  <li>Parte de um <strong>framework</strong>, pronto ou personalizado, que organiza <strong>controles</strong>. Há frameworks prontos como PCI DSS v4.0, HIPAA Security Rule, SSAE-18 SOC 2, GDPR 2016, CIS AWS Benchmark, NIST SP 800-53 Rev 5, ISO/IEC 27001:2013 Annex A, AWS Foundational Security Best Practices e AWS Generative AI Best Practices.</li>
+  <li><strong>Fontes de evidência</strong> automáticas: Security Hub CSPM, AWS Config, CloudTrail e chamadas de API; e evidência <strong>manual</strong> (arquivo do S3, envio pelo navegador ou resposta em texto).</li>
+  <li>O <strong>assessment report</strong> é o documento final, com links para as pastas de evidência organizadas por controle. O dono da auditoria pode <strong>delegar</strong> conjuntos de controles a revisores.</li>
+  <li><strong>Limite</strong>: o Audit Manager não avalia a conformidade por você e não substitui um auditor ou advogado; ele organiza as provas.</li>
+</ul>
+<p class="note">Atenção: segundo a documentação atual, o Audit Manager não está aberto a novos clientes desde 30 de abril de 2026 (quem já usava continua) e não ganhará recursos novos. A alternativa indicada pela AWS são os conformance packs do Config (aula 6.5). A prova pode citar o serviço; na prática, contas novas não conseguem ativá-lo.</p>
+
+<h3>3. Regra de bolso</h3>
+<table>
+  <tr><th>A pergunta pede</th><th>Resposta</th></tr>
+  <tr><td>Provar ao auditor que a parte da AWS é segura (SOC, ISO, PCI da AWS)</td><td>AWS Artifact Reports</td></tr>
+  <tr><td>Aceitar um BAA ou outro acordo com a AWS</td><td>AWS Artifact Agreements</td></tr>
+  <tr><td>Juntar evidências do meu ambiente, por controle de uma norma</td><td>AWS Audit Manager (ou conformance packs, para contas novas)</td></tr>
+  <tr><td>Estado de conformidade contínuo</td><td>AWS Config e Security Hub CSPM</td></tr>
+  <tr><td>Quem fez o quê e quando</td><td>CloudTrail</td></tr>
+</table>
+
+<h3>4. Logs como evidência</h3>
+<ul class="clean">
+  <li>O <strong>CloudTrail</strong> é a trilha de ações; com a validação de integridade, os digest files provam que os logs não mudaram (aula 5.7).</li>
+  <li><strong>CloudTrail Lake</strong> guarda eventos em repositórios imutáveis, consultáveis com SQL, por até cerca de 10 anos (3.653 dias) em uma das opções de preço. Segundo a documentação, ele também não está aberto a novos clientes desde 31 de maio de 2026.</li>
+  <li><strong>Prova à prova de administrador</strong>: os logs de todas as contas vão para um bucket central na conta <strong>Log Archive</strong> (aula 6.1). Só principais dessa conta administram o bucket; a auditoria recebe acesso somente leitura; o Object Lock em modo Compliance e uma SCP impedem apagar (aulas 5.7 e 6.2). Assim, um administrador de workload comprometido não apaga a prova.</li>
+</ul>
+
+<div class="key">
+  <strong>Ideia central</strong>
+  Artifact = provas e acordos <strong>da AWS</strong>: relatórios SOC, ISO e PCI, e acordos como o BAA, por conta ou pela organização (aceito pela management account). Audit Manager = provas <strong>do cliente</strong>: avaliações por framework, evidência automática (Config, Security Hub, CloudTrail, APIs) e manual, relatório final; não certifica nada e está fechado a novos clientes, com os conformance packs como alternativa. Logs centrais, imutáveis e fora do alcance dos administradores das contas são a base de qualquer prova.
+</div>
+
+<!-- COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<ol class="clean">
+  <li><strong>Parceiro americano</strong>: Larissa, na management account, aceita o BAA no Artifact para toda a organização e baixa o relatório SOC 2 da AWS no mesmo dia.</li>
+  <li><strong>Provas do PCI</strong>: como a conta da Jaçanã já usava o Audit Manager antes do fechamento, ela cria uma avaliação com o framework PCI DSS v4.0 nas 10 contas; a evidência passa a ser coletada todo dia, e os controles de processos recebem evidência manual. Se a conta fosse nova, o caminho seria um conformance pack de PCI DSS com um agregador.</li>
+  <li><strong>Logs à prova de administrador</strong>: a trilha da organização passa a gravar num bucket da conta Log Archive com Object Lock em Compliance por 1 ano, validação de integridade ligada e uma SCP que impede apagar; o auditor recebe uma role só de leitura.</li>
+  <li><strong>Relatório</strong>: ao fim do período, o assessment report vai para o auditor com as pastas de evidência por controle.</li>
+</ol>
+
+<h3>Consequências de fazer errado</h3>
+<table>
+  <tr><th>Erro</th><th>O que acontece</th></tr>
+  <tr><td>Usar o Audit Manager para provar a segurança da AWS</td><td>Ele junta provas do seu ambiente; as da AWS estão no Artifact</td></tr>
+  <tr><td>Achar que o Audit Manager certifica conformidade</td><td>Ele só organiza evidências; quem avalia é o auditor</td></tr>
+  <tr><td>Aceitar o BAA só numa conta</td><td>As outras contas não ficam cobertas; aceite pela organização</td></tr>
+  <tr><td>Tentar aceitar acordo de organização numa conta-membro</td><td>Só a management account aceita</td></tr>
+  <tr><td>Logs em buckets que o administrador da conta apaga</td><td>A prova pode sumir justo quando é necessária</td></tr>
+  <tr><td>Planejar Audit Manager ou CloudTrail Lake numa conta nova</td><td>Os dois estão fechados a novos clientes</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>AWS Artifact Reports</dt>
+  <dd>Relatórios de conformidade da própria AWS, para baixar.</dd>
+  <dt>AWS Artifact Agreements</dt>
+  <dd>Acordos com a AWS, como BAA e NDA, por conta ou organização.</dd>
+  <dt>AWS Audit Manager</dt>
+  <dd>Coleta e organiza evidências do seu ambiente por framework. <span class="avoid">Evite: "certifica a conformidade".</span></dd>
+  <dt>Assessment</dt>
+  <dd>Avaliação do Audit Manager que coleta evidência continuamente.</dd>
+  <dt>Controle</dt>
+  <dd>Uma salvaguarda exigida por uma norma.</dd>
+  <dt>Assessment report</dt>
+  <dd>Documento final com as evidências organizadas por controle.</dd>
+  <dt>BAA</dt>
+  <dd>Acordo para processar dados de saúde protegidos pela HIPAA.</dd>
+  <dt>CloudTrail Lake</dt>
+  <dd>Repositório imutável de eventos consultável por SQL, fechado a novos clientes.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Um auditor pede o relatório SOC 2 da AWS para avaliar os controles do provedor de nuvem. Onde a empresa obtém?</p>
+  <button data-ok="0">AWS Audit Manager.</button>
+  <button data-ok="0">AWS Config.</button>
+  <button data-ok="1">AWS Artifact.</button>
+  <button data-ok="0">Abrindo um caso no suporte para receber por e-mail.</button>
+  <div class="why">Relatórios de conformidade da própria AWS ficam no Artifact, em autoatendimento.</div>
+</div>
+
+<div class="q">
+  <p>2. Uma organização com 25 contas precisa de um BAA com a AWS que cubra todas as contas, inclusive as que forem criadas depois. Como fazer?</p>
+  <button data-ok="1">Aceitar o BAA como acordo da organização no Artifact, a partir da management account.</button>
+  <button data-ok="0">Aceitar o BAA em cada conta-membro, uma por vez.</button>
+  <button data-ok="0">Criar um framework HIPAA no Audit Manager.</button>
+  <button data-ok="0">Anexar uma SCP com a cláusula do BAA.</button>
+  <div class="why">Acordo de organização vale para as contas atuais e futuras, e só a management account pode aceitá-lo.</div>
+</div>
+
+<div class="q">
+  <p>3. Uma empresa que já usa o Audit Manager quer evidências contínuas de que suas contas seguem o PCI DSS, organizadas por controle, para entregar ao auditor. O que usar?</p>
+  <button data-ok="0">AWS Artifact Reports.</button>
+  <button data-ok="0">Trusted Advisor.</button>
+  <button data-ok="0">Um relatório do Cost Explorer.</button>
+  <button data-ok="1">Uma avaliação no Audit Manager com o framework PCI DSS e o assessment report no fim.</button>
+  <div class="why">O Audit Manager coleta evidências do seu ambiente por controle de um framework. O Artifact traz só as provas da AWS.</div>
+</div>
+
+<div class="q">
+  <p>4. A auditoria exige que os logs do CloudTrail não possam ser apagados nem pelos administradores das contas de workload. Qual desenho?</p>
+  <button data-ok="0">Manter a trilha em cada conta, com versionamento.</button>
+  <button data-ok="1">Trilha da organização gravando num bucket da conta Log Archive, com Object Lock em Compliance, SCP impedindo apagar e acesso de leitura para a auditoria.</button>
+  <button data-ok="0">Exportar os logs para planilhas mensais.</button>
+  <button data-ok="0">Guardar os logs na management account.</button>
+  <div class="why">Logs centrais numa conta à parte, travados e protegidos por SCP, ficam fora do alcance dos administradores das contas de workload.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03-domain6.html">SCS-C03 exam guide, Content Domain 6: Security Foundations and Governance</a> (início do guia: <a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03.html">exam guide</a>). Tarefa 6.3, habilidade 6.3.2.</li>
+  <li>AWS Artifact: <a href="https://docs.aws.amazon.com/artifact/latest/ug/what-is-aws-artifact.html">what is</a>, <a href="https://docs.aws.amazon.com/artifact/latest/ug/managing-agreements.html">agreements</a> e <a href="https://docs.aws.amazon.com/artifact/latest/ug/accept-org-agreement.html">organization agreements</a>. <span class="next">Leia a seguir</span></li>
+  <li>AWS Audit Manager: <a href="https://docs.aws.amazon.com/audit-manager/latest/userguide/what-is.html">what is</a>, <a href="https://docs.aws.amazon.com/audit-manager/latest/userguide/concepts.html">concepts</a>, <a href="https://docs.aws.amazon.com/audit-manager/latest/userguide/framework-overviews.html">frameworks</a> e <a href="https://docs.aws.amazon.com/audit-manager/latest/userguide/audit-manager-availability-change.html">availability change</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-lake.html">CloudTrail Lake</a>.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>
