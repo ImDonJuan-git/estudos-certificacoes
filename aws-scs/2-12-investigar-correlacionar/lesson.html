@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>2.12 Investigar e correlacionar | SCS-C03</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; margin: 0 0 18px; }
+  pre .cm { color: #8C9BAB; } pre .kw { color: #9DB8E8; } pre .st { color: #E2C59A; }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  svg .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, pre, .box { break-inside: avoid; }
+  }
+</style>
+<style id="tl-css">.tempo-leitura{color:#5B6875;font-size:14px;margin:-4px 0 18px}</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">SCS-C03</a> / Domínio 2 / 2.12</p>
+<h1>2.12 Investigar e correlacionar</h1>
+<p class="tempo-leitura">Tempo de leitura: cerca de 9 min</p>
+<p class="promise">Depois de conter o ataque, falta a pergunta mais importante: como o invasor entrou, o que ele fez e o que levou. Esta aula mostra como validar um finding, medir o escopo e o impacto de um incidente, e chegar à causa raiz, com o Amazon Detective e as ferramentas de consulta que você já conhece do domínio 1.</p>
+
+<div class="box">
+  <strong>O que o guia oficial do exame pede aqui</strong>
+  <p>Domínio 2, tarefa 2.2 "Respond to security events". Habilidade 2.2.2: "Search and correlate logs for security events across applications and AWS services" (buscar e correlacionar logs entre aplicações e serviços). Habilidade 2.2.3: "Validate findings from AWS security services to assess the scope and impact of an event" (validar findings para medir escopo e impacto). Habilidade 2.2.5: "Describe methods to conduct root cause analysis (for example, Amazon Detective)" (métodos de análise de causa raiz).</p>
+</div>
+
+<figure aria-label="Mapa da aula: do finding à validação, ao escopo e impacto, e à causa raiz">
+<svg viewBox="0 0 720 170" role="img">
+  <defs>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+  </defs>
+  <rect x="10" y="50" width="150" height="70" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="85" y="80" text-anchor="middle" font-size="13" fill="#263444">Finding</text>
+  <text x="85" y="100" text-anchor="middle" font-size="12" fill="#4A5D72">GuardDuty, Security Hub</text>
+  <rect x="195" y="50" width="150" height="70" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="270" y="80" text-anchor="middle" font-size="13" fill="#5B4630">1. Validar</text>
+  <text x="270" y="100" text-anchor="middle" font-size="12" fill="#5B4630">é real?</text>
+  <rect x="380" y="50" width="150" height="70" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="455" y="80" text-anchor="middle" font-size="13" fill="#5B4630">2. Escopo e impacto</text>
+  <text x="455" y="100" text-anchor="middle" font-size="12" fill="#5B4630">até onde foi?</text>
+  <rect x="565" y="50" width="145" height="70" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="637" y="80" text-anchor="middle" font-size="13" fill="#2F8A5B">3. Causa raiz</text>
+  <text x="637" y="100" text-anchor="middle" font-size="12" fill="#2F8A5B">como entrou?</text>
+  <line x1="160" y1="85" x2="193" y2="85" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="345" y1="85" x2="378" y2="85" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="530" y1="85" x2="563" y2="85" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 5 palavras</strong>
+  <dl>
+    <dt>Validar um finding</dt>
+    <dd>Confirmar se o alerta é real (um incidente) ou um falso positivo (algo legítimo que pareceu suspeito).</dd>
+    <dt>Escopo</dt>
+    <dd>O tamanho do problema: quantas contas, servidores, credenciais e dados foram atingidos.</dd>
+    <dt>Impacto</dt>
+    <dd>O dano: dados lidos ou levados, serviços afetados, custo gerado.</dd>
+    <dt>Causa raiz</dt>
+    <dd>O motivo inicial que permitiu o incidente: a falha, a chave vazada, a configuração aberta.</dd>
+    <dt>Behavior graph (gráfico de comportamento)</dt>
+    <dd>O mapa que o Amazon Detective monta ligando contas, usuários, roles, IPs, instâncias e horários.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>A analogia</h2>
+<h3>O quadro de investigação do detetive</h3>
+<p>Num filme policial, o detetive tem um <strong>quadro na parede</strong> com fotos de pessoas, lugares e horários, ligados por <strong>barbantes vermelhos</strong>. Primeiro ele confere se o crime aconteceu mesmo (às vezes o "roubo" era o dono que pegou o carro). Depois descobre <strong>até onde o ladrão foi</strong>: que portas abriu, o que levou. E, no fim, acha <strong>por onde ele entrou</strong>: a janela que ficou aberta. Para isso, ele lê os depoimentos (logs), mas o quadro mostra as ligações num relance.</p>
+<table>
+  <tr><th>No filme</th><th>Na AWS</th></tr>
+  <tr><td>Conferir se o crime aconteceu</td><td>Validar o finding</td></tr>
+  <tr><td>Até onde o ladrão foi, o que levou</td><td>Escopo e impacto</td></tr>
+  <tr><td>A janela aberta</td><td>A causa raiz</td></tr>
+  <tr><td>O quadro com fotos e barbantes</td><td>O behavior graph do Amazon Detective</td></tr>
+  <tr><td>Os depoimentos lidos um a um</td><td>Consultas no CloudTrail, Athena, Logs Insights</td></tr>
+  <tr><td>Juntar casos que parecem do mesmo ladrão</td><td>Finding groups do Detective</td></tr>
+</table>
+
+<!-- CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>Os três alertas da Murici Seguros</h3>
+<p>Numa manhã, a seguradora fictícia Murici recebe três findings do GuardDuty, em contas diferentes: uma role chamando APIs de um IP incomum, uma instância falando com um IP malicioso conhecido, e uma consulta de DNS a um domínio estranho. O analista Vitor já conteve a instância (aula 2.3). Agora a diretoria pergunta: é um ataque só ou três? Que dados foram acessados? E como começou?</p>
+
+<!-- O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></svg></span>Por que é difícil</h2>
+<p>Cada finding conta um pedaço. Ligar os três à mão exige cruzar CloudTrail, Flow Logs e DNS de várias contas, normalizar horários e identidades (aula 1.7), e lembrar de procurar o que o invasor criou para voltar depois. Parar na contenção, sem achar a causa raiz, deixa a porta aberta para o próximo ataque. Na prova, as palavras são "determinar o escopo", "validar o finding", "análise de causa raiz" e "visualizar as relações entre entidades".</p>
+
+<!-- AS PEÇAS -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>As peças</h2>
+
+<h3>1. Validar o finding e medir escopo e impacto</h3>
+<p>Perguntas que fecham o escopo e o impacto:</p>
+<ul class="clean">
+  <li><strong>Que credenciais</strong> foram usadas, e de quais IPs?</li>
+  <li><strong>Que APIs</strong> foram chamadas (CloudTrail management events, aula 1.9)?</li>
+  <li><strong>Que recursos foram criados</strong>: instâncias de mineração em outras Regiões, usuários do IAM, chaves de acesso, roles com trust para contas externas (persistência)?</li>
+  <li><strong>Que dados foram lidos</strong>: data events do S3, se estavam ligados; e o Macie para saber o que havia nos buckets (aula 1.10)?</li>
+  <li><strong>Com quem a rede falou</strong>: Flow Logs e logs do Resolver (aulas 1.12 e 1.13)?</li>
+</ul>
+<p>Se a atividade era legítima (um teste agendado, um parceiro autorizado), o finding é um falso positivo: arquive-o e, se for recorrente, crie uma regra de supressão.</p>
+
+<h3>2. Amazon Detective: o quadro pronto</h3>
+<p>O Detective "helps you analyze, investigate, and quickly identify the root cause of security findings or suspicious activities" (ajuda a analisar, investigar e identificar rapidamente a causa raiz de findings e atividades suspeitas) e a determinar o escopo das ameaças. O conteúdo completo dele está na aula 1.3; aqui, o que importa para a investigação:</p>
+<ul class="clean">
+  <li>Ele extrai automaticamente eventos com horário (tentativas de login, chamadas de API, tráfego de rede) do CloudTrail e dos VPC Flow Logs, e recebe os findings do GuardDuty, montando o <strong>behavior graph</strong> de uma ou mais contas.</li>
+  <li>Guarda até <strong>um ano</strong> de histórico de eventos.</li>
+  <li>Do console do GuardDuty ou do Security Hub CSPM, dá para ir direto ao perfil da entidade no Detective.</li>
+  <li>Uma investigação pode começar de um finding, de um grupo de findings ou de uma entidade, nas fases de triagem, escopo e resposta.</li>
+  <li><strong>Finding groups</strong>: quando o Detective percebe que vários findings parecem do mesmo incidente (proximidade no tempo, entidades em comum, padrões, e as táticas e técnicas do MITRE ATT&amp;CK), ele os agrupa, junto com as entidades envolvidas, em até 48 horas.</li>
+  <li><strong>Detective Investigation</strong>: investiga usuários e roles do IAM usando indicadores de comprometimento, roda os primeiros passos sozinho e gera um relatório com táticas de ataque, viagem impossível, IPs marcados e grupos de findings.</li>
+</ul>
+
+<h3>3. Outras ferramentas de correlação</h3>
+<table>
+  <tr><th>Ferramenta</th><th>Quando</th><th>Aula</th></tr>
+  <tr><td>CloudWatch Logs Insights</td><td>Consulta rápida em log groups</td><td>1.7</td></tr>
+  <tr><td>Athena</td><td>SQL sobre CloudTrail e Flow Logs no S3, meses de histórico</td><td>1.8</td></tr>
+  <tr><td>CloudTrail Lake</td><td>SQL sobre eventos do CloudTrail sem montar tabelas</td><td>1.9</td></tr>
+  <tr><td>OpenSearch</td><td>Busca livre e painéis, como SIEM</td><td>1.13</td></tr>
+  <tr><td>Security Lake</td><td>Logs de várias fontes e contas em OCSF, num formato só</td><td>1.15</td></tr>
+</table>
+
+<h3>4. Chegar à causa raiz</h3>
+<p>A causa raiz é a resposta a "o que permitiu isso?", não a "o que aconteceu?". Um método simples: a partir do primeiro evento suspeito, voltar no tempo perguntando "por que isso foi possível?" até chegar a algo que dá para corrigir (uma chave longa num repositório, uma porta aberta, uma role com permissão demais, um software sem patch). A correção da causa raiz é o que entra na erradicação (aula 2.1) e no pós-incidente.</p>
+
+<div class="key">
+  <strong>Ideia central</strong>
+  Valide o finding (real ou falso positivo), meça escopo e impacto (credenciais, IPs, APIs, recursos criados, dados lidos, rede) e ache a causa raiz. O Amazon Detective monta o behavior graph com CloudTrail, Flow Logs e findings do GuardDuty, guarda até um ano, agrupa findings relacionados e investiga usuários e roles. Para consultas, Logs Insights, Athena, CloudTrail Lake, OpenSearch e Security Lake.
+</div>
+
+<!-- COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<ol class="clean">
+  <li>Do finding da role no GuardDuty, Vitor vai direto ao perfil dela no Detective. O Detective já juntou os três findings num <strong>finding group</strong>: é um ataque só.</li>
+  <li>O behavior graph mostra a sequência: o IP incomum assumiu a role <code>deploy-ci</code>, que lançou a instância, que falou com o IP malicioso e consultou o domínio estranho.</li>
+  <li><strong>Escopo:</strong> no CloudTrail Lake, ele lista tudo o que a role fez em 30 dias: duas instâncias, uma chave de acesso nova e um <code>GetObject</code> no bucket de apólices (data events estavam ligados). O Macie confirma que o bucket tinha CPFs.</li>
+  <li><strong>Causa raiz:</strong> o trust da role <code>deploy-ci</code> aceitava qualquer identidade de uma conta de testes antiga, cuja chave de acesso estava num repositório público.</li>
+  <li>A correção vai para a erradicação: trust restrito, chave revogada, conta de testes fechada; o jurídico recebe o escopo dos dados.</li>
+</ol>
+
+<h3>Consequências de fazer errado</h3>
+<table>
+  <tr><th>Erro</th><th>O que acontece</th></tr>
+  <tr><td>Tratar cada finding como um caso separado</td><td>O time não vê que é um ataque só e perde a sequência</td></tr>
+  <tr><td>Parar na contenção, sem causa raiz</td><td>O invasor volta pela mesma porta</td></tr>
+  <tr><td>Não procurar persistência</td><td>Uma chave ou role criada pelo invasor continua ativa</td></tr>
+  <tr><td>Arquivar um finding sem validar</td><td>Um ataque real é ignorado</td></tr>
+  <tr><td>Esquecer o histórico de dados lidos</td><td>A empresa não sabe o que comunicar a clientes e reguladores</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>Análise de causa raiz</dt>
+  <dd>Descobrir o que permitiu o incidente, para corrigir de vez. <span class="avoid">Evite: parar no "o que aconteceu".</span></dd>
+  <dt>Escopo e impacto</dt>
+  <dd>Até onde o incidente chegou e que dano causou.</dd>
+  <dt>Behavior graph</dt>
+  <dd>Mapa do Detective com entidades e eventos de uma ou mais contas, até um ano de histórico.</dd>
+  <dt>Finding group</dt>
+  <dd>Findings relacionados ao mesmo incidente, agrupados pelo Detective com as entidades envolvidas.</dd>
+  <dt>Detective Investigation</dt>
+  <dd>Investigação automática de usuários e roles do IAM com indicadores de comprometimento.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Um analista recebe um finding do GuardDuty sobre uma role do IAM e quer ver rapidamente, num gráfico, as relações entre a role, IPs, instâncias e chamadas de API nos últimos meses, para achar a causa raiz. O que usar?</p>
+  <button data-ok="1">Amazon Detective.</button>
+  <button data-ok="0">AWS Config.</button>
+  <button data-ok="0">Amazon Inspector.</button>
+  <button data-ok="0">AWS Trusted Advisor.</button>
+  <div class="why">O Detective monta o behavior graph com CloudTrail, Flow Logs e findings do GuardDuty, guarda até um ano e serve para análise de causa raiz.</div>
+</div>
+
+<div class="q">
+  <p>2. Três findings do GuardDuty, em contas diferentes, parecem fazer parte do mesmo ataque. Que recurso do Detective ajuda a confirmar e ver as entidades envolvidas?</p>
+  <button data-ok="0">Regras de supressão.</button>
+  <button data-ok="0">Ações personalizadas.</button>
+  <button data-ok="1">Finding groups.</button>
+  <button data-ok="0">Conformance packs.</button>
+  <div class="why">Finding groups juntam findings que parecem do mesmo incidente, pelo tempo, entidades em comum, padrões e táticas do MITRE ATT&amp;CK, junto com as entidades envolvidas.</div>
+</div>
+
+<div class="q">
+  <p>3. Depois de conter uma credencial comprometida, a empresa precisa medir o escopo. Qual conjunto de verificações é mais completo?</p>
+  <button data-ok="0">Apenas confirmar que a credencial foi desativada.</button>
+  <button data-ok="1">Listar APIs chamadas, recursos criados (inclusive usuários, chaves e roles com trust externo) em todas as Regiões e dados lidos.</button>
+  <button data-ok="0">Apenas olhar os findings do Security Hub da Região principal.</button>
+  <button data-ok="0">Reiniciar todas as instâncias da conta.</button>
+  <div class="why">Escopo é saber o que a credencial fez, o que criou para persistir e que dados acessou, em todas as Regiões.</div>
+</div>
+
+<div class="q">
+  <p>4. Um finding do GuardDuty aponta acesso de um IP incomum, mas o time confirma que era um parceiro autorizado fazendo um teste combinado. O que fazer?</p>
+  <button data-ok="0">Isolar todas as instâncias da conta.</button>
+  <button data-ok="0">Desligar o GuardDuty durante o teste.</button>
+  <button data-ok="0">Apagar o finding do CloudTrail.</button>
+  <button data-ok="1">Tratar como falso positivo: arquivar o finding e, se for recorrente, criar uma regra de supressão.</button>
+  <div class="why">Validar o finding inclui reconhecer falsos positivos; arquivar e suprimir os recorrentes mantém o foco nos reais, sem desligar a detecção.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03-domain2.html">SCS-C03 exam guide, Content Domain 2: Incident Response</a> (início do guia: <a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03.html">exam guide</a>). Tarefa 2.2, habilidades 2.2.2, 2.2.3 e 2.2.5.</li>
+  <li><a href="https://docs.aws.amazon.com/detective/latest/userguide/what-is-detective.html">What is Amazon Detective?</a> <span class="next">Leia a seguir</span></li>
+  <li><a href="https://docs.aws.amazon.com/detective/latest/userguide/groups-about.html">Finding groups</a>, <a href="https://docs.aws.amazon.com/detective/latest/userguide/investigations-about.html">Detective Investigation</a> e <a href="https://docs.aws.amazon.com/detective/latest/userguide/detective-investigation-about.html">how Detective is used for investigation</a>.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>
