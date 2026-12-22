@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>2.5 EC2Rescue e AWS Abuse Report | SCS-C03</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; margin: 0 0 18px; }
+  pre .cm { color: #8C9BAB; } pre .kw { color: #9DB8E8; } pre .st { color: #E2C59A; }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  svg .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, pre, .box { break-inside: avoid; }
+  }
+</style>
+<style id="tl-css">.tempo-leitura{color:#5B6875;font-size:14px;margin:-4px 0 18px}</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">SCS-C03</a> / Domínio 2 / 2.5</p>
+<h1>2.5 EC2Rescue e AWS Abuse Report</h1>
+<p class="tempo-leitura">Tempo de leitura: cerca de 11 min</p>
+<p class="promise">Duas ferramentas de emergência. O EC2Rescue é o "pronto-socorro" de servidores EC2 que não ligam direito ou não aceitam conexão. O Abuse Report é a denúncia de que um recurso da AWS está atacando alguém, e, se a denúncia for contra você, o relógio corre: 24 horas para responder. Esta aula ensina as duas.</p>
+
+<div class="box">
+  <strong>O que o guia oficial do exame pede aqui</strong>
+  <p>Domínio 2 (Resposta a Incidentes), tarefa 2.2 "Respond to security events". Habilidade 2.2.1: "Capture and store relevant system and application logs as forensic artifacts" (capturar e guardar logs do sistema e da aplicação como artefatos forenses), que o EC2Rescue faz; e habilidade 2.2.4: conter, erradicar e recuperar.</p>
+</div>
+
+<figure aria-label="Mapa da aula: EC2Rescue diagnostica e corrige instâncias; o Abuse Report chega por e-mail e pelo AWS Health e exige resposta em 24 horas">
+<svg viewBox="0 0 720 200" role="img">
+  <rect x="10" y="20" width="340" height="160" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="180" y="48" text-anchor="middle" font-size="13" fill="#5B4630">EC2Rescue</text>
+  <text x="180" y="78" text-anchor="middle" font-size="12" fill="#5B4630">Linux: mais de 100 módulos</text>
+  <text x="180" y="102" text-anchor="middle" font-size="12" fill="#5B4630">Windows: coleta, resgate, restauração</text>
+  <text x="180" y="126" text-anchor="middle" font-size="12" fill="#5B4630">pelos runbooks do Systems Manager</text>
+  <rect x="370" y="20" width="340" height="160" rx="4" fill="#FBE6E3" stroke="#B83A31"/>
+  <text x="540" y="48" text-anchor="middle" font-size="13" fill="#B83A31">Abuse Report</text>
+  <text x="540" y="78" text-anchor="middle" font-size="12" fill="#B83A31">AWS Trust &amp; Safety</text>
+  <text x="540" y="102" text-anchor="middle" font-size="12" fill="#B83A31">contra você: responder em 24 horas</text>
+  <text x="540" y="126" text-anchor="middle" font-size="12" fill="#B83A31">ou recursos bloqueados e conta suspensa</text>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 5 palavras</strong>
+  <dl>
+    <dt>Runbook de automação</dt>
+    <dd>Um roteiro pronto do Systems Manager que executa passos na AWS por você, como "parar a instância, corrigir, iniciar" (aula 2.6).</dd>
+    <dt>Análise offline</dt>
+    <dd>Examinar o disco de um servidor desligado, anexado a outra máquina, sem precisar que ele ligue.</dd>
+    <dt>Tela azul e boot loop</dt>
+    <dd>Erros do Windows: a tela azul é a parada por erro grave; o boot loop é quando o servidor reinicia sem parar.</dd>
+    <dt>AWS Trust &amp; Safety</dt>
+    <dd>A equipe da AWS que recebe e trata denúncias de abuso de recursos da AWS.</dd>
+    <dt>AWS Health</dt>
+    <dd>O serviço que avisa sobre eventos que afetam a sua conta: manutenções, problemas e notificações de conta, como as de abuso.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>A analogia</h2>
+<h3>O mecânico de guincho e a multa do condomínio</h3>
+<p>Seu carro não pega. Você chama o <strong>mecânico do guincho</strong>: ele tem uma maleta de testes prontos, olha o carro ligado ou, se não liga, leva o motor para a oficina e examina lá. Corrige o que é comum e anota tudo num relatório. Outra história: um vizinho reclama ao <strong>síndico</strong> que o seu carro dispara o alarme toda noite. O síndico manda uma <strong>notificação</strong>, com as provas, e dá <strong>um dia</strong> para você explicar o que fez. Se você ignorar, o carro é proibido de entrar na garagem.</p>
+<table>
+  <tr><th>Na vida</th><th>Na AWS</th></tr>
+  <tr><td>O mecânico com a maleta de testes</td><td>EC2Rescue, com seus módulos de diagnóstico</td></tr>
+  <tr><td>Examinar o motor na oficina</td><td>Análise offline do volume raiz em outra instância</td></tr>
+  <tr><td>Chamar o guincho pelo aplicativo</td><td>Rodar o EC2Rescue por um runbook do Systems Manager</td></tr>
+  <tr><td>O síndico que recebe a reclamação</td><td>O AWS Trust &amp; Safety</td></tr>
+  <tr><td>A notificação com um dia de prazo</td><td>O aviso de abuso, com 24 horas para responder</td></tr>
+  <tr><td>Carro proibido na garagem</td><td>Recursos bloqueados ou conta suspensa</td></tr>
+</table>
+
+<!-- CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>A sexta-feira difícil da Jambo Games</h3>
+<p>No estúdio de jogos fictício Jambo, três coisas acontecem na mesma sexta. Um servidor Linux do placar de pontos parou de aceitar SSH. Um servidor Windows do painel de administração entrou em boot loop depois de uma atualização. E chega um e-mail da AWS: um IP da conta da Jambo está fazendo varredura de portas (port scan) em servidores de outra empresa. O analista Davi abre o e-mail às 18h e pensa em responder na segunda.</p>
+
+<!-- O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></svg></span>Por que é difícil</h2>
+<p>Servidor que não aceita conexão é servidor em que você não consegue entrar para ver o problema; servidor que não liga não roda ferramenta nenhuma. É aí que a análise offline e os runbooks ajudam. Já o aviso de abuso parece burocracia, mas tem prazo curto e consequência séria, e muitas vezes é o primeiro sinal de que uma instância foi invadida. Na prova, aparecem as duas: "qual ferramenta coleta logs e corrige o SSH" e "o que acontece se não responder ao abuso".</p>
+
+<!-- AS PEÇAS -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>As peças</h2>
+
+<h3>1. EC2Rescue para Linux</h3>
+<p>A documentação o define como "an easy-to-use, open-source tool that can be run on an Amazon EC2 Linux instance to diagnose, troubleshoot, and remediate common issues" (uma ferramenta de código aberto para diagnosticar e corrigir problemas comuns em instâncias Linux). Pontos que caem:</p>
+<ul class="clean">
+  <li>tem mais de <strong>100 módulos</strong>, cada um um arquivo YAML com um script;</li>
+  <li>coleta syslog e logs do gerenciador de pacotes, dados de uso de recursos, e diagnostica e corrige parâmetros do kernel e problemas comuns do OpenSSH;</li>
+  <li>comandos <code>./ec2rl list</code>, <code>./ec2rl run</code> e <code>./ec2rl upload</code>; o envio vai para o AWS Support (com a URL que o suporte fornece) ou para o S3 (com uma URL pré-assinada).</li>
+</ul>
+<p>O runbook <code>AWSSupport-TroubleshootSSH</code> instala o EC2Rescue para Linux e o usa para checar ou tentar corrigir os problemas comuns que impedem o SSH. Por padrão, só checa (<code>CheckAll</code>); com <code>FixAll</code>, corrige. Com <code>AllowOffline</code>, ele pode parar a instância, criar uma AMI de segurança e corrigir o volume fora dela, guardando os logs num bucket S3.</p>
+
+<h3>2. EC2Rescue para Windows Server</h3>
+<p>Ajuda em problemas de RDP e firewall, em "a stop error, boot loop, or corrupted registry" (tela azul, boot loop ou registro corrompido) e na análise de logs. Ele "can even examine Amazon EBS root volumes from other instances" (examina até o volume raiz de outras instâncias): a opção <strong>Offline Instance</strong> serve para problemas de boot, com o volume anexado a uma instância que funciona. Vem com interface gráfica e linha de comando (<code>EC2RescueCmd.exe</code>), e uma versão em módulo PowerShell.</p>
+<p>Pelo Systems Manager:</p>
+<table>
+  <tr><th>Runbook</th><th>O que faz</th></tr>
+  <tr><td><code>AWSSupport-ExecuteEC2Rescue</code></td><td>Usa o EC2Rescue para diagnosticar e, quando possível, corrigir problemas de conectividade (Linux, macOS e Windows). Para a instância e cria uma AMI antes. Não funciona com volume raiz cifrado</td></tr>
+  <tr><td><code>AWSSupport-RunEC2RescueForWindowsTool</code></td><td>Comandos <code>CollectLogs</code> (coleta e envia ao S3), <code>FixAll</code> (resgate num volume offline) e <code>ResetAccess</code> (redefine a senha do Administrator local e a guarda no Parameter Store)</td></tr>
+  <tr><td><code>AWSSupport-ResetAccess</code></td><td>Gera chave SSH nova (Linux) ou reativa a senha (Windows) usando o EC2Rescue (aula 2.4)</td></tr>
+</table>
+
+<h3>3. Denunciar abuso de recursos da AWS</h3>
+<p>Se você suspeita que um recurso da AWS está sendo usado para algo abusivo ou ilegal, denuncie ao <strong>AWS Trust &amp; Safety</strong>, pelo formulário de abuso da AWS ou, para relatórios automáticos, pelo e-mail <code>trustandsafety@support.aws.com</code>. Os tipos que eles tratam:</p>
+<ul class="clean">
+  <li>conteúdo questionável hospedado num recurso da AWS;</li>
+  <li>e-mail abusivo ou spam enviado de um recurso da AWS (spam do Amazon SES vai para <code>email-abuse@amazon.com</code>);</li>
+  <li>atividade de rede problemática vinda de um recurso da AWS: tentativa de invasão, DDoS, varredura de portas;</li>
+  <li>pedidos de remoção por direitos autorais (DMCA).</li>
+</ul>
+<p>Para atividade de rede, inclua o IP alvo, a data e hora com fuso, e amostras de log. O AWS Support não trata denúncias de abuso.</p>
+
+<h3>4. Quando a denúncia é contra você</h3>
+<p>Se a AWS avisa que um recurso seu foi denunciado, os passos da orientação oficial são:</p>
+<ol class="clean">
+  <li>ler o aviso, que traz os logs envolvidos e o relato de quem denunciou;</li>
+  <li>se houver atividade não autorizada, tratar como incidente (aula 2.3);</li>
+  <li>proteger instâncias e aplicações segundo o modelo de responsabilidade compartilhada (o GuardDuty e o Trusted Advisor ajudam);</li>
+  <li><strong>responder</strong> ao aviso explicando o que foi feito para que não se repita (se for por e-mail, sem mudar o assunto).</li>
+</ol>
+<p>O prazo: "If you don't respond to an abuse notice within 24 hours, AWS might block your resources or suspend your AWS account" (se não responder em 24 horas, a AWS pode bloquear os recursos ou suspender a conta). O aviso chega por e-mail e também pelo <strong>AWS Health</strong>, que tem um tipo de evento de abuso (<code>AWS Health Abuse Event</code> no EventBridge); a documentação cita, por exemplo, o código <code>AWS_ABUSE_PII_CONTENT_REMOVAL_REPORT</code>, que significa que a conta pode ser suspensa se nada for feito. O guia lista outros códigos, como <code>AWS_RISK_CREDENTIALS_EXPOSED</code>, que não aparecem nas páginas atuais da AWS lidas para esta aula. Com uma regra do EventBridge sobre esses eventos, o time é acionado na hora, em vez de depender de alguém ler o e-mail.</p>
+<p>Se você desconfia que recursos foram bloqueados sem ter recebido aviso, confirme que recebe e-mails no endereço do root e no contato de segurança, e escreva ao Trust &amp; Safety a partir de um deles, com o ID da conta.</p>
+
+<div class="key">
+  <strong>Ideia central</strong>
+  EC2Rescue: diagnóstico e correção de instâncias com problemas, online ou offline (volume anexado a outra instância), rodado de preferência pelos runbooks do Systems Manager (<code>AWSSupport-TroubleshootSSH</code>, <code>AWSSupport-ExecuteEC2Rescue</code>, <code>AWSSupport-RunEC2RescueForWindowsTool</code>). Abuse Report: denúncias vão ao AWS Trust &amp; Safety; se a denúncia é contra você, responda em 24 horas explicando o que fez, ou recursos podem ser bloqueados e a conta suspensa.
+</div>
+
+<!-- COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<table>
+  <tr><th>Problema</th><th>O que Davi faz</th></tr>
+  <tr><td>Aviso de abuso (port scan)</td><td>Primeiro, por causa do prazo. Acha a instância pelo IP do aviso: um servidor de testes com senha fraca, invadido. Aplica o playbook de EC2 comprometida (aula 2.3) e responde ao aviso no mesmo dia, explicando a contenção e a correção</td></tr>
+  <tr><td>Linux sem SSH</td><td>Roda o <code>AWSSupport-TroubleshootSSH</code> com <code>FixAll</code> e <code>AllowOffline</code>; o EC2Rescue corrige um problema comum de configuração do OpenSSH e guarda os logs no S3</td></tr>
+  <tr><td>Windows em boot loop</td><td>Roda o <code>AWSSupport-ExecuteEC2Rescue</code>, que para a instância, cria a AMI de segurança e tenta o resgate do volume offline</td></tr>
+  <tr><td>Para a próxima vez</td><td>Regra do EventBridge sobre eventos de abuso do AWS Health, avisando o plantão por SNS</td></tr>
+</table>
+
+<h3>Consequências de fazer errado</h3>
+<table>
+  <tr><th>Erro</th><th>O que acontece</th></tr>
+  <tr><td>Deixar o aviso de abuso para depois do fim de semana</td><td>Passa das 24 horas: recursos bloqueados ou conta suspensa</td></tr>
+  <tr><td>Abrir chamado no AWS Support sobre o abuso</td><td>O suporte não trata abuso; o canal é o Trust &amp; Safety</td></tr>
+  <tr><td>Rodar o resgate offline sem lembrar que a instância vai parar</td><td>Dados de instance store se perdem e o IP público muda</td></tr>
+  <tr><td>Usar o <code>AWSSupport-ExecuteEC2Rescue</code> em volume raiz cifrado</td><td>Não é suportado</td></tr>
+  <tr><td>Tratar o aviso de abuso só como papelada</td><td>A instância invadida continua atacando outros</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>EC2Rescue</dt>
+  <dd>Ferramenta de código aberto que diagnostica, coleta logs e corrige problemas comuns de instâncias Linux e Windows.</dd>
+  <dt>AWSSupport-TroubleshootSSH</dt>
+  <dd>Runbook que instala o EC2Rescue para Linux e checa ou corrige problemas de SSH.</dd>
+  <dt>Offline Instance</dt>
+  <dd>Modo do EC2Rescue para Windows que examina o volume raiz anexado a outra instância.</dd>
+  <dt>AWS Trust &amp; Safety</dt>
+  <dd>Equipe que trata denúncias de abuso de recursos da AWS. <span class="avoid">Evite: confundir com o AWS Support.</span></dd>
+  <dt>Aviso de abuso</dt>
+  <dd>Notificação de que um recurso seu foi denunciado; exige resposta em 24 horas.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Uma empresa recebeu da AWS um aviso de que uma de suas instâncias está enviando spam. O que acontece se ela não responder?</p>
+  <button data-ok="0">Nada: o aviso é só informativo.</button>
+  <button data-ok="0">A AWS abre um chamado no suporte e resolve sozinha.</button>
+  <button data-ok="1">Se não responder em 24 horas, a AWS pode bloquear os recursos ou suspender a conta.</button>
+  <button data-ok="0">A instância é terminada automaticamente após 7 dias.</button>
+  <div class="why">A orientação oficial diz que, sem resposta em 24 horas, a AWS pode bloquear os recursos ou suspender a conta. A resposta deve explicar o que foi feito para não repetir.</div>
+</div>
+
+<div class="q">
+  <p>2. Uma instância Linux não aceita mais conexões SSH. O time quer uma automação que instale uma ferramenta de diagnóstico, cheque e corrija os problemas comuns de SSH, inclusive com a instância parada se preciso. Qual opção usar?</p>
+  <button data-ok="1">O runbook AWSSupport-TroubleshootSSH, com FixAll e AllowOffline.</button>
+  <button data-ok="0">O EC2 Serial Console.</button>
+  <button data-ok="0">Um alarme do CloudWatch na métrica de CPU.</button>
+  <button data-ok="0">O AWS Trusted Advisor.</button>
+  <div class="why">O AWSSupport-TroubleshootSSH instala o EC2Rescue para Linux e checa ou corrige problemas comuns de SSH; com AllowOffline, pode corrigir o volume com a instância parada.</div>
+</div>
+
+<div class="q">
+  <p>3. Um servidor Windows entrou em boot loop depois de uma atualização e não chega a iniciar o sistema. Como o EC2Rescue pode ajudar?</p>
+  <button data-ok="0">Instalando o EC2Rescue dentro do servidor pelo RDP.</button>
+  <button data-ok="0">Apenas coletando métricas de CPU.</button>
+  <button data-ok="0">Ele não ajuda em problemas de boot.</button>
+  <button data-ok="1">Examinando o volume raiz anexado a outra instância (análise offline), por exemplo via AWSSupport-ExecuteEC2Rescue.</button>
+  <div class="why">O EC2Rescue para Windows examina volumes raiz de outras instâncias, e a opção offline serve para problemas de boot, tela azul e registro corrompido.</div>
+</div>
+
+<div class="q">
+  <p>4. Um analista percebe que um IP da AWS está fazendo varredura de portas contra os servidores da empresa dele. Como denunciar?</p>
+  <button data-ok="0">Abrir um caso no AWS Support da própria conta.</button>
+  <button data-ok="1">Enviar ao AWS Trust &amp; Safety, pelo formulário de abuso, com o IP alvo, data e hora com fuso e amostras de log.</button>
+  <button data-ok="0">Bloquear o IP e esperar que a AWS perceba.</button>
+  <button data-ok="0">Ligar o GuardDuty, que avisa a AWS automaticamente.</button>
+  <div class="why">Denúncias de abuso vão ao Trust &amp; Safety; para atividade de rede, incluir IP alvo, data e hora com fuso e logs. O AWS Support não trata abuso.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03-domain2.html">SCS-C03 exam guide, Content Domain 2: Incident Response</a> (início do guia: <a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03.html">exam guide</a>). Tarefa 2.2, habilidades 2.2.1 e 2.2.4.</li>
+  <li><a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/Linux-Server-EC2Rescue.html">EC2Rescue for Linux</a> e <a href="https://docs.aws.amazon.com/systems-manager-automation-runbooks/latest/userguide/automation-awssupport-troubleshootssh.html">AWSSupport-TroubleshootSSH</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/Windows-Server-EC2Rescue.html">EC2Rescue for Windows Server</a>, <a href="https://docs.aws.amazon.com/systems-manager-automation-runbooks/latest/userguide/automation-awssupport-executeec2rescue.html">AWSSupport-ExecuteEC2Rescue</a> e <a href="https://docs.aws.amazon.com/systems-manager-automation-runbooks/latest/userguide/automation-awssupport-runec2rescueforwindowstool.html">AWSSupport-RunEC2RescueForWindowsTool</a>.</li>
+  <li><a href="https://repost.aws/knowledge-center/report-aws-abuse">How do I report abuse of AWS resources?</a> e <a href="https://repost.aws/knowledge-center/aws-abuse-report">What do I do when I receive an abuse report?</a> (Knowledge Center oficial da AWS). <span class="next">Leia a seguir</span></li>
+  <li><a href="https://docs.aws.amazon.com/health/latest/ug/aws-health-concepts-and-terms.html">Concepts for AWS Health</a> e <a href="https://docs.aws.amazon.com/health/latest/ug/aws-health-events-eventbridge-schema.html">AWS Health events in EventBridge</a>.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>
