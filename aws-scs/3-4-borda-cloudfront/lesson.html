@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>3.4 Borda: Amazon CloudFront | SCS-C03</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; margin: 0 0 18px; }
+  pre .cm { color: #8C9BAB; } pre .kw { color: #9DB8E8; } pre .st { color: #E2C59A; }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  svg .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, pre, .box { break-inside: avoid; }
+  }
+</style>
+<style id="tl-css">.tempo-leitura{color:#5B6875;font-size:14px;margin:-4px 0 18px}</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">SCS-C03</a> / Domínio 3 / 3.4</p>
+<h1>3.4 Borda: Amazon CloudFront</h1>
+<p class="tempo-leitura">Tempo de leitura: cerca de 10 min</p>
+<p class="promise">A borda é a primeira camada que o visitante da internet encontra. O CloudFront, além de deixar o site rápido, protege: o visitante fala com ele, não com o seu servidor. Esta aula ensina a fechar a origem para só o CloudFront entrar, a forçar HTTPS, a liberar conteúdo privado com links assinados e os recursos de segurança da borda que a prova cobra.</p>
+
+<div class="box">
+  <strong>O que o guia oficial do exame pede aqui</strong>
+  <p>Domínio 3, tarefa 3.1 de borda. Habilidade 3.1.2: proteções na borda, como cabeçalhos do CloudFront, WAF e CORS do S3. Habilidade 3.1.3: regras por geografia e geolocalização.</p>
+</div>
+
+<figure aria-label="Mapa da aula: visitante fala com o CloudFront por HTTPS; o CloudFront fala com a origem, que só aceita o CloudFront">
+<svg viewBox="0 0 720 200" role="img">
+  <defs>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+  </defs>
+  <rect x="10" y="70" width="140" height="60" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="80" y="104" text-anchor="middle" font-size="13" fill="#263444">Visitante</text>
+  <rect x="230" y="40" width="220" height="120" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="340" y="70" text-anchor="middle" font-size="13" fill="#5B4630">CloudFront (borda)</text>
+  <text x="340" y="94" text-anchor="middle" font-size="12" fill="#5B4630">HTTPS, cabeçalhos de segurança</text>
+  <text x="340" y="114" text-anchor="middle" font-size="12" fill="#5B4630">links assinados, país</text>
+  <text x="340" y="134" text-anchor="middle" font-size="12" fill="#5B4630">WAF (aula 3.5)</text>
+  <rect x="530" y="40" width="180" height="50" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="620" y="70" text-anchor="middle" font-size="12" fill="#2F8A5B">S3 com OAC</text>
+  <rect x="530" y="110" width="180" height="50" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="620" y="140" text-anchor="middle" font-size="12" fill="#2F8A5B">ALB ou VPC origin</text>
+  <line x1="150" y1="100" x2="228" y2="100" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="450" y1="80" x2="528" y2="66" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="450" y1="120" x2="528" y2="134" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 6 palavras</strong>
+  <dl>
+    <dt>CDN (Content Delivery Network)</dt>
+    <dd>Rede de entrega de conteúdo: guarda cópias do site em pontos pelo mundo, as edge locations, para o visitante receber do mais perto.</dd>
+    <dt>Origem</dt>
+    <dd>O lugar de onde o CloudFront busca o conteúdo: um bucket S3, um balanceador, um servidor.</dd>
+    <dt>Distribuição</dt>
+    <dd>A configuração do CloudFront para um site: domínios, origens e comportamentos.</dd>
+    <dt>OAC (Origin Access Control)</dt>
+    <dd>Controle de acesso à origem: faz o bucket S3 aceitar pedidos só daquela distribuição do CloudFront.</dd>
+    <dt>Link assinado</dt>
+    <dd>Um endereço com assinatura e prazo de validade, para liberar conteúdo privado só a quem tem direito.</dd>
+    <dt>HSTS (HTTP Strict Transport Security)</dt>
+    <dd>Cabeçalho que manda o navegador usar sempre HTTPS naquele site.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>A analogia</h2>
+<h3>As lojas de bairro de uma fábrica</h3>
+<p>Uma fábrica de doces vende por lojas espalhadas pela cidade. O cliente compra na loja mais perto e nunca entra na fábrica. A fábrica só abre o portão para o <strong>caminhão das suas lojas</strong>, com o crachá certo. As lojas exigem <strong>pagamento por maquininha segura</strong>, colam <strong>avisos de segurança</strong> na porta, vendem os doces especiais só com <strong>vale-presente com data</strong>, e algumas não vendem para quem vem de certos lugares. Formulários com o número do cartão chegam <strong>num envelope lacrado</strong> que só a fábrica abre.</p>
+<table>
+  <tr><th>Na fábrica</th><th>No CloudFront</th></tr>
+  <tr><td>Lojas de bairro</td><td>Edge locations</td></tr>
+  <tr><td>A fábrica</td><td>A origem (S3, ALB)</td></tr>
+  <tr><td>Portão só para o caminhão das lojas</td><td>OAC no S3, ou cabeçalho secreto e prefix list no ALB</td></tr>
+  <tr><td>Maquininha segura</td><td>Viewer protocol policy com HTTPS</td></tr>
+  <tr><td>Avisos de segurança na porta</td><td>Response headers policy (HSTS, CSP...)</td></tr>
+  <tr><td>Vale-presente com data</td><td>Signed URL ou signed cookie</td></tr>
+  <tr><td>Não vender para certos lugares</td><td>Geo restriction</td></tr>
+  <tr><td>Envelope lacrado que só a fábrica abre</td><td>Field-level encryption</td></tr>
+</table>
+
+<!-- CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>Os cursos em vídeo da Bacaba Ensino</h3>
+<p>A plataforma fictícia Bacaba vende cursos em vídeo. Os vídeos ficam num bucket S3 cifrado com SSE-KMS, e a API de compras roda num ALB. Hoje o bucket é público "para o CloudFront conseguir ler", o ALB aceita acesso direto da internet, o site ainda responde em HTTP, e alunos compartilham o link do vídeo com quem não pagou. Além disso, o curso só pode ser vendido no Brasil por contrato. O engenheiro Raul precisa fechar tudo.</p>
+
+<!-- O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></svg></span>Por que é difícil</h2>
+<p>Pôr o CloudFront na frente não fecha a origem sozinho: se o bucket é público ou o ALB aceita a internet, o atacante pula o CloudFront e, com ele, o WAF. Cada tipo de origem se fecha de um jeito. O bucket cifrado com KMS só funciona com o método novo (OAC). E há dois tipos de "link assinado" que se confundem: o do CloudFront e o presigned do S3. Na prova, o enunciado traz a origem e a restrição e pede o recurso certo.</p>
+
+<!-- AS PEÇAS -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>As peças</h2>
+
+<h3>1. Fechar a origem S3: OAC</h3>
+<ul class="clean">
+  <li>A AWS recomenda o <strong>OAC</strong> no lugar do OAI (Origin Access Identity), que é legado e não recomendado.</li>
+  <li>A bucket policy libera o principal de serviço <code>cloudfront.amazonaws.com</code> com a condição <code>AWS:SourceArn</code> igual ao ARN da distribuição. O bucket deixa de ser público.</li>
+  <li>O OAC suporta <strong>SSE-KMS</strong>: a key policy precisa de uma declaração liberando a distribuição (<code>kms:Decrypt</code>, <code>kms:Encrypt</code>, <code>kms:GenerateDataKey*</code>, com o mesmo <code>AWS:SourceArn</code>). O OAI não suporta SSE-KMS.</li>
+</ul>
+
+<h3>2. Fechar uma origem personalizada (ALB)</h3>
+<ul class="clean">
+  <li>Configure o CloudFront para acrescentar um <strong>cabeçalho HTTP personalizado</strong>, com nome e valor aleatórios, e faça o listener do ALB só encaminhar pedidos com esse cabeçalho (os outros recebem 403).</li>
+  <li>Limite o security group do ALB à <strong>prefix list gerenciada do CloudFront</strong>, <code>com.amazonaws.global.cloudfront.origin-facing</code>.</li>
+  <li>Alternativa moderna: <strong>VPC origins</strong>: ALBs, NLBs e instâncias EC2 em <strong>sub-redes privadas</strong> como origem, sem exposição à internet.</li>
+</ul>
+
+<h3>3. HTTPS de ponta a ponta</h3>
+<ul class="clean">
+  <li><strong>Viewer protocol policy</strong> (entre visitante e CloudFront): "Redirect HTTP to HTTPS" ou "HTTPS only" (HTTP recebe 403).</li>
+  <li><strong>Origin protocol policy</strong> (entre CloudFront e origem): por exemplo, "HTTPS only".</li>
+  <li>O certificado do ACM para o CloudFront precisa estar em <code>us-east-1</code> (Norte da Virgínia). Para a origem ELB, o certificado pode estar em qualquer Região.</li>
+  <li>A <strong>security policy</strong> da distribuição define a versão mínima de TLS aceita dos visitantes.</li>
+</ul>
+
+<h3>4. Conteúdo privado: signed URLs e signed cookies</h3>
+<table>
+  <tr><th></th><th>Signed URL</th><th>Signed cookie</th></tr>
+  <tr><td>Quando</td><td>Restringir arquivos individuais (um download)</td><td>Vários arquivos restritos (todos os pedaços de um vídeo)</td></tr>
+</table>
+<ul class="clean">
+  <li>Quem assina: a AWS recomenda <strong>trusted key groups</strong> (até 4 por distribuição, até 5 chaves públicas cada); os antigos key pairs do CloudFront exigem o usuário root e não são recomendados.</li>
+  <li>Uma <strong>política personalizada</strong> pode definir início, fim e faixa de IP permitida; a política enlatada (canned) só define o fim.</li>
+  <li><strong>Não confunda</strong> com o presigned URL do S3, que usa as credenciais do principal do IAM que o gerou, vale até 7 dias com SigV4, e expira antes se a credencial (por exemplo, de uma role) expirar.</li>
+</ul>
+
+<h3>5. Outras proteções de borda</h3>
+<ul class="clean">
+  <li><strong>Geo restriction</strong>: lista de países permitidos ou bloqueados, para a distribuição inteira, usando uma base de geolocalização de terceiros (precisão de 99,8% nos testes da AWS). Para regras mais ricas, o geo match do WAF (aula 3.5).</li>
+  <li><strong>Response headers policies</strong>: acrescentam cabeçalhos de segurança: <code>Strict-Transport-Security</code> (HSTS), <code>Content-Security-Policy</code>, <code>X-Frame-Options</code> (<code>DENY</code> ou <code>SAMEORIGIN</code>), <code>X-Content-Type-Options</code> (<code>nosniff</code>), <code>Referrer-Policy</code> e <code>X-XSS-Protection</code>.</li>
+  <li><strong>Field-level encryption</strong>: cifra até <strong>10 campos</strong> de um pedido na borda com uma chave pública (RSA de 2048 bits); só quem tem a chave privada, a aplicação, lê. Exige HTTPS e os métodos POST e PUT. Caso típico: número de cartão.</li>
+  <li>O WAF associado à distribuição filtra os pedidos na borda (aula 3.5).</li>
+</ul>
+
+<div class="key">
+  <strong>Ideia central</strong>
+  O CloudFront só protege se a origem estiver fechada: S3 com OAC (bucket policy com o ARN da distribuição; funciona com SSE-KMS), ALB com cabeçalho secreto e prefix list do CloudFront, ou VPC origins privadas. Force HTTPS (viewer e origin protocol policy, certificado em us-east-1). Conteúdo pago: signed URL (um arquivo) ou signed cookie (vários), com trusted key groups. Na borda: geo restriction, cabeçalhos de segurança e field-level encryption para até 10 campos.
+</div>
+
+<!-- COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<table>
+  <tr><th>Problema</th><th>Solução de Raul</th></tr>
+  <tr><td>Bucket público, cifrado com KMS</td><td>OAC na distribuição; bucket policy só para <code>cloudfront.amazonaws.com</code> com o ARN da distribuição; key policy liberando a distribuição; bloqueio de acesso público ligado</td></tr>
+  <tr><td>ALB aberto à internet</td><td>Cabeçalho secreto exigido no listener e security group só com a prefix list do CloudFront</td></tr>
+  <tr><td>Site em HTTP</td><td>Redirect HTTP to HTTPS, certificado do ACM em us-east-1 e HSTS na response headers policy</td></tr>
+  <tr><td>Links compartilhados</td><td>Signed cookies com trusted key group e prazo de 2 horas, emitidos depois do login</td></tr>
+  <tr><td>Venda só no Brasil</td><td>Geo restriction com lista de permitidos contendo só o Brasil</td></tr>
+</table>
+
+<h3>Consequências de fazer errado</h3>
+<table>
+  <tr><th>Erro</th><th>O que acontece</th></tr>
+  <tr><td>Deixar a origem acessível diretamente</td><td>O atacante pula o CloudFront e o WAF</td></tr>
+  <tr><td>Usar OAI com bucket SSE-KMS</td><td>Não funciona; o OAI não suporta SSE-KMS</td></tr>
+  <tr><td>Certificado do CloudFront em outra Região</td><td>Não aparece para a distribuição; precisa estar em us-east-1</td></tr>
+  <tr><td>Signed URL para um vídeo em centenas de pedaços</td><td>Um link por pedaço; signed cookie resolve</td></tr>
+  <tr><td>Key pair do CloudFront com o root</td><td>Depende do usuário root; use trusted key groups</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>OAC</dt>
+  <dd>Deixa o bucket aceitar só a distribuição; suporta SSE-KMS. <span class="avoid">Evite: o OAI legado.</span></dd>
+  <dt>VPC origins</dt>
+  <dd>ALB, NLB ou EC2 em sub-rede privada como origem do CloudFront.</dd>
+  <dt>Viewer protocol policy</dt>
+  <dd>Exige ou redireciona para HTTPS entre visitante e CloudFront.</dd>
+  <dt>Trusted key group</dt>
+  <dd>Chaves públicas que validam signed URLs e cookies; o jeito recomendado.</dd>
+  <dt>Response headers policy</dt>
+  <dd>Cabeçalhos de segurança acrescentados pelo CloudFront.</dd>
+  <dt>Field-level encryption</dt>
+  <dd>Cifra até 10 campos de um pedido na borda; só a aplicação decifra.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Um bucket S3 cifrado com SSE-KMS serve um site pelo CloudFront e não deve ser acessível diretamente. Qual configuração atende?</p>
+  <button data-ok="0">OAI e uma bucket policy liberando o OAI.</button>
+  <button data-ok="1">OAC, bucket policy liberando cloudfront.amazonaws.com com o ARN da distribuição, e key policy liberando a distribuição.</button>
+  <button data-ok="0">Deixar o bucket público e restringir pelo WAF.</button>
+  <button data-ok="0">Presigned URLs do S3 em todas as páginas.</button>
+  <div class="why">O OAC é o método recomendado e suporta SSE-KMS; o OAI não suporta. A chave precisa liberar a distribuição.</div>
+</div>
+
+<div class="q">
+  <p>2. Uma aplicação atrás de um ALB público só deve receber tráfego vindo do CloudFront, para que o WAF da distribuição não seja contornado. O que fazer?</p>
+  <button data-ok="0">Ativar o OAC para o ALB.</button>
+  <button data-ok="0">Bloquear todos os IPs no security group.</button>
+  <button data-ok="1">Exigir no ALB um cabeçalho secreto adicionado pelo CloudFront e limitar o security group à prefix list gerenciada do CloudFront.</button>
+  <button data-ok="0">Usar geo restriction.</button>
+  <div class="why">O cabeçalho personalizado secreto e a prefix list com.amazonaws.global.cloudfront.origin-facing fecham o ALB para quem não vem do CloudFront. Outra opção é usar VPC origins.</div>
+</div>
+
+<div class="q">
+  <p>3. Uma plataforma quer liberar a assinantes o acesso a todos os arquivos de um curso em vídeo, divididos em centenas de pedaços, por 2 horas. O que usar?</p>
+  <button data-ok="0">Uma signed URL para cada pedaço.</button>
+  <button data-ok="0">Presigned URLs do S3.</button>
+  <button data-ok="0">Geo restriction.</button>
+  <button data-ok="1">Signed cookies com trusted key groups.</button>
+  <div class="why">Signed cookies servem para muitos arquivos restritos de uma vez; signed URLs, para arquivos individuais.</div>
+</div>
+
+<div class="q">
+  <p>4. Um formulário envia o número do cartão por POST, e só o microsserviço de pagamento pode ler esse campo, mesmo que outras camadas vejam o resto do pedido. O que usar no CloudFront?</p>
+  <button data-ok="1">Field-level encryption com a chave pública, e a chave privada só no microsserviço de pagamento.</button>
+  <button data-ok="0">Uma response headers policy com HSTS.</button>
+  <button data-ok="0">Signed URLs.</button>
+  <button data-ok="0">Origin protocol policy HTTPS only.</button>
+  <div class="why">A field-level encryption cifra até 10 campos na borda com chave pública; só quem tem a chave privada decifra. HTTPS protege o caminho, mas as camadas intermediárias veriam o campo.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03-domain3.html">SCS-C03 exam guide, Content Domain 3: Infrastructure Security</a> (início do guia: <a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03.html">exam guide</a>). Tarefa 3.1, habilidades 3.1.2 e 3.1.3.</li>
+  <li><a href="https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-restricting-access-to-s3.html">Restrict access to an S3 origin (OAC)</a>. <span class="next">Leia a seguir</span></li>
+  <li><a href="https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/restrict-access-to-load-balancer.html">Restrict access to Application Load Balancers</a> e <a href="https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-vpc-origins.html">VPC origins</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/using-https-viewers-to-cloudfront.html">Require HTTPS between viewers and CloudFront</a> e <a href="https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/cnames-and-https-requirements.html">certificate requirements</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/PrivateContent.html">Serve private content</a>, <a href="https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-choosing-signed-urls-cookies.html">signed URLs or cookies</a>, <a href="https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-trusted-signers.html">trusted signers</a> e <a href="https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-signed-urls.html">signed URLs</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/georestrictions.html">Geographic restrictions</a>, <a href="https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/understanding-response-headers-policies.html">response headers policies</a> e <a href="https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/field-level-encryption.html">field-level encryption</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html">S3 presigned URLs</a>.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>
