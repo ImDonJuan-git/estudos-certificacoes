@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>3.8 Computação: identidades de workload | SCS-C03</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; margin: 0 0 18px; }
+  pre .cm { color: #8C9BAB; } pre .kw { color: #9DB8E8; } pre .st { color: #E2C59A; }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  svg .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, pre, .box { break-inside: avoid; }
+  }
+</style>
+<style id="tl-css">.tempo-leitura{color:#5B6875;font-size:14px;margin:-4px 0 18px}</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">SCS-C03</a> / Domínio 3 / 3.8</p>
+<h1>3.8 Computação: identidades de workload</h1>
+<p class="tempo-leitura">Tempo de leitura: cerca de 13 min</p>
+<p class="promise">Servidores, contêineres e funções também precisam de permissão para usar a AWS. Esta aula mostra a identidade certa para cada tipo de workload (instance profile, execution role, task role, Pod Identity, service role), como o EC2 entrega essas credenciais pelo serviço de metadados, e por que o IMDSv2 fecha a porta para o roubo de credenciais por SSRF.</p>
+
+<div class="box">
+  <strong>O que o guia oficial do exame pede aqui</strong>
+  <p>Domínio 3, tarefa 3.2 (controles de segurança para cargas de computação). Habilidade 3.2.2: atribuir permissões e identidades a workloads, citando instance profiles, service roles e execution roles.</p>
+</div>
+
+<figure aria-label="Mapa da aula: cada tipo de workload recebe uma role por um caminho diferente; no EC2 as credenciais saem do IMDS">
+<svg viewBox="0 0 720 210" role="img">
+  <defs>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+  </defs>
+  <rect x="10" y="10" width="160" height="40" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="90" y="35" text-anchor="middle" font-size="13" fill="#263444">EC2</text>
+  <rect x="10" y="60" width="160" height="40" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="90" y="85" text-anchor="middle" font-size="13" fill="#263444">Lambda</text>
+  <rect x="10" y="110" width="160" height="40" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="90" y="135" text-anchor="middle" font-size="13" fill="#263444">Tarefa ECS</text>
+  <rect x="10" y="160" width="160" height="40" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="90" y="185" text-anchor="middle" font-size="13" fill="#263444">Pod EKS</text>
+  <rect x="230" y="10" width="250" height="40" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="355" y="35" text-anchor="middle" font-size="13" fill="#5B4630">Instance profile, via IMDSv2</text>
+  <rect x="230" y="60" width="250" height="40" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="355" y="85" text-anchor="middle" font-size="13" fill="#5B4630">Execution role</text>
+  <rect x="230" y="110" width="250" height="40" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="355" y="135" text-anchor="middle" font-size="13" fill="#5B4630">Task role e task execution role</text>
+  <rect x="230" y="160" width="250" height="40" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="355" y="185" text-anchor="middle" font-size="13" fill="#5B4630">Pod Identity ou IRSA</text>
+  <rect x="540" y="60" width="170" height="90" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="625" y="100" text-anchor="middle" font-size="13" fill="#2F8A5B">Credenciais</text>
+  <text x="625" y="120" text-anchor="middle" font-size="13" fill="#2F8A5B">temporárias</text>
+  <line x1="170" y1="30" x2="228" y2="30" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="170" y1="80" x2="228" y2="80" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="170" y1="130" x2="228" y2="130" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="170" y1="180" x2="228" y2="180" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="480" y1="30" x2="538" y2="80" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="480" y1="80" x2="538" y2="95" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="480" y1="130" x2="538" y2="115" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="480" y1="180" x2="538" y2="135" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 6 palavras</strong>
+  <dl>
+    <dt>Workload</dt>
+    <dd>Carga de trabalho: qualquer programa rodando, seja um servidor EC2, um contêiner ou uma função Lambda.</dd>
+    <dt>Role (IAM role)</dt>
+    <dd>Um "crachá" de permissões que alguém assume por um tempo; quem assume recebe credenciais temporárias, que vencem sozinhas.</dd>
+    <dt>Access key</dt>
+    <dd>Par de chave fixa de um usuário IAM; não vence sozinha, por isso vazamento é grave.</dd>
+    <dt>Trust policy</dt>
+    <dd>Política de confiança: diz <strong>quem</strong> pode assumir a role, por exemplo o serviço <code>lambda.amazonaws.com</code>.</dd>
+    <dt>IMDS (Instance Metadata Service)</dt>
+    <dd>Serviço de metadados da instância: um endereço interno, <code>169.254.169.254</code>, onde a instância descobre dados sobre si e pega as credenciais da role.</dd>
+    <dt>SSRF (Server-Side Request Forgery)</dt>
+    <dd>Falsificação de pedido pelo servidor: o atacante engana a aplicação para que ela mesma faça um pedido a um endereço interno e devolva a resposta.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>A analogia</h2>
+<h3>Os crachás de um prédio comercial</h3>
+<p>Num prédio comercial, ninguém trabalha com a chave mestra no bolso. Cada posto de trabalho tem um <strong>porta-crachá</strong> na mesa, e o crachá que está nele abre só as salas daquele posto. O crachá vale por algumas horas; quando vence, a pessoa pega outro num <strong>guichê interno</strong> do andar. O golpe conhecido é um estranho ligar para o <strong>mensageiro</strong> do prédio e pedir: "vai ao guichê, pega um crachá e me traz aqui fora". Por isso o guichê novo só atende quem primeiro pede uma <strong>senha do dia em pessoa</strong>, e a senha não pode sair do andar. Na cozinha do restaurante do térreo há dois crachás diferentes: o do <strong>cozinheiro</strong>, que mexe nas panelas, e o do <strong>entregador</strong>, que traz os ingredientes da despensa.</p>
+<table>
+  <tr><th>No prédio</th><th>Na AWS</th></tr>
+  <tr><td>Chave mestra no bolso</td><td>Access key fixa guardada no servidor</td></tr>
+  <tr><td>Porta-crachá na mesa</td><td>Instance profile, que entrega a role à instância EC2</td></tr>
+  <tr><td>Guichê interno do andar</td><td>IMDS, em <code>169.254.169.254</code></td></tr>
+  <tr><td>Mensageiro enganado por um estranho</td><td>Aplicação vulnerável a SSRF</td></tr>
+  <tr><td>Senha do dia pedida em pessoa, que não sai do andar</td><td>Token do IMDSv2 pedido com PUT, com hop limit</td></tr>
+  <tr><td>Crachá do cozinheiro</td><td>Task role (a aplicação no contêiner)</td></tr>
+  <tr><td>Crachá do entregador</td><td>Task execution role (o agente do ECS: imagem, logs, segredos)</td></tr>
+</table>
+
+<!-- CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>As credenciais da Pitanga Logística</h3>
+<p>A transportadora fictícia Pitanga Logística tem um site de rastreio em EC2. O site tem um campo "importar foto de uma URL", e um atacante digitou <code>http://169.254.169.254/latest/meta-data/iam/security-credentials/</code>: a aplicação buscou e mostrou na tela as credenciais da role da instância. Além disso, outro servidor tem uma access key fixa num arquivo de configuração, de 2021. No ECS, o time colocou a permissão de ler o DynamoDB na task execution role, e a aplicação não consegue ler. No EKS, todos os pods usam a role do nó, então o pod de relatórios pode apagar filas do SQS de outro sistema. A engenheira Bia vai organizar as identidades.</p>
+
+<!-- O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></svg></span>Por que é difícil</h2>
+<p>Cada serviço de computação tem um nome diferente para a mesma ideia, e alguns têm <strong>duas</strong> roles com nomes quase iguais. A prova troca uma pela outra. E mesmo a identidade certa pode vazar: no EC2, as credenciais ficam num endereço que qualquer programa da instância consegue ler, inclusive uma aplicação enganada. Menor privilégio na role e IMDSv2 resolvem riscos diferentes; é preciso fazer os dois.</p>
+
+<!-- AS PEÇAS -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>As peças</h2>
+
+<h3>1. A identidade certa para cada workload</h3>
+<table>
+  <tr><th>Onde roda</th><th>Mecanismo</th><th>Detalhe que cai</th></tr>
+  <tr><td>EC2</td><td><strong>Instance profile</strong> com uma role</td><td>"Amazon EC2 uses an instance profile as a container for an IAM role". Um instance profile tem <strong>só uma</strong> role. No console, ele é criado sozinho com o mesmo nome da role</td></tr>
+  <tr><td>Lambda</td><td><strong>Execution role</strong></td><td>O que a função pode fazer; a trust policy confia em <code>lambda.amazonaws.com</code>. Quem pode <strong>chamar</strong> a função é outra coisa: a <strong>resource-based policy</strong> com <code>lambda:InvokeFunction</code></td></tr>
+  <tr><td>ECS</td><td><strong>Task role</strong> e <strong>task execution role</strong></td><td>Task role: permissões da aplicação no contêiner. Execution role: permissões dos agentes do ECS e do Fargate para baixar a imagem do ECR, enviar logs ao CloudWatch e buscar segredos do Secrets Manager ou do Parameter Store citados na task definition. Ambas confiam em <code>ecs-tasks.amazonaws.com</code></td></tr>
+  <tr><td>EKS</td><td><strong>EKS Pod Identity</strong> ou <strong>IRSA</strong> (IAM roles for service accounts)</td><td>Permissão por service account do pod, não pelo nó</td></tr>
+  <tr><td>Serviço da AWS agindo na conta</td><td><strong>Service role</strong> ou <strong>service-linked role</strong></td><td>Service role: você cria e edita. Service-linked role: predefinida pelo serviço; você vê, mas não edita as permissões</td></tr>
+</table>
+<p>A regra geral vem das boas práticas do IAM: workloads usam <strong>credenciais temporárias por roles</strong>, não access keys guardadas. A credencial da role vence e é trocada sozinha; a access key esquecida num arquivo vale até alguém desativá-la.</p>
+
+<h3>2. Lambda: duas perguntas diferentes</h3>
+<ul class="clean">
+  <li><strong>O que a função pode fazer?</strong> Execution role. A política gerenciada <code>AWSLambdaBasicExecutionRole</code> dá o mínimo para gravar logs no CloudWatch Logs.</li>
+  <li><strong>Quem pode chamar a função?</strong> Resource-based policy. Para o S3 chamar a função, o principal é <code>s3.amazonaws.com</code>, e as condições <code>aws:SourceAccount</code> e <code>aws:SourceArn</code> garantem que só o bucket certo da conta certa chame.</li>
+</ul>
+
+<h3>3. ECS: task role ou execution role?</h3>
+<ul class="clean">
+  <li>Sintoma "a aplicação recebe AccessDenied ao ler o DynamoDB": a permissão está na role errada; vai na <strong>task role</strong>. As permissões da execution role "aren't directly accessible by the containers in the task".</li>
+  <li>Sintoma "a tarefa nem sobe, erro ao baixar a imagem ou ao buscar o segredo": falta permissão na <strong>execution role</strong> (a política gerenciada é <code>AmazonECSTaskExecutionRolePolicy</code>; segredo com chave KMS do cliente pede também <code>kms:Decrypt</code>).</li>
+  <li>No ECS sobre EC2, um contêiner pode chegar ao IMDS e pegar a role da instância, inclusive credenciais de outras tarefas. Para bloquear: no modo de rede <code>awsvpc</code>, a variável do agente <code>ECS_AWSVPC_BLOCK_IMDS=true</code>; no modo <code>bridge</code>, uma regra de iptables que descarta o tráfego para <code>169.254.169.254</code>.</li>
+</ul>
+
+<h3>4. EKS: Pod Identity e IRSA</h3>
+<table>
+  <tr><th></th><th>EKS Pod Identity</th><th>IRSA</th></tr>
+  <tr><td>Como liga role e pod</td><td>Uma <strong>associação</strong> entre a role e a service account de um namespace</td><td>Um provedor OIDC do cluster; o token do pod é trocado com <code>AssumeRoleWithWebIdentity</code></td></tr>
+  <tr><td>Trust policy confia em</td><td><code>pods.eks.amazonaws.com</code></td><td>O provedor OIDC do cluster</td></tr>
+  <tr><td>Peças extras</td><td>Agente do Pod Identity rodando em cada nó</td><td>Um provedor OIDC por cluster (limite padrão de 100 por conta)</td></tr>
+  <tr><td>Onde funciona</td><td>Só EKS; não em Fargate nem nós Windows</td><td>EKS e também clusters fora do EKS</td></tr>
+</table>
+<p>A documentação recomenda o Pod Identity "whenever possible". Nos dois casos, para o pod não herdar a role do nó, as boas práticas do EKS mandam exigir IMDSv2 com hop limit 1 nos nós, sem desligar o IMDS por completo.</p>
+
+<h3>5. IMDSv2: fechar o golpe do mensageiro</h3>
+<ul class="clean">
+  <li><strong>IMDSv1</strong>: um GET simples para <code>169.254.169.254</code> devolve as credenciais. Uma aplicação com SSRF faz exatamente esse GET a pedido do atacante.</li>
+  <li><strong>IMDSv2</strong>: antes, é preciso pedir um <strong>token de sessão</strong> com <code>PUT</code> em <code>/latest/api/token</code> (cabeçalho <code>X-aws-ec2-metadata-token-ttl-seconds</code>, de 1 segundo a 6 horas) e enviar o token no cabeçalho <code>X-aws-ec2-metadata-token</code>. O token só vale naquela instância, e pedidos <code>PUT</code> com o cabeçalho <code>X-Forwarded-For</code> são recusados.</li>
+  <li><strong>Hop limit</strong> (limite de saltos): quantos saltos de rede a resposta do PUT pode atravessar. O padrão é 1: só a própria instância recebe o token. Contêineres rodando na instância podem ficar um salto a mais e, segundo a documentação, precisar de um limite maior (o exemplo de padrão da conta usa 2). Se a ideia é impedir que contêineres peguem a role do nó, mantenha 1.</li>
+  <li>Com <code>HttpTokens=required</code>, pedidos sem token recebem <strong>401 Unauthorized</strong>. Por padrão a instância aceita v1 e v2 (<code>optional</code>).</li>
+  <li>O controle EC2.8 do Security Hub ("EC2 instances should use Instance Metadata Service Version 2 (IMDSv2)", severidade alta) usa a regra do Config <code>ec2-imdsv2-check</code>: falha se <code>HttpTokens</code> está <code>optional</code>.</li>
+</ul>
+
+<h3>6. Exigir IMDSv2 em escala e migrar sem quebrar</h3>
+<ul class="clean">
+  <li><strong>Prevenir</strong>: uma política com <code>Deny</code> em <code>ec2:RunInstances</code> quando <code>ec2:MetadataHttpTokens</code> não for <code>required</code> (dá para usar numa SCP); a condição <code>ec2:RoleDelivery</code> com valor mínimo <code>2.0</code> recusa chamadas feitas com credenciais tiradas pelo IMDSv1. Ou uma <strong>declarative policy</strong> do Organizations, que define o padrão e a imposição do IMDSv2 para todos os lançamentos (aula 6.2). Na conta, o padrão para instâncias novas se muda com <code>ModifyInstanceMetadataDefaults</code>.</li>
+  <li><strong>Migrar</strong>, na ordem da documentação: 1) descobrir quem ainda usa v1 com as métricas do CloudWatch <code>MetadataNoToken</code> e <code>ImdsV1Enabled</code> e a ferramenta IMDS Packet Analyzer; 2) atualizar SDKs, CLIs e programas (por exemplo AWS CLI 1.16.289 ou mais nova); 3) exigir IMDSv2 nas instâncias e acompanhar <code>MetadataNoTokenRejected</code>; 4) tornar <code>required</code> o padrão da conta ou da organização; 5) impor.</li>
+</ul>
+
+<div class="key">
+  <strong>Ideia central</strong>
+  Workload usa role, nunca access key guardada. EC2: instance profile (uma role só), credenciais pelo IMDS. Lambda: execution role para o que a função faz; resource-based policy para quem a chama. ECS: task role para a aplicação; task execution role para o agente baixar imagem, mandar logs e buscar segredos. EKS: Pod Identity (preferido) ou IRSA, por service account. IMDSv2 exige token por PUT, com hop limit 1 por padrão (2 para contêineres que precisam do IMDS), e bloqueia o roubo por SSRF; imponha com <code>ec2:MetadataHttpTokens</code> ou declarative policy, detecte com EC2.8, migre olhando <code>MetadataNoToken</code>.
+</div>
+
+<!-- COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<ol class="clean">
+  <li><strong>Contenção</strong>: Bia revoga as sessões da role vazada (aula 2.16) e corrige o campo de URL do site.</li>
+  <li><strong>IMDSv2</strong>: confere a métrica <code>MetadataNoToken</code>, atualiza um agente antigo que ainda usava v1, e muda as instâncias para <code>HttpTokens=required</code> com hop limit 1. Uma SCP com <code>ec2:MetadataHttpTokens</code> impede instâncias novas sem IMDSv2, e o EC2.8 do Security Hub vigia o resto.</li>
+  <li><strong>Access key de 2021</strong>: troca por um instance profile com uma role de menor privilégio e desativa a chave.</li>
+  <li><strong>ECS</strong>: move a leitura do DynamoDB para a task role; a execution role fica só com a política de execução padrão.</li>
+  <li><strong>EKS</strong>: cria uma associação de Pod Identity para cada service account, com uma role por aplicação; o pod de relatórios perde o acesso ao SQS de outros sistemas. Nos nós, hop limit 1.</li>
+</ol>
+
+<h3>Consequências de fazer errado</h3>
+<table>
+  <tr><th>Erro</th><th>O que acontece</th></tr>
+  <tr><td>Access key fixa no servidor</td><td>Vazou, vale até alguém desativar; não vence sozinha</td></tr>
+  <tr><td>Deixar IMDSv1 aberto com uma aplicação vulnerável a SSRF</td><td>O atacante lê as credenciais da role por um GET simples</td></tr>
+  <tr><td>Permissão da aplicação na task execution role</td><td>A aplicação recebe AccessDenied; a execution role não chega aos contêineres</td></tr>
+  <tr><td>Pods usando a role do nó</td><td>Todos os pods ganham a soma de permissões de todos</td></tr>
+  <tr><td>Hop limit 1 com contêiner que precisa do IMDS</td><td>O contêiner não recebe o token e falha ao pegar credenciais</td></tr>
+  <tr><td>Exigir IMDSv2 sem olhar <code>MetadataNoToken</code></td><td>Programas antigos param de funcionar</td></tr>
+  <tr><td>Confundir execution role e resource-based policy na Lambda</td><td>O S3 não consegue chamar a função, ou qualquer conta consegue</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>Instance profile</dt>
+  <dd>O recipiente que entrega uma role a uma instância EC2; contém uma role só.</dd>
+  <dt>Execution role (Lambda)</dt>
+  <dd>A role que a função assume para chamar outros serviços. <span class="avoid">Evite: usá-la para dizer quem chama a função.</span></dd>
+  <dt>Task role</dt>
+  <dd>Permissões da aplicação dentro do contêiner do ECS.</dd>
+  <dt>Task execution role</dt>
+  <dd>Permissões dos agentes do ECS e do Fargate: imagem, logs e segredos. <span class="avoid">Evite: pôr nela as permissões da aplicação.</span></dd>
+  <dt>EKS Pod Identity</dt>
+  <dd>Associação entre uma role e uma service account, sem provedor OIDC.</dd>
+  <dt>IRSA</dt>
+  <dd>IAM roles for service accounts: role por service account via OIDC e AssumeRoleWithWebIdentity.</dd>
+  <dt>Service-linked role</dt>
+  <dd>Role predefinida e controlada por um serviço da AWS; você não edita as permissões.</dd>
+  <dt>IMDSv2</dt>
+  <dd>Versão do serviço de metadados que exige token de sessão pedido por PUT.</dd>
+  <dt>Hop limit</dt>
+  <dd>Quantos saltos de rede a resposta do token pode atravessar; 1 por padrão.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Um teste de intrusão mostrou que uma aplicação em EC2 com falha de SSRF devolve as credenciais da role da instância. Qual medida impede esse roubo sem mudar a aplicação?</p>
+  <button data-ok="0">Trocar a role por uma access key com menos permissões.</button>
+  <button data-ok="1">Exigir IMDSv2 na instância (HttpTokens=required), mantendo o hop limit em 1.</button>
+  <button data-ok="0">Mover a instância para uma sub-rede privada.</button>
+  <button data-ok="0">Remover o instance profile e guardar as credenciais num arquivo.</button>
+  <div class="why">O IMDSv2 exige um token pedido por PUT antes de qualquer leitura; um GET forçado por SSRF não consegue o token. Sub-rede privada não muda nada, porque o pedido parte da própria instância.</div>
+</div>
+
+<div class="q">
+  <p>2. Uma tarefa do ECS sobe normalmente, mas a aplicação recebe AccessDenied ao gravar no S3. A permissão s3:PutObject foi adicionada à task execution role. O que corrigir?</p>
+  <button data-ok="0">Adicionar a permissão também ao instance profile do cluster.</button>
+  <button data-ok="0">Trocar a política gerenciada AmazonECSTaskExecutionRolePolicy por AdministratorAccess.</button>
+  <button data-ok="0">Ligar ECS_AWSVPC_BLOCK_IMDS.</button>
+  <button data-ok="1">Mover a permissão para a task role, que é a usada pela aplicação no contêiner.</button>
+  <div class="why">A execution role serve aos agentes do ECS (imagem, logs, segredos) e suas permissões não chegam aos contêineres. A aplicação usa a task role.</div>
+</div>
+
+<div class="q">
+  <p>3. Num cluster EKS, cada aplicação precisa de permissões próprias na AWS, sem herdar a role dos nós, com o mínimo de configuração. O que usar?</p>
+  <button data-ok="1">EKS Pod Identity, com uma associação de role por service account, e IMDSv2 com hop limit 1 nos nós.</button>
+  <button data-ok="0">Uma role mais ampla no instance profile dos nós.</button>
+  <button data-ok="0">Access keys em Kubernetes Secrets.</button>
+  <button data-ok="0">Uma service-linked role por pod.</button>
+  <div class="why">O Pod Identity liga a role à service account sem provedor OIDC, e é o método recomendado. O hop limit 1 impede que os pods peguem a role do nó pelo IMDS.</div>
+</div>
+
+<div class="q">
+  <p>4. A empresa quer exigir IMDSv2 em todas as instâncias novas de 60 contas, mas teme quebrar programas antigos. Qual é a sequência correta?</p>
+  <button data-ok="0">Aplicar a SCP de imediato e corrigir o que quebrar.</button>
+  <button data-ok="0">Desligar o IMDS em todas as instâncias.</button>
+  <button data-ok="1">Medir o uso de IMDSv1 com a métrica MetadataNoToken, atualizar SDKs e programas, exigir IMDSv2 e então impor na organização (SCP com ec2:MetadataHttpTokens ou declarative policy).</button>
+  <button data-ok="0">Ligar o controle EC2.8 do Security Hub, que muda as instâncias sozinho.</button>
+  <div class="why">É a ordem da documentação de transição. O EC2.8 só detecta; não muda a configuração das instâncias.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03-domain3.html">SCS-C03 exam guide, Content Domain 3: Infrastructure Security</a> (início do guia: <a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03.html">exam guide</a>). Tarefa 3.2, habilidade 3.2.2.</li>
+  <li>EC2: <a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/iam-roles-for-amazon-ec2.html">IAM roles for Amazon EC2</a>, <a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/configuring-instance-metadata-service.html">instance metadata service</a>, <a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-metadata-transition-to-version-2.html">transition to IMDSv2</a> e <a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ExamplePolicies_EC2.html">example policies</a>. <span class="next">Leia a seguir</span></li>
+  <li>IAM: <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_switch-role-ec2_instance-profiles.html">instance profiles</a>, <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles.html">roles (service role e service-linked role)</a>, <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/using-service-linked-roles.html">service-linked roles</a> e <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html">security best practices</a>.</li>
+  <li>Lambda: <a href="https://docs.aws.amazon.com/lambda/latest/dg/lambda-intro-execution-role.html">execution role</a> e <a href="https://docs.aws.amazon.com/lambda/latest/dg/access-control-resource-based.html">resource-based policies</a>.</li>
+  <li>ECS: <a href="https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task-iam-roles.html">task IAM role</a> e <a href="https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_execution_IAM_role.html">task execution IAM role</a>.</li>
+  <li>EKS: <a href="https://docs.aws.amazon.com/eks/latest/userguide/pod-identities.html">Pod Identity</a>, <a href="https://docs.aws.amazon.com/eks/latest/userguide/iam-roles-for-service-accounts.html">IRSA</a>, <a href="https://docs.aws.amazon.com/eks/latest/userguide/service-accounts.html">comparação</a> e <a href="https://docs.aws.amazon.com/eks/latest/best-practices/identity-and-access-management.html">best practices: IAM</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/securityhub/latest/userguide/ec2-controls.html#ec2-8">Security Hub EC2.8</a> e <a href="https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_declarative_syntax.html">declarative policies</a>.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>
