@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>6.4 AWS Control Tower | SCS-C03</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  .note { color: var(--muted); font-size: 14.5px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, .box { break-inside: avoid; }
+  }
+</style>
+<style id="tl-css">.tempo-leitura{color:#5B6875;font-size:14px;margin:-4px 0 18px}</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">SCS-C03</a> / Domínio 6 / 6.4</p>
+<h1>6.4 AWS Control Tower</h1>
+<p class="tempo-leitura">Tempo de leitura: cerca de 10 min</p>
+<p class="promise">Montar uma organização segura à mão leva semanas e sai diferente em cada conta. O Control Tower monta a base pronta, chamada landing zone, aplica controles por OU e cria contas novas já dentro das regras. Esta aula mostra os três tipos de controle, como trazer contas que já existem, como personalizar e o que é drift.</p>
+
+<div class="box">
+  <strong>O que o guia oficial do exame pede aqui</strong>
+  <p>Domínio 6, tarefa 6.1: "Develop a strategy to centrally deploy and manage AWS accounts". Habilidade 6.1.2: "Implement and manage AWS Control Tower in new and existing environments, and deploy optional and custom controls."</p>
+</div>
+
+<figure aria-label="Mapa da aula: o Control Tower sobre o Organizations, com controles preventivos, detectivos e proativos aplicados nas OUs">
+<svg viewBox="0 0 720 230" role="img">
+  <rect x="200" y="14" width="320" height="50" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="360" y="44" text-anchor="middle" font-size="13" fill="#5B4630">Control Tower: landing zone</text>
+  <rect x="10" y="100" width="210" height="56" rx="4" fill="#FBE6E3" stroke="#B83A31"/>
+  <text x="115" y="124" text-anchor="middle" font-size="12" fill="#B83A31">Preventivo</text>
+  <text x="115" y="144" text-anchor="middle" font-size="11" fill="#B83A31">SCP, RCP, declarative</text>
+  <rect x="255" y="100" width="210" height="56" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="360" y="124" text-anchor="middle" font-size="12" fill="#263444">Detectivo</text>
+  <text x="360" y="144" text-anchor="middle" font-size="11" fill="#4A5D72">regras do Config</text>
+  <rect x="500" y="100" width="210" height="56" rx="4" fill="#ECEAFB" stroke="#5A4BD1"/>
+  <text x="605" y="124" text-anchor="middle" font-size="12" fill="#5A4BD1">Proativo</text>
+  <text x="605" y="144" text-anchor="middle" font-size="11" fill="#5A4BD1">CloudFormation hooks</text>
+  <rect x="160" y="184" width="400" height="36" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="360" y="207" text-anchor="middle" font-size="12" fill="#2F8A5B">Aplicados por OU, a todas as contas dela</text>
+  <line x1="360" y1="64" x2="115" y2="100" stroke="#CBD3DB" stroke-width="1.2"/>
+  <line x1="360" y1="64" x2="360" y2="100" stroke="#CBD3DB" stroke-width="1.2"/>
+  <line x1="360" y1="64" x2="605" y2="100" stroke="#CBD3DB" stroke-width="1.2"/>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 5 palavras</strong>
+  <dl>
+    <dt>Landing zone (zona de pouso)</dt>
+    <dd>Um ambiente de várias contas já montado com boas práticas: OUs, contas de log e de auditoria, identidade e registros ligados.</dd>
+    <dt>Control (controle)</dt>
+    <dd>Uma regra de governança aplicada pelo Control Tower. Antes se chamava guardrail.</dd>
+    <dt>Account Factory (fábrica de contas)</dt>
+    <dd>O jeito do Control Tower de criar contas novas já configuradas.</dd>
+    <dt>CloudFormation hook</dt>
+    <dd>Uma verificação que roda antes de o CloudFormation criar um recurso e pode barrá-lo.</dd>
+    <dt>Drift (desvio)</dt>
+    <dd>Quando alguém muda à mão algo que o Control Tower configurou, e o ambiente fica diferente do esperado.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg></span>A analogia</h2>
+<h3>A construtora de condomínios</h3>
+<p>Em vez de erguer cada prédio do condomínio da aula 6.1 do jeito que der, você contrata uma <strong>construtora</strong> com um projeto padrão. Ela entrega a portaria, a sala do arquivo e a sala de segurança prontas, e uma <strong>linha de montagem</strong> que levanta apartamentos novos sempre iguais. As regras vêm em três formas: <strong>trancas</strong> que impedem o gesto (a porta do arquivo não abre), <strong>câmeras</strong> que só registram quem fez algo errado, e um <strong>fiscal de planta</strong> que recusa a obra antes de começar se o desenho estiver fora da norma. Se um morador derruba uma parede por conta própria, a planta do condomínio deixa de bater com a obra.</p>
+<table>
+  <tr><th>Na construtora</th><th>No Control Tower</th></tr>
+  <tr><td>Projeto padrão entregue pronto</td><td>Landing zone</td></tr>
+  <tr><td>Linha de montagem de apartamentos</td><td>Account Factory</td></tr>
+  <tr><td>Tranca</td><td>Controle preventivo (SCP, RCP, declarative policy)</td></tr>
+  <tr><td>Câmera</td><td>Controle detectivo (regra do Config)</td></tr>
+  <tr><td>Fiscal de planta</td><td>Controle proativo (CloudFormation hook)</td></tr>
+  <tr><td>Parede derrubada por conta própria</td><td>Drift</td></tr>
+</table>
+
+<!-- CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>As 20 contas da rede Quati</h3>
+<p>A rede fictícia de lojas Quati já tem uma organização com 20 contas, criadas à mão ao longo de três anos. Cada uma tem um jeito: algumas com CloudTrail, outras não; algumas com o Config, outras com um gravador do Config montado por um time antigo. A empresa vai abrir 15 contas novas no próximo semestre e quer que todas nasçam iguais, e que os times consigam criar recursos pelo CloudFormation sem escapar das regras. A engenheira Fernanda avalia o Control Tower.</p>
+
+<!-- O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></svg></span>O que quebra e por quê</h2>
+<p>Configurar conta por conta gera diferenças: a conta que ficou sem CloudTrail é justamente a que ninguém olha. Cada conta nova repete o trabalho e os esquecimentos. E controles soltos (uma SCP aqui, uma regra do Config ali) não dizem quais contas estão de acordo. Falta um modelo único, aplicado por OU, com relatório de conformidade e um caminho padrão para criar contas.</p>
+
+<!-- AS PEÇAS -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20h20M5 20V8l7-5 7 5v12"/><path d="M9 20v-5h6v5"/></svg></span>As peças</h2>
+
+<h3>1. A landing zone</h3>
+<ul class="clean">
+  <li>O Control Tower orquestra o Organizations, o Service Catalog e o IAM Identity Center para montar a landing zone em menos de uma hora.</li>
+  <li>Cria uma OU Security e, se você quiser, uma OU Sandbox. Nas versões até a 3.3, a OU Security guarda as duas <strong>contas compartilhadas</strong>, Log Archive e Audit (aula 6.1).</li>
+  <li>Ao inscrever uma conta, liga o Config gravando todos os recursos; a trilha do CloudTrail da organização é uma integração opcional.</li>
+  <li>Na <strong>versão 4.0</strong> da landing zone, a OU Security deixou de ser obrigatória (você define a estrutura) e os controles obrigatórios deixaram de ser aplicados por padrão.</li>
+</ul>
+
+<h3>2. Os três tipos de controle</h3>
+<table>
+  <tr><th>Tipo</th><th>Feito com</th><th>Efeito</th><th>Estados</th></tr>
+  <tr><td><strong>Preventivo</strong></td><td>SCP, RCP e declarative policy</td><td>Impede a ação</td><td>Aplicado ou não habilitado</td></tr>
+  <tr><td><strong>Detectivo</strong></td><td>Regras do AWS Config</td><td>Detecta e relata o que está fora da regra</td><td>Sem problema, em violação ou não habilitado</td></tr>
+  <tr><td><strong>Proativo</strong></td><td>CloudFormation hooks</td><td>Recusa o recurso <strong>antes</strong> de o CloudFormation criá-lo</td><td>PASS, FAIL ou SKIP</td></tr>
+</table>
+<ul class="clean">
+  <li><strong>Orientação</strong>: cada controle é <strong>mandatory</strong> (obrigatório, protege os próprios recursos do Control Tower), <strong>strongly recommended</strong> (fortemente recomendado) ou <strong>elective</strong> (opcional).</li>
+  <li>Um controle vale para a <strong>OU inteira</strong>, para todas as contas dela.</li>
+  <li>Controles preventivos <strong>não se aplicam à management account</strong>, para que ela não fique inutilizável. Controles detectivos só funcionam nas Regiões que o Control Tower governa.</li>
+  <li>Exemplos de obrigatórios: uma SCP que impede apagar o bucket de logs da Log Archive, uma SCP que impede mudar a configuração do Config (como parar o gravador) e uma regra do Config que <strong>detecta</strong> leitura pública no bucket da Log Archive.</li>
+</ul>
+<p class="note">O guia de estudo dá como exemplo de controle obrigatório "proibir leitura pública do Log Archive". Na referência atual, esse controle é detectivo: ele detecta a configuração, não a impede. O guia também cita controles do Security Hub entre os detectivos; a página lida fala em regras do Config.</p>
+
+<h3>3. Criar e personalizar contas</h3>
+<ul class="clean">
+  <li><strong>Account Factory</strong>: cria contas padronizadas; é construída sobre produtos provisionados do <strong>Service Catalog</strong>. A OU de destino precisa ter a baseline do Control Tower habilitada.</li>
+  <li><strong>AFT (Account Factory for Terraform)</strong>: monta um pipeline Terraform para criar e personalizar contas, a partir de uma conta de gerenciamento do AFT separada da management account.</li>
+  <li><strong>CfCT (Customizations for Control Tower)</strong>: aplica personalizações com templates do CloudFormation, SCPs e RCPs.</li>
+</ul>
+
+<h3>4. Ambientes que já existem</h3>
+<ul class="clean">
+  <li><strong>Registrar uma OU</strong> traz para o Control Tower uma OU existente (até 1.000 contas). As contas recebem a role <code>AWSControlTowerExecution</code>. Se só parte delas entrar ("4 de 5"), use <strong>Re-Register OU</strong>.</li>
+  <li><strong>Inscrever (enroll) uma conta</strong>: a conta precisa estar na mesma organização e precisa ter a role <code>AWSControlTowerExecution</code>.</li>
+  <li><strong>Pré-requisito clássico</strong>: a conta não pode ter recursos do Config já existentes, como um gravador ou canal de entrega; é preciso removê-los antes. Trilhas antigas do CloudTrail continuam e podem gerar cobrança duplicada.</li>
+  <li>Uma conta existente não pode virar Log Archive ou Audit depois da montagem inicial.</li>
+</ul>
+
+<h3>5. Drift</h3>
+<ul class="clean">
+  <li>Mudanças feitas fora do Control Tower geram drift: conta movida entre OUs, conta removida da organização, SCP gerenciada alterada ou desanexada.</li>
+  <li>Drift grave: apagar a OU Security, apagar roles do Control Tower ou remover as contas compartilhadas.</li>
+  <li>A maioria dos drifts o administrador resolve; mover uma conta compartilhada exige atualizar a landing zone. Com a landing zone em drift, a inscrição de contas não funciona.</li>
+</ul>
+
+<div class="key">
+  <strong>Ideia central</strong>
+  O Control Tower monta a landing zone sobre o Organizations, o Service Catalog e o Identity Center. Controles valem por OU: preventivos (SCP, RCP, declarative) impedem, detectivos (Config) relatam, proativos (CloudFormation hooks) recusam antes de criar; nenhum preventivo vale para a management account. Orientação: mandatory, strongly recommended, elective. Contas novas saem do Account Factory (Service Catalog), do AFT (Terraform) ou com o CfCT. Contas antigas entram registrando a OU ou inscrevendo a conta, sem Config pré-existente. Mudanças à mão viram drift.
+</div>
+
+<!-- COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<ol class="clean">
+  <li><strong>Landing zone na organização existente</strong>: Fernanda monta a landing zone com as contas Log Archive e Audit novas (contas antigas não podem assumir esse papel depois).</li>
+  <li><strong>Trazer as 20 contas</strong>: remove os gravadores do Config antigos, registra as OUs existentes e usa Re-Register OU nas que entraram pela metade.</li>
+  <li><strong>Controles</strong>: liga controles preventivos e detectivos fortemente recomendados nas OUs de produção, e controles proativos para que o CloudFormation recuse, por exemplo, um bucket sem criptografia antes de criá-lo.</li>
+  <li><strong>Contas novas</strong>: as 15 contas saem do Account Factory, já na OU certa e com os controles; o time de plataforma, que usa Terraform, adota o AFT.</li>
+  <li><strong>Sem drift</strong>: mover contas e mudar SCPs gerenciadas passa a ser feito só pelo Control Tower, e o painel é revisado toda semana.</li>
+</ol>
+
+<h3>Consequências de fazer errado</h3>
+<table>
+  <tr><th>Erro</th><th>O que acontece</th></tr>
+  <tr><td>Inscrever conta com gravador do Config antigo</td><td>A inscrição falha</td></tr>
+  <tr><td>Mover contas entre OUs pelo Organizations</td><td>Drift; os controles da OU nova podem não valer</td></tr>
+  <tr><td>Editar à mão uma SCP gerenciada pelo Control Tower</td><td>Drift de política, e o controle deixa de ser o esperado</td></tr>
+  <tr><td>Esperar que controle preventivo valha na management account</td><td>Não vale; ela fica fora</td></tr>
+  <tr><td>Contar com um controle detectivo para bloquear</td><td>Ele só relata; o recurso é criado</td></tr>
+  <tr><td>Apagar a OU Security ou roles do Control Tower</td><td>Drift grave, que pode exigir reset da landing zone</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>Landing zone</dt>
+  <dd>Ambiente multi-conta montado com boas práticas pelo Control Tower.</dd>
+  <dt>Controle preventivo</dt>
+  <dd>Impede a ação, com SCP, RCP ou declarative policy.</dd>
+  <dt>Controle detectivo</dt>
+  <dd>Detecta e relata, com regras do Config. <span class="avoid">Evite: achar que ele bloqueia.</span></dd>
+  <dt>Controle proativo</dt>
+  <dd>Recusa recursos fora da regra antes de o CloudFormation criá-los, com hooks.</dd>
+  <dt>Mandatory, strongly recommended, elective</dt>
+  <dd>As três orientações de um controle: obrigatório, fortemente recomendado e opcional.</dd>
+  <dt>Account Factory</dt>
+  <dd>Criação padronizada de contas, sobre o Service Catalog.</dd>
+  <dt>AFT</dt>
+  <dd>Account Factory for Terraform: pipeline Terraform para criar e personalizar contas.</dd>
+  <dt>CfCT</dt>
+  <dd>Customizations for Control Tower: templates, SCPs e RCPs próprios.</dd>
+  <dt>AWSControlTowerExecution</dt>
+  <dd>Role que o Control Tower precisa em cada conta que governa.</dd>
+  <dt>Drift</dt>
+  <dd>Diferença entre o que o Control Tower configurou e o que existe.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Uma empresa quer que o CloudFormation recuse criar um bucket S3 sem criptografia, antes de o recurso existir, em todas as contas de uma OU governada pelo Control Tower. Que tipo de controle?</p>
+  <button data-ok="0">Detectivo, com uma regra do Config.</button>
+  <button data-ok="0">Preventivo, com uma SCP.</button>
+  <button data-ok="1">Proativo, implementado com CloudFormation hooks.</button>
+  <button data-ok="0">Uma tag policy na OU.</button>
+  <div class="why">Controles proativos verificam o recurso antes de o CloudFormation provisioná-lo e recusam o que não atende. O detectivo só relata depois.</div>
+</div>
+
+<div class="q">
+  <p>2. A inscrição de uma conta existente no Control Tower falha. A conta tem um gravador do AWS Config criado anos atrás. O que fazer?</p>
+  <button data-ok="1">Remover o gravador e o canal de entrega do Config existentes e inscrever de novo.</button>
+  <button data-ok="0">Mover a conta para a OU Security.</button>
+  <button data-ok="0">Desligar o CloudTrail da conta.</button>
+  <button data-ok="0">Transformar a conta em Log Archive.</button>
+  <div class="why">A conta a ser inscrita não pode ter recursos do Config existentes. A conta também precisa da role AWSControlTowerExecution.</div>
+</div>
+
+<div class="q">
+  <p>3. Um administrador moveu uma conta de uma OU para outra direto no Organizations, e o painel do Control Tower passou a mostrar um aviso. O que aconteceu?</p>
+  <button data-ok="0">A conta saiu da organização.</button>
+  <button data-ok="0">A SCP FullAWSAccess foi removida.</button>
+  <button data-ok="0">O controle proativo falhou.</button>
+  <button data-ok="1">Drift: a conta foi movida entre OUs fora do Control Tower, e isso precisa ser resolvido.</button>
+  <div class="why">Mover contas entre OUs por fora gera drift de conta. A correção é feita pelo próprio Control Tower.</div>
+</div>
+
+<div class="q">
+  <p>4. Uma equipe de plataforma usa Terraform e quer criar e personalizar contas da landing zone por um pipeline. O que usar?</p>
+  <button data-ok="0">Account Factory pelo console.</button>
+  <button data-ok="0">CloudFormation StackSets na management account.</button>
+  <button data-ok="1">Account Factory for Terraform (AFT).</button>
+  <button data-ok="0">Registrar a OU de novo.</button>
+  <div class="why">O AFT monta um pipeline Terraform para criar e personalizar contas no Control Tower.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03-domain6.html">SCS-C03 exam guide, Content Domain 6: Security Foundations and Governance</a> (início do guia: <a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03.html">exam guide</a>). Tarefa 6.1, habilidade 6.1.2.</li>
+  <li>Control Tower: <a href="https://docs.aws.amazon.com/controltower/latest/userguide/what-is-control-tower.html">what is</a>, <a href="https://docs.aws.amazon.com/controltower/latest/userguide/how-control-tower-works.html">how it works</a>, <a href="https://docs.aws.amazon.com/controltower/latest/userguide/account-factory.html">Account Factory</a>, <a href="https://docs.aws.amazon.com/controltower/latest/userguide/aft-overview.html">AFT</a>, <a href="https://docs.aws.amazon.com/controltower/latest/userguide/cfct-overview.html">CfCT</a>, <a href="https://docs.aws.amazon.com/controltower/latest/userguide/drift.html">drift</a>, <a href="https://docs.aws.amazon.com/controltower/latest/userguide/importing-existing.html">register an OU</a> e <a href="https://docs.aws.amazon.com/controltower/latest/userguide/enroll-account.html">enroll an account</a>.</li>
+  <li>Controles: <a href="https://docs.aws.amazon.com/controltower/latest/controlreference/controls.html">about controls</a>, <a href="https://docs.aws.amazon.com/controltower/latest/controlreference/control-behavior.html">behavior and guidance</a> e <a href="https://docs.aws.amazon.com/controltower/latest/controlreference/mandatory-controls.html">mandatory controls</a>. <span class="next">Leia a seguir</span></li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>
