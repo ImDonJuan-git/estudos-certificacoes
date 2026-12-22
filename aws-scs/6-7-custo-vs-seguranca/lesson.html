@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>6.7 Custo vs segurança | SCS-C03</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  .note { color: var(--muted); font-size: 14.5px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, .box { break-inside: avoid; }
+  }
+</style>
+<style id="tl-css">.tempo-leitura{color:#5B6875;font-size:14px;margin:-4px 0 18px}</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">SCS-C03</a> / Domínio 6 / 6.7</p>
+<h1>6.7 Custo vs segurança</h1>
+<p class="tempo-leitura">Tempo de leitura: cerca de 9 min</p>
+<p class="promise">Segurança custa: logs ocupam espaço, serviços cobram por evento analisado, endpoints cobram por hora. A prova pergunta muitas vezes pela solução que resolve o problema com o menor custo ou o menor esforço. Esta aula mostra as trocas mais comuns entre custo e segurança e como o próprio custo pode denunciar um ataque.</p>
+
+<div class="box">
+  <strong>O que o guia oficial do exame pede aqui</strong>
+  <p>O guia oficial não tem uma habilidade só para custo. A escolha entre custo, segurança e complexidade aparece em perguntas de todos os domínios, com expressões como "mais econômico" ou "menor esforço operacional". Esta aula junta as decisões que mais caem, cada uma ligada à aula onde o serviço foi explicado.</p>
+</div>
+
+<figure aria-label="Mapa da aula: uma balança entre proteção e custo, com o serviço gerenciado no ponto certo">
+<svg viewBox="0 0 720 200" role="img">
+  <rect x="10" y="60" width="200" height="80" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="110" y="94" text-anchor="middle" font-size="13" fill="#2F8A5B">Proteção</text>
+  <text x="110" y="116" text-anchor="middle" font-size="11" fill="#2F8A5B">o risco que importa</text>
+  <rect x="510" y="60" width="200" height="80" rx="4" fill="#FBE6E3" stroke="#B83A31"/>
+  <text x="610" y="94" text-anchor="middle" font-size="13" fill="#B83A31">Custo e esforço</text>
+  <text x="610" y="116" text-anchor="middle" font-size="11" fill="#B83A31">dinheiro e trabalho</text>
+  <rect x="260" y="70" width="200" height="60" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="360" y="96" text-anchor="middle" font-size="12" fill="#5B4630">Proteção onde importa</text>
+  <text x="360" y="116" text-anchor="middle" font-size="11" fill="#5B4630">serviço gerenciado</text>
+  <line x1="210" y1="100" x2="258" y2="100" stroke="#CBD3DB" stroke-width="1.4"/>
+  <line x1="460" y1="100" x2="508" y2="100" stroke="#CBD3DB" stroke-width="1.4"/>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 4 palavras</strong>
+  <dl>
+    <dt>Esforço operacional</dt>
+    <dd>O trabalho de montar, manter e vigiar uma solução. Serviço gerenciado costuma ter menos.</dd>
+    <dt>Data events do CloudTrail</dt>
+    <dd>Registros de operações dentro de recursos, como ler um objeto do S3; não vêm ligados e são cobrados à parte (aula 1.9).</dd>
+    <dt>Cost Explorer</dt>
+    <dd>Ferramenta para ver e prever gastos da AWS.</dd>
+    <dt>Cost Anomaly Detection</dt>
+    <dd>Serviço que usa aprendizado de máquina para achar gastos fora do padrão.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg></span>A analogia</h2>
+<h3>A segurança de uma loja de rua</h3>
+<p>O dono de uma loja não coloca seguranças armados em cada corredor. Ele põe um <strong>cofre forte só para o caixa</strong>, câmeras simples no resto, alarme que avisa quando algo foge do normal e usa o <strong>corredor interno do shopping</strong>, que é de graça, em vez de pagar transporte pela rua. E repara num sinal curioso: se a <strong>conta de luz</strong> triplica de um mês para o outro, alguém pode estar usando a energia da loja escondido.</p>
+<table>
+  <tr><th>Na loja</th><th>Na AWS</th></tr>
+  <tr><td>Cofre forte só para o caixa</td><td>Proteção cara (Shield Advanced, jobs do Macie) só no que é crítico</td></tr>
+  <tr><td>Câmeras simples no resto</td><td>Proteção básica e barata (Shield Standard, descoberta automática do Macie)</td></tr>
+  <tr><td>Corredor interno gratuito</td><td>Gateway endpoint para S3 e DynamoDB</td></tr>
+  <tr><td>Conta de luz triplicada</td><td>Cost Anomaly Detection mostrando um gasto fora do padrão</td></tr>
+</table>
+
+<!-- CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>O orçamento apertado da Corujinha</h3>
+<p>A escola online fictícia Corujinha tem 15 VPCs e um orçamento de segurança pequeno. A conta mostra: R$ 9 mil por mês de NAT gateway, quase tudo tráfego para o S3; um interface endpoint igual repetido em cada uma das 15 VPCs; data events do CloudTrail ligados em todos os buckets, inclusive os de imagens públicas do site; e uma conta de KMS alta por causa de milhões de arquivos com SSE-KMS. Numa segunda-feira, a fatura da conta de testes aparece 20 vezes maior que o normal. O engenheiro Gustavo precisa cortar custo sem abrir mão da segurança, e descobrir o que aconteceu na conta de testes.</p>
+
+<!-- O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></svg></span>O que quebra e por quê</h2>
+<p>Dois erros opostos custam caro. Ligar tudo em toda parte gasta o orçamento em coisas de pouco risco. Cortar sem critério tira proteção do que importa. O caminho é proteger mais o que é crítico, usar a versão gerenciada e barata do controle quando ela resolve, e olhar o custo também como um sinal de segurança.</p>
+
+<!-- AS PEÇAS -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8M12 18V6"/></svg></span>As peças</h2>
+
+<h3>1. As trocas que mais caem</h3>
+<table>
+  <tr><th>Situação</th><th>Escolha econômica</th><th>Por quê</th></tr>
+  <tr><td>Tráfego de sub-rede privada para S3 ou DynamoDB</td><td>Gateway endpoint em vez de NAT</td><td>O gateway endpoint não tem cobrança adicional (aula 5.10)</td></tr>
+  <tr><td>Interface endpoints em muitas VPCs</td><td>Endpoints centralizados numa VPC compartilhada, usados pelo Transit Gateway</td><td>Cada interface endpoint cobra por hora e por dado; repetir em toda VPC pesa. Em troca, a política única fica mais difícil de manter mínima</td></tr>
+  <tr><td>Muitos objetos com SSE-KMS</td><td>S3 Bucket Keys</td><td>Reduz o custo de requisições ao KMS em até 99%; objetos antigos só usam depois de copiados (aula 5.1)</td></tr>
+  <tr><td>Data events do CloudTrail</td><td>Seletores avançados só nos buckets e funções que importam</td><td>Data events são cobrados à parte</td></tr>
+  <tr><td>Recursos de baixo risco no Config</td><td>Gravação diária em vez de contínua</td><td>A documentação cita redução de custo; o Firewall Manager, porém, depende da contínua (aula 6.5)</td></tr>
+  <tr><td>Dados sensíveis no S3</td><td>Descoberta automática do Macie, por amostragem, e jobs completos só nos buckets sensíveis</td><td>A amostragem dá a visão geral e aponta onde aprofundar (aula 1.10)</td></tr>
+  <tr><td>Proteção contra DDoS</td><td>Shield Advanced só nas aplicações críticas expostas; o resto com WAF e a proteção padrão</td><td>O Shield Advanced é uma assinatura paga (o preço cobre as contas da mesma família de faturamento) e inclui o uso padrão do WAF nos recursos protegidos (aula 3.6)</td></tr>
+  <tr><td>Configuração sem rotação</td><td>Parameter Store standard; Secrets Manager quando houver rotação</td><td>O standard não tem cobrança adicional (aula 5.6)</td></tr>
+</table>
+
+<h3>2. "Menor esforço operacional"</h3>
+<p>Quando a pergunta fala em menos trabalho, prefira o <strong>serviço gerenciado</strong> que já faz aquilo, em vez de montar algo do zero com instâncias e scripts: GuardDuty em vez de um sistema próprio de detecção, Secrets Manager com rotação gerenciada em vez de uma rotina caseira, Config com regras gerenciadas em vez de scripts de conferência. O que se mantém sozinho também falha menos.</p>
+
+<h3>3. O custo como sinal de ataque</h3>
+<ul class="clean">
+  <li><strong>Cost Explorer</strong>: mostra até 13 meses de histórico e prevê os próximos 18 meses. A interface é gratuita; cada chamada paginada da API custa US$ 0,01.</li>
+  <li><strong>Cost Anomaly Detection</strong>: usa aprendizado de máquina para achar gastos fora do padrão, por serviço ou por conta, tag de custo ou categoria. Manda alertas por e-mail ou SNS e mostra a causa provável ordenada pelo impacto em dinheiro, por serviço, conta, Região ou tipo de uso. Para um serviço novo, precisa de 10 dias de histórico antes de detectar.</li>
+  <li>Um salto de gasto em EC2 numa Região que a empresa não usa é um sinal clássico de credencial roubada usada para minerar criptomoeda: o custo vira mais uma fonte de detecção, ao lado do GuardDuty (aula 1.1).</li>
+</ul>
+
+<div class="key">
+  <strong>Ideia central</strong>
+  Proteja mais o que é crítico e use a opção gerenciada e barata quando ela resolve: gateway endpoint em vez de NAT para S3 e DynamoDB, endpoints centralizados, Bucket Keys, data events só onde importa, Config diário no que é de baixo risco, Macie por amostragem, Shield Advanced só no que é crítico, Parameter Store quando não há rotação. "Menor esforço operacional" aponta para o serviço gerenciado. E acompanhe o custo: o Cost Anomaly Detection pega gastos estranhos, como mineração com credenciais roubadas.
+</div>
+
+<!-- COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<ol class="clean">
+  <li><strong>NAT</strong>: Gustavo coloca gateway endpoints do S3 nas 15 VPCs. O tráfego para o S3 sai do NAT, e o custo cai sem perder nada de segurança; o tráfego passa a nem sair da rede da AWS.</li>
+  <li><strong>Endpoints repetidos</strong>: os interface endpoints vão para uma VPC compartilhada ligada pelo Transit Gateway, com a política do endpoint revisada.</li>
+  <li><strong>CloudTrail</strong>: seletores avançados deixam data events só nos buckets de documentos de alunos e nas funções de pagamento.</li>
+  <li><strong>KMS</strong>: S3 Bucket Keys ligadas, e os objetos antigos copiados para passarem a usar.</li>
+  <li><strong>A conta de testes</strong>: o Cost Anomaly Detection já tinha mandado o alerta no domingo, apontando EC2 numa Região que a escola nunca usou. Era uma chave de acesso vazada minerando criptomoeda; a chave é desativada e a resposta a incidentes começa (aula 2.3). Uma SCP de Regiões (aula 6.2) evita a repetição.</li>
+</ol>
+
+<h3>Consequências de fazer errado</h3>
+<table>
+  <tr><th>Erro</th><th>O que acontece</th></tr>
+  <tr><td>Data events em todos os buckets</td><td>Conta alta com registros de pouco valor</td></tr>
+  <tr><td>Tráfego do S3 pelo NAT</td><td>Paga por gigabyte sem ganho de segurança</td></tr>
+  <tr><td>Shield Advanced em tudo</td><td>Assinatura cara em recursos sem risco relevante</td></tr>
+  <tr><td>Cortar o CloudTrail de gerenciamento para economizar</td><td>Perde a trilha de quem fez o quê</td></tr>
+  <tr><td>Endpoint centralizado com política larga</td><td>Economiza, mas abre mais do que precisa</td></tr>
+  <tr><td>Ignorar a fatura</td><td>Mineração com credencial roubada roda por semanas</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>Gateway endpoint</dt>
+  <dd>Endpoint de S3 e DynamoDB sem cobrança adicional.</dd>
+  <dt>Endpoint centralizado</dt>
+  <dd>Interface endpoint numa VPC compartilhada, usado por outras VPCs pelo Transit Gateway.</dd>
+  <dt>S3 Bucket Key</dt>
+  <dd>Chave de nível de bucket que reduz chamadas ao KMS.</dd>
+  <dt>Seletor avançado de eventos</dt>
+  <dd>Filtro do CloudTrail que registra só os eventos de interesse.</dd>
+  <dt>Gravação diária do Config</dt>
+  <dd>Um item por dia, só se mudou; mais barata que a contínua.</dd>
+  <dt>Cost Anomaly Detection</dt>
+  <dd>Detecção de gastos fora do padrão com aprendizado de máquina. <span class="avoid">Evite: confundir com orçamento fixo (budget).</span></dd>
+  <dt>Cost Explorer</dt>
+  <dd>Visão de 13 meses de gastos e previsão de 18 meses.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Instâncias numa sub-rede privada mandam 50 TB por mês ao S3 por um NAT gateway. A empresa quer reduzir custo sem expor o tráfego à internet. Qual a solução mais econômica?</p>
+  <button data-ok="0">Um interface endpoint do S3 em cada sub-rede.</button>
+  <button data-ok="1">Um gateway endpoint do S3 nas tabelas de rota.</button>
+  <button data-ok="0">Mover as instâncias para uma sub-rede pública.</button>
+  <button data-ok="0">Um segundo NAT gateway.</button>
+  <div class="why">O gateway endpoint não tem cobrança adicional e mantém o tráfego na rede da AWS. O interface endpoint cobra por hora e por dado.</div>
+</div>
+
+<div class="q">
+  <p>2. Uma empresa quer saber, com detecção por aprendizado de máquina, quando o gasto de uma conta foge do padrão, com a provável causa por serviço e Região. O que usar?</p>
+  <button data-ok="0">Cost Explorer com previsão de 18 meses.</button>
+  <button data-ok="0">AWS Trusted Advisor.</button>
+  <button data-ok="1">Cost Anomaly Detection com alertas por SNS.</button>
+  <button data-ok="0">Uma regra do Config.</button>
+  <div class="why">O Cost Anomaly Detection usa aprendizado de máquina para achar gastos anômalos e mostra a causa por serviço, conta, Região ou tipo de uso.</div>
+</div>
+
+<div class="q">
+  <p>3. A conta de KMS de um bucket com 300 milhões de objetos SSE-KMS está alta. Como reduzir sem trocar a criptografia?</p>
+  <button data-ok="0">Trocar para SSE-C.</button>
+  <button data-ok="0">Desligar a criptografia padrão do bucket.</button>
+  <button data-ok="0">Usar uma chave multi-Region.</button>
+  <button data-ok="1">Ligar S3 Bucket Keys e copiar os objetos antigos para que passem a usá-las.</button>
+  <div class="why">Bucket Keys reduzem as requisições ao KMS em até 99%. Objetos que já existiam só usam depois de copiados.</div>
+</div>
+
+<div class="q">
+  <p>4. Uma empresa precisa registrar leituras de objetos só nos buckets com dados de clientes, sem pagar por data events dos buckets de imagens públicas. O que configurar no CloudTrail?</p>
+  <button data-ok="1">Seletores avançados de eventos limitando os data events aos buckets de clientes.</button>
+  <button data-ok="0">Desligar a trilha de eventos de gerenciamento.</button>
+  <button data-ok="0">Ligar data events em todos os buckets e filtrar no Athena.</button>
+  <button data-ok="0">Usar o CloudTrail Lake sem trilha.</button>
+  <div class="why">Data events são cobrados à parte; os seletores avançados registram só os eventos de interesse.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03.html">SCS-C03 exam guide</a>.</li>
+  <li>Custo: <a href="https://docs.aws.amazon.com/cost-management/latest/userguide/manage-ad.html">Cost Anomaly Detection</a> e <a href="https://docs.aws.amazon.com/cost-management/latest/userguide/ce-what-is.html">Cost Explorer</a>. <span class="next">Leia a seguir</span></li>
+  <li>Trocas: <a href="https://docs.aws.amazon.com/vpc/latest/privatelink/gateway-endpoints.html">gateway endpoints</a>, <a href="https://docs.aws.amazon.com/whitepapers/latest/building-scalable-secure-multi-vpc-network-infrastructure/centralized-access-to-vpc-private-endpoints.html">centralized endpoints</a>, <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/bucket-key.html">S3 Bucket Keys</a>, <a href="https://docs.aws.amazon.com/awscloudtrail/latest/userguide/logging-data-events-with-cloudtrail.html">CloudTrail data events</a>, <a href="https://docs.aws.amazon.com/config/latest/developerguide/select-resources.html">Config recording frequency</a>, <a href="https://docs.aws.amazon.com/macie/latest/user/discovery-asdd.html">Macie automated discovery</a> e <a href="https://docs.aws.amazon.com/waf/latest/developerguide/ddos-advanced-summary.html">Shield Advanced</a>.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>
