@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>3.5 Borda: AWS WAF | SCS-C03</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; margin: 0 0 18px; }
+  pre .cm { color: #8C9BAB; } pre .kw { color: #9DB8E8; } pre .st { color: #E2C59A; }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  svg .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, pre, .box { break-inside: avoid; }
+  }
+</style>
+<style id="tl-css">.tempo-leitura{color:#5B6875;font-size:14px;margin:-4px 0 18px}</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">SCS-C03</a> / Domínio 3 / 3.5</p>
+<h1>3.5 Borda: AWS WAF</h1>
+<p class="tempo-leitura">Tempo de leitura: cerca de 11 min</p>
+<p class="promise">O WAF é o segurança que lê cada pedido feito ao site e barra os maliciosos: injeção de SQL, robôs, excesso de pedidos de um mesmo cliente. Esta aula ensina onde ele se aplica, como as regras são avaliadas, os tipos de regra que a prova cobra, e como ligar regras novas sem derrubar clientes legítimos.</p>
+
+<div class="box">
+  <strong>O que o guia oficial do exame pede aqui</strong>
+  <p>Domínio 3, tarefa 3.1 de borda. Habilidade 3.1.2: proteções na borda, incluindo o WAF e o OWASP Top 10. Habilidade 3.1.3: regras por geografia, limite de taxa (rate limiting) e impressão digital do cliente (client fingerprinting). Habilidade 3.1.4: integrações com terceiros, como regras de WAF de terceiros.</p>
+</div>
+
+<figure aria-label="Mapa da aula: o pedido passa pelas regras da web ACL em ordem de prioridade até uma ação terminal ou a ação padrão">
+<svg viewBox="0 0 720 200" role="img">
+  <defs>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+  </defs>
+  <rect x="10" y="70" width="120" height="56" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="70" y="102" text-anchor="middle" font-size="13" fill="#263444">Pedido</text>
+  <rect x="170" y="20" width="390" height="160" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="365" y="44" text-anchor="middle" font-size="13" fill="#5B4630">Web ACL (regras por prioridade)</text>
+  <text x="365" y="72" text-anchor="middle" font-size="12" fill="#5B4630">1. IP set de bloqueio</text>
+  <text x="365" y="94" text-anchor="middle" font-size="12" fill="#5B4630">2. Regras gerenciadas (OWASP, IP ruim)</text>
+  <text x="365" y="116" text-anchor="middle" font-size="12" fill="#5B4630">3. Limite de taxa no login</text>
+  <text x="365" y="138" text-anchor="middle" font-size="12" fill="#5B4630">4. Bot Control</text>
+  <text x="365" y="160" text-anchor="middle" font-size="12" fill="#5B4630">Count continua; Block e Allow param</text>
+  <rect x="600" y="40" width="110" height="50" rx="4" fill="#FBE6E3" stroke="#B83A31"/>
+  <text x="655" y="70" text-anchor="middle" font-size="13" fill="#B83A31">Block 403</text>
+  <rect x="600" y="110" width="110" height="50" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="655" y="140" text-anchor="middle" font-size="13" fill="#2F8A5B">Ação padrão</text>
+  <line x1="130" y1="98" x2="168" y2="98" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="560" y1="80" x2="598" y2="66" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="560" y1="130" x2="598" y2="134" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 6 palavras</strong>
+  <dl>
+    <dt>WAF (Web Application Firewall)</dt>
+    <dd>Firewall de aplicação web: lê o conteúdo de cada pedido HTTP, coisa que o security group não faz.</dd>
+    <dt>Web ACL (protection pack)</dt>
+    <dd>A lista de regras do WAF associada a um recurso, como uma distribuição do CloudFront.</dd>
+    <dt>SQL injection e XSS</dt>
+    <dd>Ataques de injeção: o primeiro manda comandos de banco de dados num campo do site; o segundo injeta código que roda no navegador de outras pessoas.</dd>
+    <dt>OWASP Top 10</dt>
+    <dd>A lista mais conhecida dos riscos de segurança mais comuns em aplicações web.</dd>
+    <dt>Rate limiting</dt>
+    <dd>Limite de velocidade: barrar quem faz pedidos demais num intervalo.</dd>
+    <dt>JA3 e JA4</dt>
+    <dd>"Impressões digitais" do programa que se conecta, tiradas do início da conexão TLS; reconhecem o mesmo cliente mesmo que ele troque de IP.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>A analogia</h2>
+<h3>A segurança na entrada de um show</h3>
+<p>Na entrada de um show, a equipe segue uma lista de regras em ordem. Primeiro, quem está na <strong>lista de barrados</strong> não entra. Depois, a <strong>revista</strong> procura objetos proibidos, com regras prontas da empresa de segurança. Quem tenta passar pela catraca <strong>dez vezes em um minuto</strong> é parado. Um fiscal identifica <strong>cambistas</strong> pelo jeito de agir, mesmo que troquem de camiseta. Algumas regras novas ficam em <strong>modo de anotação</strong>: o fiscal só anota quem pegaria, sem barrar, até ter certeza de que a regra não atrapalha os fãs.</p>
+<table>
+  <tr><th>No show</th><th>No WAF</th></tr>
+  <tr><td>Lista de regras em ordem</td><td>Web ACL, com regras avaliadas por prioridade</td></tr>
+  <tr><td>Lista de barrados</td><td>IP set</td></tr>
+  <tr><td>Revista com regras da empresa de segurança</td><td>Grupos de regras gerenciadas (AWS ou terceiros)</td></tr>
+  <tr><td>Dez vezes em um minuto</td><td>Rate-based rule</td></tr>
+  <tr><td>Reconhecer o cambista que troca de camiseta</td><td>Impressão digital JA3 e JA4</td></tr>
+  <tr><td>Modo de anotação</td><td>Ação Count</td></tr>
+</table>
+
+<!-- CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>O login atacado da Cajá Passagens</h3>
+<p>A agência de passagens fictícia Cajá vê, toda madrugada, milhares de tentativas de login com senhas roubadas, vindas de IPs que mudam o tempo todo mas sempre do mesmo programa. Também chegam tentativas de injeção de SQL na busca de voos. O site roda no CloudFront com um ALB por trás, e a API de parceiros num NLB. A engenheira Lúcia liga uma regra gerenciada nova direto em Block, e no dia seguinte clientes de uma empresa grande, que saem todos pelo mesmo proxy, não conseguem logar.</p>
+
+<!-- O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></svg></span>Por que é difícil</h2>
+<p>O WAF entende o conteúdo, mas só onde ele pode ser associado: não protege um NLB nem uma instância EC2 diretamente. Bloquear por IP não pega quem troca de IP. Um limite de taxa por IP derruba quem compartilha o mesmo IP, como uma empresa atrás de um proxy. E ligar regras direto em Block gera falsos positivos. Na prova, as perguntas giram em torno de onde associar, qual tipo de regra e como testar com segurança.</p>
+
+<!-- AS PEÇAS -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>As peças</h2>
+
+<h3>1. Onde o WAF se aplica</h3>
+<ul class="clean">
+  <li><strong>CloudFront</strong>: a web ACL é criada na Região US East (Norte da Virgínia), que alguns consoles chamam de "Global (CloudFront)". Apps do Amplify Hosting também usam o escopo global.</li>
+  <li><strong>Regionais</strong>: API Gateway REST API, Application Load Balancer, AppSync GraphQL API, Cognito user pool, App Runner e Verified Access, entre outros.</li>
+  <li><strong>Não se aplica</strong> a NLB nem diretamente a instâncias EC2. Para um NLB contra DDoS, Shield Advanced; para filtrar tráfego de rede, Network Firewall (aula 3.2).</li>
+</ul>
+
+<h3>2. Como as regras são avaliadas</h3>
+<ul class="clean">
+  <li>A web ACL tem regras e grupos de regras, avaliados por <strong>prioridade</strong>, e uma <strong>ação padrão</strong> para o que não casar com nada.</li>
+  <li>Ações: <strong>Allow</strong> e <strong>Block</strong> são terminais (param a avaliação; Block responde 403 por padrão). <strong>Count</strong> "is a non-terminating action": anota e continua avaliando as próximas regras. <strong>CAPTCHA</strong> e <strong>Challenge</strong> deixam passar quem tem token válido e bloqueiam quem não tem.</li>
+  <li>Capacidade medida em <strong>WCUs</strong> (web ACL capacity units): no máximo 5.000 por web ACL e por grupo de regras; a capacidade de um grupo é fixa depois de criado.</li>
+</ul>
+
+<h3>3. Tipos de regra</h3>
+<table>
+  <tr><th>Regra</th><th>Uso</th></tr>
+  <tr><td>IP set</td><td>Bloquear ou liberar IPs e faixas</td></tr>
+  <tr><td>Geo match</td><td>País ou região de origem</td></tr>
+  <tr><td>Rate-based</td><td>Limite de pedidos numa janela de avaliação (em segundos); agrega por IP por padrão, ou por IP num cabeçalho (como o X-Forwarded-For), ASN, cabeçalho, cookie, parâmetro, caminho, método, rótulo, e impressões JA3 ou JA4. Aceita uma <strong>scope-down statement</strong> para olhar só parte do tráfego (por exemplo, a rota de login)</td></tr>
+  <tr><td>String e regex match</td><td>Conteúdo de cabeçalho, caminho ou corpo</td></tr>
+  <tr><td>SQLi e XSS match</td><td>Ataques de injeção do OWASP Top 10</td></tr>
+  <tr><td>Size constraint</td><td>Corpo ou cabeçalho grande demais</td></tr>
+  <tr><td>Label match</td><td>Decidir com base em rótulos postos por regras anteriores</td></tr>
+</table>
+<p><strong>JA3 e JA4</strong>: hashes tirados do TLS Client Hello (32 e 36 caracteres); disponíveis para CloudFront e ALB. Servem para bloquear um cliente que troca de IP e como chave de agregação no limite de taxa.</p>
+
+<h3>4. Grupos de regras gerenciadas</h3>
+<ul class="clean">
+  <li><strong>Básicos</strong>: Core rule set (CRS, riscos comuns do OWASP), Admin protection, Known bad inputs.</li>
+  <li><strong>Por tecnologia</strong>: SQL database, Linux, POSIX, Windows, PHP, WordPress.</li>
+  <li><strong>Reputação de IP</strong>: Amazon IP reputation list e Anonymous IP list (VPN, Tor, hospedagem).</li>
+  <li><strong>Fraude e robôs</strong>: Bot Control, Account Takeover Prevention (ATP), Account Creation Fraud Prevention (ACFP); há também grupos de prevenção a DDoS, de segurança de API e de IA.</li>
+  <li><strong>Terceiros</strong>: grupos de regras de fornecedores, comprados no AWS Marketplace (habilidade 3.1.4).</li>
+</ul>
+
+<h3>5. Ligar regras sem derrubar clientes</h3>
+<ul class="clean">
+  <li>Comece regras novas em <strong>Count</strong>, veja os logs, e só depois troque para Block.</li>
+  <li><strong>Falso positivo numa regra gerenciada</strong>: não desligue a web ACL. Ache a regra nos logs e use um <strong>override</strong> da ação só daquela regra (a documentação diz que dá para sobrescrever a ação de regras dentro de um grupo para qualquer ação válida), ajuste uma exceção restrita e volte para Block depois de validar.</li>
+  <li><strong>Limite de taxa derrubando um proxy corporativo</strong>: revise a chave de agregação (por exemplo, IP encaminhado num cabeçalho, ou JA4) e o escopo (scope-down só no login). Teste em Count.</li>
+  <li>As <em>sampled requests</em> mostram só uma amostra; para evidência completa, use os logs do WAF (destinos com prefixo <code>aws-waf-logs-</code>, aula 1.14).</li>
+  <li>O WAF não protege a origem se ela pode ser acessada por outro caminho (aula 3.4).</li>
+</ul>
+
+<h3>6. Firewall Manager e Shield Advanced</h3>
+<ul class="clean">
+  <li><strong>AWS Firewall Manager</strong>: define políticas (de WAF, Shield Advanced, security groups, Network Firewall) para a organização e "automatically applies them across your accounts and resources, even as you add new accounts and resources" (aplica sozinho, inclusive em contas e recursos novos). WAF sozinho é proteção granular; Firewall Manager mais WAF é escala multi-conta.</li>
+  <li><strong>Shield Advanced</strong> (aula 2.7): proteção contra DDoS com SRT; a métrica <code>DDoSDetected</code>, no namespace <code>AWS/DDoSProtection</code>, indica se há evento de DDoS em andamento para um recurso.</li>
+</ul>
+
+<div class="key">
+  <strong>Ideia central</strong>
+  O WAF lê pedidos HTTP em CloudFront (web ACL em us-east-1), ALB, API Gateway REST, AppSync, Cognito, App Runner e Verified Access; não em NLB nem EC2 direto. Regras por prioridade: Allow e Block param, Count anota e segue. Tipos: IP set, geo, rate-based (com agregação por IP, cabeçalho, JA3 e JA4, e scope-down), SQLi e XSS, tamanho, rótulos, e grupos gerenciados (CRS, IP reputation, Bot Control, ATP). Ligue em Count, ajuste com override por regra, depois Block. Firewall Manager leva tudo à organização.
+</div>
+
+<!-- COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<ol class="clean">
+  <li>Web ACL na distribuição do CloudFront (criada em us-east-1), com o Core rule set, o SQL database e o Amazon IP reputation list.</li>
+  <li>O grupo ATP (Account Takeover Prevention) na rota de login, começando em Count.</li>
+  <li>Limite de taxa no login com scope-down na rota <code>/login</code> e agregação por <strong>JA4</strong>: o programa atacante é contido mesmo trocando de IP, e os clientes do proxy corporativo, que usam navegadores diferentes, não são confundidos.</li>
+  <li>A regra que derrubou o proxy: override só daquela regra para Count, exceção restrita, nova validação e volta para Block.</li>
+  <li>A API de parceiros no NLB fica fora do WAF: Lúcia coloca o Shield Advanced no NLB (pelo Elastic IP) e um Network Firewall na VPC.</li>
+  <li>Para as outras 9 contas da Cajá, uma política do Firewall Manager aplica a mesma web ACL.</li>
+</ol>
+
+<h3>Consequências de fazer errado</h3>
+<table>
+  <tr><th>Erro</th><th>O que acontece</th></tr>
+  <tr><td>Tentar associar o WAF a um NLB</td><td>Não é suportado</td></tr>
+  <tr><td>Criar a web ACL do CloudFront em outra Região</td><td>Ela não aparece para a distribuição</td></tr>
+  <tr><td>Ligar regra nova direto em Block</td><td>Falsos positivos derrubam clientes legítimos</td></tr>
+  <tr><td>Desligar a web ACL inteira por um falso positivo</td><td>O site fica sem proteção nenhuma</td></tr>
+  <tr><td>Limite de taxa só por IP com clientes atrás de proxy</td><td>Todos os usuários daquele IP são barrados juntos</td></tr>
+  <tr><td>Bloquear só por IP um atacante que troca de IP</td><td>Ele volta com outro IP; use JA3 ou JA4</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>Web ACL</dt>
+  <dd>Conjunto de regras do WAF associado a um recurso; a do CloudFront fica em us-east-1.</dd>
+  <dt>Count</dt>
+  <dd>Ação que só anota e continua a avaliação. <span class="avoid">Evite: achar que Count bloqueia.</span></dd>
+  <dt>Rate-based rule</dt>
+  <dd>Limite de pedidos numa janela, com chave de agregação e scope-down.</dd>
+  <dt>Scope-down statement</dt>
+  <dd>Condição que restringe a regra a parte do tráfego.</dd>
+  <dt>JA3 e JA4</dt>
+  <dd>Impressões digitais do TLS Client Hello do cliente.</dd>
+  <dt>Firewall Manager</dt>
+  <dd>Aplica políticas de WAF, Shield, security groups e Network Firewall em toda a organização.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Uma empresa quer proteger com o AWS WAF uma aplicação publicada por um Network Load Balancer. O que é verdade?</p>
+  <button data-ok="0">Basta associar a web ACL ao NLB.</button>
+  <button data-ok="1">O WAF não se aplica a NLB; é preciso pôr a aplicação atrás de um recurso suportado (como CloudFront ou ALB) ou usar outras proteções, como Shield Advanced e Network Firewall.</button>
+  <button data-ok="0">O WAF se aplica a NLB só na Região us-east-1.</button>
+  <button data-ok="0">O NLB tem um WAF embutido.</button>
+  <div class="why">Os recursos suportados incluem CloudFront, ALB, API Gateway REST, AppSync, Cognito, App Runner e Verified Access; NLB e EC2 direto não.</div>
+</div>
+
+<div class="q">
+  <p>2. Um atacante faz força bruta no login trocando de IP a cada poucos pedidos, sempre com o mesmo programa. Qual regra do WAF é mais eficaz?</p>
+  <button data-ok="0">Um IP set com os IPs vistos ontem.</button>
+  <button data-ok="0">Geo match bloqueando o país.</button>
+  <button data-ok="1">Uma rate-based rule com scope-down na rota de login, agregando pela impressão digital JA4.</button>
+  <button data-ok="0">Uma size constraint no corpo do pedido.</button>
+  <div class="why">JA3 e JA4 identificam o cliente pelo TLS Client Hello, mesmo com troca de IP, e podem ser a chave de agregação do limite de taxa.</div>
+</div>
+
+<div class="q">
+  <p>3. Uma regra de um grupo gerenciado está bloqueando pedidos legítimos de uma rota específica. O que fazer?</p>
+  <button data-ok="0">Desligar a web ACL até resolver.</button>
+  <button data-ok="0">Remover o grupo gerenciado inteiro.</button>
+  <button data-ok="0">Mudar a ação padrão da web ACL para Allow.</button>
+  <button data-ok="1">Sobrescrever a ação só daquela regra para Count, criar uma exceção restrita e voltar para Block depois de validar.</button>
+  <div class="why">Dá para sobrescrever a ação de regras dentro de um grupo; assim o resto da proteção continua ativo.</div>
+</div>
+
+<div class="q">
+  <p>4. Uma regra nova está em Count. Um pedido casa com ela. O que acontece com esse pedido?</p>
+  <button data-ok="1">O WAF registra a correspondência e continua avaliando as próximas regras da web ACL.</button>
+  <button data-ok="0">O pedido é bloqueado com 403.</button>
+  <button data-ok="0">O pedido é liberado na hora, sem avaliar mais nada.</button>
+  <button data-ok="0">O cliente recebe um CAPTCHA.</button>
+  <div class="why">Count é uma ação não terminal: anota e segue. Allow e Block são terminais.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03-domain3.html">SCS-C03 exam guide, Content Domain 3: Infrastructure Security</a> (início do guia: <a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03.html">exam guide</a>). Tarefa 3.1, habilidades 3.1.2, 3.1.3 e 3.1.4.</li>
+  <li><a href="https://docs.aws.amazon.com/waf/latest/developerguide/how-aws-waf-works-resources.html">Resources you can protect</a> e <a href="https://docs.aws.amazon.com/waf/latest/developerguide/waf-rule-action.html">rule actions</a>. <span class="next">Leia a seguir</span></li>
+  <li><a href="https://docs.aws.amazon.com/waf/latest/developerguide/waf-rule-statement-type-rate-based.html">Rate-based rules</a>, <a href="https://docs.aws.amazon.com/waf/latest/developerguide/waf-rule-statement-type-rate-based-high-level-settings.html">settings</a> e <a href="https://docs.aws.amazon.com/waf/latest/developerguide/waf-rule-statement-type-rate-based-aggregation-options.html">aggregation options</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/waf/latest/developerguide/aws-managed-rule-groups-list.html">AWS Managed Rules list</a>, <a href="https://docs.aws.amazon.com/waf/latest/developerguide/waf-rule-statement-fields-list.html">request components (JA3, JA4)</a> e <a href="https://docs.aws.amazon.com/waf/latest/developerguide/web-acl-rule-group-override-options.html">rule group action overrides</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/waf/latest/developerguide/aws-waf-capacity-units.html">Web ACL capacity units</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/waf/latest/developerguide/fms-chapter.html">AWS Firewall Manager</a> e <a href="https://docs.aws.amazon.com/waf/latest/developerguide/shield-metrics.html">Shield Advanced metrics</a>.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>
