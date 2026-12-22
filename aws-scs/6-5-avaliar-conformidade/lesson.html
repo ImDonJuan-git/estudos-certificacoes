@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>6.5 Avaliar conformidade | SCS-C03</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  .note { color: var(--muted); font-size: 14.5px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, .box { break-inside: avoid; }
+  }
+</style>
+<style id="tl-css">.tempo-leitura{color:#5B6875;font-size:14px;margin:-4px 0 18px}</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">SCS-C03</a> / Domínio 6 / 6.5</p>
+<h1>6.5 Avaliar conformidade</h1>
+<p class="tempo-leitura">Tempo de leitura: cerca de 10 min</p>
+<p class="promise">Ter regras não basta: é preciso saber, a cada momento, quais recursos estão fora delas, avisar alguém e corrigir. Esta aula mostra como o AWS Config grava e avalia configurações, como corrigir sozinho com Systems Manager Automation, como juntar tudo de várias contas num painel e onde o Security Hub CSPM entra.</p>
+
+<div class="box">
+  <strong>O que o guia oficial do exame pede aqui</strong>
+  <p>Domínio 6, tarefa 6.3: "Evaluate the compliance of AWS resources" (avaliar a conformidade dos recursos da AWS). Habilidade 6.3.1: "Create or enable rules to detect and remediate noncompliant AWS resources and to send notifications (for example, by using AWS Config to aggregate alerts and remediate non-compliant resources, Security Hub)."</p>
+</div>
+
+<figure aria-label="Mapa da aula: a regra do Config detecta, o EventBridge avisa, a automação corrige e o agregador mostra tudo">
+<svg viewBox="0 0 720 220" role="img">
+  <defs>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+  </defs>
+  <rect x="10" y="80" width="140" height="60" rx="4" fill="#FBE6E3" stroke="#B83A31"/>
+  <text x="80" y="106" text-anchor="middle" font-size="12" fill="#B83A31">Grupo de segurança</text>
+  <text x="80" y="124" text-anchor="middle" font-size="11" fill="#B83A31">SSH aberto</text>
+  <rect x="200" y="80" width="140" height="60" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="270" y="106" text-anchor="middle" font-size="12" fill="#5B4630">Regra do Config</text>
+  <text x="270" y="124" text-anchor="middle" font-size="11" fill="#5B4630">NON_COMPLIANT</text>
+  <rect x="390" y="20" width="150" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="465" y="50" text-anchor="middle" font-size="12" fill="#263444">EventBridge, SNS</text>
+  <rect x="390" y="150" width="150" height="50" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="465" y="180" text-anchor="middle" font-size="12" fill="#2F8A5B">Automação corrige</text>
+  <rect x="590" y="80" width="120" height="60" rx="4" fill="#ECEAFB" stroke="#5A4BD1"/>
+  <text x="650" y="106" text-anchor="middle" font-size="12" fill="#5A4BD1">Agregador</text>
+  <text x="650" y="124" text-anchor="middle" font-size="11" fill="#5A4BD1">todas as contas</text>
+  <line x1="150" y1="110" x2="198" y2="110" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ab)"/>
+  <line x1="340" y1="95" x2="388" y2="50" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ab)"/>
+  <line x1="340" y1="125" x2="388" y2="170" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ab)"/>
+  <line x1="340" y1="110" x2="588" y2="110" stroke="#C9A96E" stroke-width="1.4" marker-end="url(#ab)"/>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 6 palavras</strong>
+  <dl>
+    <dt>Conformidade (compliance)</dt>
+    <dd>Estar de acordo com regras da empresa ou com normas externas, como PCI DSS (cartões) e HIPAA (saúde nos EUA).</dd>
+    <dt>AWS Config</dt>
+    <dd>Serviço que grava a configuração de cada recurso e as mudanças ao longo do tempo, e avalia essas configurações contra regras.</dd>
+    <dt>Configuration item (item de configuração)</dt>
+    <dd>O registro da configuração de um recurso num momento.</dd>
+    <dt>Regra do Config</dt>
+    <dd>Uma pergunta feita a cada recurso, como "este volume está criptografado?", com resposta de conformidade.</dd>
+    <dt>Remediação</dt>
+    <dd>A correção de um recurso fora da regra, manual ou automática.</dd>
+    <dt>Systems Manager Automation</dt>
+    <dd>Serviço que executa roteiros de passos (documentos de automação) em recursos da AWS.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>A analogia</h2>
+<h3>A vigilância sanitária da rede de restaurantes</h3>
+<p>Uma rede de restaurantes tem um <strong>fiscal</strong> em cada unidade, que fotografa a cozinha a cada mudança e guarda o álbum. Ele tem uma <strong>lista de perguntas</strong>: a geladeira está abaixo de 5 graus? O extintor está na validade? Cada item recebe "de acordo" ou "fora". Quando algo está fora, ele <strong>toca um alarme</strong> para o gerente e, em alguns casos, <strong>conserta na hora</strong> (religa a geladeira). Há <strong>cadernos prontos</strong> de perguntas para cada norma. E na sede, um <strong>painel</strong> junta os relatórios de todas as unidades, só para ver: ele não fiscaliza nem conserta nada.</p>
+<table>
+  <tr><th>Na rede de restaurantes</th><th>Na AWS</th></tr>
+  <tr><td>Fiscal fotografando a cozinha</td><td>Configuration recorder do Config</td></tr>
+  <tr><td>Álbum de fotos</td><td>Histórico de configuração (configuration items)</td></tr>
+  <tr><td>Lista de perguntas</td><td>Regras do Config</td></tr>
+  <tr><td>Alarme para o gerente</td><td>Evento no EventBridge, aviso no SNS</td></tr>
+  <tr><td>Conserto na hora</td><td>Remediação automática com SSM Automation</td></tr>
+  <tr><td>Caderno pronto para uma norma</td><td>Conformance pack</td></tr>
+  <tr><td>Painel da sede, só leitura</td><td>Aggregator</td></tr>
+</table>
+
+<!-- CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>A auditoria da rede Tiê</h3>
+<p>A rede fictícia de farmácias Tiê vende online e tem 30 contas em duas Regiões. Para a auditoria de cartões, precisa mostrar que não há grupo de segurança com SSH aberto para a internet, que todos os volumes EBS estão criptografados e que nenhuma chave de acesso tem mais de 90 dias. Hoje a engenheira Beatriz confere à mão, com scripts, uma vez por trimestre. Na última vez, achou 14 grupos de segurança abertos, abertos havia meses.</p>
+
+<!-- O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></svg></span>O que quebra e por quê</h2>
+<p>Conferir de vez em quando deixa uma janela grande entre o erro e a descoberta. Scripts por conta não mostram o todo nem guardam histórico do que mudou e quando. E achar o problema sem avisar ninguém, ou sem corrigir, não reduz o risco. Falta uma avaliação <strong>contínua</strong>, com <strong>aviso</strong>, <strong>correção</strong> e uma <strong>visão única</strong> das 30 contas.</p>
+
+<!-- AS PEÇAS -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>As peças</h2>
+
+<h3>1. Gravar: o recorder</h3>
+<ul class="clean">
+  <li>O Config é <strong>regional</strong>: um recorder por conta e por Região. Por padrão grava todos os tipos de recurso suportados da Região, menos os globais do IAM.</li>
+  <li><strong>Frequência</strong>: contínua (grava a cada mudança) ou diária (um item por dia, só se mudou). O Firewall Manager depende da gravação contínua.</li>
+  <li>Recurso que não é gravado só tem a criação e a exclusão registradas. Os itens vão para um bucket S3 e podem gerar avisos no SNS.</li>
+  <li><strong>Advanced queries</strong>: consultas num subconjunto de SQL sobre o estado atual dos recursos, também pelo agregador.</li>
+</ul>
+
+<h3>2. Avaliar: as regras</h3>
+<ul class="clean">
+  <li><strong>Gerenciadas</strong> (prontas, com parâmetros), como <code>restricted-ssh</code>, <code>encrypted-volumes</code>, <code>access-keys-rotated</code>, <code>iam-root-access-key-check</code> e <code>s3-bucket-public-read-prohibited</code>. <strong>Personalizadas</strong>, por exemplo com uma função Lambda que avalia o recurso.</li>
+  <li><strong>Gatilho</strong>: por mudança de configuração, periódico (por exemplo, a cada 24 horas) ou os dois.</li>
+  <li><strong>Modo</strong>: detectivo (recurso já criado) ou proativo (antes de criar). Mesmo no modo proativo, a regra só avalia: ela não corrige nem impede a criação. Barrar de verdade é com controles proativos do Control Tower ou SCPs (aulas 6.2 e 6.4).</li>
+  <li><strong>Resultado</strong>: COMPLIANT, NON_COMPLIANT, NOT_APPLICABLE ou ERROR (parâmetro inválido).</li>
+</ul>
+
+<h3>3. Avisar e corrigir</h3>
+<ul class="clean">
+  <li><strong>Aviso</strong>: o Config manda ao EventBridge eventos "Config Rules Compliance Change", que podem ir para SNS, Lambda ou um sistema de chamados. Os eventos são entregues em regime de melhor esforço.</li>
+  <li><strong>Remediação</strong>: associa à regra um documento do <strong>Systems Manager Automation</strong>, da AWS ou seu. Pode ser manual (alguém clica) ou <strong>automática</strong>, com novas tentativas configuráveis (por exemplo, 5 tentativas em 300 segundos). Rodar várias vezes tem custo.</li>
+  <li><strong>Cuidado</strong>: a remediação automática se baseia numa foto periódica da conformidade e pode rodar até em recurso que já foi corrigido à mão. Escreva a automação para conferir o estado atual antes de mudar algo.</li>
+</ul>
+
+<h3>4. Em escala: packs, regras da organização e agregadores</h3>
+<table>
+  <tr><th>Peça</th><th>O que faz</th><th>O que não faz</th></tr>
+  <tr><td><strong>Conformance pack</strong></td><td>Um modelo YAML com várias regras e remediações, implantado de uma vez numa conta ou na organização. Há modelos de exemplo, como "Operational Best Practices for PCI DSS", CIS, HIPAA Security e NIST</td><td>Os modelos de exemplo não garantem conformidade com a norma</td></tr>
+  <tr><td><strong>Regra da organização</strong></td><td>Uma regra implantada em todas as contas pela management account ou por um administrador delegado, só pela API ou CLI (<code>PutOrganizationConfigRule</code>)</td><td>Não aparece no console para criar</td></tr>
+  <tr><td><strong>Aggregator</strong></td><td>Junta dados de várias contas e Regiões numa conta central, sem custo extra; com o Organizations, não precisa de autorização conta a conta</td><td><strong>Só leitura</strong>: não implanta regras nem corrige nada</td></tr>
+</table>
+
+<h3>5. Security Hub CSPM</h3>
+<p>O Security Hub CSPM avalia as contas contra padrões de segurança, como o AWS Foundational Security Best Practices, CIS, PCI DSS e NIST. Cada padrão tem controles, e os resultados viram uma <strong>pontuação de segurança</strong>. A maioria dos controles usa regras do Config vinculadas ao serviço, por isso o Config precisa estar ligado e gravando (detalhes na aula 1.2).</p>
+
+<h3>6. O fluxo que cai na prova</h3>
+<ol class="clean">
+  <li>A regra do Config marca o recurso como NON_COMPLIANT.</li>
+  <li>O EventBridge recebe a mudança de conformidade e avisa pelo SNS.</li>
+  <li>A remediação automática roda um documento do SSM Automation.</li>
+  <li>O Security Hub CSPM mostra o controle e a pontuação; o agregador mostra a visão de todas as contas.</li>
+</ol>
+
+<div class="key">
+  <strong>Ideia central</strong>
+  O Config grava (recorder regional, contínuo ou diário) e avalia com regras gerenciadas ou personalizadas, por mudança ou periódicas; as regras só avaliam, não impedem. Aviso pelo EventBridge, correção com SSM Automation, manual ou automática com novas tentativas. Conformance pack: pacote YAML de regras e remediações para a organização. Aggregator: visão central de contas e Regiões, só leitura. Security Hub CSPM: padrões, controles e pontuação, apoiados no Config.
+</div>
+
+<!-- COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<ol class="clean">
+  <li><strong>Gravar em todo lugar</strong>: Config ligado em gravação contínua nas 30 contas e nas duas Regiões.</li>
+  <li><strong>Regras</strong>: a partir de um administrador delegado, Beatriz implanta um conformance pack de PCI DSS e as regras <code>restricted-ssh</code>, <code>encrypted-volumes</code> e <code>access-keys-rotated</code> (com 90 dias) em toda a organização.</li>
+  <li><strong>Aviso</strong>: uma regra do EventBridge manda cada mudança para NON_COMPLIANT ao tópico SNS da segurança e abre um chamado.</li>
+  <li><strong>Correção</strong>: a regra de SSH tem remediação automática que remove a entrada aberta para a internet, conferindo antes se ela ainda existe.</li>
+  <li><strong>Visão única</strong>: um agregador da organização na conta de segurança mostra a conformidade das 30 contas; o Security Hub CSPM dá a pontuação para o auditor.</li>
+</ol>
+
+<h3>Consequências de fazer errado</h3>
+<table>
+  <tr><th>Erro</th><th>O que acontece</th></tr>
+  <tr><td>Esperar que a regra do Config bloqueie</td><td>O recurso é criado; a regra só avalia</td></tr>
+  <tr><td>Achar que o agregador implanta regras ou corrige</td><td>Ele só mostra; regras e remediação ficam em cada conta e Região</td></tr>
+  <tr><td>Config ligado numa Região só</td><td>As outras Regiões ficam sem gravação e sem avaliação</td></tr>
+  <tr><td>Remediação automática sem conferir o estado</td><td>Pode mexer em recurso já corrigido à mão</td></tr>
+  <tr><td>Security Hub CSPM sem o Config gravando</td><td>A maioria dos controles não gera resultado</td></tr>
+  <tr><td>Tratar o pack de exemplo como certificado</td><td>Os modelos não garantem conformidade com a norma</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>Configuration recorder</dt>
+  <dd>Parte do Config que grava as configurações, uma por conta e Região.</dd>
+  <dt>Regra gerenciada</dt>
+  <dd>Regra pronta da AWS, ajustável por parâmetros.</dd>
+  <dt>Regra personalizada</dt>
+  <dd>Regra sua, por exemplo com uma função Lambda.</dd>
+  <dt>NON_COMPLIANT</dt>
+  <dd>Resultado de um recurso que falhou na regra.</dd>
+  <dt>Remediação automática</dt>
+  <dd>Correção disparada sozinha por um documento do SSM Automation, com novas tentativas.</dd>
+  <dt>Conformance pack</dt>
+  <dd>Pacote YAML de regras e remediações, implantável na organização.</dd>
+  <dt>Aggregator</dt>
+  <dd>Visão central e só de leitura de várias contas e Regiões. <span class="avoid">Evite: achar que ele implanta regras.</span></dd>
+  <dt>Security Hub CSPM</dt>
+  <dd>Serviço de postura que avalia padrões de segurança e dá uma pontuação.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Uma empresa quer que, quando um grupo de segurança passar a permitir SSH de 0.0.0.0/0, a regra seja removida sozinha e a equipe seja avisada. Qual combinação?</p>
+  <button data-ok="1">Regra restricted-ssh do Config com remediação automática por SSM Automation, e EventBridge com SNS para o aviso.</button>
+  <button data-ok="0">Um agregador do Config com remediação.</button>
+  <button data-ok="0">Uma tag policy nos grupos de segurança.</button>
+  <button data-ok="0">O Security Hub CSPM sozinho, sem o Config.</button>
+  <div class="why">A regra detecta, a remediação com SSM Automation corrige e o EventBridge leva o evento de conformidade ao SNS. O agregador só mostra.</div>
+</div>
+
+<div class="q">
+  <p>2. Uma equipe criou um agregador do Config na conta de segurança e espera que as regras passem a rodar nas 40 contas. Nada aparece para as contas novas. Por quê?</p>
+  <button data-ok="0">O agregador precisa de autorização manual de cada conta da organização.</button>
+  <button data-ok="1">O agregador é só leitura: não implanta regras; elas precisam existir em cada conta (por exemplo, com regras da organização ou conformance packs).</button>
+  <button data-ok="0">Agregadores só funcionam numa Região.</button>
+  <button data-ok="0">O agregador só junta dados do Security Hub.</button>
+  <div class="why">Agregadores juntam dados e não implantam regras. Com o Organizations, não há autorização conta a conta.</div>
+</div>
+
+<div class="q">
+  <p>3. Um auditor quer ver a conformidade com PCI DSS em todas as contas, com regras e correções implantadas de uma vez. O que usar?</p>
+  <button data-ok="0">Uma regra gerenciada por conta, criada à mão.</button>
+  <button data-ok="0">Um agregador sem regras.</button>
+  <button data-ok="1">Um conformance pack baseado no modelo de PCI DSS, implantado na organização, e um agregador para a visão central.</button>
+  <button data-ok="0">Uma SCP com a lista de controles PCI.</button>
+  <div class="why">O conformance pack implanta várias regras e remediações como um bloco na organização; o agregador dá a visão central.</div>
+</div>
+
+<div class="q">
+  <p>4. Um engenheiro ligou uma regra do Config em modo proativo esperando que recursos fora do padrão não sejam criados, mas eles continuam sendo criados. Por quê?</p>
+  <button data-ok="0">O modo proativo só funciona com o agregador.</button>
+  <button data-ok="0">Faltou ligar a remediação automática na regra.</button>
+  <button data-ok="0">A regra precisa ser periódica.</button>
+  <button data-ok="1">Regras do Config, mesmo proativas, só avaliam; não impedem a criação. Para barrar, use controles proativos com CloudFormation hooks ou SCPs.</button>
+  <div class="why">A avaliação proativa informa a conformidade antes da criação, mas não bloqueia nem corrige.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03-domain6.html">SCS-C03 exam guide, Content Domain 6: Security Foundations and Governance</a> (início do guia: <a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03.html">exam guide</a>). Tarefa 6.3, habilidade 6.3.1.</li>
+  <li>AWS Config: <a href="https://docs.aws.amazon.com/config/latest/developerguide/WhatIsConfig.html">what is</a>, <a href="https://docs.aws.amazon.com/config/latest/developerguide/stop-start-recorder.html">recorder</a>, <a href="https://docs.aws.amazon.com/config/latest/developerguide/select-resources.html">recording frequency</a>, <a href="https://docs.aws.amazon.com/config/latest/developerguide/evaluate-config.html">rules</a>, <a href="https://docs.aws.amazon.com/config/latest/developerguide/evaluate-config_components.html">rule components</a>, <a href="https://docs.aws.amazon.com/config/latest/developerguide/managed-rules-by-aws-config.html">managed rules</a>, <a href="https://docs.aws.amazon.com/config/latest/developerguide/remediation.html">remediation</a> e <a href="https://docs.aws.amazon.com/config/latest/developerguide/setup-autoremediation.html">auto remediation</a>. <span class="next">Leia a seguir</span></li>
+  <li>Em escala: <a href="https://docs.aws.amazon.com/config/latest/developerguide/conformance-packs.html">conformance packs</a>, <a href="https://docs.aws.amazon.com/config/latest/developerguide/conformancepack-sample-templates.html">sample templates</a>, <a href="https://docs.aws.amazon.com/config/latest/developerguide/config-rule-multi-account-deployment.html">organization rules</a>, <a href="https://docs.aws.amazon.com/config/latest/developerguide/aggregate-data.html">aggregators</a>, <a href="https://docs.aws.amazon.com/config/latest/developerguide/querying-AWS-resources.html">advanced queries</a> e <a href="https://docs.aws.amazon.com/config/latest/developerguide/monitor-config-with-cloudwatchevents.html">EventBridge</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/securityhub/latest/userguide/what-is-securityhub.html">Security Hub CSPM</a>.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>
