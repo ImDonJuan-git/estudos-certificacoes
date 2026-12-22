@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>2.3 Recursos comprometidos: playbooks por cenário | SCS-C03</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; margin: 0 0 18px; }
+  pre .cm { color: #8C9BAB; } pre .kw { color: #9DB8E8; } pre .st { color: #E2C59A; }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  svg .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, pre, .box { break-inside: avoid; }
+  }
+</style>
+<style id="tl-css">.tempo-leitura{color:#5B6875;font-size:14px;margin:-4px 0 18px}</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">SCS-C03</a> / Domínio 2 / 2.3</p>
+<h1>2.3 Recursos comprometidos: playbooks por cenário</h1>
+<p class="tempo-leitura">Tempo de leitura: cerca de 14 min</p>
+<p class="promise">Cada tipo de recurso invadido tem a sua receita: servidor EC2, chave de acesso, credencial temporária de role, conta root, bucket S3, função Lambda, pod do Kubernetes. Esta aula mostra o padrão que se repete em quase todas, e os detalhes de cada uma que a prova cobra, como a conexão que o security group não derruba e a sessão que só se mata com uma política de negação por data.</p>
+
+<div class="box">
+  <strong>O que o guia oficial do exame pede aqui</strong>
+  <p>Domínio 2 (Resposta a Incidentes), tarefa 2.2 "Respond to security events" (responder a eventos de segurança). Habilidade 2.2.4: "Respond to affected resources by containing and eradicating threats, and recover resources (for example, by implementing network containment controls, restoring backups)" (responder aos recursos afetados, contendo e erradicando ameaças e recuperando os recursos, por exemplo com controles de contenção de rede e restauração de backups).</p>
+</div>
+
+<figure aria-label="Mapa da aula: os cinco passos que se repetem em quase todo playbook">
+<svg viewBox="0 0 720 150" role="img">
+  <defs>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+  </defs>
+  <rect x="10" y="40" width="120" height="60" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="70" y="66" text-anchor="middle" font-size="13" fill="#5B4630">1. Isolar</text>
+  <text x="70" y="84" text-anchor="middle" font-size="11" fill="#5B4630">não se espalha</text>
+  <rect x="155" y="40" width="120" height="60" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="215" y="66" text-anchor="middle" font-size="13" fill="#5B4630">2. Preservar</text>
+  <text x="215" y="84" text-anchor="middle" font-size="11" fill="#5B4630">guardar provas</text>
+  <rect x="300" y="40" width="120" height="60" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="360" y="66" text-anchor="middle" font-size="13" fill="#5B4630">3. Cortar acesso</text>
+  <text x="360" y="84" text-anchor="middle" font-size="11" fill="#5B4630">credenciais</text>
+  <rect x="445" y="40" width="120" height="60" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="505" y="66" text-anchor="middle" font-size="13" fill="#5B4630">4. Investigar</text>
+  <text x="505" y="84" text-anchor="middle" font-size="11" fill="#5B4630">escopo e causa</text>
+  <rect x="590" y="40" width="120" height="60" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="650" y="66" text-anchor="middle" font-size="13" fill="#2F8A5B">5. Reconstruir</text>
+  <text x="650" y="84" text-anchor="middle" font-size="11" fill="#2F8A5B">de algo limpo</text>
+  <line x1="130" y1="70" x2="153" y2="70" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="275" y1="70" x2="298" y2="70" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="420" y1="70" x2="443" y2="70" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="565" y1="70" x2="588" y2="70" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 6 palavras</strong>
+  <dl>
+    <dt>Isolar</dt>
+    <dd>Cortar a conversa de rede do recurso invadido com o resto, sem destruí-lo: ele ainda é prova.</dd>
+    <dt>Credencial temporária</dt>
+    <dd>Credencial que a AWS emite por tempo limitado quando alguém (ou um servidor) assume uma role, pelo STS (Security Token Service). Não tem botão de "desativar".</dd>
+    <dt>Persistência</dt>
+    <dd>O "jeito de voltar" que o invasor deixa: um usuário novo, uma chave extra, uma role com trust para a conta dele.</dd>
+    <dt>AMI dourada</dt>
+    <dd>Uma imagem de servidor limpa, atualizada e aprovada, usada para recriar máquinas (AMI é Amazon Machine Image).</dd>
+    <dt>Connection tracking</dt>
+    <dd>O "caderno" em que o security group anota as conexões já abertas para deixar as respostas passarem.</dd>
+    <dt>Cordon (Kubernetes)</dt>
+    <dd>Marcar um nó para que nenhum pod novo seja agendado nele.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>A analogia</h2>
+<h3>O quarto do hotel onde houve um crime</h3>
+<p>Quando a polícia encontra um crime num quarto de hotel, ela não manda demolir o quarto. Primeiro <strong>isola</strong>: fita na porta, ninguém entra nem sai. Depois <strong>preserva</strong>: fotografa tudo, coleta digitais antes que sumam. Em seguida <strong>tira o acesso</strong> do suspeito: o cartão-chave dele é cancelado, e todos os cartões emitidos antes daquela hora param de abrir a porta, enquanto hóspedes que pegarem cartão novo entram normalmente. Aí <strong>investiga</strong> se ele mexeu em outros quartos. E, no fim, o hotel <strong>reforma</strong> o quarto a partir da planta original, em vez de só passar um pano.</p>
+<table>
+  <tr><th>No hotel</th><th>Na AWS</th></tr>
+  <tr><td>Fita na porta</td><td>Security group de isolamento, NACL, tirar do balanceador</td></tr>
+  <tr><td>Fotos e digitais</td><td>Captura de memória, snapshot dos discos EBS, metadados, tags</td></tr>
+  <tr><td>Cancelar todos os cartões emitidos antes de agora</td><td>Revoke active sessions: deny para sessões com <code>aws:TokenIssueTime</code> anterior</td></tr>
+  <tr><td>Ver se mexeu em outros quartos</td><td>CloudTrail, Detective, busca por persistência</td></tr>
+  <tr><td>Reformar a partir da planta</td><td>Recriar de AMI dourada, infraestrutura como código e backups</td></tr>
+</table>
+
+<!-- CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>A invasão em cadeia na Maracujá Shop</h3>
+<p>A loja online fictícia Maracujá tem um servidor EC2 <code>catalogo-02</code> num Auto Scaling group, atrás de um ALB. Um invasor explorou uma falha no código, entrou no servidor e, de lá, usou as credenciais temporárias da role da instância para:</p>
+<ol class="clean">
+  <li>listar e baixar arquivos do bucket <code>maracuja-pedidos</code>;</li>
+  <li>criar uma chave de acesso nova para o usuário do IAM <code>integracao-erp</code>;</li>
+  <li>alterar o código da função Lambda <code>calcula-frete</code> para mandar dados a um servidor externo.</li>
+</ol>
+<p>O GuardDuty avisa a analista Nina às 14h. O invasor ainda tem uma sessão SSH aberta no servidor.</p>
+
+<!-- O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></svg></span>Por que é difícil</h2>
+<p>São várias peças comprometidas ao mesmo tempo, cada uma com o seu jeito de conter. A sessão SSH aberta não cai só com a troca do security group. As credenciais da role não têm botão de desativar, e trocar a política da role não invalida o que já foi emitido. Se o Auto Scaling achar o servidor "não saudável", pode terminá-lo e levar as provas junto. E apagar a chave criada pelo invasor antes de olhar o que ela fez apaga uma pista. A prova pergunta a ordem e a ferramenta certa em cada caso.</p>
+
+<!-- AS PEÇAS -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>As peças</h2>
+
+<h3>1. EC2 comprometida: a ordem clássica</h3>
+<ol class="clean">
+  <li><strong>Não termine.</strong> Ligue a <strong>termination protection</strong> (o atributo <code>DisableApiTermination</code>, desligado por padrão). Ela impede terminar pela API ou pelo console, mas <strong>não</strong> impede o Auto Scaling de terminar uma instância não saudável. Confira também o comportamento de desligamento: por padrão, um desligamento feito de dentro do sistema operacional <strong>para</strong> a instância; se estiver como <code>terminate</code>, desligar a apaga para sempre.</li>
+  <li><strong>Capture os metadados</strong> (ID, IPs, role, security groups) e marque com uma tag, como <code>Quarentena=sim</code> e o número do chamado.</li>
+  <li><strong>Tire do serviço:</strong> coloque em <strong>standby</strong> no Auto Scaling group (a documentação recomenda standby em vez de desanexar e anexar de novo) ou desanexe; nos dois casos, a instância sai do balanceador. Para o Auto Scaling não substituí-la por estar "doente", suspenda o processo <code>ReplaceUnhealthy</code>.</li>
+  <li><strong>Isole na rede</strong> com um security group de isolamento (detalhes no item 2).</li>
+  <li><strong>Capture a memória</strong> antes de desligar qualquer coisa (por exemplo, com o Systems Manager Run Command; aula 2.8).</li>
+  <li><strong>Snapshot dos volumes EBS.</strong></li>
+  <li><strong>Revogue as sessões da role</strong> da instância (item 3).</li>
+  <li><strong>Analise na conta forense:</strong> crie um volume a partir do snapshot e anexe a uma instância de análise isolada.</li>
+  <li><strong>Erradique e recupere:</strong> suba uma instância nova de uma AMI dourada atualizada. Não "limpe" a comprometida.</li>
+</ol>
+<p>A investigação pode ser <strong>offline</strong> (sobre os discos copiados) ou <strong>online</strong> (memória e tráfego, com a máquina ainda ligada e isolada).</p>
+
+<h3>2. A conexão que o security group não derruba</h3>
+<p>O security group tem estado e anota as conexões abertas. A documentação avisa: "When you change a security group rule, its tracked connections are not immediately interrupted" (as conexões rastreadas não são interrompidas na hora); o grupo continua deixando passar até elas expirarem. A sessão SSH do invasor na Maracujá é rastreada: trocar o security group não a derruba.</p>
+<ul class="clean">
+  <li>Uma conexão <strong>não rastreada</strong> é cortada na hora quando a regra que a permitia muda. Uma conexão vira não rastreada quando há regra permitindo todo o tráfego TCP ou UDP (<code>0.0.0.0/0</code>) num sentido e regra correspondente para todas as respostas no outro.</li>
+  <li>Para cortar tudo imediatamente, a documentação indica uma <strong>NACL</strong> na sub-rede: "Adding a network ACL that blocks traffic in either direction breaks existing connections" (uma NACL que bloqueia o tráfego em qualquer sentido quebra as conexões existentes). Cuidado: a NACL vale para a sub-rede inteira.</li>
+</ul>
+
+<h3>3. Credenciais: chave de acesso, sessão de role, root</h3>
+<table>
+  <tr><th>Credencial</th><th>Como conter</th></tr>
+  <tr><td>Chave de acesso de usuário do IAM</td><td><strong>Desative</strong> (estado <code>Inactive</code>), não apague: dá para reativar e ela é evidência. Revise no CloudTrail tudo o que ela fez. Procure persistência: usuários, chaves, roles, trust policies alteradas, políticas anexadas e recursos em outras Regiões. Remova o que não foi autorizado, rotacione as credenciais relacionadas e só então apague a chave</td></tr>
+  <tr><td>Credencial temporária de role</td><td>Não dá para desativar. Use <strong>Revoke active sessions</strong> na role: o IAM anexa a política inline <code>AWSRevokeOlderSessions</code>, que nega todas as ações para sessões com <code>aws:TokenIssueTime</code> anterior ao momento da revogação. Quem assumir a role depois continua funcionando</td></tr>
+  <tr><td>Root</td><td>Recupere o acesso, troque a senha e o MFA, apague chaves de acesso do root e revise o CloudTrail. Numa organização, o gerenciamento centralizado de root permite apagar as credenciais root das contas-membro (senha, chaves, certificados e MFA); contas novas já nascem sem credenciais root</td></tr>
+</table>
+<p>Limites do Revoke active sessions: não funciona em role vinculada a serviço (service-linked role); roles criadas por permission sets do IAM Identity Center são revogadas pelo próprio Identity Center; e a negação vale para todos os usuários da role, mas não afeta credenciais de longo prazo de usuários do IAM. Se a AWS detectar uma chave exposta publicamente, ela pode anexar a política gerenciada <code>AWSCompromisedKeyQuarantineV3</code>, que nega ações como <code>iam:CreateAccessKey</code>, <code>iam:CreateUser</code> e <code>ec2:RunInstances</code>, e abrir um caso; a orientação é não remover a política e seguir o caso.</p>
+
+<h3>4. S3, Lambda e EKS</h3>
+<table>
+  <tr><th>Recurso</th><th>Passos principais</th></tr>
+  <tr><td>Bucket S3 exposto ou com dados levados</td><td>Ligar o <strong>Block Public Access</strong> (quatro ajustes: <code>BlockPublicAcls</code>, <code>IgnorePublicAcls</code>, <code>BlockPublicPolicy</code>, <code>RestrictPublicBuckets</code>, por bucket, conta ou organização); revisar bucket policy e ACLs; ver CloudTrail data events e findings do GuardDuty; usar o Macie para saber que dados estavam expostos (aula 1.10). Contra ransomware, recuperar de versionamento, Object Lock ou AWS Backup</td></tr>
+  <tr><td>Função Lambda alterada</td><td><strong>Reserved concurrency 0</strong>: "To intentionally throttle... set its reserved concurrency to 0" (para estrangular de propósito, reserve concorrência 0); a função para sem ser apagada. Remover gatilhos ou function URL, revogar as sessões da execution role, revisar versões, aliases e layers, e reimplantar a partir do código confiável</td></tr>
+  <tr><td>Pod ou nó do EKS</td><td>Isolar o pod com uma NetworkPolicy que nega toda entrada e saída (se o invasor chegou ao host, ela pode não bastar: use security groups); <strong>cordon</strong> do nó; capturar memória e estado dos contêineres; snapshot dos volumes EBS do nó; tirar ou reduzir as permissões da role do nó e do pod; reimplantar a carga</td></tr>
+</table>
+
+<h3>5. Outros playbooks</h3>
+<table>
+  <tr><th>Recurso</th><th>Passos principais</th></tr>
+  <tr><td>Cluster ECS</td><td>Identificar o cluster e a origem (imagem, task); isolar as tasks com security group negando entrada e saída; avaliar malware</td></tr>
+  <tr><td>Contêiner avulso</td><td>Isolar; <strong>pausar</strong> o contêiner (suspende os processos sem perdê-los) ou parar e analisar os discos. O GuardDuty pode reter os snapshots EBS em que achou malware, se a retenção estiver ligada antes da varredura (aula 2.15)</td></tr>
+  <tr><td>RDS</td><td>Identificar instância e usuário do banco; restringir a rede (SG, NACL); restringir o usuário suspeito; rotacionar senhas; revisar os logs de auditoria do banco; adotar Secrets Manager e a autenticação do IAM no banco, que usa um token de 15 minutos no lugar de senha</td></tr>
+  <tr><td>Usuário de SSO ou role federada</td><td>Negação por data (<code>aws:TokenIssueTime</code>); revogar o acesso da pessoa no diretório de identidades; revisar CloudTrail e recursos</td></tr>
+  <tr><td>Conta inteira</td><td>Rotacionar e apagar chaves de acesso; rotacionar senhas e apagar usuários do IAM não autorizados; rotacionar e apagar todos os key pairs do EC2; revisar CloudTrail e recursos</td></tr>
+  <tr><td>DDoS</td><td>Shield Advanced com WAF (regras de limite de taxa, as rate-based rules, e bloqueio por país), escala com CloudFront e Auto Scaling, e o Shield Response Team (SRT), que exige plano de suporte Business ou Enterprise</td></tr>
+</table>
+
+<h3>6. Ferramentas de contenção de rede</h3>
+<table>
+  <tr><th>Ferramenta</th><th>Quando</th></tr>
+  <tr><td>Security group</td><td>Isolar uma instância (sem derrubar conexões rastreadas)</td></tr>
+  <tr><td>NACL</td><td>Bloquear IPs na sub-rede inteira, sem estado, cortando conexões existentes</td></tr>
+  <tr><td>AWS Network Firewall</td><td>Firewall gerenciado com estado na VPC, com listas de destinos maliciosos, filtro por domínio e detecção e prevenção de intrusão</td></tr>
+  <tr><td>AWS WAF</td><td>Bloquear IPs (IP sets) e limitar taxa de requisições</td></tr>
+  <tr><td>Route 53 Resolver DNS Firewall</td><td>Bloquear domínios de comando e controle (aula 1.13)</td></tr>
+  <tr><td>Rotas e internet gateway</td><td>Cortar a saída da sub-rede inteira, removendo a rota</td></tr>
+</table>
+
+<h3>7. Recuperar</h3>
+<p>Restaure de snapshots ou do AWS Backup. Com o <strong>Vault Lock</strong> em modo <strong>compliance</strong>, depois do período de carência (no mínimo 72 horas), ninguém, nem o root, apaga os backups do cofre; no modo <strong>governance</strong>, quem tiver permissão suficiente remove a trava. Recrie a partir de infraestrutura como código e AMIs douradas, e rotacione todos os segredos que a máquina comprometida conseguia ler.</p>
+
+<div class="key">
+  <strong>Ideia central</strong>
+  Isolar, preservar, cortar acesso, investigar, reconstruir. Na EC2: termination protection, standby no Auto Scaling, security group de isolamento (e NACL para derrubar a conexão já aberta), memória antes de desligar, snapshot, e instância nova de AMI dourada. Chave de acesso: desativar antes de apagar e caçar persistência. Credencial temporária: Revoke active sessions, que nega por <code>aws:TokenIssueTime</code>. Lambda: concorrência 0. EKS: NetworkPolicy, cordon e snapshot.
+</div>
+
+<!-- COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<ol class="clean">
+  <li><strong>14:05</strong>, Nina liga a termination protection do <code>catalogo-02</code>, suspende o <code>ReplaceUnhealthy</code> e coloca a instância em standby: ela sai do ALB.</li>
+  <li><strong>14:08</strong>, troca o security group pelo de isolamento. A sessão SSH continua viva (conexão rastreada); ela aplica uma NACL de bloqueio na sub-rede, que só tinha esse servidor, e a sessão cai.</li>
+  <li><strong>14:12</strong>, captura a memória com o Run Command e tira snapshot dos volumes, copiados para a conta forense.</li>
+  <li><strong>14:20</strong>, <strong>Revoke active sessions</strong> na role da instância: as credenciais que o invasor copiou deixam de funcionar.</li>
+  <li><strong>14:25</strong>, <strong>desativa</strong> a chave nova do <code>integracao-erp</code>; o CloudTrail mostra que ela só listou buckets.</li>
+  <li><strong>14:30</strong>, reserved concurrency 0 na <code>calcula-frete</code>; reimplanta a versão do repositório e revisa os aliases.</li>
+  <li><strong>15:00</strong>, o Macie confirma que o bucket <code>maracuja-pedidos</code> tinha nomes e endereços de clientes: o jurídico é acionado.</li>
+  <li><strong>Dia seguinte</strong>, a falha do código é corrigida, uma AMI dourada nova sobe no Auto Scaling, e a chave do invasor é apagada depois de documentada.</li>
+</ol>
+
+<h3>Consequências de fazer errado</h3>
+<table>
+  <tr><th>Erro</th><th>O que acontece</th></tr>
+  <tr><td>Confiar só na troca do security group</td><td>A sessão já aberta do invasor continua</td></tr>
+  <tr><td>Deixar o Auto Scaling cuidar da instância "doente"</td><td>Ela é terminada e as provas somem</td></tr>
+  <tr><td>Mudar a política da role e achar que resolveu</td><td>As credenciais já emitidas continuam valendo até expirarem; faltou revogar sessões</td></tr>
+  <tr><td>Apagar a chave do invasor antes de investigar</td><td>Perde a trilha do que ela fez e a chance de reverter</td></tr>
+  <tr><td>"Limpar" o servidor e devolvê-lo à produção</td><td>Uma porta dos fundos esquecida devolve o acesso ao invasor</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>Termination protection</dt>
+  <dd>Impede terminar a instância pela API ou console; não impede o Auto Scaling.</dd>
+  <dt>Revoke active sessions</dt>
+  <dd>Política inline que nega tudo para sessões da role emitidas antes de agora (<code>aws:TokenIssueTime</code>). <span class="avoid">Evite: "desativar" credenciais temporárias.</span></dd>
+  <dt>Conexão rastreada</dt>
+  <dd>Conexão que o security group anotou; não cai com a troca de regras. Para cortar na hora, NACL.</dd>
+  <dt>Standby (Auto Scaling)</dt>
+  <dd>A instância continua no grupo, sai do balanceador e não recebe health checks.</dd>
+  <dt>Reserved concurrency 0</dt>
+  <dd>Para uma função Lambda de processar eventos sem apagá-la.</dd>
+  <dt>AWSCompromisedKeyQuarantineV3</dt>
+  <dd>Política que a AWS pode anexar a um usuário com chave exposta, negando ações de risco.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Um time trocou o security group de uma instância comprometida por um sem nenhuma regra, mas a sessão SSH do invasor continua ativa. Como cortar a sessão imediatamente?</p>
+  <button data-ok="0">Remover a role da instância.</button>
+  <button data-ok="1">Aplicar uma network ACL que bloqueie o tráfego na sub-rede da instância.</button>
+  <button data-ok="0">Esperar a próxima avaliação do security group, que roda a cada 5 minutos.</button>
+  <button data-ok="0">Terminar a instância.</button>
+  <div class="why">Conexões rastreadas não são interrompidas na hora quando as regras do security group mudam. Uma NACL que bloqueia o tráfego quebra as conexões existentes. Terminar destrói a evidência.</div>
+</div>
+
+<div class="q">
+  <p>2. Credenciais temporárias de uma role usada por uma aplicação foram copiadas por um invasor. A aplicação legítima precisa continuar funcionando. Qual ação atende?</p>
+  <button data-ok="0">Desativar as credenciais temporárias no console do IAM.</button>
+  <button data-ok="0">Apagar a role e criar outra com o mesmo nome.</button>
+  <button data-ok="0">Remover todas as políticas da role.</button>
+  <button data-ok="1">Usar Revoke active sessions na role, que nega as sessões emitidas antes de agora; a aplicação obtém credenciais novas e continua.</button>
+  <div class="why">Credenciais temporárias não podem ser desativadas. A revogação nega sessões com <code>aws:TokenIssueTime</code> anterior; sessões novas funcionam. Apagar a role ou tirar as políticas derruba a aplicação.</div>
+</div>
+
+<div class="q">
+  <p>3. Uma instância comprometida faz parte de um Auto Scaling group atrás de um ALB. O time precisa tirá-la do tráfego sem que o Auto Scaling a termine, para preservar evidências. O que fazer?</p>
+  <button data-ok="1">Colocar a instância em standby e suspender o processo ReplaceUnhealthy do grupo, além de ligar a termination protection.</button>
+  <button data-ok="0">Apenas ligar a termination protection, que impede o Auto Scaling de terminá-la.</button>
+  <button data-ok="0">Reduzir a capacidade desejada do grupo para zero.</button>
+  <button data-ok="0">Mudar o comportamento de desligamento para terminate.</button>
+  <div class="why">Em standby, a instância sai do balanceador. A termination protection não impede o Auto Scaling de terminar uma instância não saudável; por isso se suspende o ReplaceUnhealthy.</div>
+</div>
+
+<div class="q">
+  <p>4. O código de uma função Lambda foi alterado por um invasor e ela continua sendo chamada por uma fila. O time quer parar a função imediatamente sem apagá-la, para investigar. O que fazer?</p>
+  <button data-ok="0">Apagar a função e recriá-la depois.</button>
+  <button data-ok="0">Mudar o tempo limite da função para 1 segundo.</button>
+  <button data-ok="1">Definir a reserved concurrency da função como 0.</button>
+  <button data-ok="0">Remover os logs da função no CloudWatch.</button>
+  <div class="why">Reserved concurrency 0 estrangula a função de propósito: ela para de processar eventos até o limite ser removido, sem perder código, versões e configuração.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03-domain2.html">SCS-C03 exam guide, Content Domain 2: Incident Response</a> (início do guia: <a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03.html">exam guide</a>). Tarefa 2.2, habilidade 2.2.4.</li>
+  <li><a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/security-group-connection-tracking.html">Security group connection tracking</a>. <span class="next">Leia a seguir</span></li>
+  <li><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_revoke-sessions.html">Revoke IAM role temporary security credentials</a> e <a href="https://docs.aws.amazon.com/aws-managed-policy/latest/reference/AWSCompromisedKeyQuarantineV3.html">AWSCompromisedKeyQuarantineV3</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/Using_ChangingDisableAPITermination.html">Termination protection</a> e <a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/Using_ChangingInstanceInitiatedShutdownBehavior.html">instance-initiated shutdown behavior</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-enter-exit-standby.html">Auto Scaling standby</a> e <a href="https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-detach-attach-instances.html">detach and attach instances</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/id_root-user.html">AWS account root user</a> e <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/id_root-enable-root-access.html">centralized root access for member accounts</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html">S3 Block Public Access</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/lambda/latest/dg/configuration-concurrency.html">Lambda reserved concurrency</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/eks/latest/best-practices/incident-response-and-forensics.html">EKS best practices: incident response and forensics</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/guardduty/latest/ug/malware-protection-customizations.html">GuardDuty snapshot retention</a> e <a href="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/UsingWithRDS.IAMDBAuth.html">RDS IAM database authentication</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/waf/latest/developerguide/ddos-srt-support.html">Shield Response Team</a>, <a href="https://docs.aws.amazon.com/waf/latest/developerguide/waf-rule-statement-type-rate-based.html">rate-based rules</a>, <a href="https://docs.aws.amazon.com/network-firewall/latest/developerguide/what-is-aws-network-firewall.html">AWS Network Firewall</a> e <a href="https://docs.aws.amazon.com/aws-backup/latest/devguide/vault-lock.html">AWS Backup Vault Lock</a>.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>
