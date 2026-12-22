@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>2.10 Testar o plano | SCS-C03</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; margin: 0 0 18px; }
+  pre .cm { color: #8C9BAB; } pre .kw { color: #9DB8E8; } pre .st { color: #E2C59A; }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  svg .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, pre, .box { break-inside: avoid; }
+  }
+</style>
+<style id="tl-css">.tempo-leitura{color:#5B6875;font-size:14px;margin:-4px 0 18px}</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">SCS-C03</a> / Domínio 2 / 2.10</p>
+<h1>2.10 Testar o plano</h1>
+<p class="tempo-leitura">Tempo de leitura: cerca de 10 min</p>
+<p class="promise">Um plano de resposta que nunca foi testado é como um extintor que ninguém sabe se funciona. Esta aula mostra os jeitos de testar, da conversa em volta da mesa até a falha provocada de verdade, e as duas ferramentas da AWS que a prova associa a isso: o Fault Injection Service e o Resilience Hub.</p>
+
+<div class="box">
+  <strong>O que o guia oficial do exame pede aqui</strong>
+  <p>Domínio 2, tarefa 2.1. Habilidade 2.1.3: "Recommend procedures to test and validate the effectiveness of an incident response plan (for example, AWS Fault Injection Service, AWS Resilience Hub)" (recomendar procedimentos para testar e validar a eficácia de um plano de resposta, por exemplo com o FIS e o Resilience Hub).</p>
+</div>
+
+<figure aria-label="Mapa da aula: do teste mais simples ao mais realista, e as duas ferramentas da AWS">
+<svg viewBox="0 0 720 200" role="img">
+  <defs>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+  </defs>
+  <rect x="10" y="30" width="160" height="60" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="90" y="56" text-anchor="middle" font-size="13" fill="#263444">Tabletop</text>
+  <text x="90" y="74" text-anchor="middle" font-size="12" fill="#4A5D72">conversa guiada</text>
+  <rect x="200" y="30" width="160" height="60" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="280" y="56" text-anchor="middle" font-size="13" fill="#5B4630">Game day</text>
+  <text x="280" y="74" text-anchor="middle" font-size="12" fill="#5B4630">simulação ao vivo</text>
+  <rect x="390" y="30" width="160" height="60" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="470" y="56" text-anchor="middle" font-size="13" fill="#5B4630">Red e purple team</text>
+  <text x="470" y="74" text-anchor="middle" font-size="12" fill="#5B4630">ataque simulado</text>
+  <line x1="170" y1="60" x2="198" y2="60" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="360" y1="60" x2="388" y2="60" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <rect x="200" y="120" width="160" height="60" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="280" y="146" text-anchor="middle" font-size="13" fill="#2F8A5B">AWS FIS</text>
+  <text x="280" y="164" text-anchor="middle" font-size="12" fill="#2F8A5B">falhas reais, com freio</text>
+  <rect x="390" y="120" width="160" height="60" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="470" y="146" text-anchor="middle" font-size="13" fill="#2F8A5B">Resilience Hub</text>
+  <text x="470" y="164" text-anchor="middle" font-size="12" fill="#2F8A5B">metas de RTO e RPO</text>
+  <rect x="580" y="30" width="130" height="150" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="645" y="96" text-anchor="middle" font-size="13" fill="#5B4630">Relatório</text>
+  <text x="645" y="116" text-anchor="middle" font-size="12" fill="#5B4630">pós-ação</text>
+  <line x1="550" y1="60" x2="578" y2="80" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 6 palavras</strong>
+  <dl>
+    <dt>Tabletop exercise</dt>
+    <dd>Exercício "de mesa": a equipe senta junta e simula um incidente conversando, discutindo quem faz o quê.</dd>
+    <dt>Game day</dt>
+    <dd>Um dia de simulação: o incidente é executado de verdade, num ambiente controlado.</dd>
+    <dt>Red, blue e purple team</dt>
+    <dd>O red team faz o papel do atacante; o blue team, de quem responde; o purple team junta os dois para aprenderem um com o outro.</dd>
+    <dt>Engenharia do caos</dt>
+    <dd>Provocar falhas de propósito, de forma controlada, para ver se o sistema e as pessoas aguentam.</dd>
+    <dt>RTO (Recovery Time Objective)</dt>
+    <dd>Objetivo de tempo de recuperação: o atraso máximo aceitável entre a interrupção e a volta do serviço.</dd>
+    <dt>RPO (Recovery Point Objective)</dt>
+    <dd>Objetivo de ponto de recuperação: o tempo máximo aceitável desde o último ponto de dados recuperável, ou seja, quanto de dados se aceita perder.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>A analogia</h2>
+<h3>O treino de evacuação de uma escola</h3>
+<p>Uma escola prepara a evacuação em etapas. Primeiro, a direção <strong>reúne os professores numa sala</strong> e repassa o plano: quem leva cada turma, por qual escada. Depois faz um <strong>simulado com sirene</strong>, num dia marcado, e cronometra. Às vezes, os bombeiros <strong>bloqueiam uma escada de surpresa</strong> para ver se as turmas acham outra saída, mas com um <strong>apito de parar tudo</strong> se alguém se machucar. Um <strong>engenheiro</strong> confere se o prédio permite esvaziar dentro da meta de minutos. E, no fim, todos escrevem o que deu errado.</p>
+<table>
+  <tr><th>Na escola</th><th>Na resposta a incidentes</th></tr>
+  <tr><td>Reunião na sala</td><td>Tabletop exercise</td></tr>
+  <tr><td>Simulado com sirene</td><td>Game day</td></tr>
+  <tr><td>Escada bloqueada de surpresa</td><td>Experimento do AWS FIS</td></tr>
+  <tr><td>O apito de parar tudo</td><td>A stop condition (alarme do CloudWatch)</td></tr>
+  <tr><td>O engenheiro com a meta de minutos</td><td>O AWS Resilience Hub, com metas de RTO e RPO</td></tr>
+  <tr><td>O que deu errado, por escrito</td><td>O relatório pós-ação (after-action report)</td></tr>
+</table>
+
+<!-- CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>O plano bonito da Tucumã Energia</h3>
+<p>A comercializadora de energia fictícia Tucumã escreveu um plano de resposta caprichado, com playbooks e runbooks (aula 2.9). O plano promete: "se uma zona de disponibilidade cair, o sistema de faturamento volta em 30 minutos, perdendo no máximo 5 minutos de dados". Ninguém nunca testou. O diretor pede ao engenheiro de confiabilidade, Fábio, que prove que o plano funciona antes da auditoria regulatória do trimestre, sem derrubar a produção.</p>
+
+<!-- O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></svg></span>Por que é difícil</h2>
+<p>Plano no papel esconde falhas: o contato do responsável mudou, o alarme não dispara, o runbook precisa de uma permissão que ninguém deu, o backup demora mais que a meta. Testar com falha real assusta, porque pode virar um incidente de verdade. E as metas de 30 minutos e 5 minutos precisam ser medidas contra a arquitetura, não só prometidas. Na prova, as palavras-chave são "validar o plano", "injetar falhas de forma controlada", "abortar se passar de um limite" e "avaliar contra RTO e RPO".</p>
+
+<!-- AS PEÇAS -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>As peças</h2>
+
+<h3>1. Simulações: do simples ao realista</h3>
+<p>A boa prática SEC10-BP07 da AWS ("Run simulations") diz que rodar simulações, também chamadas de game days, é um jeito de avaliar a prontidão e dar confiança aos responsáveis. Os tipos:</p>
+<table>
+  <tr><th>Tipo</th><th>O que é</th></tr>
+  <tr><td>Tabletop</td><td>"A discussion-based session" (uma sessão de discussão) com as partes envolvidas para praticar papéis e responsabilidades; foca em processos, pessoas e colaboração</td></tr>
+  <tr><td>Game day</td><td>O incidente executado num ambiente controlado</td></tr>
+  <tr><td>Red team</td><td>O ataque simulado que busca um objetivo dentro de um escopo combinado</td></tr>
+  <tr><td>Purple team</td><td>Aumenta a colaboração entre quem responde (blue team) e quem simula o atacante (red team)</td></tr>
+</table>
+<p>A recomendação é começar pelos mais simples (tabletop) e avançar para os complexos (red team). Os passos: definir os elementos do exercício, identificar as partes envolvidas, montar e testar o cenário, conduzir a simulação e escrever o <strong>relatório pós-ação</strong> (after-action report), que alimenta o pós-incidente (aula 2.1).</p>
+
+<h3>2. AWS Fault Injection Service (FIS)</h3>
+<p>O FIS "is a managed service that enables you to perform fault injection experiments on your AWS workloads" (um serviço gerenciado para experimentos de injeção de falhas), baseado nos princípios da engenharia do caos. Atenção: ele "carries out real actions on real AWS resources" (executa ações reais em recursos reais); a recomendação é planejar e começar num ambiente de pré-produção.</p>
+<p>Um <strong>experiment template</strong> (modelo de experimento) tem:</p>
+<ul class="clean">
+  <li><strong>ações</strong>: o que fazer, em ordem ou ao mesmo tempo (parar instâncias, adicionar latência ou perda de pacotes na rede, cortar a conectividade de sub-redes, injetar erros e throttling de API em chamadas de uma role);</li>
+  <li><strong>alvos</strong>: os recursos que sofrem a ação, escolhidos por ID ou tag;</li>
+  <li><strong>stop conditions</strong> (condições de parada): alarmes do CloudWatch que definem o limite em que o desempenho deixa de ser aceitável; se um disparar, o experimento para, e um experimento parado não pode ser retomado;</li>
+  <li><strong>experiment role</strong>: uma role do IAM que confia em <code>fis.amazonaws.com</code> e dá ao FIS permissão de mexer nos alvos, de preferência com menor privilégio.</li>
+</ul>
+<p>Antes de tudo, defina o <strong>estado estável</strong> do sistema (latência, carga, tentativas), para saber o que é "normal". Detalhes de ações e do Application Recovery Controller ficam na aula 2.14.</p>
+
+<h3>3. AWS Resilience Hub</h3>
+<p>O Resilience Hub é "a central location for you to manage and improve the resilience posture of your applications" (um lugar central para gerenciar e melhorar a resiliência das aplicações). Você define as metas, ele avalia:</p>
+<ul class="clean">
+  <li>a <strong>política</strong> traz as metas de RTO e RPO; a <strong>avaliação</strong> lista lacunas e soluções, e diz se a política foi atendida ou violada;</li>
+  <li>a <strong>nota de resiliência</strong> mostra quanto a aplicação segue as recomendações para a política, alarmes, procedimentos e testes;</li>
+  <li>recomenda <strong>alarmes</strong>, <strong>SOPs</strong> (procedimentos operacionais padrão: passos prescritos para recuperar a aplicação) e <strong>experimentos do FIS</strong> para verificar a resiliência, e dá para criar e rodar esses experimentos dentro dele.</li>
+</ul>
+<p>RTO e RPO em detalhe, com as estratégias de recuperação, estão na aula 2.13.</p>
+
+<div class="key">
+  <strong>Ideia central</strong>
+  Teste em escada: tabletop (conversa), game day (simulação), red e purple team (ataque simulado), sempre com relatório pós-ação. Para falhas reais e controladas, o AWS FIS: experiment template com ações, alvos, stop conditions (alarmes do CloudWatch que param o teste) e uma role do IAM. Para medir contra metas de RTO e RPO e receber recomendações de alarmes, SOPs e experimentos, o AWS Resilience Hub.
+</div>
+
+<!-- COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<ol class="clean">
+  <li><strong>Tabletop:</strong> Fábio reúne operação, segurança e atendimento para simular a queda de uma zona. Descobrem que o contato do fornecedor de banco mudou e que ninguém sabia quem avisa os clientes.</li>
+  <li><strong>Resilience Hub:</strong> cadastra o faturamento com a política de RTO 30 minutos e RPO 5 minutos. A avaliação aponta violação: o banco tem backup só a cada hora. Recomenda réplica em outra zona, alarmes e um experimento do FIS.</li>
+  <li><strong>Correções:</strong> o time cria a réplica e os alarmes recomendados.</li>
+  <li><strong>FIS em pré-produção:</strong> um template para as instâncias com tag <code>App=faturamento</code> numa zona e corta a conectividade da sub-rede, com stop condition num alarme de taxa de erros acima de 5%. O sistema volta em 12 minutos.</li>
+  <li><strong>Relatório pós-ação:</strong> lista o que funcionou, o que falhou e quem corrige; o plano é atualizado, e o teste entra no calendário a cada trimestre.</li>
+</ol>
+
+<h3>Consequências de fazer errado</h3>
+<table>
+  <tr><th>Erro</th><th>O que acontece</th></tr>
+  <tr><td>Nunca testar o plano</td><td>As falhas só aparecem no incidente real</td></tr>
+  <tr><td>Rodar o FIS direto em produção sem stop condition</td><td>O teste vira um incidente</td></tr>
+  <tr><td>Dar ao FIS uma role com permissão total</td><td>Um erro no template afeta recursos fora do alvo</td></tr>
+  <tr><td>Prometer RTO e RPO sem avaliar a arquitetura</td><td>A meta não é atingível, e só se descobre na hora</td></tr>
+  <tr><td>Fazer o game day e não escrever o relatório</td><td>Os mesmos erros voltam no próximo</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>Tabletop exercise</dt>
+  <dd>Simulação por discussão para praticar papéis e decisões.</dd>
+  <dt>Game day</dt>
+  <dd>Simulação executada num ambiente controlado.</dd>
+  <dt>Experiment template (FIS)</dt>
+  <dd>Ações, alvos, stop conditions e role do experimento.</dd>
+  <dt>Stop condition</dt>
+  <dd>Alarme do CloudWatch que para o experimento; não dá para retomar. <span class="avoid">Evite: rodar experimento sem freio.</span></dd>
+  <dt>AWS Resilience Hub</dt>
+  <dd>Avalia a aplicação contra metas de RTO e RPO e recomenda alarmes, SOPs e experimentos.</dd>
+  <dt>After-action report</dt>
+  <dd>Relatório pós-ação de uma simulação.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Uma empresa quer validar o plano de resposta injetando falhas reais nas instâncias EC2 de pré-produção, e o teste precisa parar sozinho se a taxa de erros passar de um limite. O que usar?</p>
+  <button data-ok="1">AWS FIS com um experiment template que tem uma stop condition num alarme do CloudWatch.</button>
+  <button data-ok="0">Um tabletop exercise.</button>
+  <button data-ok="0">AWS Trusted Advisor.</button>
+  <button data-ok="0">Uma regra do AWS Config.</button>
+  <div class="why">O FIS executa falhas reais de forma controlada; a stop condition é um alarme do CloudWatch que interrompe o experimento ao passar do limite.</div>
+</div>
+
+<div class="q">
+  <p>2. Uma empresa quer saber se a arquitetura de uma aplicação atende às metas de RTO de 1 hora e RPO de 15 minutos e receber recomendações de alarmes e testes. Qual serviço atende?</p>
+  <button data-ok="0">AWS Fault Injection Service sozinho.</button>
+  <button data-ok="0">Amazon Detective.</button>
+  <button data-ok="1">AWS Resilience Hub.</button>
+  <button data-ok="0">AWS Security Hub CSPM.</button>
+  <div class="why">O Resilience Hub avalia a aplicação contra a política de RTO e RPO, mostra se foi atendida e recomenda alarmes, SOPs e experimentos do FIS.</div>
+</div>
+
+<div class="q">
+  <p>3. A equipe nunca praticou o plano de resposta e quer começar validando papéis, responsabilidades e comunicação, sem tocar em nenhum sistema. Qual é o primeiro passo recomendado?</p>
+  <button data-ok="0">Um exercício de red team em produção.</button>
+  <button data-ok="0">Um experimento do FIS que desliga uma zona de disponibilidade.</button>
+  <button data-ok="0">Desligar o GuardDuty para ver se alguém percebe.</button>
+  <button data-ok="1">Um tabletop exercise.</button>
+  <div class="why">O tabletop é uma sessão de discussão para praticar papéis e responsabilidades; a AWS recomenda começar pelos tipos mais simples e avançar para os complexos.</div>
+</div>
+
+<div class="q">
+  <p>4. Um experimento do FIS falha ao iniciar com erro de permissão para parar as instâncias alvo. O que corrigir?</p>
+  <button data-ok="0">A stop condition do experimento.</button>
+  <button data-ok="1">A experiment role, que precisa confiar em fis.amazonaws.com e ter permissão nas instâncias alvo.</button>
+  <button data-ok="0">A política do Resilience Hub.</button>
+  <button data-ok="0">O security group das instâncias.</button>
+  <div class="why">O FIS age pela role informada no template; ela precisa confiar no serviço e permitir as ações sobre os alvos.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03-domain2.html">SCS-C03 exam guide, Content Domain 2: Incident Response</a> (início do guia: <a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03.html">exam guide</a>). Tarefa 2.1, habilidade 2.1.3.</li>
+  <li><a href="https://docs.aws.amazon.com/wellarchitected/latest/security-pillar/sec_incident_response_run_game_days.html">SEC10-BP07 Run simulations</a>. <span class="next">Leia a seguir</span></li>
+  <li><a href="https://docs.aws.amazon.com/fis/latest/userguide/what-is.html">What is AWS FIS?</a>, <a href="https://docs.aws.amazon.com/fis/latest/userguide/experiment-templates.html">experiment templates</a>, <a href="https://docs.aws.amazon.com/fis/latest/userguide/stop-conditions.html">stop conditions</a>, <a href="https://docs.aws.amazon.com/fis/latest/userguide/getting-started-iam-service-role.html">experiment role</a> e <a href="https://docs.aws.amazon.com/fis/latest/userguide/fis-actions-reference.html">actions reference</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/resilience-hub/latest/userguide/what-is.html">What is AWS Resilience Hub?</a> e <a href="https://docs.aws.amazon.com/resilience-hub/latest/userguide/concepts-terms.html">concepts</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/disaster-recovery-dr-objectives.html">Disaster recovery objectives (RTO e RPO)</a>.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>
