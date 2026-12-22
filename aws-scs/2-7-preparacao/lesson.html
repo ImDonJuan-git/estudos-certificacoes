@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>2.7 Preparação | SCS-C03</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; margin: 0 0 18px; }
+  pre .cm { color: #8C9BAB; } pre .kw { color: #9DB8E8; } pre .st { color: #E2C59A; }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  svg .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, pre, .box { break-inside: avoid; }
+  }
+</style>
+<style id="tl-css">.tempo-leitura{color:#5B6875;font-size:14px;margin:-4px 0 18px}</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">SCS-C03</a> / Domínio 2 / 2.7</p>
+<h1>2.7 Preparação</h1>
+<p class="tempo-leitura">Tempo de leitura: cerca de 12 min</p>
+<p class="promise">A resposta a um incidente é decidida antes dele: se o acesso não existe, se o log não foi ligado, se a conta de produção divide tudo com a de testes, ninguém consegue improvisar a tempo. Esta aula ensina as quatro preparações que a prova cobra: acesso pré-criado, ferramentas já ligadas, raio de impacto pequeno e proteção contra DDoS com o Shield Advanced.</p>
+
+<div class="box">
+  <strong>O que o guia oficial do exame pede aqui</strong>
+  <p>Domínio 2, tarefa 2.1. Habilidade 2.1.2: "Use AWS service features and capabilities to configure services to be prepared for incidents (for example, by provisioning access, deploying security tools, minimizing the blast radius, configuring AWS Shield Advanced protections)" (configurar os serviços para estarem preparados para incidentes: provisionar acesso, implantar ferramentas de segurança, reduzir o raio de impacto e configurar o Shield Advanced).</p>
+</div>
+
+<figure aria-label="Mapa da aula: quatro pilares da preparação">
+<svg viewBox="0 0 720 200" role="img">
+  <rect x="10" y="20" width="165" height="160" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="92" y="48" text-anchor="middle" font-size="13" fill="#5B4630">Acesso</text>
+  <text x="92" y="78" text-anchor="middle" font-size="12" fill="#5B4630">roles de resposta</text>
+  <text x="92" y="100" text-anchor="middle" font-size="12" fill="#5B4630">break-glass</text>
+  <text x="92" y="122" text-anchor="middle" font-size="12" fill="#5B4630">conta forense</text>
+  <rect x="190" y="20" width="165" height="160" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="272" y="48" text-anchor="middle" font-size="13" fill="#5B4630">Ferramentas</text>
+  <text x="272" y="78" text-anchor="middle" font-size="12" fill="#5B4630">CloudTrail, GuardDuty</text>
+  <text x="272" y="100" text-anchor="middle" font-size="12" fill="#5B4630">Detective, Flow Logs</text>
+  <text x="272" y="122" text-anchor="middle" font-size="12" fill="#5B4630">SSM Agent</text>
+  <rect x="370" y="20" width="165" height="160" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="452" y="48" text-anchor="middle" font-size="13" fill="#5B4630">Raio de impacto</text>
+  <text x="452" y="78" text-anchor="middle" font-size="12" fill="#5B4630">uma conta por carga</text>
+  <text x="452" y="100" text-anchor="middle" font-size="12" fill="#5B4630">SCPs, menor privilégio</text>
+  <text x="452" y="122" text-anchor="middle" font-size="12" fill="#5B4630">rede segmentada</text>
+  <rect x="550" y="20" width="160" height="160" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="630" y="48" text-anchor="middle" font-size="13" fill="#2F8A5B">DDoS</text>
+  <text x="630" y="78" text-anchor="middle" font-size="12" fill="#2F8A5B">Shield Advanced</text>
+  <text x="630" y="100" text-anchor="middle" font-size="12" fill="#2F8A5B">SRT e health checks</text>
+  <text x="630" y="122" text-anchor="middle" font-size="12" fill="#2F8A5B">proteção de custo</text>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 6 palavras</strong>
+  <dl>
+    <dt>Break-glass ("quebre o vidro")</dt>
+    <dd>Um acesso de emergência guardado a sete chaves, como o extintor atrás do vidro: só se usa quando todo o resto falhou, e o uso dispara alarme.</dd>
+    <dt>Role de resposta a incidentes</dt>
+    <dd>Uma role criada antes em cada conta, que o time de segurança assume para investigar e conter.</dd>
+    <dt>Conta forense</dt>
+    <dd>Uma conta separada, preparada para guardar e analisar evidências (snapshots, cópias de memória).</dd>
+    <dt>Blast radius (raio de impacto)</dt>
+    <dd>Até onde o estrago de uma falha ou invasão consegue chegar.</dd>
+    <dt>AWS Shield Standard e Advanced</dt>
+    <dd>A proteção contra DDoS da AWS. A Standard é automática e sem custo extra; a Advanced é paga e protege os recursos que você registrar.</dd>
+    <dt>SRT (Shield Response Team)</dt>
+    <dd>A equipe da AWS que ajuda clientes do Shield Advanced durante um ataque DDoS.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>A analogia</h2>
+<h3>O plano de incêndio de um shopping</h3>
+<p>Um shopping bem preparado tem, antes de qualquer fogo: o <strong>crachá da brigada</strong>, que abre todas as lojas e só funciona com senha; a <strong>chave mestra no cofre</strong>, que dispara alarme quando é retirada; <strong>detectores e câmeras já ligados</strong>; <strong>portas corta-fogo</strong> entre as alas, para o fogo de uma loja não tomar o prédio; uma <strong>sala da perícia</strong> pronta para guardar provas; e um <strong>contrato com os bombeiros</strong>, que ligam para o shopping quando o alarme toca e cobrem parte do prejuízo.</p>
+<table>
+  <tr><th>No shopping</th><th>Na AWS</th></tr>
+  <tr><td>Crachá da brigada, com senha</td><td>Roles de resposta pré-criadas em cada conta, assumíveis só da conta de segurança, com MFA</td></tr>
+  <tr><td>Chave mestra no cofre, com alarme</td><td>Acesso break-glass, com alerta a cada uso</td></tr>
+  <tr><td>Detectores e câmeras ligados</td><td>CloudTrail, GuardDuty, Detective, Flow Logs, SSM Agent</td></tr>
+  <tr><td>Portas corta-fogo</td><td>Uma conta por carga de trabalho, SCPs, rede segmentada</td></tr>
+  <tr><td>Sala da perícia</td><td>Conta forense</td></tr>
+  <tr><td>Contrato com os bombeiros</td><td>Shield Advanced, com SRT, proactive engagement e proteção de custo</td></tr>
+</table>
+
+<!-- CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>O ensaio da Graviola Pay antes da Black Friday</h3>
+<p>A carteira digital fictícia Graviola Pay faz um ensaio de incidente um mês antes da Black Friday. Os problemas aparecem em minutos: o time de segurança não tem acesso à conta de produção e precisa pedir a um administrador que está de férias; o Detective nunca foi ligado; produção, testes e o site institucional dividem a mesma conta, com os mesmos administradores; e ninguém sabe o que fazer se o checkout sofrer um DDoS. A coordenadora, Bruna, tem quatro semanas para corrigir.</p>
+
+<!-- O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></svg></span>Por que é difícil</h2>
+<p>Nada disso se resolve durante o incidente. Criar acesso na hora é lento e abre brecha; ligar log depois não recupera o passado; separar contas leva semanas; e o Shield Advanced precisa de recursos registrados, health checks associados e permissões dadas ao SRT antes do ataque. Na prova, a palavra "antes" está escondida no enunciado: "a empresa quer estar preparada", "minimizar o tempo de resposta", "reduzir o impacto de um comprometimento".</p>
+
+<!-- AS PEÇAS -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>As peças</h2>
+
+<h3>1. Acesso pré-provisionado</h3>
+<p>A boa prática SEC10-BP05 da AWS ("Pre-provision access") recomenda:</p>
+<ul class="clean">
+  <li>usuários de resposta numa <strong>conta de segurança dedicada</strong>, cada responsável com a sua conta nominal, senha forte e MFA;</li>
+  <li><strong>roles nas outras contas</strong> que "must be configured to only be assumable by users in the security account" (só podem ser assumidas por usuários da conta de segurança), com o menor privilégio necessário, e com trust que exige MFA;</li>
+  <li><strong>alerta a cada uso:</strong> "Ensure that all <code>AssumeRole</code> requests for these roles are logged in CloudTrail and alerted on" (todo <code>AssumeRole</code> dessas roles registrado no CloudTrail e alertado), por exemplo com metric filter e alarme;</li>
+  <li><strong>break-glass</strong>: um acesso de emergência configurado para investigar e remediar a tempo quando o caminho normal falhar;</li>
+  <li>preferir o Session Manager a SSH e RDP (aula 2.6).</li>
+</ul>
+<p>Para criar as roles em todas as contas de uma vez, use CloudFormation StackSets ou o Control Tower (aula 6.4). O que não fazer: criar acesso durante o incidente.</p>
+
+<h3>2. Ferramentas e conta forense</h3>
+<p>A boa prática SEC10-BP06 ("Pre-deploy tools") pede ferramentas já implantadas para encurtar o tempo da investigação à recuperação, e lembra que é crítico escolher, ligar, guardar e preparar a consulta dos logs, além dos alertas. A lista típica:</p>
+<ul class="clean">
+  <li>CloudTrail da organização, GuardDuty, Security Hub CSPM e Detective ligados (domínio 1);</li>
+  <li>VPC Flow Logs e logs de DNS;</li>
+  <li>SSM Agent nas instâncias, para coletar memória e rodar runbooks (aulas 2.6 e 2.8), e o agente do CloudWatch;</li>
+  <li>backups dos sistemas e bancos-chave, que servem tanto para recuperar quanto para a forense.</li>
+</ul>
+<p>A SEC10-BP03 ("Prepare forensic capabilities") descreve uma <strong>OU forense</strong>, com uma conta forense única ou uma por Região (o que permite bloquear criação de recursos fora daquela Região), e avisa que, como criar contas leva tempo, "it is imperative to create and instrument the forensics accounts well ahead of an incident" (é imprescindível criar e equipar as contas forenses bem antes de um incidente). As quatro fases da forense: coleta, exame, análise e relatório (aula 2.8).</p>
+
+<h3>3. Reduzir o raio de impacto</h3>
+<ul class="clean">
+  <li><strong>Uma conta por carga de trabalho e por ambiente</strong>: uma invasão nos testes fica presa aos testes.</li>
+  <li><strong>SCPs</strong> limitando Regiões e ações nas contas (aula 6.2).</li>
+  <li><strong>Menor privilégio</strong> nas roles e usuários.</li>
+  <li><strong>Segmentação de rede</strong>: sub-redes e security groups separando camadas.</li>
+  <li><strong>Chaves do KMS separadas</strong> por domínio de dados: comprometer uma não abre tudo.</li>
+</ul>
+
+<h3>4. Shield Standard e Shield Advanced</h3>
+<p>O <strong>Shield Standard</strong> "is provided automatically and at no extra charge" (é automático e sem custo extra) e defende contra os ataques DDoS mais comuns de rede e transporte (camadas 3 e 4), como reflexão UDP e SYN flood. O <strong>Shield Advanced</strong> é pago e "doesn't automatically protect your resources" (não protege automaticamente): você registra cada recurso. Tipos que ele protege:</p>
+<ul class="clean">
+  <li>distribuições do CloudFront e hosted zones do Route 53;</li>
+  <li>aceleradores padrão do Global Accelerator;</li>
+  <li>Application Load Balancers e Classic Load Balancers;</li>
+  <li>Elastic IPs (e, por meio deles, instâncias EC2 e Network Load Balancers).</li>
+</ul>
+<table>
+  <tr><th>Recurso do Shield Advanced</th><th>O que faz</th></tr>
+  <tr><td>SRT</td><td>Equipe da AWS que ajuda no ataque; exige plano de suporte Business ou Enterprise. Você dá acesso com uma role que confia em <code>drt.shield.amazonaws.com</code> e tem a política gerenciada <code>AWSShieldDRTAccessPolicy</code>; opcionalmente, acesso a até 10 buckets de logs (o SRT não lê buckets cifrados com chaves do KMS)</td></tr>
+  <tr><td>Proactive engagement</td><td>O SRT entra em contato quando há um evento; exige associar um health check do Route 53 a cada recurso protegido</td></tr>
+  <tr><td>Detecção baseada em saúde</td><td>Health checks do Route 53 informam a detecção e a mitigação (para qualquer tipo, menos hosted zones)</td></tr>
+  <tr><td>Mitigação automática na camada de aplicação</td><td>Cria e aplica regras do WAF num grupo gerenciado pelo Shield, contando ou bloqueando as requisições do ataque; exige web ACL do WAF v2 associada</td></tr>
+  <tr><td>Proteção de custo</td><td>Créditos de serviço contra o aumento da conta causado por um DDoS</td></tr>
+  <tr><td>Protection groups</td><td>Agrupam recursos protegidos para detecção e relatório em conjunto</td></tr>
+  <tr><td>WAF incluído</td><td>A assinatura cobre o uso padrão do WAF nos recursos protegidos (não os recursos extras, como Bot Control)</td></tr>
+</table>
+<p>Na organização, a assinatura é cobrada na conta pagadora, e um preço cobre todas as contas assinadas da "família". Uma mudança recente: desde 26 de março de 2026, o grupo de regras gerenciadas Anti-DDoS do WAF passou a ser a solução padrão e substitui a antiga mitigação automática de camada 7. O guia cita compromisso de 1 ano e taxa mensal; os valores ficam na página de preços do Shield e não foram confirmados nas páginas lidas para esta aula.</p>
+
+<div class="key">
+  <strong>Ideia central</strong>
+  Prepare antes: roles de resposta em todas as contas, assumíveis só da conta de segurança, com MFA e alerta em cada <code>AssumeRole</code>; break-glass; conta forense pronta. Ferramentas e logs ligados (nada é retroativo). Raio de impacto pequeno: contas separadas, SCPs, menor privilégio, rede segmentada, chaves separadas. DDoS: Shield Standard é automático; Shield Advanced exige registrar os recursos, dá SRT (com suporte Business ou Enterprise e a role <code>AWSShieldDRTAccessPolicy</code>), proactive engagement (com health checks do Route 53), mitigação automática e proteção de custo.
+</div>
+
+<!-- COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<table>
+  <tr><th>Semana</th><th>O que Bruna faz</th></tr>
+  <tr><td>1</td><td>Um StackSet cria a role <code>resposta-incidente</code> em todas as contas, com trust só para a conta de segurança e exigência de MFA; um metric filter avisa a cada <code>AssumeRole</code>. Um acesso break-glass fica com dupla custódia</td></tr>
+  <tr><td>2</td><td>Liga Detective e Flow Logs, confere GuardDuty e CloudTrail da organização, instala o SSM Agent onde faltava e cria a conta forense numa OU própria</td></tr>
+  <tr><td>3</td><td>Move o site institucional e os testes para contas separadas; aplica SCP limitando as Regiões</td></tr>
+  <tr><td>4</td><td>Assina o Shield Advanced, registra a distribuição do CloudFront e o ALB do checkout, associa health checks do Route 53, ativa o proactive engagement, dá acesso ao SRT e liga a mitigação automática na web ACL</td></tr>
+</table>
+<p>No ensaio seguinte, o time entra na produção em dois minutos, com alarme do acesso tocando no canal de segurança.</p>
+
+<h3>Consequências de fazer errado</h3>
+<table>
+  <tr><th>Erro</th><th>O que acontece</th></tr>
+  <tr><td>Criar acesso durante o incidente</td><td>Atraso de horas e permissões largas dadas às pressas</td></tr>
+  <tr><td>Role de resposta sem MFA e sem alerta</td><td>Vira uma porta dos fundos para invasores</td></tr>
+  <tr><td>Produção e testes na mesma conta</td><td>Uma invasão nos testes alcança a produção</td></tr>
+  <tr><td>Achar que o Shield Advanced protege tudo sozinho</td><td>Recursos não registrados ficam só com o Standard</td></tr>
+  <tr><td>Proactive engagement sem health check associado</td><td>O SRT não é acionado proativamente para aquele recurso</td></tr>
+  <tr><td>Logs para o SRT num bucket cifrado com KMS</td><td>O SRT não consegue ler</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>Pre-provision access</dt>
+  <dd>Criar antes as roles e contas de resposta, com MFA e alerta de uso. <span class="avoid">Evite: "dar acesso ao time na hora do incidente".</span></dd>
+  <dt>Break-glass</dt>
+  <dd>Acesso de emergência, guardado e monitorado.</dd>
+  <dt>Conta forense</dt>
+  <dd>Conta preparada, numa OU própria, para guardar e analisar evidências.</dd>
+  <dt>Shield Standard</dt>
+  <dd>Proteção automática e sem custo extra contra DDoS comuns de rede e transporte.</dd>
+  <dt>Shield Advanced</dt>
+  <dd>Proteção paga para recursos registrados, com SRT, mitigação automática e proteção de custo.</dd>
+  <dt>Proactive engagement</dt>
+  <dd>O SRT entra em contato durante um evento; exige health check do Route 53 no recurso.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Uma empresa quer que seu time de resposta consiga agir rapidamente em qualquer uma das 60 contas da organização, com o menor risco possível. O que configurar antes de qualquer incidente?</p>
+  <button data-ok="0">Dar AdministratorAccess permanente aos analistas em todas as contas.</button>
+  <button data-ok="1">Roles de resposta em todas as contas, assumíveis só a partir da conta de segurança, exigindo MFA e com alerta em cada AssumeRole.</button>
+  <button data-ok="0">Compartilhar as credenciais root de cada conta com o time.</button>
+  <button data-ok="0">Criar usuários do IAM para o time no momento do incidente.</button>
+  <div class="why">A boa prática é pré-provisionar acesso de menor privilégio, assumível só da conta de segurança, com MFA e alertas. Acesso amplo permanente ou criado na hora aumenta o risco e o tempo.</div>
+</div>
+
+<div class="q">
+  <p>2. Uma empresa assinou o Shield Advanced e quer que o Shield Response Team entre em contato proativamente quando um ataque afetar a saúde da aplicação atrás de um ALB. O que é necessário?</p>
+  <button data-ok="0">Apenas assinar o Shield Advanced.</button>
+  <button data-ok="0">Ligar o GuardDuty na conta.</button>
+  <button data-ok="0">Cifrar os logs do ALB com KMS.</button>
+  <button data-ok="1">Registrar o ALB como recurso protegido, associar um health check do Route 53 a ele e ter plano de suporte Business ou Enterprise.</button>
+  <div class="why">O Shield Advanced não protege recursos sozinho; o proactive engagement exige health check do Route 53 associado e plano Business ou Enterprise.</div>
+</div>
+
+<div class="q">
+  <p>3. Uma empresa tem produção, homologação e desenvolvimento na mesma conta AWS. O que mais reduz o raio de impacto de um comprometimento?</p>
+  <button data-ok="1">Separar cada ambiente e carga de trabalho em contas próprias, com SCPs e menor privilégio.</button>
+  <button data-ok="0">Ligar o Shield Advanced na conta.</button>
+  <button data-ok="0">Usar um único security group para todas as instâncias.</button>
+  <button data-ok="0">Usar uma única chave do KMS para todos os dados.</button>
+  <div class="why">Contas separadas criam fronteiras: uma invasão no desenvolvimento não alcança a produção. Uma chave ou um security group únicos aumentam o raio de impacto.</div>
+</div>
+
+<div class="q">
+  <p>4. O time quer que o SRT analise logs do WAF guardados num bucket S3 da conta durante um ataque. O que configurar?</p>
+  <button data-ok="0">Tornar o bucket público durante o ataque.</button>
+  <button data-ok="0">Mandar os logs por e-mail ao SRT.</button>
+  <button data-ok="1">Dar ao SRT uma role com AWSShieldDRTAccessPolicy e acesso ao bucket, que não pode estar cifrado com chave do KMS.</button>
+  <button data-ok="0">Copiar os logs para a conta da AWS.</button>
+  <div class="why">O acesso do SRT é por uma role que confia em <code>drt.shield.amazonaws.com</code> com a política <code>AWSShieldDRTAccessPolicy</code>, e opcionalmente a buckets de log da mesma conta; buckets cifrados com KMS não podem ser lidos pelo SRT.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03-domain2.html">SCS-C03 exam guide, Content Domain 2: Incident Response</a> (início do guia: <a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03.html">exam guide</a>). Tarefa 2.1, habilidade 2.1.2.</li>
+  <li><a href="https://docs.aws.amazon.com/wellarchitected/latest/security-pillar/sec_incident_response_pre_provision_access.html">SEC10-BP05 Pre-provision access</a>. <span class="next">Leia a seguir</span></li>
+  <li><a href="https://docs.aws.amazon.com/wellarchitected/latest/security-pillar/sec_incident_response_pre_deploy_tools.html">SEC10-BP06 Pre-deploy tools</a> e <a href="https://docs.aws.amazon.com/wellarchitected/latest/security-pillar/sec_incident_response_prepare_forensic.html">SEC10-BP03 Prepare forensic capabilities</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/waf/latest/developerguide/ddos-overview.html">How Shield works</a>, <a href="https://docs.aws.amazon.com/waf/latest/developerguide/ddos-standard-summary.html">Shield Standard</a> e <a href="https://docs.aws.amazon.com/waf/latest/developerguide/ddos-advanced-summary.html">Shield Advanced</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/waf/latest/developerguide/ddos-advanced-summary-protected-resources.html">Resources that Shield Advanced protects</a> e <a href="https://docs.aws.amazon.com/waf/latest/developerguide/ddos-advanced-summary-capabilities.html">Shield Advanced capabilities</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/waf/latest/developerguide/ddos-srt-access.html">Granting SRT access</a>, <a href="https://docs.aws.amazon.com/waf/latest/developerguide/ddos-srt-proactive-engagement.html">proactive engagement</a> e <a href="https://docs.aws.amazon.com/waf/latest/developerguide/ddos-automatic-app-layer-response.html">automatic application layer DDoS mitigation</a>.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>
