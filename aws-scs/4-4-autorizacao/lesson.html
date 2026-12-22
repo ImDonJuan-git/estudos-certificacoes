@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>4.4 Autorização | SCS-C03</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; margin: 0 0 18px; }
+  pre .cm { color: #8C9BAB; } pre .kw { color: #9DB8E8; } pre .st { color: #E2C59A; }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  svg .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, pre, .box { break-inside: avoid; }
+  }
+</style>
+<style id="tl-css">.tempo-leitura{color:#5B6875;font-size:14px;margin:-4px 0 18px}</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">SCS-C03</a> / Domínio 4 / 4.4</p>
+<h1>4.4 Autorização</h1>
+<p class="tempo-leitura">Tempo de leitura: cerca de 14 min</p>
+<p class="promise">Depois de saber ler e avaliar políticas, falta decidir como montar o acesso: role ou política de recurso para outra conta, acesso por cargo (RBAC) ou por etiqueta (ABAC), teto com permission boundary, sessão reduzida, e permissões dentro da própria aplicação com o Verified Permissions. A aula fecha com o S3, o serviço onde a autorização mais aparece na prova.</p>
+
+<div class="box">
+  <strong>O que o guia oficial do exame pede aqui</strong>
+  <p>Domínio 4, tarefa 4.2 ("Design, implement, and troubleshoot authorization strategies"). Habilidade 4.2.1: controles para humanos, aplicações e sistemas (Verified Permissions, IAM paths, políticas de recurso entre contas, trust policies). Habilidade 4.2.2: estratégias ABAC e RBAC, com acesso por tags. Habilidade 4.2.3: políticas de menor privilégio (permission boundaries, session policies).</p>
+</div>
+
+<figure aria-label="Mapa da aula: RBAC usa uma política por cargo; ABAC compara a tag de quem pede com a tag do recurso">
+<svg viewBox="0 0 720 200" role="img">
+  <rect x="10" y="10" width="330" height="180" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="175" y="36" text-anchor="middle" font-size="13" fill="#263444">RBAC: por cargo</text>
+  <text x="175" y="70" text-anchor="middle" font-size="12" fill="#4A5D72">Role DevProjetoA abre recursos A</text>
+  <text x="175" y="96" text-anchor="middle" font-size="12" fill="#4A5D72">Role DevProjetoB abre recursos B</text>
+  <text x="175" y="122" text-anchor="middle" font-size="12" fill="#4A5D72">Role DevProjetoC abre recursos C</text>
+  <text x="175" y="160" text-anchor="middle" font-size="12" fill="#B83A31">projeto novo: política nova</text>
+  <rect x="380" y="10" width="330" height="180" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="545" y="36" text-anchor="middle" font-size="13" fill="#2F8A5B">ABAC: por etiqueta</text>
+  <text x="545" y="74" text-anchor="middle" font-size="12" fill="#263444">tag de quem pede: projeto=azul</text>
+  <text x="545" y="100" text-anchor="middle" font-size="12" fill="#263444">tag do recurso: projeto=azul</text>
+  <text x="545" y="126" text-anchor="middle" font-size="12" fill="#263444">iguais: acesso liberado</text>
+  <text x="545" y="160" text-anchor="middle" font-size="12" fill="#2F8A5B">projeto novo: mesma política</text>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 6 palavras</strong>
+  <dl>
+    <dt>Assumir uma role</dt>
+    <dd>Trocar suas credenciais pelas credenciais temporárias de uma role, chamando <code>sts:AssumeRole</code>.</dd>
+    <dt>Trust policy e permission policy</dt>
+    <dd>A trust policy diz <strong>quem pode assumir</strong> a role; a permission policy diz <strong>o que a role pode fazer</strong>.</dd>
+    <dt>RBAC (Role-Based Access Control)</dt>
+    <dd>Controle de acesso por função: a permissão vem do cargo da pessoa.</dd>
+    <dt>ABAC (Attribute-Based Access Control)</dt>
+    <dd>Controle de acesso por atributo: a permissão vem de etiquetas (tags) de quem pede e do recurso.</dd>
+    <dt>Escalação de privilégio</dt>
+    <dd>Alguém conseguir mais poder do que deveria, por exemplo criando para si uma role de administrador.</dd>
+    <dt>Cedar</dt>
+    <dd>Linguagem de políticas usada pelo Amazon Verified Permissions para regras dentro de aplicações.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>A analogia</h2>
+<h3>Um parque de diversões com pulseiras</h3>
+<p>Num parque, há dois jeitos de controlar quem entra em cada brinquedo. No primeiro, cada <strong>tipo de ingresso</strong> tem uma lista de brinquedos: ingresso infantil, ingresso adulto, ingresso VIP. Cada brinquedo novo exige atualizar todas as listas. No segundo, cada visitante recebe uma <strong>pulseira colorida</strong> e cada brinquedo tem uma <strong>placa da mesma cor</strong>: pulseira azul entra em brinquedo azul. Brinquedo novo só precisa da placa. Mas aí ninguém pode ter uma <strong>caneta para pintar a própria pulseira</strong>. Funcionários de uma empresa parceira entram por uma <strong>catraca com convite</strong> sem perder o próprio crachá, ou <strong>trocam de uniforme</strong> e passam a valer como funcionários do parque. E dentro do aplicativo do parque, outra regra decide quem vê quais fotos.</p>
+<table>
+  <tr><th>No parque</th><th>Na AWS</th></tr>
+  <tr><td>Tipo de ingresso com lista de brinquedos</td><td>RBAC: uma política por função</td></tr>
+  <tr><td>Pulseira e placa da mesma cor</td><td>ABAC: <code>aws:PrincipalTag</code> igual a <code>aws:ResourceTag</code></td></tr>
+  <tr><td>Caneta para pintar a pulseira</td><td>Permissão de mudar as próprias tags (deve ser negada)</td></tr>
+  <tr><td>Catraca com convite, mantendo o crachá</td><td>Política de recurso entre contas</td></tr>
+  <tr><td>Trocar de uniforme</td><td>Assumir uma role (você deixa suas permissões originais)</td></tr>
+  <tr><td>Regra do aplicativo para as fotos</td><td>Amazon Verified Permissions</td></tr>
+</table>
+
+<!-- CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>Os 40 projetos da Tucumã Mídia</h3>
+<p>A produtora fictícia Tucumã Mídia tem 40 projetos de vídeo, e cada um ganhou uma role e uma política próprias. Todo mês surgem 3 projetos novos, e o time de segurança vive escrevendo políticas. Além disso: um job na conta de processamento lê o DynamoDB local e precisa gravar no bucket de entregas de outra conta; o aplicativo de clientes precisa garantir que cada cliente veja só os próprios vídeos; e uma função Lambda recebe AccessDenied ao listar um bucket, embora tenha <code>s3:*</code> em <code>arn:aws:s3:::entregas/*</code>. A arquiteta Sofia redesenha a autorização.</p>
+
+<!-- O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></svg></span>Por que é difícil</h2>
+<p>Cada estratégia resolve um problema e cria outro. Uma política por cargo não escala; acesso por tag escala, mas só é seguro se ninguém puder mudar as tags. Assumir uma role entre contas parece mais simples, mas você perde as permissões da sua conta no meio do caminho. E permissões da AWS não servem para regras de negócio da sua aplicação. A prova descreve uma situação e pergunta qual mecanismo encaixa.</p>
+
+<!-- AS PEÇAS -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>As peças</h2>
+
+<h3>1. Roles: trust policy e permissão de quem assume</h3>
+<ul class="clean">
+  <li>Para assumir uma role em outra conta são necessárias duas coisas: a <strong>trust policy</strong> da role cita a conta ou o principal de origem, e a política de quem assume tem Allow em <code>sts:AssumeRole</code> no ARN da role. Erro clássico: uma das duas faltando.</li>
+  <li>Se a trust policy cita a conta inteira, ela "potentially allows any user in the trusted account to assume the role": a conta de origem decide quem, entre os seus, recebe <code>sts:AssumeRole</code>. Um <code>sts:AssumeRole</code> com <code>Resource: "*"</code> deixa o usuário assumir qualquer role de qualquer conta que confie na dele.</li>
+  <li>Depois de assumida, o que a sessão faz depende da permission policy da role (e da key policy, se houver KMS). Com terceiros, a trust policy pede <code>sts:ExternalId</code> (aula 4.2), o que ajuda contra confused deputy mas não substitui restringir o principal.</li>
+</ul>
+
+<h3>2. Entre contas: assumir role ou política de recurso?</h3>
+<ul class="clean">
+  <li>Ao assumir uma role, o principal "give[s] up their original permissions and take[s] on the permissions assigned to the role". Com uma política de recurso, ele "does not have to give up their permissions".</li>
+  <li>Exemplo clássico: ler o DynamoDB da conta A e gravar no S3 da conta B na mesma operação. Assumindo uma role em B, o job perde o acesso ao DynamoDB de A. A saída é a <strong>bucket policy</strong> em B liberando a role do job, mais a permissão na política de identidade em A.</li>
+  <li>Serviços com política de recurso para acesso entre contas incluem S3, KMS, SQS, Lambda, Secrets Manager e API Gateway, entre outros. Para liberar a organização inteira, use <code>aws:PrincipalOrgID</code>.</li>
+</ul>
+
+<h3>3. IAM paths</h3>
+<ul class="clean">
+  <li>Um path é um prefixo no nome, como <code>/app-team/</code>, e aparece no ARN: <code>arn:aws:iam::123456789012:role/app-team/LeitorRelatorios</code>. Ele permite escrever políticas como "pode gerenciar só roles em <code>role/app-team/*</code>".</li>
+  <li>Paths só são criados pela API ou CLI, não pelo console, e o IAM "doesn't enforce any boundaries" entre entidades por causa do path: ele só serve como filtro nas políticas.</li>
+</ul>
+
+<h3>4. RBAC e ABAC</h3>
+<table>
+  <tr><th></th><th>RBAC</th><th>ABAC</th></tr>
+  <tr><td>Base</td><td>A função da pessoa (role ou grupo)</td><td>Atributos: "AWS calls these attributes tags"</td></tr>
+  <tr><td>Escala</td><td>Recurso novo exige atualizar as políticas</td><td>"ABAC permissions scale with innovation" e "requires fewer policies"</td></tr>
+  <tr><td>Exemplo</td><td>Role <code>DevProjetoA</code></td><td><code>"StringEquals": {"aws:ResourceTag/projeto": "${aws:PrincipalTag/projeto}"}</code></td></tr>
+  <tr><td>Cuidado</td><td>Explosão de roles e políticas</td><td>Proteger as tags: negar alterar e remover tags para quem não deve; exigir tag na criação com <code>aws:RequestTag</code> e limitar chaves com <code>aws:TagKeys</code></td></tr>
+</table>
+<ul class="clean">
+  <li>As tags do principal podem vir do diretório da empresa: o provedor SAML ou OIDC passa <strong>session tags</strong> ao assumir a role (uma só por chave; o STS não aceita session tags com vários valores).</li>
+  <li>ABAC só é seguro se você controla <strong>quem pode alterar as tags</strong> usadas nas condições e monitora essas alterações.</li>
+</ul>
+
+<h3>5. Permission boundary e session policy na prática</h3>
+<ul class="clean">
+  <li><strong>Boundary para delegar</strong>: desenvolvedores criam roles para as próprias funções Lambda, mas a política deles só permite criar ou alterar com a condição <code>iam:PermissionsBoundary</code> igual ao ARN do boundary, e nega mexer no boundary: no exemplo da documentação, Deny em <code>iam:DeleteUserPermissionsBoundary</code> e em <code>iam:CreatePolicyVersion</code>, <code>iam:DeletePolicy</code>, <code>iam:DeletePolicyVersion</code> e <code>iam:SetDefaultPolicyVersion</code> sobre a política do boundary. Assim ninguém escala privilégio.</li>
+  <li><strong>Session policy</strong>: um serviço intermediário assume uma role ampla e passa, a cada usuário, uma session policy que reduz o acesso ao prefixo dele no S3. A sessão fica com a interseção; nunca amplia.</li>
+</ul>
+
+<h3>6. iam:PassRole e permissões de alvo do EventBridge</h3>
+<ul class="clean">
+  <li><strong>iam:PassRole</strong>: para entregar uma role a um serviço (por exemplo, dizer a uma Lambda que use uma role), o usuário precisa dessa permissão. "PassRole is not an API call. PassRole is a permission, meaning no CloudTrail logs are generated for IAM PassRole." Audite pela chamada que criou o recurso (como <code>CreateFunction</code>). A condição <code>iam:PassedToService</code> limita para qual serviço a role pode ser entregue. Sem limitar o PassRole, alguém sem poder cria uma Lambda com uma role de administrador.</li>
+  <li><strong>EventBridge</strong>: para CloudWatch Logs, o EventBridge usa a política de recurso do alvo; para Lambda, SNS e SQS, pode usar uma role ou a política de recurso; para Kinesis, uma política de identidade numa role. Para API Gateway, a política do endpoint libera o serviço <code>events.amazonaws.com</code>.</li>
+</ul>
+
+<h3>7. Amazon Verified Permissions: autorização dentro da aplicação</h3>
+<ul class="clean">
+  <li>"A scalable, fine-grained permissions management and authorization service for custom applications built by you." Decide coisas da <strong>sua</strong> aplicação ("este cliente pode ver este vídeo?"), não chamadas às APIs da AWS.</li>
+  <li>As regras ficam em <strong>Cedar</strong> num <strong>policy store</strong>, com um <strong>schema</strong> que descreve as entidades. A aplicação pergunta "este pedido está autorizado?" (<code>IsAuthorized</code>, ou <code>IsAuthorizedWithToken</code> passando o token de um user pool do Cognito ou de um provedor OIDC) e recebe permitir ou negar. Aceita regras por papel e por atributo.</li>
+  <li>O serviço "presumes that the principal has been previously identified and authenticated": ele autoriza, não faz login. Pode ser ligado a uma API do API Gateway por um autorizador Lambda.</li>
+  <li>Palavras-chave na prova: "externalizar a autorização da aplicação", "permissão por registro ou documento", "Cedar".</li>
+</ul>
+
+<h3>8. Autorização no Amazon S3</h3>
+<ul class="clean">
+  <li><strong>Três contextos</strong>: usuário (a conta do usuário autoriza?), bucket (as políticas do dono do bucket; um Deny explícito barra) e objeto (as políticas do dono do objeto). Falhou, 403.</li>
+  <li><strong>ARN certo para cada ação</strong>: <code>s3:ListBucket</code> vai no ARN do bucket (<code>arn:aws:s3:::entregas</code>); <code>GetObject</code>, <code>PutObject</code> e <code>DeleteObject</code> no ARN dos objetos (<code>arn:aws:s3:::entregas/*</code>). Listar com <code>ListObjectsV2</code> exige <code>s3:ListBucket</code>.</li>
+  <li><strong>Object Ownership</strong> em Bucket owner enforced (padrão): ACLs desligadas, valem só políticas (aula 4.1).</li>
+  <li><strong>Restringir a uma role da mesma conta</strong>: a condição <code>aws:userId</code> com o ID único da role, como <code>AROA1234567890EXAMPLE:*</code> (IDs de role começam com AROA e de usuário com AIDA).</li>
+  <li><strong>Bucket trancado</strong>: se a bucket policy nega <code>s3:*</code> para todos, só o usuário root edita ou apaga a política. Em organizações com acesso root centralizado, um administrador pode fazer isso com <code>sts:AssumeRoot</code> e a tarefa <code>S3UnlockBucketPolicy</code>, sem usar a senha do root.</li>
+  <li><strong>Endpoints</strong>: gateway endpoint não é cobrado e não aceita acesso do ambiente local nem de outra Região; interface endpoint é cobrado e aceita acesso do ambiente local e de outras Regiões por peering ou Transit Gateway.</li>
+  <li><strong>Access points</strong>: cada um com nome e política próprios (por exemplo, um para o financeiro só em <code>/financeiro</code>). Com origem de rede VPC, "Amazon S3 rejects any request made to the access point that doesn't originate from that VPC"; a origem é definida na criação e não muda. <strong>Multi-Region Access Points</strong> levam ao bucket mais próximo e têm failover controls em modo ativo-ativo ou ativo-passivo.</li>
+  <li><strong>Server access logs</strong>: o bucket de destino fica na mesma Região e conta. Mandar os logs para o próprio bucket monitorado gera um loop infinito de logs; use outro bucket.</li>
+  <li>CORS do S3 está na aula 3.6.</li>
+</ul>
+
+<div class="key">
+  <strong>Ideia central</strong>
+  Role: trust policy (quem assume) mais <code>sts:AssumeRole</code> na identidade de quem assume; ao assumir, perde as permissões originais, por isso, para combinar recursos de duas contas, use política de recurso. RBAC é uma política por função; ABAC compara tags de principal e recurso, escala melhor, mas exige proteger quem altera tags. Boundary para delegar criação de roles sem escalar privilégio; session policy para reduzir uma sessão. <code>iam:PassRole</code> é permissão, não chamada de API. Verified Permissions com Cedar para regras da sua aplicação. No S3: ListBucket no ARN do bucket, ações de objeto em <code>/*</code>.
+</div>
+
+<!-- COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<ol class="clean">
+  <li><strong>40 projetos</strong>: Sofia troca as 40 políticas por uma política ABAC: acesso quando <code>aws:ResourceTag/projeto</code> é igual a <code>${aws:PrincipalTag/projeto}</code>. A tag do usuário vem do diretório como session tag. Uma política nega alterar e remover a tag <code>projeto</code> para todos, menos o time de plataforma, e outra exige a tag na criação de recursos.</li>
+  <li><strong>Job entre contas</strong>: em vez de assumir uma role na conta de entregas, o job mantém sua role e recebe acesso pela bucket policy do bucket de entregas, mais a permissão de <code>s3:PutObject</code> na própria role.</li>
+  <li><strong>Cada cliente vê os próprios vídeos</strong>: o aplicativo passa a consultar o Verified Permissions, com uma política Cedar que permite ver um vídeo quando o dono do vídeo é o usuário do token do Cognito.</li>
+  <li><strong>Lambda que não lista</strong>: falta <code>s3:ListBucket</code> no ARN do bucket, sem <code>/*</code>. Sofia acrescenta essa statement.</li>
+  <li><strong>Roles de desenvolvedores</strong>: criação de roles só com o boundary da empresa, e <code>iam:PassRole</code> limitado às roles do path <code>/app-team/</code> com <code>iam:PassedToService</code> igual a <code>lambda.amazonaws.com</code>.</li>
+</ol>
+
+<h3>Consequências de fazer errado</h3>
+<table>
+  <tr><th>Erro</th><th>O que acontece</th></tr>
+  <tr><td>Trust policy certa, mas sem <code>sts:AssumeRole</code> do outro lado</td><td>AccessDenied ao assumir</td></tr>
+  <tr><td>Assumir role para operação que usa recursos das duas contas</td><td>A sessão perde o acesso aos recursos da conta de origem</td></tr>
+  <tr><td>ABAC sem proteger as tags</td><td>Alguém muda a própria tag e ganha acesso a outro projeto</td></tr>
+  <tr><td><code>iam:PassRole</code> com <code>Resource: "*"</code></td><td>Escalação de privilégio entregando uma role forte a um serviço</td></tr>
+  <tr><td>Usar IAM para regras de negócio da aplicação</td><td>Políticas impossíveis de manter; o lugar disso é o Verified Permissions</td></tr>
+  <tr><td><code>s3:ListBucket</code> no ARN com <code>/*</code></td><td>Listar o bucket dá AccessDenied</td></tr>
+  <tr><td>Logs de acesso gravados no próprio bucket</td><td>Loop infinito de logs e custo crescente</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>Trust policy</dt>
+  <dd>Política da role que diz quem pode assumi-la.</dd>
+  <dt>RBAC</dt>
+  <dd>Acesso pela função da pessoa; uma política por função.</dd>
+  <dt>ABAC</dt>
+  <dd>Acesso pela comparação de tags. <span class="avoid">Evite: deixar qualquer um alterar as tags.</span></dd>
+  <dt>Session tags</dt>
+  <dd>Tags passadas ao assumir uma role, muitas vezes vindas do diretório da empresa.</dd>
+  <dt>IAM path</dt>
+  <dd>Prefixo no nome de usuários e roles, usado para filtrar em políticas.</dd>
+  <dt>iam:PassRole</dt>
+  <dd>Permissão de entregar uma role a um serviço. <span class="avoid">Evite: procurar por ela no CloudTrail.</span></dd>
+  <dt>Amazon Verified Permissions</dt>
+  <dd>Autorização fina para aplicações próprias, com políticas Cedar.</dd>
+  <dt>Access point</dt>
+  <dd>Entrada separada de um bucket, com nome e política próprios; pode aceitar só uma VPC.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Uma empresa cria dezenas de projetos por mês e quer que cada engenheiro acesse só os recursos do próprio projeto, sem escrever políticas novas a cada projeto. Qual estratégia atende?</p>
+  <button data-ok="0">Uma role e uma política por projeto (RBAC).</button>
+  <button data-ok="0">Um usuário IAM por engenheiro com políticas inline.</button>
+  <button data-ok="1">ABAC: uma política que compara aws:PrincipalTag/projeto com aws:ResourceTag/projeto, mais regras que impedem alterar essas tags.</button>
+  <button data-ok="0">Uma SCP por projeto.</button>
+  <div class="why">ABAC escala com novos recursos e exige menos políticas. Para ser seguro, só quem deve pode alterar as tags usadas nas condições.</div>
+</div>
+
+<div class="q">
+  <p>2. Um processo na conta A lê uma tabela DynamoDB da conta A e grava o resultado num bucket da conta B, na mesma execução. Qual desenho funciona?</p>
+  <button data-ok="1">Bucket policy na conta B liberando a role do processo, e permissão de s3:PutObject na política dessa role na conta A.</button>
+  <button data-ok="0">O processo assume uma role na conta B e faz as duas operações com ela.</button>
+  <button data-ok="0">Uma SCP na conta B permitindo a conta A.</button>
+  <button data-ok="0">Copiar a tabela para a conta B.</button>
+  <div class="why">Ao assumir a role em B, o processo perde as permissões de A e não lê mais o DynamoDB. Com a política de recurso, ele mantém as próprias permissões.</div>
+</div>
+
+<div class="q">
+  <p>3. Uma função Lambda tem permissão s3:* em arn:aws:s3:::relatorios/* e recebe AccessDenied ao chamar ListObjectsV2 nesse bucket. O que falta?</p>
+  <button data-ok="0">A ação s3:ListObjectsV2 no ARN com /*.</button>
+  <button data-ok="0">Uma ACL de leitura no bucket.</button>
+  <button data-ok="0">iam:PassRole para a função.</button>
+  <button data-ok="1">s3:ListBucket no ARN do bucket, arn:aws:s3:::relatorios, sem /*.</button>
+  <div class="why">Ações de bucket, como listar, usam o ARN do bucket. O ARN com /* cobre só objetos.</div>
+</div>
+
+<div class="q">
+  <p>4. Uma plataforma de documentos precisa decidir, dentro da aplicação, se cada usuário pode ler ou editar cada documento, com regras centralizadas e fora do código. Os usuários fazem login pelo Cognito. Qual serviço usar?</p>
+  <button data-ok="0">Políticas IAM com uma role por documento.</button>
+  <button data-ok="0">ABAC com tags nos objetos do S3.</button>
+  <button data-ok="1">Amazon Verified Permissions, com políticas Cedar e IsAuthorizedWithToken usando o token do Cognito.</button>
+  <button data-ok="0">Permission boundaries por usuário.</button>
+  <div class="why">Verified Permissions externaliza a autorização de aplicações próprias, com regras em Cedar, e aceita tokens do Cognito como fonte de identidade.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03-domain4.html">SCS-C03 exam guide, Content Domain 4: Identity and Access Management</a> (início do guia: <a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03.html">exam guide</a>). Tarefa 4.2, habilidades 4.2.1 a 4.2.3.</li>
+  <li>IAM: <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_compare-resource-policies.html">cross account resource access</a>, <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_permissions-to-switch.html">permissions to switch roles</a>, <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_identifiers.html">identifiers e paths</a>, <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction_attribute-based-access-control.html">ABAC</a>, <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/tutorial_attribute-based-access-control.html">ABAC tutorial</a>, <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_passrole.html">PassRole</a> e <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_boundaries.html">permissions boundaries</a>. <span class="next">Leia a seguir</span></li>
+  <li>Verified Permissions: <a href="https://docs.aws.amazon.com/verifiedpermissions/latest/userguide/what-is-avp.html">what is</a> e <a href="https://docs.aws.amazon.com/verifiedpermissions/latest/userguide/cognito-create.html">identity sources do Cognito</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-use-resource-based.html">EventBridge: permissões dos alvos</a> e <a href="https://docs.aws.amazon.com/secretsmanager/latest/userguide/auth-and-access_resource-policies.html">Secrets Manager: resource policies</a>.</li>
+  <li>S3: <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/how-s3-evaluates-access-control.html">how S3 authorizes</a>, <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-with-s3-policy-actions.html">policy actions e ARNs</a>, <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/privatelink-interface-endpoints.html">endpoints</a>, <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-points-vpc.html">access points com VPC</a>, <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/MrapFailover.html">Multi-Region Access Points failover</a>, <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/ServerLogs.html">server access logging</a> e <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/enable-server-access-logging.html">enabling logging</a>.</li>
+  <li>Root: <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/root-user-tasks.html">tasks that require root</a> e <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/id_root-user-privileged-task.html">privileged root task</a>.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>
