@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>2.13 Disaster Recovery: RTO, RPO e as 4 estratégias | SCS-C03</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; margin: 0 0 18px; }
+  pre .cm { color: #8C9BAB; } pre .kw { color: #9DB8E8; } pre .st { color: #E2C59A; }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  svg .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, pre, .box { break-inside: avoid; }
+  }
+</style>
+<style id="tl-css">.tempo-leitura{color:#5B6875;font-size:14px;margin:-4px 0 18px}</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">SCS-C03</a> / Domínio 2 / 2.13</p>
+<h1>2.13 Disaster Recovery: RTO, RPO e as 4 estratégias</h1>
+<p class="tempo-leitura">Tempo de leitura: cerca de 10 min</p>
+<p class="promise">Recuperar um sistema depois de um desastre (uma Região fora do ar, um ataque que apagou dados) tem duas medidas: quanto tempo ele pode ficar parado e quanto dado se pode perder. Esta aula ensina essas duas medidas, as quatro estratégias de recuperação da AWS, do mais barato e lento ao mais caro e rápido, e por que replicação não substitui backup.</p>
+
+<div class="box">
+  <strong>O que o guia oficial do exame pede aqui</strong>
+  <p>Domínio 2, tarefa 2.2. Habilidade 2.2.4: "Respond to affected resources by containing and eradicating threats, and recover resources (for example, by implementing network containment controls, restoring backups)" (recuperar recursos, por exemplo restaurando backups). E a habilidade 2.1.3 cita o Resilience Hub, que avalia metas de recuperação.</p>
+</div>
+
+<figure aria-label="Mapa da aula: as quatro estratégias numa régua, de horas a tempo real, e de custo baixo a alto">
+<svg viewBox="0 0 720 190" role="img">
+  <defs>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+  </defs>
+  <line x1="20" y1="95" x2="700" y2="95" stroke="#3767A8" stroke-width="2" marker-end="url(#ao)"/>
+  <rect x="20" y="20" width="150" height="56" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="95" y="44" text-anchor="middle" font-size="13" fill="#263444">Backup e restore</text>
+  <text x="95" y="62" text-anchor="middle" font-size="12" fill="#4A5D72">horas, custo $</text>
+  <rect x="190" y="20" width="150" height="56" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="265" y="44" text-anchor="middle" font-size="13" fill="#5B4630">Pilot light</text>
+  <text x="265" y="62" text-anchor="middle" font-size="12" fill="#5B4630">dezenas de min, $$</text>
+  <rect x="360" y="20" width="150" height="56" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="435" y="44" text-anchor="middle" font-size="13" fill="#5B4630">Warm standby</text>
+  <text x="435" y="62" text-anchor="middle" font-size="12" fill="#5B4630">minutos, $$$</text>
+  <rect x="530" y="20" width="170" height="56" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="615" y="44" text-anchor="middle" font-size="13" fill="#2F8A5B">Multi-site ativo/ativo</text>
+  <text x="615" y="62" text-anchor="middle" font-size="12" fill="#2F8A5B">tempo real, $$$$</text>
+  <text x="360" y="130" text-anchor="middle" font-size="12" fill="#4A5D72">mais rápido para recuperar, mais caro para manter</text>
+  <text x="360" y="160" text-anchor="middle" font-size="12" fill="#4A5D72">replicação sozinha não protege de dado corrompido ou apagado</text>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 5 palavras</strong>
+  <dl>
+    <dt>RTO (Recovery Time Objective)</dt>
+    <dd>"The maximum acceptable delay between the interruption of service and restoration of service": o atraso máximo aceitável entre a parada e a volta do serviço.</dd>
+    <dt>RPO (Recovery Point Objective)</dt>
+    <dd>"The maximum acceptable amount of time since the last data recovery point": quanto tempo de dados se aceita perder, contado desde o último ponto recuperável.</dd>
+    <dt>Disaster recovery (DR)</dt>
+    <dd>Recuperação de desastre: voltar a operar depois de um evento grave, normalmente em outra Região.</dd>
+    <dt>Replicação</dt>
+    <dd>Copiar os dados continuamente para outro lugar. Copia tudo, inclusive o que foi apagado ou corrompido.</dd>
+    <dt>Backup com ponto no tempo</dt>
+    <dd>Uma cópia de um instante, guardada separada, que permite voltar a antes do problema.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>A analogia</h2>
+<h3>O restaurante que pegou fogo</h3>
+<p>Um restaurante pensa no que fazer se a cozinha pegar fogo. Quatro planos possíveis. No primeiro, guarda as <strong>receitas e a lista de fornecedores</strong> num cofre fora dali: se queimar, aluga outro ponto e monta tudo do zero, em semanas. No segundo, já tem um <strong>ponto alugado com o gás ligado e a despensa abastecida</strong>, mas sem cozinheiros nem mesas: abre em dias. No terceiro, mantém uma <strong>filial pequena funcionando</strong> com dois cozinheiros: é só chamar mais gente. No quarto, tem <strong>dois restaurantes completos</strong> atendendo ao mesmo tempo: se um fecha, o outro continua. E há um detalhe: se alguém <strong>envenenar o estoque</strong>, a filial que recebe as mesmas entregas também fica envenenada; só a cópia antiga do cofre salva.</p>
+<table>
+  <tr><th>No restaurante</th><th>Na AWS</th></tr>
+  <tr><td>Receitas no cofre, montar do zero</td><td>Backup and restore</td></tr>
+  <tr><td>Ponto com gás e despensa, sem equipe</td><td>Pilot light: dados replicados e núcleo pronto, servidores desligados</td></tr>
+  <tr><td>Filial pequena funcionando</td><td>Warm standby: cópia menor, mas completa, rodando</td></tr>
+  <tr><td>Dois restaurantes completos</td><td>Multi-site ativo/ativo</td></tr>
+  <tr><td>Quanto tempo fechado é aceitável</td><td>RTO</td></tr>
+  <tr><td>Quantos pedidos se aceita perder</td><td>RPO</td></tr>
+  <tr><td>Estoque envenenado que chega à filial</td><td>Dado corrompido ou apagado que a replicação copia</td></tr>
+</table>
+
+<!-- CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>Três sistemas, três metas na Açaí Bank</h3>
+<p>O banco digital fictício Açaí precisa de um plano de recuperação para três sistemas, com as metas definidas pela diretoria. O <strong>Pix</strong>, que não pode parar: RTO e RPO perto de zero. O <strong>internet banking</strong>: pode ficar fora até 15 minutos e perder até 1 minuto de dados. E o <strong>sistema de relatórios internos</strong>: pode ficar fora um dia inteiro. Um gerente quer resolver tudo com "replicação para outra Região" e chamar isso de backup. A arquiteta Débora discorda.</p>
+
+<!-- O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></svg></span>Por que é difícil</h2>
+<p>Cada estratégia troca custo por velocidade. Usar a mais cara em tudo estoura o orçamento; usar a mais barata no Pix quebra a regulação. E a confusão clássica: replicação protege contra a perda de uma Região, mas copia também o arquivo apagado por engano ou cifrado por um ransomware. Na prova, o enunciado dá o RTO e o RPO e pede a estratégia mais barata que atende; ou descreve um ransomware e pergunta o que permite recuperar.</p>
+
+<!-- AS PEÇAS -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>As peças</h2>
+
+<h3>1. Defina RTO e RPO antes de escolher</h3>
+<p>RTO e RPO são definidos pela organização, conforme o impacto de cada sistema no negócio. A estratégia vem depois: ela é o meio de atingir as metas. O Resilience Hub avalia se a arquitetura atende às metas definidas (aula 2.10).</p>
+
+<h3>2. As quatro estratégias</h3>
+<table>
+  <tr><th>Estratégia</th><th>Como funciona</th><th>RPO e RTO típicos (figura oficial)</th><th>Custo</th></tr>
+  <tr><td>Backup and restore</td><td>Backups na outra Região; os recursos são criados e os backups restaurados depois do evento. Indicada também contra perda ou corrupção de dados</td><td>Horas</td><td>$</td></tr>
+  <tr><td>Pilot light</td><td>Dados replicados para a outra Região e o núcleo da infraestrutura provisionado, mas os servidores de aplicação ficam desligados; só são usados em teste ou no failover</td><td>Dezenas de minutos</td><td>$$</td></tr>
+  <tr><td>Warm standby</td><td>"A scaled down, but fully functional, copy of your production environment" (uma cópia menor, mas totalmente funcional, da produção) rodando em outra Região; aumenta a escala no evento</td><td>Minutos</td><td>$$$</td></tr>
+  <tr><td>Multi-site ativo/ativo</td><td>O ambiente completo atendendo em mais de uma Região ao mesmo tempo. "The most complex and costly approach" (o mais complexo e caro)</td><td>Tempo real</td><td>$$$$</td></tr>
+</table>
+<p>A diferença que mais cai, entre pilot light e warm standby, nas palavras da AWS: o pilot light "cannot process requests without additional action taken first" (não atende requisições sem uma ação antes), enquanto o warm standby "can handle traffic (at reduced capacity levels) immediately" (atende tráfego na hora, com capacidade reduzida). As três primeiras são chamadas de ativo/passivo.</p>
+
+<h3>3. Replicação não é backup</h3>
+<p>A documentação repete isso em várias estratégias:</p>
+<ul class="clean">
+  <li>a replicação contínua "may not protect against disaster events such as data corruption or malicious attack" (pode não proteger contra corrupção de dados ou ataque malicioso);</li>
+  <li>no pilot light, sem versionamento ou recuperação a um ponto no tempo, a replicação não protege contra corrupção ou destruição de dados;</li>
+  <li>no multi-site, "in addition to replication, your strategy must also include point-in-time backups" (além da replicação, a estratégia precisa de backups de ponto no tempo), e a recuperação de um desastre de dados "will always be greater than zero" (nunca é zero).</li>
+</ul>
+<p>Contra ransomware e exclusão maliciosa, o que salva é uma cópia que o invasor não consegue apagar:</p>
+<ul class="clean">
+  <li><strong>AWS Backup Vault Lock em modo compliance</strong>: depois do período de carência (no mínimo 3 dias, 72 horas), "the vault and its lock are immutable and cannot be changed or deleted by any user or by AWS" (o cofre e a trava ficam imutáveis, ninguém, nem a AWS, muda ou apaga). No modo governance, quem tem permissão suficiente remove a trava. A retenção mínima que se pode definir é de 1 dia.</li>
+  <li><strong>Cópia para outra conta</strong>: a documentação diz que o backup entre contas ajuda a proteger de ameaças internas e de comprometimento da conta.</li>
+  <li>Versionamento e Object Lock no S3 (aula 2.8).</li>
+</ul>
+<p>E uma cópia só serve se, na hora de restaurar, também estiverem acessíveis as chaves do KMS que a cifram. Teste a restauração de verdade.</p>
+
+<div class="key">
+  <strong>Ideia central</strong>
+  Primeiro as metas (RTO: quanto tempo parado; RPO: quanto dado perdido), depois a estratégia mais barata que as atende: backup and restore (horas), pilot light (dezenas de minutos, núcleo pronto e servidores desligados), warm standby (minutos, cópia menor rodando), multi-site ativo/ativo (tempo real, mais caro). Replicação não protege de dado corrompido ou apagado: guarde backups de ponto no tempo imutáveis (Vault Lock compliance, outra conta) e teste a restauração, com as chaves acessíveis.
+</div>
+
+<!-- COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<table>
+  <tr><th>Sistema</th><th>Metas</th><th>Estratégia</th></tr>
+  <tr><td>Pix</td><td>RTO e RPO perto de zero</td><td>Multi-site ativo/ativo em duas Regiões</td></tr>
+  <tr><td>Internet banking</td><td>RTO 15 minutos, RPO 1 minuto</td><td>Warm standby: cópia menor rodando, banco replicado, escala no evento</td></tr>
+  <tr><td>Relatórios internos</td><td>RTO de 1 dia</td><td>Backup and restore</td></tr>
+</table>
+<p>Para os três, Débora acrescenta o que a replicação não dá: backups diários num cofre do AWS Backup com Vault Lock em compliance, copiados para uma conta separada, com a chave do KMS acessível na conta de recuperação. Um teste trimestral restaura o banco do internet banking a partir do backup e mede o tempo.</p>
+
+<h3>Consequências de fazer errado</h3>
+<table>
+  <tr><th>Erro</th><th>O que acontece</th></tr>
+  <tr><td>Confiar só na replicação</td><td>Um ransomware cifra os dados, e a réplica recebe os dados cifrados</td></tr>
+  <tr><td>Escolher a estratégia antes das metas</td><td>Gasto alto onde não precisa, ou meta descumprida onde precisa</td></tr>
+  <tr><td>Pilot light para uma meta de poucos minutos</td><td>Os servidores ainda precisam ser ligados; o RTO estoura</td></tr>
+  <tr><td>Vault Lock em governance contra administrador mal-intencionado</td><td>Quem tem permissão remove a trava</td></tr>
+  <tr><td>Backup sem acesso à chave do KMS na recuperação</td><td>O backup existe, mas não pode ser lido</td></tr>
+  <tr><td>Nunca testar a restauração</td><td>Descobre-se no desastre que o processo demora mais que o RTO</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>RTO</dt>
+  <dd>Atraso máximo aceitável até a volta do serviço.</dd>
+  <dt>RPO</dt>
+  <dd>Tempo máximo aceitável desde o último ponto recuperável. <span class="avoid">Evite: confundir RPO (dados) com RTO (tempo parado).</span></dd>
+  <dt>Pilot light</dt>
+  <dd>Dados replicados e núcleo provisionado; servidores de aplicação desligados até o failover.</dd>
+  <dt>Warm standby</dt>
+  <dd>Cópia menor e funcional rodando; atende na hora com capacidade reduzida.</dd>
+  <dt>Multi-site ativo/ativo</dt>
+  <dd>Ambiente completo em várias Regiões ao mesmo tempo; o mais caro.</dd>
+  <dt>Vault Lock compliance</dt>
+  <dd>Trava do AWS Backup que, após a carência de pelo menos 3 dias, ninguém altera nem apaga.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Uma aplicação pode ficar fora no máximo alguns minutos e precisa atender tráfego imediatamente depois do failover, ainda que com capacidade reduzida, com o menor custo que atenda. Qual estratégia?</p>
+  <button data-ok="0">Backup and restore.</button>
+  <button data-ok="0">Pilot light.</button>
+  <button data-ok="1">Warm standby.</button>
+  <button data-ok="0">Multi-site ativo/ativo.</button>
+  <div class="why">O warm standby mantém uma cópia menor e funcional rodando, que atende na hora com capacidade reduzida (RTO de minutos). O pilot light precisa de ação antes de atender; o ativo/ativo é mais caro.</div>
+</div>
+
+<div class="q">
+  <p>2. Uma empresa replica continuamente seu banco para outra Região. Um ransomware cifra os dados na Região principal. Por que a réplica não resolve, e o que deveria existir?</p>
+  <button data-ok="1">A replicação copia também os dados cifrados; deveriam existir backups de ponto no tempo protegidos contra exclusão, como no AWS Backup com Vault Lock.</button>
+  <button data-ok="0">A réplica resolve, pois fica em outra Região.</button>
+  <button data-ok="0">Basta ligar o GuardDuty na outra Região.</button>
+  <button data-ok="0">Basta aumentar a frequência da replicação.</button>
+  <div class="why">A documentação diz que a replicação pode não proteger contra corrupção ou ataque malicioso; é preciso backup de ponto no tempo, de preferência imutável.</div>
+</div>
+
+<div class="q">
+  <p>3. O que significa um RPO de 15 minutos?</p>
+  <button data-ok="0">O sistema precisa voltar em até 15 minutos.</button>
+  <button data-ok="0">O backup é feito a cada 15 horas.</button>
+  <button data-ok="1">Aceita-se perder no máximo os dados dos últimos 15 minutos antes do desastre.</button>
+  <button data-ok="0">O failover leva 15 minutos para começar.</button>
+  <div class="why">RPO é o tempo máximo aceitável desde o último ponto de recuperação, ou seja, quanto dado se aceita perder. O tempo de volta é o RTO.</div>
+</div>
+
+<div class="q">
+  <p>4. Uma empresa quer que os backups de um sistema crítico não possam ser apagados por ninguém, inclusive por um administrador com acesso total à conta, durante 7 anos. O que configurar?</p>
+  <button data-ok="0">Vault Lock em modo governance.</button>
+  <button data-ok="0">Apenas uma política do IAM negando a exclusão.</button>
+  <button data-ok="0">Replicação para outra Região.</button>
+  <button data-ok="1">Vault Lock em modo compliance, com a retenção desejada, após o período de carência.</button>
+  <div class="why">Em compliance, depois da carência, o cofre e a trava ficam imutáveis: ninguém, nem a AWS, altera ou apaga. Em governance, quem tem permissão remove a trava.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03-domain2.html">SCS-C03 exam guide, Content Domain 2: Incident Response</a> (início do guia: <a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03.html">exam guide</a>). Habilidades 2.2.4 e 2.1.3.</li>
+  <li><a href="https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html">Disaster recovery options in the cloud</a> (com a figura das estratégias). <span class="next">Leia a seguir</span></li>
+  <li><a href="https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/business-continuity-plan-bcp.html">Business continuity plan: recovery objectives (RTO e RPO)</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/aws-backup/latest/devguide/vault-lock.html">AWS Backup Vault Lock</a>.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>
