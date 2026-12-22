@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>5.1 Criptografia em repouso: server-side vs client-side | SCS-C03</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; margin: 0 0 18px; }
+  pre .cm { color: #8C9BAB; } pre .kw { color: #9DB8E8; } pre .st { color: #E2C59A; }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  svg .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, pre, .box { break-inside: avoid; }
+  }
+</style>
+<style id="tl-css">.tempo-leitura{color:#5B6875;font-size:14px;margin:-4px 0 18px}</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">SCS-C03</a> / Domínio 5 / 5.1</p>
+<h1>5.1 Criptografia em repouso: server-side vs client-side (S3, EBS, RDS)</h1>
+<p class="tempo-leitura">Tempo de leitura: cerca de 12 min</p>
+<p class="promise">Dado guardado precisa estar criptografado, mas a pergunta da prova é outra: quem criptografa e quem guarda a chave. Esta aula compara criptografia do lado do servidor e do lado do cliente, as cinco opções do S3, e como EBS, RDS, DynamoDB, EFS e filas cuidam do assunto, incluindo o truque para criptografar o que já existe sem criptografia.</p>
+
+<div class="box">
+  <strong>O que o guia oficial do exame pede aqui</strong>
+  <p>Domínio 5 (Data Protection, 18% da prova), tarefa 5.2: "Design and implement controls for data at rest" (projetar e implementar controles para dados em repouso). Habilidade 5.2.1: criptografia conforme o requisito, incluindo criptografia do lado do cliente e do lado do servidor. A escolha entre KMS e CloudHSM está nas aulas 5.2 e 5.3.</p>
+</div>
+
+<figure aria-label="Mapa da aula: do lado do servidor, a AWS criptografa ao gravar; do lado do cliente, o dado já chega criptografado">
+<svg viewBox="0 0 720 200" role="img">
+  <defs>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+  </defs>
+  <text x="20" y="30" font-size="13" fill="#263444">Lado do servidor</text>
+  <rect x="20" y="40" width="150" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="95" y="70" text-anchor="middle" font-size="12" fill="#263444">Aplicação: dado claro</text>
+  <rect x="260" y="40" width="200" height="50" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="360" y="70" text-anchor="middle" font-size="12" fill="#5B4630">Serviço criptografa ao gravar</text>
+  <rect x="550" y="40" width="160" height="50" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="630" y="70" text-anchor="middle" font-size="12" fill="#2F8A5B">Disco: cifrado</text>
+  <line x1="170" y1="65" x2="258" y2="65" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="460" y1="65" x2="548" y2="65" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <text x="20" y="128" font-size="13" fill="#263444">Lado do cliente</text>
+  <rect x="20" y="138" width="150" height="50" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="95" y="168" text-anchor="middle" font-size="12" fill="#5B4630">Aplicação criptografa</text>
+  <rect x="260" y="138" width="200" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="360" y="168" text-anchor="middle" font-size="12" fill="#263444">Serviço só guarda</text>
+  <rect x="550" y="138" width="160" height="50" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="630" y="168" text-anchor="middle" font-size="12" fill="#2F8A5B">Disco: cifrado</text>
+  <line x1="170" y1="163" x2="258" y2="163" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="460" y1="163" x2="548" y2="163" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 6 palavras</strong>
+  <dl>
+    <dt>Criptografia em repouso</dt>
+    <dd>Proteger o dado enquanto está guardado (num disco, num bucket, num backup), transformando-o num texto embaralhado que só volta com a chave.</dd>
+    <dt>AWS KMS (Key Management Service)</dt>
+    <dd>Serviço de gerenciamento de chaves: guarda as chaves, controla quem pode usá-las e registra cada uso no CloudTrail (aula 5.3).</dd>
+    <dt>Chave gerenciada pela AWS e chave do cliente</dt>
+    <dd>A chave gerenciada pela AWS (como <code>aws/s3</code> ou <code>aws/ebs</code>) fica na sua conta, mas a AWS controla a política dela. A customer managed key é criada e controlada por você.</dd>
+    <dt>Data key e envelope encryption</dt>
+    <dd>Uma chave que criptografa o dado e que, por sua vez, é guardada criptografada por outra chave. Detalhes na aula 5.3.</dd>
+    <dt>Snapshot</dt>
+    <dd>Uma "foto" de um disco ou banco num momento, usada como backup.</dd>
+    <dt>AES-256</dt>
+    <dd>O algoritmo de criptografia padrão, com chave de 256 bits.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>A analogia</h2>
+<h3>Guardar documentos num banco</h3>
+<p>Você leva documentos a um banco para guardar. Há dois jeitos. No primeiro, você entrega os papéis e o <strong>banco os tranca</strong> no cofre. No segundo, você <strong>tranca numa maleta antes</strong> de sair de casa, e o banco só guarda a maleta, sem nunca ver o conteúdo. No primeiro jeito, há variações sobre a chave do cofre: o banco <strong>guarda a chave</strong> sozinho; a chave fica num <strong>chaveiro com registro</strong>, em que você decide quem pode usá-la e cada uso fica anotado; você <strong>traz a chave</strong> a cada visita e leva de volta; ou o banco usa <strong>dois cadeados</strong> diferentes, para clientes que exigem isso por contrato.</p>
+<table>
+  <tr><th>No banco</th><th>Na AWS</th></tr>
+  <tr><td>O banco tranca os papéis</td><td>Criptografia do lado do servidor</td></tr>
+  <tr><td>Você tranca a maleta antes de sair</td><td>Criptografia do lado do cliente</td></tr>
+  <tr><td>O banco guarda a chave sozinho</td><td>SSE-S3</td></tr>
+  <tr><td>Chaveiro com registro de cada uso</td><td>SSE-KMS</td></tr>
+  <tr><td>Você traz a chave a cada visita</td><td>SSE-C</td></tr>
+  <tr><td>Dois cadeados</td><td>DSSE-KMS</td></tr>
+</table>
+
+<!-- CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>Os dados da clínica Pitaya Saúde</h3>
+<p>A rede fictícia de clínicas Pitaya Saúde passa por uma auditoria. Os laudos ficam num bucket S3 com a criptografia padrão, e o auditor quer saber quem usou a chave e quando. Um banco RDS antigo foi criado sem criptografia. Um volume EBS de 2 TB também. A conta de backup precisa receber cópias dos snapshots, que estão criptografados com a chave padrão <code>aws/ebs</code>. Uma tabela DynamoDB guarda prontuários, e o time quer que nem um administrador do banco consiga ler o campo de diagnóstico. A engenheira Patrícia precisa responder a cada ponto.</p>
+
+<!-- O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></svg></span>Por que é difícil</h2>
+<p>"Está criptografado" esconde decisões diferentes: quem controla a chave, quem pode ver o uso dela, se dá para compartilhar com outra conta. E vários serviços só aceitam ligar a criptografia na criação: o que nasceu sem ela não muda "no lugar". A prova pergunta qual opção atende a um requisito (auditoria, controle da chave, a AWS nunca ver o dado) e qual caminho criptografa o que já existe.</p>
+
+<!-- AS PEÇAS -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>As peças</h2>
+
+<h3>1. Lado do servidor ou lado do cliente</h3>
+<table>
+  <tr><th></th><th>Lado do servidor</th><th>Lado do cliente</th></tr>
+  <tr><td>Quem criptografa</td><td>O serviço da AWS, ao gravar</td><td>A sua aplicação, antes de enviar</td></tr>
+  <tr><td>O serviço vê o dado claro?</td><td>Sim, no momento de gravar e ler</td><td>Não: "Amazon S3 receives your object already encrypted"</td></tr>
+  <tr><td>Ferramentas</td><td>Configuração do serviço (S3, EBS, RDS)</td><td>AWS Encryption SDK, AWS Database Encryption SDK, Amazon S3 Encryption Client</td></tr>
+  <tr><td>Quem cuida da chave para ler depois</td><td>O serviço, com o KMS</td><td>Você</td></tr>
+</table>
+<ul class="clean">
+  <li><strong>AWS Encryption SDK</strong>: biblioteca do lado do cliente que gera uma data key única por objeto, protege essa data key com chaves de embrulho (por exemplo, do KMS) e guarda tudo junto numa "mensagem criptografada".</li>
+  <li><strong>AWS Database Encryption SDK</strong> (antigo DynamoDB Encryption Client): criptografa atributos de cada item do DynamoDB e <strong>assina</strong> o registro contra alterações. Com <strong>beacons</strong>, permite buscar registros criptografados sem descriptografar o banco todo (pensado para bancos novos).</li>
+</ul>
+
+<h3>2. As opções do Amazon S3</h3>
+<table>
+  <tr><th>Opção</th><th>Chave</th><th>Detalhe que cai</th></tr>
+  <tr><td>SSE-S3</td><td>Gerenciada pelo S3 (AES-256)</td><td>Padrão em todo bucket; desde 5 de janeiro de 2023, todo upload novo é criptografado sem custo</td></tr>
+  <tr><td>SSE-KMS</td><td>Chave do KMS (gerenciada pela AWS ou do cliente)</td><td>Uso registrado no CloudTrail e controlado pela key policy; só chaves simétricas</td></tr>
+  <tr><td>DSSE-KMS</td><td>Duas camadas: chave do KMS e outra do S3</td><td>Para normas que exigem criptografia em várias camadas; não aceita S3 Bucket Keys</td></tr>
+  <tr><td>SSE-C</td><td>Você envia a chave em cada pedido</td><td>Só por HTTPS; o S3 nunca guarda a chave. Desde abril de 2026, vem desligada em buckets novos e precisa ser ligada explicitamente</td></tr>
+  <tr><td>Lado do cliente</td><td>Sua</td><td>O objeto já chega criptografado</td></tr>
+</table>
+<ul class="clean">
+  <li><strong>Permissões do SSE-KMS</strong>: gravar exige <code>kms:GenerateDataKey</code>; ler exige <code>kms:Decrypt</code>; upload em partes (multipart) exige os dois.</li>
+  <li><strong>Obrigar uma chave</strong>: bucket policy com a condição <code>s3:x-amz-server-side-encryption-aws-kms-key-id</code> negando uploads com outra chave.</li>
+  <li><strong>S3 Bucket Keys</strong>: uma chave no nível do bucket que reduz as chamadas ao KMS e o custo "by up to 99 percent". Com ela, o CloudTrail registra o ARN do bucket em vez do ARN do objeto.</li>
+  <li><strong>Chave gerenciada pela AWS e outras contas</strong>: "Objects encrypted using SSE-KMS with AWS managed keys can't be shared cross-account". Para compartilhar, use customer managed key.</li>
+  <li><strong>Objetos antigos</strong>: mudar a criptografia padrão vale só para uploads novos. Para criptografar os que já existem: um relatório do <strong>S3 Inventory</strong> com o campo de criptografia mostra quais faltam, e o <strong>S3 Batch Operations</strong> com a operação Copy regrava cada objeto criptografado.</li>
+</ul>
+
+<h3>3. EBS: volumes e snapshots</h3>
+<ul class="clean">
+  <li>A criptografia cobre os dados no volume, os dados em trânsito entre a instância e o volume, os snapshots e os volumes criados a partir deles.</li>
+  <li><strong>Encryption by default</strong> é uma configuração <strong>por Região</strong>; ligá-la não afeta volumes e snapshots que já existem. A chave padrão é a <code>aws/ebs</code>, que pode ser trocada por uma customer managed key.</li>
+  <li>"You can't directly encrypt existing unencrypted volumes or snapshots." Caminho: tirar um snapshot e criar dele um volume novo criptografado, ou fazer uma cópia criptografada do snapshot. A chave de um volume ou snapshot existente não muda; uma cópia pode usar outra chave.</li>
+  <li><strong>Compartilhar</strong>: "You can only share snapshots that are encrypted with a customer managed key", e é preciso compartilhar também a chave. Snapshots criptografados não podem ser públicos.</li>
+</ul>
+
+<h3>4. RDS e Aurora</h3>
+<ul class="clean">
+  <li>A criptografia é definida na criação: "You can't modify an existing DB instance to turn on encryption or to change its KMS key", e não dá para desligá-la. Cobre logs, backups e snapshots.</li>
+  <li><strong>Criptografar um banco existente</strong>: restaurar um snapshot (ou uma cópia criptografada dele) informando a chave KMS, usar uma réplica de leitura criptografada e promovê-la, ou uma implantação blue/green com chave. O banco novo substitui o antigo.</li>
+  <li><strong>Réplicas</strong>: não existe réplica sem criptografia de um banco criptografado. Em outra Região, a réplica usa uma chave daquela Região.</li>
+  <li><strong>Compartilhar snapshots</strong>: snapshots criptografados com a chave padrão do RDS não podem ser compartilhados; use customer managed key e dê à outra conta acesso à chave.</li>
+  <li>Oracle e SQL Server também aceitam TDE (Transparent Data Encryption), com chaves gerenciadas à parte.</li>
+</ul>
+
+<h3>5. DynamoDB, EFS e mensageria</h3>
+<ul class="clean">
+  <li><strong>DynamoDB</strong>: "All user data stored in Amazon DynamoDB is fully encrypted at rest", inclusive índices, streams, tabelas globais e backups. Três opções de chave: AWS owned (padrão, sem custo), AWS managed ou customer managed; dá para trocar a qualquer momento.</li>
+  <li><strong>EFS</strong>: a criptografia é definida na criação e não muda depois. Para criptografar dados existentes, replique para um sistema de arquivos novo criptografado. A documentação informa que, a partir de dezembro de 2026, todo EFS novo nasce criptografado.</li>
+  <li><strong>SNS para SQS criptografada</strong>: a fila precisa de customer managed key cuja key policy deixe o serviço <code>sns.amazonaws.com</code> usar <code>kms:GenerateDataKey</code> e <code>kms:Decrypt</code>. O mesmo vale, em geral, para serviços que gravam em recursos criptografados com KMS.</li>
+</ul>
+
+<div class="key">
+  <strong>Ideia central</strong>
+  Lado do servidor: o serviço criptografa ao gravar. Lado do cliente: a aplicação criptografa antes (Encryption SDK, Database Encryption SDK, S3 Encryption Client) e a AWS nunca vê o dado claro. S3: SSE-S3 é o padrão; SSE-KMS dá controle e registro (GenerateDataKey para gravar, Decrypt para ler; Bucket Keys para custo); DSSE-KMS para duas camadas; SSE-C só HTTPS e agora desligado por padrão em buckets novos. EBS, RDS e EFS não criptografam "no lugar": snapshot ou cópia criptografada e recurso novo. Compartilhar snapshot criptografado exige customer managed key. DynamoDB é sempre criptografado.
+</div>
+
+<!-- COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<ol class="clean">
+  <li><strong>Laudos</strong>: Patrícia muda a criptografia padrão do bucket para SSE-KMS com uma customer managed key, liga as Bucket Keys e acrescenta uma bucket policy exigindo essa chave. Os laudos antigos são regravados com S3 Batch Operations, a partir de um relatório do S3 Inventory. O auditor passa a ver cada uso da chave no CloudTrail.</li>
+  <li><strong>RDS antigo</strong>: snapshot, restauração informando a chave KMS, troca do endereço da aplicação para o banco novo e desligamento do antigo.</li>
+  <li><strong>Volume EBS</strong>: snapshot, volume novo criptografado a partir dele, troca do volume na instância. Encryption by default é ligado nas Regiões usadas.</li>
+  <li><strong>Snapshots para a conta de backup</strong>: cópias recriptografadas com uma customer managed key compartilhada com a conta de backup.</li>
+  <li><strong>Diagnóstico no DynamoDB</strong>: o atributo passa a ser criptografado pela aplicação com o AWS Database Encryption SDK; o DynamoDB guarda só o valor cifrado.</li>
+</ol>
+
+<h3>Consequências de fazer errado</h3>
+<table>
+  <tr><th>Erro</th><th>O que acontece</th></tr>
+  <tr><td>Esperar auditoria de uso da chave com SSE-S3</td><td>Não há registro de uso de chave no KMS</td></tr>
+  <tr><td>Snapshot com <code>aws/ebs</code> ou chave padrão do RDS</td><td>Não dá para compartilhar com outra conta</td></tr>
+  <tr><td>Tentar ligar criptografia num RDS ou EFS existente</td><td>Não é possível; é preciso um recurso novo</td></tr>
+  <tr><td>Mudar a criptografia padrão e achar que os antigos mudaram</td><td>Objetos antigos continuam como estavam</td></tr>
+  <tr><td>SSE-KMS em alto volume sem Bucket Keys</td><td>Muitas chamadas ao KMS, custo maior e risco de limite</td></tr>
+  <tr><td>Fila SQS com chave sem permitir o SNS</td><td>As mensagens do tópico não chegam</td></tr>
+  <tr><td>Criptografia no cliente sem guardar bem a chave</td><td>Os dados ficam ilegíveis para sempre</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>SSE-S3</dt>
+  <dd>Criptografia do S3 com chaves gerenciadas por ele; padrão de todo bucket.</dd>
+  <dt>SSE-KMS</dt>
+  <dd>Criptografia do S3 com chave do KMS; uso controlado e registrado.</dd>
+  <dt>DSSE-KMS</dt>
+  <dd>Duas camadas de criptografia no servidor. <span class="avoid">Evite: esperar Bucket Keys com ela.</span></dd>
+  <dt>SSE-C</dt>
+  <dd>Você fornece a chave em cada pedido; só HTTPS.</dd>
+  <dt>S3 Bucket Key</dt>
+  <dd>Chave no nível do bucket que reduz chamadas e custo do KMS.</dd>
+  <dt>Encryption by default (EBS)</dt>
+  <dd>Configuração por Região que criptografa todo volume novo.</dd>
+  <dt>AWS Database Encryption SDK</dt>
+  <dd>Criptografia e assinatura de atributos no cliente, com busca por beacons.</dd>
+  <dt>Customer managed key</dt>
+  <dd>Chave do KMS controlada por você. <span class="avoid">Evite: usar a gerenciada pela AWS quando precisar compartilhar.</span></dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Uma empresa precisa compartilhar snapshots EBS criptografados com uma conta de backup. Os snapshots usam a chave aws/ebs. O que fazer?</p>
+  <button data-ok="0">Compartilhar os snapshots e a chave aws/ebs com a outra conta.</button>
+  <button data-ok="0">Tornar os snapshots públicos por alguns minutos.</button>
+  <button data-ok="1">Copiar os snapshots recriptografando com uma customer managed key, compartilhar a chave com a conta de backup e compartilhar as cópias.</button>
+  <button data-ok="0">Desligar a criptografia dos snapshots antes de compartilhar.</button>
+  <div class="why">Só snapshots com customer managed key podem ser compartilhados, e a chave também precisa ser compartilhada. Snapshots criptografados não podem ser públicos.</div>
+</div>
+
+<div class="q">
+  <p>2. Um banco RDS for PostgreSQL foi criado sem criptografia. A auditoria exige criptografia com uma chave KMS da empresa. Qual caminho?</p>
+  <button data-ok="0">Modificar a instância e ligar a criptografia.</button>
+  <button data-ok="1">Criar um snapshot e restaurá-lo informando a chave KMS (ou criar uma réplica criptografada e promovê-la), depois migrar a aplicação.</button>
+  <button data-ok="0">Ligar o EBS encryption by default na Região.</button>
+  <button data-ok="0">Ativar TDE no PostgreSQL.</button>
+  <div class="why">Uma instância existente não pode ter a criptografia ligada. O caminho é um banco novo criptografado a partir de snapshot, réplica ou blue/green. TDE é de Oracle e SQL Server.</div>
+</div>
+
+<div class="q">
+  <p>3. Um requisito diz que a AWS nunca pode ter acesso ao conteúdo de documentos guardados no S3. Qual opção atende?</p>
+  <button data-ok="0">SSE-S3.</button>
+  <button data-ok="0">SSE-KMS com customer managed key.</button>
+  <button data-ok="0">DSSE-KMS.</button>
+  <button data-ok="1">Criptografia do lado do cliente, por exemplo com o Amazon S3 Encryption Client, antes do envio.</button>
+  <div class="why">Nas opções do lado do servidor, o S3 recebe o dado em claro e criptografa ao gravar. Do lado do cliente, o S3 recebe o objeto já criptografado.</div>
+</div>
+
+<div class="q">
+  <p>4. Uma aplicação grava milhões de objetos por hora num bucket com SSE-KMS e começa a ter custo alto e erros de limite no KMS. Qual ajuste resolve?</p>
+  <button data-ok="1">Ligar S3 Bucket Keys no bucket.</button>
+  <button data-ok="0">Trocar para DSSE-KMS.</button>
+  <button data-ok="0">Usar SSE-C.</button>
+  <button data-ok="0">Desligar o CloudTrail.</button>
+  <div class="why">A Bucket Key reduz as chamadas ao KMS em até 99%. DSSE-KMS não aceita Bucket Keys e faz mais chamadas.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03-domain5.html">SCS-C03 exam guide, Content Domain 5: Data Protection</a> (início do guia: <a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03.html">exam guide</a>). Tarefa 5.2, habilidade 5.2.1.</li>
+  <li>S3: <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/serv-side-encryption.html">server-side encryption</a>, <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/default-encryption-faq.html">default encryption FAQ</a>, <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/bucket-encryption.html">bucket default encryption</a>, <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingKMSEncryption.html">SSE-KMS</a>, <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/bucket-key.html">Bucket Keys</a>, <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingDSSEncryption.html">DSSE-KMS</a> e <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/ServerSideEncryptionCustomerKeys.html">SSE-C</a>. <span class="next">Leia a seguir</span></li>
+  <li>EBS: <a href="https://docs.aws.amazon.com/ebs/latest/userguide/ebs-encryption.html">encryption</a>, <a href="https://docs.aws.amazon.com/ebs/latest/userguide/encryption-by-default.html">encryption by default</a> e <a href="https://docs.aws.amazon.com/ebs/latest/userguide/ebs-modifying-snapshot-permissions.html">sharing snapshots</a>.</li>
+  <li>RDS: <a href="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Overview.Encryption.html">encrypting resources</a> e <a href="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ShareSnapshot.html">sharing snapshots</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/EncryptionAtRest.html">DynamoDB encryption at rest</a>, <a href="https://docs.aws.amazon.com/efs/latest/ug/encryption-at-rest.html">EFS encryption at rest</a> e <a href="https://docs.aws.amazon.com/sns/latest/dg/sns-enable-encryption-for-topic-sqs-queue-subscriptions.html">SNS com SQS criptografada</a>.</li>
+  <li>Lado do cliente: <a href="https://docs.aws.amazon.com/encryption-sdk/latest/developer-guide/introduction.html">AWS Encryption SDK</a>, <a href="https://docs.aws.amazon.com/database-encryption-sdk/latest/devguide/what-is-database-encryption-sdk.html">AWS Database Encryption SDK</a>, <a href="https://docs.aws.amazon.com/database-encryption-sdk/latest/devguide/searchable-encryption.html">searchable encryption</a> e <a href="https://docs.aws.amazon.com/amazon-s3-encryption-client/latest/developerguide/what-is-s3-encryption-client.html">S3 Encryption Client</a>.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>
