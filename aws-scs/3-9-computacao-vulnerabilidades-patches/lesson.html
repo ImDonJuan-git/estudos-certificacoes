@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>3.9 Computação: vulnerabilidades e patches | SCS-C03</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; margin: 0 0 18px; }
+  pre .cm { color: #8C9BAB; } pre .kw { color: #9DB8E8; } pre .st { color: #E2C59A; }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  svg .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, pre, .box { break-inside: avoid; }
+  }
+</style>
+<style id="tl-css">.tempo-leitura{color:#5B6875;font-size:14px;margin:-4px 0 18px}</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">SCS-C03</a> / Domínio 3 / 3.9</p>
+<h1>3.9 Computação: vulnerabilidades e patches</h1>
+<p class="tempo-leitura">Tempo de leitura: cerca de 12 min</p>
+<p class="promise">Achar falhas e corrigi-las é um ciclo sem fim: aparece uma CVE nova, alguém precisa aplicar o patch, e alguém precisa confirmar que a falha sumiu. Esta aula mostra quem acha (Inspector), quem vigia o ataque em andamento (GuardDuty Runtime Monitoring), quem corrige em escala (Patch Manager) e por que uma AMI corrigida não corrige as instâncias que já rodam.</p>
+
+<div class="box">
+  <strong>O que o guia oficial do exame pede aqui</strong>
+  <p>Domínio 3, tarefa 3.2 (controles de segurança para cargas de computação). Habilidade 3.2.3: varrer vulnerabilidades, citando o Amazon Inspector para contêineres e Lambda e o GuardDuty para a execução. Habilidade 3.2.4: patching automatizado com validação contínua, citando o Patch Manager e o Inspector.</p>
+</div>
+
+<figure aria-label="Mapa da aula: o ciclo construir, implantar, executar e responder, com o serviço de cada etapa">
+<svg viewBox="0 0 720 190" role="img">
+  <defs>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+  </defs>
+  <rect x="10" y="40" width="150" height="70" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="85" y="70" text-anchor="middle" font-size="13" fill="#263444">1. Construir</text>
+  <text x="85" y="92" text-anchor="middle" font-size="11" fill="#4A5D72">Image Builder</text>
+  <rect x="190" y="40" width="150" height="70" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="265" y="70" text-anchor="middle" font-size="13" fill="#263444">2. Implantar</text>
+  <text x="265" y="92" text-anchor="middle" font-size="11" fill="#4A5D72">launch template</text>
+  <rect x="370" y="40" width="180" height="70" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="460" y="66" text-anchor="middle" font-size="13" fill="#5B4630">3. Executar</text>
+  <text x="460" y="84" text-anchor="middle" font-size="11" fill="#5B4630">Inspector, Patch Manager</text>
+  <text x="460" y="100" text-anchor="middle" font-size="11" fill="#5B4630">GuardDuty Runtime</text>
+  <rect x="580" y="40" width="130" height="70" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="645" y="70" text-anchor="middle" font-size="13" fill="#2F8A5B">4. Responder</text>
+  <text x="645" y="92" text-anchor="middle" font-size="11" fill="#2F8A5B">corrigir, trocar</text>
+  <line x1="160" y1="75" x2="188" y2="75" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="340" y1="75" x2="368" y2="75" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="550" y1="75" x2="578" y2="75" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <path d="M645,110 L645,160 L85,160 L85,112" fill="none" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <text x="365" y="152" text-anchor="middle" font-size="11" fill="#4A5D72">o ciclo recomeça</text>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 6 palavras</strong>
+  <dl>
+    <dt>Vulnerabilidade e CVE</dt>
+    <dd>Falha conhecida num programa; CVE (Common Vulnerabilities and Exposures) é o número público que identifica cada uma.</dd>
+    <dt>CVSS (Common Vulnerability Scoring System)</dt>
+    <dd>Sistema comum de pontuação de vulnerabilidades: a nota padrão mundial de gravidade de uma falha.</dd>
+    <dt>Patch</dt>
+    <dd>A atualização que corrige a falha.</dd>
+    <dt>Nó gerenciado (managed node)</dt>
+    <dd>Servidor que o AWS Systems Manager (SSM) consegue controlar: tem o SSM Agent, permissão e caminho de rede até o serviço.</dd>
+    <dt>Launch template</dt>
+    <dd>Modelo de lançamento: a ficha com a AMI e as configurações usadas para criar instâncias novas.</dd>
+    <dt>Auto Scaling group</dt>
+    <dd>Grupo que mantém um número de instâncias, criando novas a partir do launch template.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>A analogia</h2>
+<h3>A frota de ônibus de uma cidade</h3>
+<p>Uma empresa de ônibus tem 200 veículos rodando. Um <strong>inspetor de recall</strong> compara cada ônibus com a lista de defeitos conhecidos e marca os que têm peça com problema. A <strong>oficina</strong> troca as peças seguindo um <strong>plano de revisão</strong> (que tipo de defeito consertar e quantos dias esperar depois que a peça nova sai), sempre num <strong>horário de garagem</strong>, de madrugada. Dentro de cada ônibus, <strong>câmeras</strong> mostram se alguém está mexendo onde não devia agora. E quando a fábrica lança um <strong>modelo novo</strong> sem o defeito, isso não conserta os ônibus que já estão na rua: é preciso trocá-los aos poucos, sem parar a linha.</p>
+<table>
+  <tr><th>Na frota</th><th>Na AWS</th></tr>
+  <tr><td>Inspetor de recall com a lista de defeitos</td><td>Amazon Inspector com o banco de CVEs</td></tr>
+  <tr><td>Oficina</td><td>Patch Manager, do Systems Manager</td></tr>
+  <tr><td>Plano de revisão</td><td>Patch baseline</td></tr>
+  <tr><td>Horário de garagem</td><td>Maintenance window, ou o agendamento da patch policy</td></tr>
+  <tr><td>Câmeras dentro do ônibus</td><td>GuardDuty Runtime Monitoring</td></tr>
+  <tr><td>Modelo novo de fábrica</td><td>AMI corrigida</td></tr>
+  <tr><td>Trocar os ônibus aos poucos</td><td>Instance refresh do Auto Scaling group</td></tr>
+</table>
+
+<!-- CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>A CVE crítica da Graviola Saúde</h3>
+<p>O laboratório fictício Graviola Saúde tem 180 instâncias EC2 em 3 contas, um cluster EKS e 40 funções Lambda. Sai uma CVE crítica numa biblioteca de compressão. O Inspector acende 220 achados. O time aplica patch na mão em parte dos servidores, publica uma AMI nova pelo Image Builder e declara "resolvido". Uma semana depois, os achados continuam ativos em 60 instâncias de um Auto Scaling group, e 15 servidores nem aparecem no Systems Manager. No mesmo dia, um contêiner do EKS começa a rodar um minerador de criptomoeda. O analista Caio precisa fechar o ciclo.</p>
+
+<!-- O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></svg></span>Por que é difícil</h2>
+<p>Três confusões derrubam candidatos. Primeira: "vulnerável" e "atacado" são perguntas diferentes, com serviços diferentes. Segunda: patch aplicado não é patch confirmado; só a varredura seguinte diz se a CVE sumiu. Terceira: corrigir a imagem e corrigir o que já roda são tarefas separadas. E o Patch Manager só alcança servidores que o Systems Manager enxerga.</p>
+
+<!-- AS PEÇAS -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>As peças</h2>
+
+<h3>1. Inspector e GuardDuty Runtime Monitoring: o que está vulnerável e o que está sendo atacado</h3>
+<table>
+  <tr><th></th><th>Amazon Inspector</th><th>GuardDuty Runtime Monitoring</th></tr>
+  <tr><td>Pergunta</td><td>O que está <strong>vulnerável</strong>?</td><td>O que está sendo <strong>atacado agora</strong>?</td></tr>
+  <tr><td>Olha</td><td>Pacotes e CVEs em EC2, imagens no ECR e funções Lambda</td><td>Comportamento em execução: "file access, process execution, command line arguments, and network connections"</td></tr>
+  <tr><td>Onde</td><td>EC2 (pelo SSM Agent ou por snapshots do EBS), ECR, Lambda</td><td>EKS, ECS no Fargate e EC2, com um agente de segurança do GuardDuty; EKS no Fargate não é suportado</td></tr>
+  <tr><td>Exemplo</td><td>"A biblioteca de compressão desta instância tem a CVE X"</td><td>"Este contêiner começou a rodar um minerador"</td></tr>
+</table>
+<ul class="clean">
+  <li>A nota do Inspector parte do <strong>CVSS v3.1</strong> e o ajusta ao seu ambiente (alcance de rede, existência de exploit). O conteúdo completo do Inspector está na aula 1.4.</li>
+  <li>O agente do GuardDuty pode ser gerenciado automaticamente: o GuardDuty instala e atualiza o agente por você. Os dois serviços se complementam; na prova, use as palavras do enunciado: "vulnerabilidade conhecida em pacote" é Inspector, "comportamento suspeito em execução" é GuardDuty.</li>
+</ul>
+
+<h3>2. Patch Manager: a oficina</h3>
+<ul class="clean">
+  <li>"Patch Manager automates the process of patching managed nodes": aplica atualizações de segurança e outras. Duas operações: <strong>Scan</strong> (só relata o que falta) e <strong>Install</strong> (instala o que falta). O documento usado é o <code>AWS-RunPatchBaseline</code>, com o parâmetro <code>Operation</code> igual a <code>Scan</code> ou <code>Install</code> e o <code>RebootOption</code> (<code>RebootIfNeeded</code>, o padrão, ou <code>NoReboot</code>).</li>
+  <li>Com <code>NoReboot</code>, os patches ficam como instalados pendentes de reinício, e o nó aparece <strong>não conforme</strong> até reiniciar e ser varrido de novo.</li>
+  <li>A AWS não testa os patches antes de disponibilizá-los, e o Patch Manager não atualiza a versão principal do sistema operacional. Teste num grupo pequeno antes.</li>
+</ul>
+
+<h3>3. Patch baseline: o plano de revisão</h3>
+<ul class="clean">
+  <li>Define quais patches são aprovados. <strong>Predefinidas</strong> (da AWS, como <code>AWS-AmazonLinux2023DefaultPatchBaseline</code> e <code>AWS-DefaultPatchBaseline</code> do Windows) não podem ser alteradas; <strong>personalizadas</strong> dão controle total.</li>
+  <li><strong>Regras de aprovação</strong>: por sistema, produto, classificação (por exemplo, Security) e severidade (por exemplo, Critical e Important), com <strong>espera de aprovação automática</strong> em dias (um patch Critical lançado em 7 de julho com espera de 7 dias é aprovado em 14 de julho) ou uma data de corte.</li>
+  <li>Listas de patches aprovados e rejeitados; se um patch está nas duas, vale a rejeição.</li>
+  <li><strong>Severidade de conformidade</strong>: o nível que o relatório mostra quando um patch aprovado está faltando.</li>
+  <li>Cada nó tem só uma baseline. Nas baselines padrão do Windows, a espera é de 7 dias: para instalar antes disso, crie uma baseline personalizada.</li>
+</ul>
+
+<h3>4. Quando e onde aplicar: patch policy e maintenance window</h3>
+<ul class="clean">
+  <li><strong>Patch policy</strong> (pelo Quick Setup) é o método recomendado: "a single patch policy can define patching schedules and patch baselines for an entire organization, including multiple AWS accounts and all AWS Regions". Aceita horários diferentes para varrer e para instalar, por exemplo varrer todo dia e instalar toda semana.</li>
+  <li><strong>Maintenance window</strong> (janela de manutenção): agenda, duração máxima, alvos e tarefas (Run Command, Automation, Lambda, Step Functions) para ações que podem interromper o serviço. Cada tarefa vale para um único par conta e Região.</li>
+  <li><strong>Conformidade</strong>: o relatório mostra estados como <code>INSTALLED</code> (conforme), <code>MISSING</code>, <code>FAILED</code> e <code>INSTALLED_PENDING_REBOOT</code> (não conformes). Pode ser exportado em CSV para o S3, e o histórico fica no AWS Config. É uma foto do momento, gerada só por operações de patch bem-sucedidas.</li>
+</ul>
+
+<h3>5. Pré-requisito: o servidor precisa ser um nó gerenciado</h3>
+<ul class="clean">
+  <li>SSM Agent instalado (o <code>AWS-RunPatchBaseline</code> pede a versão 2.0.834.0 ou mais nova).</li>
+  <li>Permissão: o instance profile com a política gerenciada <code>AmazonSSMManagedInstanceCore</code>, ou a <strong>Default Host Management Configuration</strong>, que dá a permissão para todas as instâncias da conta na Região (exige IMDSv2, aula 3.8).</li>
+  <li>Rede: saída HTTPS (porta 443) para <code>ssm</code>, <code>ssmmessages</code> e <code>ec2messages</code> da Região, ou interface endpoints da VPC com esses nomes numa sub-rede privada.</li>
+  <li>Se faltar qualquer um dos três, o servidor nem aparece no Systems Manager, e nenhuma patch policy o alcança.</li>
+</ul>
+
+<h3>6. Fechar o ciclo: validação contínua e instâncias que já rodam</h3>
+<ul class="clean">
+  <li><strong>Validar</strong>: depois do patch, o Inspector varre de novo. "When a finding has been remediated, Amazon Inspector categorizes the finding as Closed". Se a falha voltar em até sete dias, o achado é reaberto. A conformidade do Patch Manager diz "instalei"; o achado fechado no Inspector diz "a CVE sumiu".</li>
+  <li><strong>AMI corrigida não corrige quem já roda</strong>. São três tarefas: (a) gerar e testar a AMI nova (aula 3.7); (b) apontar o launch template para ela, criando uma nova versão (launch templates não mudam; ganham versões), ou usar um parâmetro do Parameter Store com <code>resolve:ssm:</code>; (c) substituir ou corrigir as instâncias existentes. A própria documentação avisa: "Running instances are not affected when you change the AMI ID pointed to by the Systems Manager parameter".</li>
+  <li><strong>Instance refresh</strong>: substitui as instâncias de um Auto Scaling group em lotes, a partir da nova versão do launch template, mantendo um percentual mínimo saudável (90% por padrão).</li>
+</ul>
+
+<div class="key">
+  <strong>Ideia central</strong>
+  Inspector acha o que está vulnerável (CVEs em EC2, ECR e Lambda); GuardDuty Runtime Monitoring vê o ataque em execução (EKS, ECS no Fargate, EC2). Patch Manager corrige: baseline decide o que aprovar e com quantos dias de espera, patch policy do Quick Setup cobre a organização e as Regiões com horários de varredura e instalação, e maintenance window controla o horário de tarefas que interrompem. Só alcança nós gerenciados (SSM Agent, <code>AmazonSSMManagedInstanceCore</code> ou Default Host Management, rede até o SSM). Valide com o achado Closed no Inspector. AMI nova exige launch template atualizado e instance refresh.
+</div>
+
+<!-- COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<ol class="clean">
+  <li><strong>Ataque em andamento</strong>: o achado do GuardDuty Runtime Monitoring sobre o minerador vai para o playbook de contenção (aula 2.3), em paralelo ao patch.</li>
+  <li><strong>Servidores invisíveis</strong>: Caio liga a Default Host Management Configuration nas 3 contas e cria os interface endpoints <code>ssm</code>, <code>ssmmessages</code> e <code>ec2messages</code> na VPC privada. Os 15 servidores aparecem.</li>
+  <li><strong>Patch em escala</strong>: uma patch policy no Quick Setup para a organização, com uma baseline personalizada que aprova Security Critical com espera de 0 dias para esta emergência, varredura diária e instalação na madrugada.</li>
+  <li><strong>Auto Scaling group</strong>: nova versão do launch template com a AMI corrigida e instance refresh com mínimo de 90% saudável. As 60 instâncias são trocadas em lotes, sem derrubar o site.</li>
+  <li><strong>Validação</strong>: Caio só fecha o incidente quando os achados da CVE aparecem como Closed no Inspector, e não quando o Patch Manager mostra "instalado".</li>
+</ol>
+
+<h3>Consequências de fazer errado</h3>
+<table>
+  <tr><th>Erro</th><th>O que acontece</th></tr>
+  <tr><td>Usar o Inspector para detectar um ataque em execução</td><td>O minerador roda sem alerta; isso é tarefa do GuardDuty Runtime Monitoring</td></tr>
+  <tr><td>Publicar a AMI nova e não atualizar o launch template</td><td>O Auto Scaling continua criando instâncias com a falha</td></tr>
+  <tr><td>Atualizar o launch template e não fazer instance refresh</td><td>As instâncias antigas seguem vulneráveis</td></tr>
+  <tr><td>Instância sem SSM Agent, role ou rede até o SSM</td><td>Fica fora de qualquer patch policy, sem aviso</td></tr>
+  <tr><td>Instalar com <code>NoReboot</code> e não reiniciar</td><td>Nó segue não conforme e o patch pode não valer</td></tr>
+  <tr><td>Considerar "instalado" como "resolvido"</td><td>Sem o achado Closed no Inspector, não há prova de que a CVE sumiu</td></tr>
+  <tr><td>Instalar em produção sem testar num grupo pequeno</td><td>A AWS não testa os patches; uma atualização pode quebrar a aplicação</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>Patch baseline</dt>
+  <dd>Regras de quais patches aprovar, com espera em dias, listas de aprovados e rejeitados e severidade de conformidade.</dd>
+  <dt>Patch policy</dt>
+  <dd>Configuração do Quick Setup que aplica varredura e instalação na organização inteira, em todas as Regiões.</dd>
+  <dt>Maintenance window</dt>
+  <dd>Janela com agenda e duração para tarefas que podem interromper o serviço.</dd>
+  <dt>AWS-RunPatchBaseline</dt>
+  <dd>Documento do Systems Manager que faz Scan ou Install.</dd>
+  <dt>Default Host Management Configuration</dt>
+  <dd>Configuração que torna as instâncias da conta gerenciáveis pelo SSM sem instance profile em cada uma.</dd>
+  <dt>GuardDuty Runtime Monitoring</dt>
+  <dd>Monitoramento do comportamento em execução por um agente. <span class="avoid">Evite: confundir com varredura de vulnerabilidade.</span></dd>
+  <dt>Instance refresh</dt>
+  <dd>Troca em lotes das instâncias de um Auto Scaling group para a nova versão do launch template.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Uma empresa publicou uma AMI corrigida para uma CVE crítica. Uma semana depois, o Inspector ainda mostra a CVE em todas as instâncias de um Auto Scaling group. Qual é a causa mais provável e a correção?</p>
+  <button data-ok="0">O Inspector está com o banco de CVEs desatualizado; basta suprimir os achados.</button>
+  <button data-ok="1">As instâncias em execução não mudam com a AMI nova; é preciso criar nova versão do launch template com a AMI e fazer um instance refresh.</button>
+  <button data-ok="0">A AMI precisa ser compartilhada com o Inspector.</button>
+  <button data-ok="0">O GuardDuty Runtime Monitoring precisa ser ligado para fechar os achados.</button>
+  <div class="why">Publicar a AMI, apontar o launch template e substituir as instâncias são tarefas separadas. O instance refresh troca as instâncias em lotes.</div>
+</div>
+
+<div class="q">
+  <p>2. Uma organização com 50 contas e 4 Regiões quer varrer patches todos os dias e instalar aos domingos, com o mínimo de configuração. O que usar?</p>
+  <button data-ok="0">Uma maintenance window em cada conta e Região.</button>
+  <button data-ok="0">Uma função Lambda que chama Run Command em cada conta.</button>
+  <button data-ok="1">Uma patch policy do Quick Setup para a organização, com agendas diferentes para varredura e instalação.</button>
+  <button data-ok="0">Regras do AWS Config com remediação automática em cada Região.</button>
+  <div class="why">A patch policy é o método recomendado: uma só configuração cobre contas e Regiões da organização e aceita horários diferentes para Scan e Install. Cada tarefa de maintenance window vale para um único par conta e Região.</div>
+</div>
+
+<div class="q">
+  <p>3. Vinte instâncias numa sub-rede privada sem saída para a internet não aparecem no Systems Manager, embora tenham o SSM Agent e o instance profile com AmazonSSMManagedInstanceCore. O que falta?</p>
+  <button data-ok="0">Abrir a porta 22 no security group.</button>
+  <button data-ok="0">Uma maintenance window com essas instâncias como alvo.</button>
+  <button data-ok="0">Uma patch baseline personalizada.</button>
+  <button data-ok="1">Interface endpoints da VPC para ssm, ssmmessages e ec2messages.</button>
+  <div class="why">Um nó gerenciado precisa de agente, permissão e caminho de rede até o Systems Manager. Sem internet, o caminho são os interface endpoints.</div>
+</div>
+
+<div class="q">
+  <p>4. A equipe quer saber, em tempo real, se algum contêiner do EKS está executando processos estranhos ou abrindo conexões suspeitas. Qual serviço atende?</p>
+  <button data-ok="1">GuardDuty Runtime Monitoring, com o agente de segurança gerenciado automaticamente.</button>
+  <button data-ok="0">Amazon Inspector com varredura do ECR.</button>
+  <button data-ok="0">Patch Manager com conformidade exportada para o S3.</button>
+  <button data-ok="0">EC2 Image Builder com componente STIG.</button>
+  <div class="why">O Runtime Monitoring observa execução de processos, acesso a arquivos e conexões de rede. O Inspector aponta vulnerabilidades conhecidas, não comportamento.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03-domain3.html">SCS-C03 exam guide, Content Domain 3: Infrastructure Security</a> (início do guia: <a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03.html">exam guide</a>). Tarefa 3.2, habilidades 3.2.3 e 3.2.4.</li>
+  <li>Patch Manager: <a href="https://docs.aws.amazon.com/systems-manager/latest/userguide/patch-manager.html">overview</a>, <a href="https://docs.aws.amazon.com/systems-manager/latest/userguide/patch-manager-predefined-and-custom-patch-baselines.html">predefined and custom baselines</a>, <a href="https://docs.aws.amazon.com/systems-manager/latest/userguide/patch-manager-policies.html">patch policies</a>, <a href="https://docs.aws.amazon.com/systems-manager/latest/userguide/patch-manager-about-aws-runpatchbaseline.html">AWS-RunPatchBaseline</a> e <a href="https://docs.aws.amazon.com/systems-manager/latest/userguide/patch-manager-compliance-states.html">compliance states</a>. <span class="next">Leia a seguir</span></li>
+  <li>Systems Manager: <a href="https://docs.aws.amazon.com/systems-manager/latest/userguide/maintenance-windows.html">maintenance windows</a>, <a href="https://docs.aws.amazon.com/systems-manager/latest/userguide/setup-instance-permissions.html">instance permissions</a> e <a href="https://docs.aws.amazon.com/systems-manager/latest/userguide/setup-create-vpc.html">VPC endpoints</a>.</li>
+  <li>GuardDuty: <a href="https://docs.aws.amazon.com/guardduty/latest/ug/runtime-monitoring.html">Runtime Monitoring</a> e <a href="https://docs.aws.amazon.com/guardduty/latest/ug/how-does-runtime-monitoring-work.html">how it works</a>.</li>
+  <li>Inspector: <a href="https://docs.aws.amazon.com/inspector/latest/user/findings-understanding.html">understanding findings</a>, <a href="https://docs.aws.amazon.com/inspector/latest/user/findings-understanding-score.html">Inspector score</a> e <a href="https://docs.aws.amazon.com/inspector/latest/user/scanning-resources.html">scanning resources</a>.</li>
+  <li>EC2: <a href="https://docs.aws.amazon.com/autoscaling/ec2/userguide/asg-instance-refresh.html">instance refresh</a>, <a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/manage-launch-template-versions.html">launch template versions</a> e <a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-systems-manager-parameter-to-find-AMI.html">AMI por parâmetro do Systems Manager</a>.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>
