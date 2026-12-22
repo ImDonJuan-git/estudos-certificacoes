@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>3.1 Rede: conectividade híbrida | SCS-C03</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; margin: 0 0 18px; }
+  pre .cm { color: #8C9BAB; } pre .kw { color: #9DB8E8; } pre .st { color: #E2C59A; }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  svg .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, pre, .box { break-inside: avoid; }
+  }
+</style>
+<style id="tl-css">.tempo-leitura{color:#5B6875;font-size:14px;margin:-4px 0 18px}</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">SCS-C03</a> / Domínio 3 / 3.1</p>
+<h1>3.1 Rede: conectividade híbrida</h1>
+<p class="tempo-leitura">Tempo de leitura: cerca de 11 min</p>
+<p class="promise">Ligar o escritório ou o datacenter da empresa à AWS pode ser feito por um túnel cifrado pela internet, por um cabo dedicado ou, para cada funcionário, sem VPN nenhuma. Esta aula ensina as opções, qual é cifrada e qual não é, e as peças de rede que aparecem junto: NAT, peering, DNS da VPC e Transit Gateway.</p>
+
+<div class="box">
+  <strong>O que o guia oficial do exame pede aqui</strong>
+  <p>Domínio 3 (Segurança de Infraestrutura), tarefa 3.3 de rede. Habilidade 3.3.2: conectividade híbrida e entre nuvens segura (Site-to-Site VPN, Direct Connect, MACsec). Habilidade 3.3.3: comunicação híbrida com o AWS Verified Access.</p>
+</div>
+
+<figure aria-label="Mapa da aula: escritório ligado à AWS por VPN pela internet, por Direct Connect, e funcionários por Client VPN ou Verified Access">
+<svg viewBox="0 0 720 240" role="img">
+  <defs>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+  </defs>
+  <rect x="10" y="40" width="150" height="70" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="85" y="70" text-anchor="middle" font-size="13" fill="#263444">Datacenter</text>
+  <text x="85" y="90" text-anchor="middle" font-size="12" fill="#4A5D72">customer gateway</text>
+  <rect x="10" y="150" width="150" height="70" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="85" y="180" text-anchor="middle" font-size="13" fill="#263444">Funcionário</text>
+  <text x="85" y="200" text-anchor="middle" font-size="12" fill="#4A5D72">notebook</text>
+  <rect x="230" y="14" width="210" height="44" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="335" y="41" text-anchor="middle" font-size="12" fill="#2F8A5B">Site-to-Site VPN: IPsec</text>
+  <rect x="230" y="70" width="210" height="44" rx="4" fill="#FBE6E3" stroke="#B83A31"/>
+  <text x="335" y="97" text-anchor="middle" font-size="12" fill="#B83A31">Direct Connect: sem cifra</text>
+  <rect x="230" y="150" width="210" height="32" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="335" y="171" text-anchor="middle" font-size="12" fill="#2F8A5B">Client VPN: TLS</text>
+  <rect x="230" y="190" width="210" height="32" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="335" y="211" text-anchor="middle" font-size="12" fill="#2F8A5B">Verified Access: sem VPN</text>
+  <rect x="510" y="60" width="200" height="120" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="610" y="96" text-anchor="middle" font-size="13" fill="#5B4630">AWS</text>
+  <text x="610" y="118" text-anchor="middle" font-size="12" fill="#5B4630">VGW ou Transit Gateway</text>
+  <text x="610" y="140" text-anchor="middle" font-size="12" fill="#5B4630">VPCs e aplicações</text>
+  <line x1="160" y1="66" x2="228" y2="36" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="160" y1="84" x2="228" y2="92" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="160" y1="180" x2="228" y2="166" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="160" y1="192" x2="228" y2="206" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="440" y1="36" x2="508" y2="90" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="440" y1="92" x2="508" y2="110" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="440" y1="166" x2="508" y2="140" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="440" y1="206" x2="508" y2="160" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 7 palavras</strong>
+  <dl>
+    <dt>On-premises</dt>
+    <dd>"Nas próprias instalações": o datacenter ou o escritório da empresa, fora da AWS.</dd>
+    <dt>VPN (Virtual Private Network)</dt>
+    <dd>Rede privada virtual: um túnel cifrado por dentro de uma rede pública, como a internet.</dd>
+    <dt>IPsec</dt>
+    <dd>O conjunto de protocolos que cifra o tráfego da VPN entre redes.</dd>
+    <dt>Virtual private gateway (VGW) e customer gateway</dt>
+    <dd>As duas pontas da VPN: o VGW fica do lado da AWS, preso a uma VPC; o customer gateway é o equipamento ou software do lado da empresa.</dd>
+    <dt>BGP e ASN</dt>
+    <dd>O BGP (Border Gateway Protocol) é o protocolo que troca rotas entre redes; o ASN (Autonomous System Number) é o número que identifica cada rede nessa conversa.</dd>
+    <dt>MACsec</dt>
+    <dd>Criptografia na camada 2 (a do cabo e da placa de rede), ponto a ponto entre dois equipamentos.</dd>
+    <dt>Zero trust (confiança zero)</dt>
+    <dd>Ninguém é confiável só por estar "dentro da rede": cada acesso é conferido pela identidade e pelo estado do dispositivo.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>A analogia</h2>
+<h3>Levar documentos da matriz para o cofre</h3>
+<p>Uma empresa precisa levar documentos da matriz até um cofre alugado. Pode mandar por um <strong>carro-forte pela estrada pública</strong>: blindado, mas sujeito ao trânsito. Pode alugar uma <strong>estrada particular</strong> só dela: rápida e estável, mas <strong>sem blindagem</strong>; quem quiser segurança coloca uma <strong>blindagem no próprio caminhão</strong> ou manda o carro-forte por dentro da estrada particular. Para cada funcionário, há duas opções: um <strong>crachá com túnel próprio</strong> até o cofre, ou uma <strong>portaria inteligente</strong> que, a cada entrada, confere quem é a pessoa e se ela está com o uniforme em ordem, sem túnel nenhum.</p>
+<table>
+  <tr><th>Na empresa</th><th>Na AWS</th></tr>
+  <tr><td>Carro-forte pela estrada pública</td><td>Site-to-Site VPN: IPsec pela internet</td></tr>
+  <tr><td>Estrada particular sem blindagem</td><td>Direct Connect: link dedicado, sem criptografia por padrão</td></tr>
+  <tr><td>Blindagem no caminhão</td><td>MACsec no Direct Connect</td></tr>
+  <tr><td>Carro-forte dentro da estrada particular</td><td>VPN IPsec sobre o Direct Connect</td></tr>
+  <tr><td>Crachá com túnel próprio</td><td>Client VPN</td></tr>
+  <tr><td>Portaria que confere pessoa e uniforme</td><td>Verified Access: identidade e postura do dispositivo, sem VPN</td></tr>
+</table>
+
+<!-- CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>A migração da Mangaba Seguros</h3>
+<p>A seguradora fictícia Mangaba está levando sistemas para a AWS e precisa: ligar o datacenter de Campinas às VPCs com um link estável e de alta capacidade, cifrado porque trafega dados de apólices; ligar três filiais entre si e à AWS sem gastar muito; dar a 400 corretores acesso ao portal interno de cotações sem VPN, exigindo notebook com antivírus ativo; e organizar 15 VPCs que hoje se ligam por peering uma a uma. A arquiteta de redes Paula cuida do desenho.</p>
+
+<!-- O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></svg></span>Por que é difícil</h2>
+<p>A pegadinha mais famosa do domínio: o Direct Connect parece seguro por ser "privado", mas não cifra nada por padrão. As opções de cifrar têm limites diferentes (MACsec só em conexões dedicadas de certas velocidades). Peering não é transitivo, então 15 VPCs viram uma teia. E detalhes de configuração, como propagação de rotas e atributos de DNS, fazem a conexão "existir" sem funcionar. Na prova, as frases-chave são "criptografar o Direct Connect", "sem VPN, considerando o dispositivo" e "conectar muitas VPCs".</p>
+
+<!-- AS PEÇAS -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>As peças</h2>
+
+<h3>1. Site-to-Site VPN</h3>
+<ul class="clean">
+  <li>Conexões IPsec; "each VPN connection includes two VPN tunnels" (cada conexão tem dois túneis, cada um com IP público próprio) para alta disponibilidade.</li>
+  <li>Do lado da AWS, termina num <strong>virtual private gateway</strong> ou num <strong>Transit Gateway</strong>; do lado da empresa, no <strong>customer gateway</strong>. Se ele estiver atrás de NAT com NAT-T (NAT traversal), usa-se o IP público do NAT.</li>
+  <li>Banda padrão de até <strong>1,25 Gbps por túnel</strong>; túneis de banda larga (até 5 Gbps) só com Transit Gateway ou Cloud WAN, não com VGW. Para mais, ECMP (vários caminhos de mesmo custo) entre várias conexões.</li>
+  <li>Configuração que cai: <strong>habilitar a propagação de rotas</strong> do VGW nas route tables das sub-redes, e liberar no security group o que for testar (SSH, RDP, ICMP para ping). O ASN do VGW precisa ser diferente do ASN do customer gateway.</li>
+  <li><strong>VPN CloudHub</strong>: um único VGW com várias conexões, uma por filial, roteamento dinâmico por BGP e um ASN único por customer gateway; as filiais conversam entre si pelo hub, sem faixas de IP sobrepostas.</li>
+</ul>
+
+<h3>2. Direct Connect</h3>
+<ul class="clean">
+  <li><strong>Sem cifra por padrão:</strong> "AWS Direct Connect does not encrypt your traffic that is in transit by default".</li>
+  <li><strong>MACsec</strong>: em conexões <strong>dedicadas</strong> de <strong>10, 100 e 400 Gbps</strong>, em pontos de presença selecionados; não funciona em conexões hospedadas (hosted). É ponto a ponto, entre dois equipamentos, na camada 2: não é criptografia de ponta a ponta.</li>
+  <li><strong>VPN IPsec sobre o Direct Connect</strong>: combinar a conexão dedicada com a Site-to-Site VPN dá uma conexão privada cifrada com IPsec.</li>
+  <li><strong>Tipos de conexão</strong>: dedicada (1, 10, 100 ou 400 Gbps) ou hospedada por um parceiro (de 50 Mbps a 25 Gbps).</li>
+  <li><strong>Interfaces virtuais (VIF)</strong>: privada (VPC com IPs privados), pública (serviços públicos da AWS, como o S3) e de trânsito (Transit Gateways por meio de um Direct Connect gateway).</li>
+  <li><strong>Direct Connect gateway</strong>: com uma VIF privada, alcança VGWs de várias contas e Regiões.</li>
+  <li><strong>Resiliência</strong>: o kit de resiliência tem o modelo "Maximum resiliency", com conexões dedicadas em vários locais, para um SLA de 99,99%.</li>
+</ul>
+
+<h3>3. Client VPN e Verified Access</h3>
+<table>
+  <tr><th></th><th>Client VPN</th><th>Verified Access</th></tr>
+  <tr><td>O que é</td><td>VPN por usuário, baseada em OpenVPN, com conexões TLS cifradas</td><td>Acesso a aplicações "without requiring the use of a virtual private network" (sem VPN)</td></tr>
+  <tr><td>Autenticação</td><td>Active Directory, mútua por certificado, ou SAML (single sign-on); a mútua pode ser combinada com uma das outras. O servidor precisa de certificado no ACM</td><td>Um provedor de identidade (IAM Identity Center ou compatível com OpenID Connect) e vários de dispositivo (CrowdStrike, Jamf, JumpCloud)</td></tr>
+  <tr><td>Autorização</td><td>Regras de autorização por rede de destino e grupo; por padrão, nega</td><td>Políticas escritas em <strong>Cedar</strong>, avaliadas a cada requisição; por padrão, nega tudo</td></tr>
+  <tr><td>Extras</td><td>Rotas e redes de destino</td><td>Integra com o AWS WAF, registra cada tentativa de acesso; para aplicações que não são web, há um cliente de conectividade no dispositivo</td></tr>
+</table>
+<p>Regra de bolso: acesso de funcionários a aplicações internas, sem VPN, considerando o estado do dispositivo, é Verified Access.</p>
+
+<h3>4. NAT, bastion e peering</h3>
+<ul class="clean">
+  <li><strong>NAT gateway</strong>: o público fica numa sub-rede pública, com Elastic IP, e sai pelo internet gateway. "You cannot associate security groups with NAT gateways" (não aceita security group). Escala até 100 Gbps. Para resiliência, um por zona de disponibilidade. Há agora também o NAT gateway <strong>regional</strong>, que se expande sozinho pelas zonas. A <strong>NAT instance</strong> aceita security group e pode ser bastion, mas você cuida de tudo, inclusive do failover por script.</li>
+  <li><strong>Bastion host</strong>: na sub-rede pública, com SSH aberto só para a faixa da empresa; as instâncias privadas aceitam o security group do bastion. Hoje o Session Manager dispensa o bastion (aula 3.10).</li>
+  <li><strong>VPC peering</strong>: um para um, <strong>não transitivo</strong>, sem faixas de IP sobrepostas, com rotas manuais dos dois lados; funciona entre contas e Regiões; dá para referenciar o security group da VPC par se estiverem na mesma Região.</li>
+</ul>
+
+<h3>5. DNS da VPC e Transit Gateway</h3>
+<ul class="clean">
+  <li><code>enableDnsSupport</code> (padrão verdadeiro) liga o Resolver em <code>169.254.169.253</code> ou na base da VPC mais dois; <code>enableDnsHostnames</code> vem falso, exceto na VPC padrão. Zonas privadas do Route 53 e DNS privado de interface endpoints <strong>exigem os dois verdadeiros</strong>.</li>
+  <li><strong>Transit Gateway</strong>: "a Regional virtual router" (um roteador virtual regional) entre VPCs e redes locais; todos os anexos podem rotear entre si; peering entre Regiões; <strong>route tables</strong> próprias para isolar grupos de anexos; compartilhável com outras contas pelo AWS RAM; ECMP na maioria dos anexos; e é o que roteia multicast entre sub-redes de VPCs anexadas.</li>
+</ul>
+
+<div class="key">
+  <strong>Ideia central</strong>
+  Site-to-Site VPN: IPsec pela internet, dois túneis, até 1,25 Gbps por túnel, propagação de rotas. Direct Connect: dedicado e estável, mas sem criptografia; cifre com MACsec (dedicadas de 10, 100 e 400 Gbps, camada 2) ou VPN IPsec sobre o DX. Client VPN: OpenVPN e TLS por usuário. Verified Access: sem VPN, por identidade e dispositivo, políticas em Cedar. Muitas VPCs: Transit Gateway com route tables (peering não é transitivo). DNS privado precisa dos dois atributos ligados.
+</div>
+
+<!-- COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<table>
+  <tr><th>Necessidade</th><th>Solução de Paula</th></tr>
+  <tr><td>Datacenter, alta capacidade e cifrado</td><td>Duas conexões dedicadas de 10 Gbps em locais diferentes, com MACsec; VIF de trânsito até o Transit Gateway</td></tr>
+  <tr><td>Três filiais, baixo custo</td><td>Site-to-Site VPN de cada filial num VGW, em CloudHub, com ASNs únicos e BGP</td></tr>
+  <tr><td>400 corretores, sem VPN, com antivírus ativo</td><td>Verified Access com o IAM Identity Center e um provedor de dispositivo; política Cedar exige grupo "corretores" e postura do dispositivo; WAF integrado</td></tr>
+  <tr><td>15 VPCs em teia de peering</td><td>Transit Gateway compartilhado pelo RAM, com route tables separando produção e testes</td></tr>
+</table>
+
+<h3>Consequências de fazer errado</h3>
+<table>
+  <tr><th>Erro</th><th>O que acontece</th></tr>
+  <tr><td>Assumir que o Direct Connect é cifrado</td><td>Dados sensíveis trafegam em claro no link</td></tr>
+  <tr><td>Planejar MACsec numa conexão hospedada</td><td>Não é suportado</td></tr>
+  <tr><td>Esquecer a propagação de rotas da VPN</td><td>O túnel sobe, mas o tráfego não chega</td></tr>
+  <tr><td>Esperar trânsito pelo peering (A fala com C via B)</td><td>Não funciona; peering não é transitivo</td></tr>
+  <tr><td>Zona privada do Route 53 com <code>enableDnsHostnames</code> desligado</td><td>A resolução privada não funciona</td></tr>
+  <tr><td>Tentar pôr security group no NAT gateway</td><td>Não é possível; controle no recurso de trás</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>Site-to-Site VPN</dt>
+  <dd>Túnel IPsec entre a rede da empresa e a AWS, com dois túneis por conexão.</dd>
+  <dt>Direct Connect</dt>
+  <dd>Link dedicado à AWS, sem criptografia por padrão. <span class="avoid">Evite: "privado, logo cifrado".</span></dd>
+  <dt>MACsec</dt>
+  <dd>Criptografia de camada 2 em conexões dedicadas de 10, 100 e 400 Gbps.</dd>
+  <dt>VPN CloudHub</dt>
+  <dd>Várias VPNs num só VGW, em hub, para filiais conversarem.</dd>
+  <dt>Verified Access</dt>
+  <dd>Acesso zero trust sem VPN, por identidade e dispositivo, com políticas Cedar.</dd>
+  <dt>Transit Gateway</dt>
+  <dd>Roteador regional que liga muitas VPCs e redes locais, com route tables para segmentar.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Uma empresa usa uma conexão dedicada de 100 Gbps do Direct Connect e precisa cifrar o tráfego na camada 2, com alto desempenho. O que usar?</p>
+  <button data-ok="0">Nada: o Direct Connect já é cifrado.</button>
+  <button data-ok="1">MACsec na conexão dedicada, num local que o suporte.</button>
+  <button data-ok="0">TLS no Transit Gateway.</button>
+  <button data-ok="0">Client VPN.</button>
+  <div class="why">O Direct Connect não cifra por padrão. MACsec cifra na camada 2 em conexões dedicadas de 10, 100 e 400 Gbps em locais selecionados.</div>
+</div>
+
+<div class="q">
+  <p>2. Os funcionários precisam acessar aplicações internas sem VPN, e o acesso deve considerar a identidade e o estado de segurança do notebook a cada requisição. Qual serviço atende?</p>
+  <button data-ok="0">Client VPN com autenticação por certificado.</button>
+  <button data-ok="0">Site-to-Site VPN.</button>
+  <button data-ok="1">AWS Verified Access, com provedores de identidade e de dispositivo.</button>
+  <button data-ok="0">VPC peering.</button>
+  <div class="why">O Verified Access dá acesso sem VPN, avalia cada requisição e usa provedores de identidade e de dispositivo, com políticas em Cedar.</div>
+</div>
+
+<div class="q">
+  <p>3. Uma Site-to-Site VPN está com os dois túneis ativos, mas as instâncias da VPC não alcançam a rede local. O que verificar primeiro?</p>
+  <button data-ok="1">Se a propagação de rotas do virtual private gateway está habilitada nas route tables das sub-redes.</button>
+  <button data-ok="0">Se o NAT gateway tem security group.</button>
+  <button data-ok="0">Se o Direct Connect tem MACsec.</button>
+  <button data-ok="0">Se o enableDnsHostnames está ligado.</button>
+  <div class="why">Com os túneis ativos, faltam as rotas: é preciso propagar as rotas da VPN nas route tables (e liberar no security group o tráfego de teste).</div>
+</div>
+
+<div class="q">
+  <p>4. Uma empresa tem 20 VPCs que precisam se comunicar, com separação entre produção e testes, e quer evitar a complexidade de dezenas de peerings. O que usar?</p>
+  <button data-ok="0">VPC peering em malha completa.</button>
+  <button data-ok="0">Um NAT gateway por VPC.</button>
+  <button data-ok="0">VPN CloudHub.</button>
+  <button data-ok="1">Um Transit Gateway com route tables separando produção e testes.</button>
+  <div class="why">O Transit Gateway é um roteador regional central; route tables próprias isolam grupos de anexos. Peering não é transitivo e vira uma teia.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03-domain3.html">SCS-C03 exam guide, Content Domain 3: Infrastructure Security</a> (início do guia: <a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03.html">exam guide</a>). Tarefa 3.3, habilidades 3.3.2 e 3.3.3.</li>
+  <li><a href="https://docs.aws.amazon.com/vpn/latest/s2svpn/VPC_VPN.html">Site-to-Site VPN</a>, <a href="https://docs.aws.amazon.com/vpn/latest/s2svpn/VPNTunnels.html">tunnels</a>, <a href="https://docs.aws.amazon.com/vpn/latest/s2svpn/SetUpVPNConnections.html">setup</a> e <a href="https://docs.aws.amazon.com/vpn/latest/s2svpn/VPN_CloudHub.html">VPN CloudHub</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/directconnect/latest/UserGuide/Welcome.html">What is Direct Connect?</a>, <a href="https://docs.aws.amazon.com/directconnect/latest/UserGuide/encryption-in-transit.html">encryption in transit</a>, <a href="https://docs.aws.amazon.com/directconnect/latest/UserGuide/MACsec.html">MACsec</a>, <a href="https://docs.aws.amazon.com/directconnect/latest/UserGuide/dedicated_connection.html">dedicated</a>, <a href="https://docs.aws.amazon.com/directconnect/latest/UserGuide/hosted_connection.html">hosted</a> e <a href="https://docs.aws.amazon.com/directconnect/latest/UserGuide/resiliency_toolkit.html">resiliency toolkit</a>. <span class="next">Leia a seguir</span></li>
+  <li><a href="https://docs.aws.amazon.com/vpn/latest/clientvpn-admin/what-is.html">Client VPN</a>, <a href="https://docs.aws.amazon.com/vpn/latest/clientvpn-admin/client-authentication.html">authentication</a> e <a href="https://docs.aws.amazon.com/vpn/latest/clientvpn-admin/cvpn-working-rules.html">authorization rules</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/verified-access/latest/ug/what-is-verified-access.html">What is Verified Access?</a>, <a href="https://docs.aws.amazon.com/verified-access/latest/ug/user-trust.html">user trust</a>, <a href="https://docs.aws.amazon.com/verified-access/latest/ug/device-trust.html">device trust</a>, <a href="https://docs.aws.amazon.com/verified-access/latest/ug/auth-policies.html">policies (Cedar)</a> e <a href="https://docs.aws.amazon.com/verified-access/latest/ug/waf-integration.html">WAF integration</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html">NAT gateways</a>, <a href="https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-comparison.html">NAT comparison</a>, <a href="https://docs.aws.amazon.com/vpc/latest/peering/vpc-peering-basics.html">VPC peering basics</a> e <a href="https://docs.aws.amazon.com/vpc/latest/userguide/AmazonDNS-concepts.html">DNS attributes</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/vpc/latest/tgw/how-transit-gateways-work.html">How transit gateways work</a>, <a href="https://docs.aws.amazon.com/vpc/latest/tgw/tgw-transit-gateways.html">transit gateways (RAM)</a> e <a href="https://docs.aws.amazon.com/vpc/latest/tgw/tgw-multicast-overview.html">multicast</a>.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>
