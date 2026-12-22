@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>5.8 Ciclo de vida, retenção e backup | SCS-C03</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  .note { color: var(--muted); font-size: 14.5px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, .box { break-inside: avoid; }
+  }
+</style>
+<style id="tl-css">.tempo-leitura{color:#5B6875;font-size:14px;margin:-4px 0 18px}</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">SCS-C03</a> / Domínio 5 / 5.8</p>
+<h1>5.8 Ciclo de vida, retenção e backup</h1>
+<p class="tempo-leitura">Tempo de leitura: cerca de 15 min</p>
+<p class="promise">Guardar demais custa caro; guardar de menos descumpre a lei; e um backup que o invasor consegue apagar não salva ninguém. Esta aula mostra como mover e apagar dados com regras de ciclo de vida, como fazer cópias com o AWS Backup, o DLM e a replicação do S3, e como deixar essas cópias fora do alcance de um ransomware.</p>
+
+<div class="box">
+  <strong>O que o guia oficial do exame pede aqui</strong>
+  <p>Domínio 5, tarefa 5.2: "Design and implement controls for data at rest" (projetar e implementar controles para dados em repouso). Habilidade 5.2.3: ciclo de vida e retenção (S3 Lifecycle, Object Lock, EFS Lifecycle, backups do FSx for Lustre). Habilidade 5.2.4: replicação e backup seguros (Data Lifecycle Manager, AWS Backup, proteção contra ransomware, DataSync).</p>
+</div>
+
+<figure aria-label="Mapa da aula: dados da conta de produção seguem para armazenamento mais barato e para cópias travadas em outra conta e Região">
+<svg viewBox="0 0 720 240" role="img">
+  <defs>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+  </defs>
+  <rect x="10" y="80" width="190" height="80" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="105" y="112" text-anchor="middle" font-size="13" fill="#1B2632">Conta de produção</text>
+  <text x="105" y="134" text-anchor="middle" font-size="11" fill="#4A5D72">S3, EBS, RDS, EFS</text>
+  <rect x="290" y="20" width="190" height="60" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="385" y="46" text-anchor="middle" font-size="12" fill="#263444">Ciclo de vida</text>
+  <text x="385" y="66" text-anchor="middle" font-size="11" fill="#4A5D72">classe barata, depois apaga</text>
+  <rect x="290" y="160" width="190" height="60" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="385" y="186" text-anchor="middle" font-size="12" fill="#5B4630">AWS Backup</text>
+  <text x="385" y="206" text-anchor="middle" font-size="11" fill="#5B4630">plano por tag</text>
+  <rect x="560" y="150" width="150" height="80" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="635" y="180" text-anchor="middle" font-size="12" fill="#2F8A5B">Cofre travado</text>
+  <text x="635" y="202" text-anchor="middle" font-size="11" fill="#2F8A5B">outra conta e Região</text>
+  <line x1="200" y1="105" x2="288" y2="60" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ab)"/>
+  <line x1="200" y1="135" x2="288" y2="180" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ab)"/>
+  <line x1="480" y1="190" x2="558" y2="190" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ab)"/>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 7 palavras</strong>
+  <dl>
+    <dt>Ciclo de vida (lifecycle)</dt>
+    <dd>Regras automáticas que mudam um dado de classe de armazenamento ou o apagam depois de um tempo.</dd>
+    <dt>Retenção</dt>
+    <dd>Por quanto tempo um dado precisa ficar guardado, muitas vezes por contrato ou lei.</dd>
+    <dt>Backup</dt>
+    <dd>Cópia de segurança de um momento, para restaurar se o original se perder.</dd>
+    <dt>Ponto de recuperação (recovery point)</dt>
+    <dd>Cada backup guardado: snapshot, cópia de tabela, de arquivo.</dd>
+    <dt>Vault (cofre de backup)</dt>
+    <dd>Recipiente do AWS Backup onde os pontos de recuperação ficam guardados.</dd>
+    <dt>Replicação</dt>
+    <dd>Cópia automática e contínua de objetos de um bucket para outro.</dd>
+    <dt>RPO e RTO (Recovery Point Objective e Recovery Time Objective)</dt>
+    <dd>Quanto dado dá para perder (RPO) e quanto tempo dá para ficar parado (RTO) num desastre (aula 2.13).</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg></span>A analogia</h2>
+<h3>O arquivo de uma empresa antiga</h3>
+<p>Uma empresa guarda papéis. Os do mês ficam no escritório, à mão. Depois de um tempo, uma <strong>regra da casa</strong> manda as caixas para o depósito barato no subsolo e, passado o prazo legal, para a trituradora. Toda noite, um funcionário tira <strong>fotocópias</strong> dos documentos importantes, segundo uma lista de etiquetas coloridas, e as leva para um <strong>cofre em outro prédio</strong>. O cofre tem fechadura de tempo: nem o dono da empresa abre antes da data. E existe ainda uma cópia num <strong>cofre de banco</strong>, que a empresa não administra, mas pode usar mesmo se o escritório pegar fogo.</p>
+<table>
+  <tr><th>Na empresa</th><th>Na AWS</th></tr>
+  <tr><td>Regra que manda caixas para o subsolo e depois tritura</td><td>S3 Lifecycle e EFS Lifecycle</td></tr>
+  <tr><td>Fotocópias noturnas por etiqueta</td><td>Plano do AWS Backup que escolhe recursos por tag</td></tr>
+  <tr><td>Cofre em outro prédio</td><td>Cópia para outra conta e outra Região</td></tr>
+  <tr><td>Fechadura de tempo</td><td>Backup Vault Lock em modo Compliance</td></tr>
+  <tr><td>Cofre de banco que outros podem abrir para você</td><td>Logically air-gapped vault compartilhado pelo AWS RAM</td></tr>
+  <tr><td>Fotocópia simultânea de cada papel novo</td><td>Replicação do S3</td></tr>
+</table>
+
+<!-- CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>O laboratório Bem-te-vi</h3>
+<p>O laboratório fictício Bem-te-vi guarda 40 TB de laudos em PDF no S3, roda o sistema de pedidos em EC2 com volumes EBS e um banco RDS, e guarda imagens de exames num EFS. Os laudos precisam ser guardados por 5 anos e quase ninguém abre um laudo com mais de 60 dias. Hoje há snapshots manuais, feitos quando alguém lembra, todos na mesma conta. Uma auditoria mostra duas coisas: a conta de armazenamento cresce 20% ao ano, e uma credencial de administrador vazada poderia apagar os dados e os snapshots de uma vez. O engenheiro Caio recebe as duas tarefas.</p>
+
+<!-- O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></svg></span>O que quebra e por quê</h2>
+<ul class="clean">
+  <li><strong>Custo</strong>: laudos de 4 anos atrás pagam o preço da classe mais cara, e ninguém apaga os de mais de 5 anos.</li>
+  <li><strong>Backup que depende de alguém lembrar</strong>: há dias sem cópia nenhuma.</li>
+  <li><strong>Backup no mesmo lugar do original</strong>: quem invade a conta apaga os dois. É o primeiro passo de um ransomware.</li>
+  <li><strong>Backup nunca testado</strong>: ninguém sabe se a restauração funciona nem quanto tempo leva.</li>
+</ul>
+
+<!-- AS PEÇAS -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>As peças</h2>
+
+<h3>1. S3 Lifecycle</h3>
+<p>Uma configuração de ciclo de vida tem até 1.000 regras por bucket. Cada regra escolhe objetos por prefixo, tags ou tamanho e faz dois tipos de ação: <strong>transição</strong> (mudar de classe) e <strong>expiração</strong> (apagar). As regras valem também para objetos que já existiam.</p>
+<ul class="clean">
+  <li><strong>Bucket versionado</strong>: transição e expiração comuns agem só na versão <strong>atual</strong>; a expiração ali cria um delete marker em vez de apagar. Para versões antigas existem <code>NoncurrentVersionTransition</code> e <code>NoncurrentVersionExpiration</code>, que apagam de vez.</li>
+  <li><strong>Limpeza</strong>: <code>AbortIncompleteMultipartUpload</code> remove envios em partes que nunca terminaram (a expiração comum não os remove), e <code>ExpiredObjectDeleteMarker</code> tira marcadores que ficaram sozinhos.</li>
+  <li><strong>Durações mínimas</strong>: Glacier Instant Retrieval e Flexible Retrieval cobram no mínimo 90 dias, e Deep Archive 180 dias; sair antes custa o resto do prazo. Desde setembro de 2024, objetos menores que 128 KB não mudam de classe por padrão.</li>
+  <li><strong>Com Object Lock</strong>: o ciclo de vida não apaga uma versão travada (aula 5.7). A combinação clássica é "Object Lock retém por 5 anos, o ciclo de vida apaga depois".</li>
+</ul>
+
+<h3>2. EFS Lifecycle e backups do FSx for Lustre</h3>
+<ul class="clean">
+  <li><strong>EFS</strong>: tem três classes, Standard, Infrequent Access (IA) e Archive. Por padrão, arquivo sem acesso há 30 dias vai para IA e há 90 dias vai para Archive. Por padrão ele <strong>não volta</strong> para Standard quando é lido; para cargas sensíveis a latência, configure a volta "no primeiro acesso".</li>
+  <li><strong>EFS Replication</strong>: mantém uma cópia do file system em outra Região ou na mesma, com RPO de 15 minutos para a maioria dos file systems; num desastre você faz o failover para a cópia e, depois, o failback. Várias zonas de disponibilidade dão alta disponibilidade; outra Região é recuperação de desastre.</li>
+  <li><strong>FSx for Lustre</strong>: backups automáticos diários com retenção de 0 a 90 dias (padrão 0, ou seja, desligado), e backups manuais que nunca expiram. Só file systems persistentes que não estão ligados a um repositório S3; file systems scratch não têm backup.</li>
+</ul>
+
+<h3>3. Data Lifecycle Manager (DLM)</h3>
+<p>O Amazon Data Lifecycle Manager automatiza criar, guardar e apagar snapshots de EBS e AMIs apoiadas em EBS, inclusive cópias para outras Regiões e contas para recuperação de desastre. Ele <strong>não gerencia</strong> snapshots e AMIs criados por outros meios, nem AMIs apoiadas em instance store. São até 100 políticas por Região.</p>
+
+<h3>4. AWS Backup</h3>
+<ul class="clean">
+  <li><strong>Um serviço para vários</strong>: EC2, EBS, S3, RDS, Aurora, DynamoDB, DocumentDB, Neptune, EFS, FSx, Redshift, Storage Gateway, entre outros.</li>
+  <li><strong>Plano de backup</strong>: regras com frequência (de hora em hora até mensal), janela, retenção (de 1 dia a 100 anos), transição para armazenamento frio (que exige no mínimo 90 dias lá) e cópia para outra Região ou outra conta. Os recursos entram no plano por tipo, por ARN ou por <strong>tags</strong>.</li>
+  <li><strong>Backup contínuo</strong>: restauração em qualquer ponto dos últimos 35 dias, com precisão de 1 segundo, para S3, RDS, Aurora e alguns outros.</li>
+  <li><strong>Outra conta</strong>: as duas contas precisam estar na mesma organização do AWS Organizations, com a cópia entre contas ligada na conta de gerenciamento; o cofre de destino precisa liberar <code>backup:CopyIntoBackupVault</code> e não pode ser o cofre padrão. Recursos não gerenciados por completo pelo AWS Backup exigem chave do KMS gerenciada pelo cliente.</li>
+  <li><strong>Outra Região</strong>: a cópia é recriptografada com a chave do cofre de destino. Cópias entre contas e Regiões não vão para armazenamento frio.</li>
+  <li><strong>Em escala</strong>: <strong>backup policies</strong> do Organizations aplicam planos em todas as contas; o <strong>Backup Audit Manager</strong> gera relatórios de conformidade a cada 24 horas (usa o AWS Config); o <strong>restore testing</strong> restaura de tempos em tempos para provar que a cópia funciona.</li>
+</ul>
+
+<h3>5. Backup Vault Lock e logically air-gapped vault</h3>
+<table>
+  <tr><th></th><th>Governance</th><th>Compliance</th></tr>
+  <tr><td>Quem tira a trava</td><td>Usuários com permissão suficiente no IAM</td><td>Ninguém, depois do período de carência</td></tr>
+  <tr><td>Apagar backup ou mudar a retenção</td><td>Possível para quem tem a permissão</td><td>Negado para todos, inclusive o usuário root</td></tr>
+  <tr><td>Período de carência</td><td>Não tem</td><td>No mínimo 3 dias (72 horas) para testar e desistir</td></tr>
+</table>
+<p>Retenção mínima e máxima são opcionais (de 1 a 36.500 dias). Pontos de recuperação já expirados podem ser apagados. Se a conta for fechada e não reaberta em 90 dias, a AWS apaga o conteúdo do cofre mesmo com o Vault Lock.</p>
+<p>O <strong>logically air-gapped vault</strong> é um cofre isolado: os backups ficam numa conta da própria AWS, ele já vem com o Vault Lock em Compliance (retenção mínima de 7 dias) e criptografa com chave da AWS por padrão ou com uma chave sua. Ele pode ser compartilhado pelo <strong>AWS RAM</strong> com contas específicas, que conseguem restaurar mesmo se a conta dona do cofre estiver comprometida; com a aprovação de várias pessoas (multi-party approval), dá para recuperar até se a conta dona ficar inacessível.</p>
+
+<h3>6. Replicação do S3</h3>
+<p>A replicação copia objetos novos para outro bucket na mesma Região (SRR, Same-Region Replication) ou em outra (CRR, Cross-Region Replication). Ela exige <strong>versionamento nos dois buckets</strong> e uma role do IAM. Se a origem tem Object Lock, o destino também precisa ter. Para outra conta, o dono do destino libera a origem numa bucket policy, e a opção de <strong>trocar o dono da réplica</strong> faz a conta de destino ser dona das cópias.</p>
+<table>
+  <tr><th>Situação</th><th>O que acontece</th></tr>
+  <tr><td>Objetos que já existiam antes da regra</td><td>Não são replicados; use <strong>S3 Batch Replication</strong></td></tr>
+  <tr><td>Objetos com SSE-KMS</td><td>Só se a regra incluir esses objetos, com uma chave de destino na Região do destino; a role precisa de <code>kms:Decrypt</code> na origem e <code>kms:Encrypt</code> no destino. Entre contas, só chave gerenciada pelo cliente</td></tr>
+  <tr><td>Delete marker</td><td>Não é replicado por padrão; só com a replicação de delete markers ligada</td></tr>
+  <tr><td>DELETE com versionId na origem</td><td>Nunca é replicado: protege o destino de um apagamento malicioso</td></tr>
+  <tr><td>Cadeia A para B para C</td><td>O que veio de A não segue de B para C</td></tr>
+  <tr><td>Regras de ciclo de vida</td><td>Não são replicadas; configure no destino também</td></tr>
+  <tr><td>Prazo previsível</td><td><strong>S3 RTC</strong> (Replication Time Control): a maioria dos objetos em até 15 minutos, com SLA, métricas e eventos</td></tr>
+</table>
+<p class="note">O guia de estudo diz 99,99% dos objetos em 15 minutos no RTC. A página de visão geral da replicação diz 99,99%, mas a página do próprio RTC diz 99,9%; as duas são oficiais e discordam.</p>
+
+<h3>7. DataSync</h3>
+<p>O AWS DataSync move dados de servidores locais (NFS, SMB, HDFS, armazenamento de objetos) e de outras nuvens para S3, EFS e FSx. Entre os locais, todo o tráfego vai criptografado com mTLS 1.3, e ele confere a integridade dos dados durante a cópia e, se configurado, no fim (aula 5.7).</p>
+
+<h3>8. O desenho contra ransomware</h3>
+<ol class="clean">
+  <li>Backups <strong>imutáveis</strong>: Vault Lock em Compliance ou Object Lock.</li>
+  <li>Cópia em <strong>outra conta</strong> e <strong>outra Região</strong>, ou um logically air-gapped vault: a credencial roubada da produção não alcança a cópia.</li>
+  <li><strong>Separar quem administra</strong> o backup de quem administra a produção, com MFA, e uma SCP (aula 4.1) que impede apagar cofres e pontos de recuperação.</li>
+  <li><strong>Testar a restauração</strong> com restore testing, inclusive as permissões do KMS no destino.</li>
+</ol>
+
+<div class="key">
+  <strong>Ideia central</strong>
+  Ciclo de vida move para classes mais baratas e apaga no fim do prazo; em bucket versionado, use as ações de versões não atuais; o Object Lock impede que o ciclo de vida apague antes. EFS Lifecycle move por falta de acesso; FSx for Lustre tem backup diário de 0 a 90 dias só em file systems persistentes. DLM cuida de snapshots EBS e AMIs que ele mesmo cria. AWS Backup centraliza planos por tag, copia para outra conta e Região e trava com Vault Lock (Compliance: ninguém apaga, nem o root, depois de 72 horas de carência). Replicação do S3 exige versionamento, não copia o que já existia nem DELETE com versionId, e SSE-KMS só com opt-in e chave de destino.
+</div>
+
+<!-- COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<ol class="clean">
+  <li><strong>Laudos</strong>: uma regra de ciclo de vida move laudos com mais de 60 dias para Glacier Instant Retrieval e apaga depois de 5 anos; versões não atuais expiram em 30 dias e envios incompletos são abortados em 7. Isso remove o custo da classe errada.</li>
+  <li><strong>Imagens de exames</strong>: EFS Lifecycle com IA aos 30 dias e volta para Standard no primeiro acesso.</li>
+  <li><strong>Backup automático</strong>: um plano do AWS Backup pega tudo com a tag <code>backup=diario</code>, todos os dias, com 35 dias de retenção e backup contínuo no RDS. Isso remove o "depende de alguém lembrar".</li>
+  <li><strong>Fora do alcance</strong>: cada backup é copiado para um cofre numa conta separada de backup, em outra Região, com Vault Lock em Compliance e retenção mínima de 35 dias. Só a equipe de backup tem acesso a essa conta, e uma SCP proíbe apagar cofres.</li>
+  <li><strong>Prova</strong>: restore testing semanal restaura o banco e um volume e confere se sobem; o Backup Audit Manager gera o relatório para a auditoria.</li>
+</ol>
+
+<h3>Consequências de fazer errado</h3>
+<table>
+  <tr><th>Erro</th><th>O que acontece</th></tr>
+  <tr><td>Expiração comum num bucket versionado</td><td>Só cria delete markers; as versões antigas continuam ocupando e custando</td></tr>
+  <tr><td>Backups na mesma conta da produção</td><td>Quem invade a conta apaga dados e cópias juntos</td></tr>
+  <tr><td>Vault Lock em Governance quando a regra é "ninguém apaga"</td><td>Quem tem a permissão do IAM tira a trava</td></tr>
+  <tr><td>Compliance com retenção errada, depois das 72 horas</td><td>Não dá para corrigir; os backups ficam pelo prazo todo</td></tr>
+  <tr><td>Contar com a replicação para objetos antigos</td><td>Eles não vão; é preciso Batch Replication</td></tr>
+  <tr><td>Replicar SSE-KMS sem chave de destino ou permissão</td><td>Esses objetos não chegam ao destino</td></tr>
+  <tr><td>Esperar que o DLM apague snapshots antigos feitos à mão</td><td>Ele não gerencia o que não criou</td></tr>
+  <tr><td>Nunca testar a restauração</td><td>A falha aparece justo no dia do desastre</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>Transição e expiração</dt>
+  <dd>As duas ações do S3 Lifecycle: mudar de classe e apagar.</dd>
+  <dt>NoncurrentVersionExpiration</dt>
+  <dd>Ação que apaga de vez versões antigas num bucket versionado.</dd>
+  <dt>Data Lifecycle Manager (DLM)</dt>
+  <dd>Automação de snapshots EBS e AMIs. <span class="avoid">Evite: achar que ele limpa snapshots que não criou.</span></dd>
+  <dt>Plano de backup</dt>
+  <dd>Regras do AWS Backup com frequência, retenção e cópias, aplicadas por tag.</dd>
+  <dt>Backup Vault Lock</dt>
+  <dd>Trava WORM de um cofre do AWS Backup, em Governance ou Compliance.</dd>
+  <dt>Logically air-gapped vault</dt>
+  <dd>Cofre isolado, sempre em Compliance, compartilhável pelo RAM para restaurar noutra conta.</dd>
+  <dt>Restore testing</dt>
+  <dd>Restauração automática e periódica para provar que os backups funcionam.</dd>
+  <dt>SRR e CRR</dt>
+  <dd>Replicação do S3 na mesma Região ou entre Regiões.</dd>
+  <dt>S3 Batch Replication</dt>
+  <dd>Replica objetos que já existiam, que falharam ou que já eram réplicas.</dd>
+  <dt>S3 RTC</dt>
+  <dd>Replicação com prazo de 15 minutos sob SLA, métricas e eventos. <span class="avoid">Evite: "RPO zero".</span></dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Uma empresa quer que os backups de RDS e EBS não possam ser apagados por ninguém, nem pelo root, mesmo que a conta de produção seja invadida. Qual desenho?</p>
+  <button data-ok="0">Snapshots manuais com uma tag "nao-apagar".</button>
+  <button data-ok="0">AWS Backup na conta de produção, com Vault Lock em Governance.</button>
+  <button data-ok="0">DLM com cópia para outra Região na mesma conta.</button>
+  <button data-ok="1">AWS Backup copiando para um cofre em outra conta, com Vault Lock em Compliance.</button>
+  <div class="why">Compliance impede todos, inclusive o root, depois da carência; outra conta tira as cópias do alcance da credencial invadida. Governance cede a quem tem permissão.</div>
+</div>
+
+<div class="q">
+  <p>2. Uma equipe ligou a replicação entre Regiões num bucket com 2 milhões de objetos antigos. Uma semana depois, só os objetos novos estão no destino. Como copiar os antigos?</p>
+  <button data-ok="1">Rodar um job de S3 Batch Replication.</button>
+  <button data-ok="0">Ligar o S3 RTC.</button>
+  <button data-ok="0">Ligar a replicação de delete markers.</button>
+  <button data-ok="0">Ligar o versionamento no destino de novo.</button>
+  <div class="why">A replicação ao vivo não copia o que existia antes da regra. O Batch Replication cuida dos objetos antigos.</div>
+</div>
+
+<div class="q">
+  <p>3. Num bucket versionado, a regra de ciclo de vida "expirar depois de 365 dias" está ativa há dois anos, mas a conta de armazenamento não cai. Por quê?</p>
+  <button data-ok="0">O ciclo de vida não age sobre objetos que já existiam.</button>
+  <button data-ok="0">O bucket precisa de MFA Delete para a expiração funcionar.</button>
+  <button data-ok="1">Em bucket versionado, a expiração só cria delete markers; falta NoncurrentVersionExpiration para apagar as versões antigas.</button>
+  <button data-ok="0">A expiração só funciona em Glacier.</button>
+  <div class="why">A expiração comum age na versão atual e, com versionamento, cria um delete marker. As versões não atuais continuam até uma regra de NoncurrentVersionExpiration.</div>
+</div>
+
+<div class="q">
+  <p>4. Um time configurou a replicação de um bucket com SSE-KMS para outra conta, mas os objetos não chegam ao destino. Os objetos com SSE-S3 chegam. O que falta?</p>
+  <button data-ok="0">Ligar o Object Lock no destino.</button>
+  <button data-ok="0">Usar a chave aws/s3 no destino.</button>
+  <button data-ok="0">Ligar o S3 RTC.</button>
+  <button data-ok="1">Incluir objetos SSE-KMS na regra, informar uma chave gerenciada pelo cliente no destino e dar à role kms:Decrypt na origem e kms:Encrypt no destino.</button>
+  <div class="why">Objetos SSE-KMS só replicam com opt-in, chave de destino e permissões do KMS; entre contas, chaves gerenciadas pela AWS não servem.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03-domain5.html">SCS-C03 exam guide, Content Domain 5: Data Protection</a> (início do guia: <a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03.html">exam guide</a>). Tarefa 5.2, habilidades 5.2.3 e 5.2.4.</li>
+  <li>AWS Backup: <a href="https://docs.aws.amazon.com/aws-backup/latest/devguide/whatisbackup.html">what is</a>, <a href="https://docs.aws.amazon.com/aws-backup/latest/devguide/plan-options-and-configuration.html">plan options</a>, <a href="https://docs.aws.amazon.com/aws-backup/latest/devguide/assigning-resources.html">assigning resources</a>, <a href="https://docs.aws.amazon.com/aws-backup/latest/devguide/vault-lock.html">Vault Lock</a>, <a href="https://docs.aws.amazon.com/aws-backup/latest/devguide/logicallyairgappedvault.html">logically air-gapped vault</a>, <a href="https://docs.aws.amazon.com/aws-backup/latest/devguide/create-cross-account-backup.html">cross-account</a>, <a href="https://docs.aws.amazon.com/aws-backup/latest/devguide/cross-region-backup.html">cross-Region</a>, <a href="https://docs.aws.amazon.com/aws-backup/latest/devguide/point-in-time-recovery.html">continuous backup</a>, <a href="https://docs.aws.amazon.com/aws-backup/latest/devguide/aws-backup-audit-manager.html">Audit Manager</a>, <a href="https://docs.aws.amazon.com/aws-backup/latest/devguide/restore-testing.html">restore testing</a> e <a href="https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_backup.html">backup policies</a>. <span class="next">Leia a seguir</span></li>
+  <li>S3: <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lifecycle-mgmt.html">lifecycle</a>, <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/intro-lifecycle-rules.html">lifecycle rules</a>, <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/lifecycle-transition-general-considerations.html">transitions</a>, <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication.html">replication</a>, <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication-requirements.html">requirements</a>, <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication-what-is-isnot-replicated.html">what is replicated</a>, <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication-config-for-kms-objects.html">SSE-KMS replication</a>, <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication-time-control.html">RTC</a> e <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-batch-replication-batch.html">Batch Replication</a>.</li>
+  <li>Outros: <a href="https://docs.aws.amazon.com/efs/latest/ug/lifecycle-management-efs.html">EFS lifecycle</a>, <a href="https://docs.aws.amazon.com/efs/latest/ug/efs-replication.html">EFS replication</a>, <a href="https://docs.aws.amazon.com/fsx/latest/LustreGuide/using-backups-fsx.html">FSx for Lustre backups</a>, <a href="https://docs.aws.amazon.com/ebs/latest/userguide/snapshot-lifecycle.html">Data Lifecycle Manager</a>, <a href="https://docs.aws.amazon.com/datasync/latest/userguide/what-is-datasync.html">DataSync</a> e <a href="https://docs.aws.amazon.com/datasync/latest/userguide/encryption-in-transit.html">DataSync encryption in transit</a>.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>
