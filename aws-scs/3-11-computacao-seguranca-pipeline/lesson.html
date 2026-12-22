@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>3.11 Computação: segurança no pipeline | SCS-C03</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; margin: 0 0 18px; }
+  pre .cm { color: #8C9BAB; } pre .kw { color: #9DB8E8; } pre .st { color: #E2C59A; }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  svg .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, pre, .box { break-inside: avoid; }
+  }
+</style>
+<style id="tl-css">.tempo-leitura{color:#5B6875;font-size:14px;margin:-4px 0 18px}</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">SCS-C03</a> / Domínio 3 / 3.11</p>
+<h1>3.11 Computação: segurança no pipeline</h1>
+<p class="tempo-leitura">Tempo de leitura: cerca de 12 min</p>
+<p class="promise">O pipeline é a esteira que leva o código do programador até a produção. Achar uma falha nessa esteira custa minutos; achar depois do ar custa um incidente. Esta aula mostra o que verificar em cada etapa (o código, as bibliotecas, a infraestrutura como código), como proteger a cadeia de suprimentos com repositório privado, SBOM e assinatura, e o limite que a prova cobra: assinatura prova origem, não segurança.</p>
+
+<div class="box">
+  <strong>O que o guia oficial do exame pede aqui</strong>
+  <p>Domínio 3, tarefa 3.2 (controles de segurança para cargas de computação). Habilidade 3.2.6: aplicar segurança no pipeline de desenvolvimento, citando o Amazon Q Developer e o Amazon CodeGuru Security.</p>
+</div>
+
+<figure aria-label="Mapa da aula: cada etapa do pipeline tem sua verificação, do código à aprovação antes de produção">
+<svg viewBox="0 0 720 200" role="img">
+  <defs>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+  </defs>
+  <rect x="10" y="30" width="120" height="60" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="70" y="58" text-anchor="middle" font-size="13" fill="#263444">IDE</text>
+  <text x="70" y="77" text-anchor="middle" font-size="11" fill="#4A5D72">Q Developer</text>
+  <rect x="155" y="30" width="130" height="60" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="220" y="58" text-anchor="middle" font-size="13" fill="#263444">Repositório</text>
+  <text x="220" y="77" text-anchor="middle" font-size="11" fill="#4A5D72">Inspector code</text>
+  <rect x="310" y="30" width="130" height="60" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="375" y="58" text-anchor="middle" font-size="13" fill="#5B4630">Build</text>
+  <text x="375" y="77" text-anchor="middle" font-size="11" fill="#5B4630">SBOM, varredura</text>
+  <rect x="465" y="30" width="110" height="60" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="520" y="58" text-anchor="middle" font-size="13" fill="#5B4630">Assinar</text>
+  <text x="520" y="77" text-anchor="middle" font-size="11" fill="#5B4630">AWS Signer</text>
+  <rect x="600" y="30" width="110" height="60" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="655" y="58" text-anchor="middle" font-size="13" fill="#2F8A5B">Produção</text>
+  <text x="655" y="77" text-anchor="middle" font-size="11" fill="#2F8A5B">aprovação</text>
+  <line x1="130" y1="60" x2="153" y2="60" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="285" y1="60" x2="308" y2="60" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="440" y1="60" x2="463" y2="60" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="575" y1="60" x2="598" y2="60" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <rect x="230" y="130" width="260" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="360" y="160" text-anchor="middle" font-size="13" fill="#263444">CodeArtifact: bibliotecas de fora</text>
+  <line x1="360" y1="130" x2="375" y2="92" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 7 palavras</strong>
+  <dl>
+    <dt>CI/CD (integração e entrega contínuas)</dt>
+    <dd>O pipeline: a automação que testa, empacota e publica cada mudança de código.</dd>
+    <dt>SAST (Static Application Security Testing)</dt>
+    <dd>Teste estático de segurança: lê o código escrito pela equipe, sem rodá-lo, procurando falhas como injeção de SQL.</dd>
+    <dt>SCA (Software Composition Analysis)</dt>
+    <dd>Análise de composição: confere as bibliotecas de terceiros que o projeto usa contra a lista de vulnerabilidades conhecidas.</dd>
+    <dt>IaC (Infrastructure as Code)</dt>
+    <dd>Infraestrutura como código: arquivos como templates do CloudFormation ou Terraform que criam os recursos.</dd>
+    <dt>Cadeia de suprimentos (supply chain)</dt>
+    <dd>Tudo que vem de fora e entra no seu software: bibliotecas, imagens, ferramentas. Se uma peça vem contaminada, o produto final também.</dd>
+    <dt>SBOM (Software Bill of Materials)</dt>
+    <dd>A "lista de ingredientes" de um software: quais pacotes e versões ele contém.</dd>
+    <dt>Segredo hardcoded</dt>
+    <dd>Senha ou chave escrita direto no código-fonte.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>A analogia</h2>
+<h3>A linha de produção de uma fábrica de biscoitos</h3>
+<p>Na fábrica, a <strong>nutricionista</strong> confere cada receita nova antes de ir para a linha. O <strong>controle de matéria-prima</strong> verifica se algum ingrediente dos fornecedores está em recall. A <strong>engenharia</strong> revisa a planta da linha antes de montar máquinas novas. Os ingredientes só entram pela <strong>despensa da fábrica</strong>, que compra de fornecedores aprovados e não aceita um saco com o mesmo nome vindo de outro lugar. Cada pacote sai com a <strong>lista de ingredientes</strong> no rótulo e um <strong>lacre</strong> da fábrica. E o <strong>gerente</strong> libera o lote antes de ir para os mercados. O lacre prova que o pacote veio da fábrica e não foi aberto; não prova que nenhum ingrediente estava em recall.</p>
+<table>
+  <tr><th>Na fábrica</th><th>No pipeline</th></tr>
+  <tr><td>Nutricionista conferindo a receita</td><td>SAST no código da equipe (Q Developer, Inspector code security)</td></tr>
+  <tr><td>Controle de recall dos ingredientes</td><td>SCA nas bibliotecas de terceiros (Inspector)</td></tr>
+  <tr><td>Revisão da planta da linha</td><td>Varredura de IaC, CloudFormation Guard</td></tr>
+  <tr><td>Despensa com fornecedores aprovados</td><td>AWS CodeArtifact com package origin controls</td></tr>
+  <tr><td>Lista de ingredientes no rótulo</td><td>SBOM</td></tr>
+  <tr><td>Lacre da fábrica</td><td>Assinatura com AWS Signer</td></tr>
+  <tr><td>Gerente libera o lote</td><td>Aprovação manual no CodePipeline</td></tr>
+</table>
+
+<!-- CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>O pipeline da Jaca Delivery</h3>
+<p>O aplicativo fictício de entregas Jaca Delivery publica 30 vezes por dia, direto do repositório para produção, sem nenhuma verificação de segurança. Num mês, aconteceram três coisas. Um desenvolvedor deixou a senha do banco escrita no código. Uma biblioteca de terceiros com uma CVE crítica entrou numa atualização. E um pacote interno chamado <code>jaca-pagamentos</code> foi substituído por um pacote público de mesmo nome, publicado por um atacante. Além disso, o time de segurança quer garantir que só código aprovado chegue às funções Lambda. O engenheiro Otávio redesenha a esteira.</p>
+
+<!-- O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></svg></span>Por que é difícil</h2>
+<p>Cada tipo de falha precisa de uma verificação diferente: o código da equipe, as bibliotecas de fora e a infraestrutura são três análises distintas. Uma assinatura válida dá uma falsa sensação de segurança. E o próprio pipeline é alvo: se a role dele pode tudo, quem invade o pipeline invade a produção. A prova mistura esses papéis e testa se você escolhe a verificação certa para cada falha.</p>
+
+<!-- AS PEÇAS -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>As peças</h2>
+
+<h3>1. No editor: Amazon Q Developer</h3>
+<ul class="clean">
+  <li>A revisão de código do Amazon Q Developer no IDE (o editor do programador) procura: falhas de segurança no código (<strong>SAST</strong>, como vazamento de recursos, injeção de SQL e cross-site scripting), <strong>segredos</strong> expostos (senhas hardcoded, strings de conexão de banco) e problemas de configuração e segurança em arquivos de <strong>IaC</strong>.</li>
+  <li>Pode revisar as mudanças recentes, um arquivo ou o projeto inteiro, e sugere correções. A revisão automática do arquivo aberto é ligada por padrão e exige a assinatura Pro.</li>
+  <li>Vantagem: a falha é vista antes mesmo do commit.</li>
+</ul>
+
+<h3>2. Atenção à atualização: CodeGuru Security foi descontinuado</h3>
+<p>O guia oficial do exame ainda cita o Amazon CodeGuru Security (análise estática por aprendizado de máquina integrada a pipelines). A documentação atual da AWS informa que o suporte ao serviço terminou em 20 de novembro de 2025, e que depois dessa data o console e os recursos deixaram de ficar acessíveis. Se ele aparecer numa questão, trate como "SAST no pipeline"; no dia a dia, os sucessores são o Amazon Q Developer e o Amazon Inspector code security.</p>
+
+<h3>3. No repositório e no build: Amazon Inspector</h3>
+<ul class="clean">
+  <li><strong>Inspector code security</strong>: "Amazon Inspector scans first-party application source code, third-party application dependencies, and Infrastructure as Code for vulnerabilities". Ou seja, SAST, SCA e IaC nos repositórios (GitHub e GitLab), com uma configuração que define quando varrer. Pode abrir pull requests automáticos para corrigir achados de SAST acima de uma severidade mínima.</li>
+  <li><strong>Integração com CI/CD</strong>: o <strong>Amazon Inspector SBOM Generator</strong> (<code>inspector-sbomgen</code>) gera o SBOM no formato CycloneDX a partir de imagens de contêiner, diretórios, arquivos compactados e binários; a <strong>Inspector Scan API</strong> (<code>ScanSbom</code>) devolve as vulnerabilidades. Há plugins para Jenkins, TeamCity, GitHub Actions, e ações para GitLab, CodeCatalyst e CodePipeline. A API não processa SBOMs com mais de 5.000 pacotes.</li>
+  <li><strong>Exportar o SBOM</strong> de tudo que o Inspector monitora: formatos CycloneDX 1.4 e SPDX 2.3, enviados a um bucket S3 e criptografados com uma chave KMS.</li>
+  <li>Depois do deploy, o Inspector continua varrendo Lambda e imagens no ECR (aulas 1.4 e 3.9).</li>
+</ul>
+
+<h3>4. Infraestrutura como código</h3>
+<ul class="clean">
+  <li><strong>CloudFormation Guard</strong>: "an open-source, general-purpose, policy-as-code evaluation tool". Valida dados JSON ou YAML (templates do CloudFormation, arquivos de Terraform em JSON) contra regras, por exemplo "todo bucket precisa ter criptografia". Não confere a sintaxe do template: para isso existe o <strong>cfn-lint</strong>. E não impõe nada no servidor.</li>
+  <li><strong>CloudFormation Hooks</strong>: a imposição do lado da AWS. Inspecionam a configuração dos recursos antes da criação e podem barrar a operação ou só avisar. Podem usar regras do Guard, funções Lambda ou os controles proativos do Control Tower. Mais em infraestrutura como código, aula 6.9.</li>
+</ul>
+
+<h3>5. Cadeia de suprimentos: CodeArtifact, SBOM e aprovação</h3>
+<ul class="clean">
+  <li><strong>AWS CodeArtifact</strong>: repositório privado de pacotes. Liga-se a repositórios públicos (npmjs.com, PyPI, Maven Central, NuGet) por uma <strong>external connection</strong>, e os pacotes ficam guardados ali. Pacotes do CodeArtifact não podem ser tornados públicos.</li>
+  <li><strong>Package origin controls</strong>: impedem o ataque de <strong>substituição de dependência</strong>, quando alguém publica num repositório público um pacote com o mesmo nome de um pacote interno. Cada pacote tem duas chaves, <code>Publish</code> e <code>Upstream</code>, com ALLOW ou BLOCK. Um pacote interno publicado diretamente fica, por padrão, com Publish ALLOW e Upstream BLOCK: nenhuma versão pública com o mesmo nome entra. BLOCK sempre vence ALLOW.</li>
+  <li>Fixe as versões das dependências, guarde o SBOM de cada versão publicada e use uma <strong>aprovação manual</strong> do CodePipeline antes de produção: o pipeline para até alguém com permissão IAM aprovar; se ninguém responder em sete dias, a ação falha. A notificação pode ir por um tópico SNS.</li>
+  <li>A role do pipeline deve ter só as permissões de deploy que ele precisa; ela é uma das credenciais mais poderosas da conta.</li>
+</ul>
+
+<h3>6. Assinatura de código: AWS Signer</h3>
+<ul class="clean">
+  <li>"AWS Signer is a fully managed code-signing service to ensure the trust and integrity of your code." O <strong>signing profile</strong> define quem é o publicador confiável, e o Signer guarda as chaves do certificado.</li>
+  <li><strong>Lambda</strong>: uma <strong>code signing configuration</strong> lista até 20 signing profiles permitidos. A cada novo deploy, a Lambda confere integridade (não foi alterado), validade (não expirou), correspondência (assinado por perfil permitido) e revogação. A política <code>UntrustedArtifactOnDeployment</code> tem dois valores: <strong>Warn</strong> (o padrão; deixa publicar, emite a métrica <code>SignatureValidationErrors</code> e registra no CloudTrail) e <strong>Enforce</strong> (bloqueia o deploy).</li>
+  <li>Vale para funções em arquivo .zip; funções em <strong>imagem de contêiner não aceitam</strong> code signing (a imagem é assinada no ECR, aula 3.7). Só barra deploys novos: código não assinado que já está na função continua rodando. Para obrigar todo mundo a usar a configuração, use a condição IAM <code>lambda:CodeSigningConfigArn</code> em <code>lambda:CreateFunction</code>.</li>
+  <li><strong>Assinatura válida prova origem e integridade, não ausência de vulnerabilidade.</strong> Se surge uma CVE numa versão assinada: atualize a dependência, reconstrua, varra de novo, assine o novo artefato e publique.</li>
+</ul>
+
+<div class="key">
+  <strong>Ideia central</strong>
+  Verifique cada coisa no lugar certo. Código da equipe: SAST (Q Developer no IDE, Inspector code security no repositório; o CodeGuru Security citado no guia foi descontinuado em 20/11/2025). Bibliotecas de fora: SCA e SBOM (inspector-sbomgen e ScanSbom no build). Infraestrutura: Guard para regras, cfn-lint para sintaxe, Hooks para impor. Cadeia de suprimentos: CodeArtifact com package origin controls contra substituição de dependência, versões fixadas e aprovação manual. Assinatura: Signer; na Lambda, Warn é o padrão e Enforce bloqueia; só .zip. Assinatura prova origem, não segurança.
+</div>
+
+<!-- COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<ol class="clean">
+  <li><strong>Senha no código</strong>: o Q Developer no IDE aponta o segredo antes do commit; a senha vai para o Secrets Manager (aula 5.6), e a antiga é trocada.</li>
+  <li><strong>Biblioteca vulnerável</strong>: o Inspector code security varre os repositórios; no build, o <code>inspector-sbomgen</code> gera o SBOM da imagem e a Scan API reprova a versão com CVE crítica.</li>
+  <li><strong>Pacote substituído</strong>: todas as dependências passam a vir do CodeArtifact; o pacote <code>jaca-pagamentos</code> fica com Publish ALLOW e Upstream BLOCK.</li>
+  <li><strong>Lambda</strong>: uma code signing configuration com o signing profile do pipeline em <strong>Enforce</strong>, e uma política IAM com <code>lambda:CodeSigningConfigArn</code> para que nenhuma função nova seja criada sem ela.</li>
+  <li><strong>Produção</strong>: aprovação manual no CodePipeline com aviso no SNS, e a role do pipeline reduzida ao deploy das três aplicações.</li>
+</ol>
+
+<h3>Consequências de fazer errado</h3>
+<table>
+  <tr><th>Erro</th><th>O que acontece</th></tr>
+  <tr><td>Só SAST, sem SCA</td><td>A CVE numa biblioteca de terceiros passa despercebida</td></tr>
+  <tr><td>Instalar pacotes direto do repositório público</td><td>Um pacote com o mesmo nome do interno pode entrar</td></tr>
+  <tr><td>Code signing em Warn achando que bloqueia</td><td>O código não assinado é publicado; só gera métrica e log</td></tr>
+  <tr><td>Achar que code signing protege função em imagem de contêiner</td><td>Não se aplica; a imagem precisa ser assinada e verificada no ECR</td></tr>
+  <tr><td>Tratar "assinado" como "seguro"</td><td>Uma versão assinada com CVE vai para produção</td></tr>
+  <tr><td>Usar o Guard para validar a sintaxe do template</td><td>Erros de sintaxe passam; isso é trabalho do cfn-lint</td></tr>
+  <tr><td>Role do pipeline com acesso de administrador</td><td>Quem compromete o pipeline controla a conta</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>SAST</dt>
+  <dd>Análise estática do código escrito pela equipe.</dd>
+  <dt>SCA</dt>
+  <dd>Análise das bibliotecas de terceiros contra vulnerabilidades conhecidas.</dd>
+  <dt>SBOM</dt>
+  <dd>Lista de pacotes e versões de um software; formatos CycloneDX e SPDX.</dd>
+  <dt>inspector-sbomgen</dt>
+  <dd>Gerador de SBOM do Inspector, usado no build junto com a Scan API.</dd>
+  <dt>Package origin controls</dt>
+  <dd>Chaves Publish e Upstream do CodeArtifact que impedem substituição de dependência.</dd>
+  <dt>Signing profile</dt>
+  <dd>Perfil do AWS Signer que define o publicador confiável.</dd>
+  <dt>Code signing configuration</dt>
+  <dd>Configuração da Lambda com os perfis permitidos e a política Warn ou Enforce. <span class="avoid">Evite: achar que Warn bloqueia.</span></dd>
+  <dt>CloudFormation Guard</dt>
+  <dd>Ferramenta de policy-as-code para validar templates contra regras.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Uma empresa quer que nenhuma função Lambda receba código que não tenha sido assinado pelo pipeline oficial. Hoje existe uma code signing configuration com a política padrão. O que mudar?</p>
+  <button data-ok="0">Nada; a política padrão já bloqueia código não assinado.</button>
+  <button data-ok="0">Ligar a varredura do Inspector para Lambda.</button>
+  <button data-ok="1">Mudar UntrustedArtifactOnDeployment para Enforce e exigir a configuração com a condição lambda:CodeSigningConfigArn.</button>
+  <button data-ok="0">Migrar as funções para imagens de contêiner com code signing.</button>
+  <div class="why">O padrão é Warn, que só emite métrica e log. Enforce bloqueia o deploy, e a condição IAM obriga as funções novas a usarem a configuração. Funções em imagem de contêiner não aceitam code signing.</div>
+</div>
+
+<div class="q">
+  <p>2. Um atacante publicou no repositório público de pacotes uma versão maliciosa com o mesmo nome de uma biblioteca interna, e um build a instalou. Qual controle impede isso?</p>
+  <button data-ok="1">CodeArtifact com package origin controls: a biblioteca interna com Publish ALLOW e Upstream BLOCK.</button>
+  <button data-ok="0">Assinar os artefatos finais com o AWS Signer.</button>
+  <button data-ok="0">CloudFormation Guard no template do pipeline.</button>
+  <button data-ok="0">Uma aprovação manual no CodePipeline.</button>
+  <div class="why">O bloqueio de Upstream impede que versões de repositórios públicos entrem para aquele nome. A assinatura do artefato final assinaria o pacote malicioso junto.</div>
+</div>
+
+<div class="q">
+  <p>3. Uma imagem assinada pelo pipeline e aprovada no deploy aparece, dias depois, com uma CVE crítica numa biblioteca. A equipe argumenta que a imagem é segura porque a assinatura é válida. O que fazer?</p>
+  <button data-ok="0">Nada; a assinatura válida garante que a imagem é segura.</button>
+  <button data-ok="0">Revogar o signing profile e manter a imagem em uso.</button>
+  <button data-ok="0">Suprimir o achado no Inspector.</button>
+  <button data-ok="1">Atualizar a dependência, reconstruir, varrer de novo, assinar o novo artefato e publicá-lo.</button>
+  <div class="why">A assinatura prova origem e integridade, não ausência de vulnerabilidade. A correção passa por um artefato novo, varrido e assinado.</div>
+</div>
+
+<div class="q">
+  <p>4. Um time quer gerar no build a lista de pacotes de uma imagem de contêiner e consultar as vulnerabilidades antes de publicar, usando serviços da AWS. O que usar?</p>
+  <button data-ok="0">Exportar o SBOM pelo Inspector depois do deploy.</button>
+  <button data-ok="1">O Amazon Inspector SBOM Generator para criar o SBOM CycloneDX e a Inspector Scan API (ScanSbom) para avaliá-lo.</button>
+  <button data-ok="0">CloudFormation Hooks no template da imagem.</button>
+  <button data-ok="0">O Amazon Q Developer no IDE.</button>
+  <div class="why">O inspector-sbomgen gera o SBOM no pipeline e a Scan API devolve as vulnerabilidades, antes do deploy. A exportação de SBOM cobre recursos que o Inspector já monitora.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03-domain3.html">SCS-C03 exam guide, Content Domain 3: Infrastructure Security</a> (início do guia: <a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03.html">exam guide</a>). Tarefa 3.2, habilidade 3.2.6.</li>
+  <li>Amazon Q Developer: <a href="https://docs.aws.amazon.com/amazonq/latest/qdeveloper-ug/code-reviews.html">reviewing code</a> e <a href="https://docs.aws.amazon.com/amazonq/latest/qdeveloper-ug/security-scans.html">scanning your code</a>.</li>
+  <li>Amazon CodeGuru Security: <a href="https://docs.aws.amazon.com/codeguru/latest/security-ug/doc-history.html">document history (aviso de fim de suporte)</a>.</li>
+  <li>Amazon Inspector: <a href="https://docs.aws.amazon.com/inspector/latest/user/code-security-assessments.html">code security</a>, <a href="https://docs.aws.amazon.com/inspector/latest/user/scanning-cicd.html">CI/CD integration</a>, <a href="https://docs.aws.amazon.com/inspector/latest/user/sbom-generator.html">SBOM Generator</a> e <a href="https://docs.aws.amazon.com/inspector/latest/user/sbom-export.html">SBOM export</a>. <span class="next">Leia a seguir</span></li>
+  <li>Lambda e Signer: <a href="https://docs.aws.amazon.com/lambda/latest/dg/configuration-codesigning.html">code signing</a>, <a href="https://docs.aws.amazon.com/lambda/latest/dg/configuration-codesigning-create.html">criar a configuração</a>, <a href="https://docs.aws.amazon.com/lambda/latest/dg/config-codesigning-policies.html">políticas IAM</a> e <a href="https://docs.aws.amazon.com/signer/latest/developerguide/Welcome.html">AWS Signer</a>.</li>
+  <li>CloudFormation: <a href="https://docs.aws.amazon.com/cfn-guard/latest/ug/what-is-guard.html">CloudFormation Guard</a> e <a href="https://docs.aws.amazon.com/cloudformation-cli/latest/hooks-userguide/what-is-cloudformation-hooks.html">Hooks</a>.</li>
+  <li>CodeArtifact: <a href="https://docs.aws.amazon.com/codeartifact/latest/ug/welcome.html">overview</a> e <a href="https://docs.aws.amazon.com/codeartifact/latest/ug/package-origin-controls.html">package origin controls</a>; CodePipeline: <a href="https://docs.aws.amazon.com/codepipeline/latest/userguide/approvals.html">manual approvals</a>.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>
