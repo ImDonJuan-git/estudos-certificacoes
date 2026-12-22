@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>6.9 Infraestrutura como código | SCS-C03</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  .note { color: var(--muted); font-size: 14.5px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, .box { break-inside: avoid; }
+  }
+</style>
+<style id="tl-css">.tempo-leitura{color:#5B6875;font-size:14px;margin:-4px 0 18px}</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">SCS-C03</a> / Domínio 6 / 6.9</p>
+<h1>6.9 Infraestrutura como código</h1>
+<p class="tempo-leitura">Tempo de leitura: cerca de 10 min</p>
+<p class="promise">Quando a infraestrutura nasce de um arquivo de texto, dá para revisar antes, repetir igual em 40 contas e saber quem mudou o quê. Esta aula mostra o CloudFormation pelo lado da segurança: StackSets para várias contas, validação antes de criar (Guard, cfn-lint, Hooks), proteções da pilha (service role, stack policy, proteção contra exclusão, drift) e como manter segredos fora do template.</p>
+
+<div class="box">
+  <strong>O que o guia oficial do exame pede aqui</strong>
+  <p>Domínio 6, tarefa 6.2: "Implement a secure and consistent deployment strategy for cloud resources". Habilidade 6.2.1: "Use infrastructure as code (IaC) to deploy cloud resources consistently and securely across accounts (for example, CloudFormation stack sets, third-party IaC tools, CloudFormation Guard, cfn-lint)."</p>
+</div>
+
+<figure aria-label="Mapa da aula: o template passa por validação antes de virar pilha em várias contas pelo StackSets">
+<svg viewBox="0 0 720 220" role="img">
+  <defs>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#B83A31"/></marker>
+  </defs>
+  <rect x="10" y="80" width="140" height="60" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="80" y="106" text-anchor="middle" font-size="13" fill="#1B2632">Template</text>
+  <text x="80" y="126" text-anchor="middle" font-size="11" fill="#4A5D72">YAML no Git</text>
+  <rect x="200" y="70" width="170" height="80" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="285" y="98" text-anchor="middle" font-size="12" fill="#5B4630">cfn-lint e Guard</text>
+  <text x="285" y="118" text-anchor="middle" font-size="11" fill="#5B4630">no pipeline</text>
+  <text x="285" y="136" text-anchor="middle" font-size="11" fill="#5B4630">Hooks na criação</text>
+  <rect x="420" y="80" width="130" height="60" rx="4" fill="#ECEAFB" stroke="#5A4BD1"/>
+  <text x="485" y="106" text-anchor="middle" font-size="12" fill="#5A4BD1">StackSets</text>
+  <text x="485" y="126" text-anchor="middle" font-size="11" fill="#5A4BD1">várias contas</text>
+  <rect x="600" y="30" width="110" height="40" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="655" y="55" text-anchor="middle" font-size="11" fill="#2F8A5B">Conta A</text>
+  <rect x="600" y="90" width="110" height="40" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="655" y="115" text-anchor="middle" font-size="11" fill="#2F8A5B">Conta B</text>
+  <rect x="600" y="150" width="110" height="40" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="655" y="175" text-anchor="middle" font-size="11" fill="#2F8A5B">Conta nova</text>
+  <line x1="150" y1="110" x2="198" y2="110" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ab)"/>
+  <line x1="370" y1="110" x2="418" y2="110" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ab)"/>
+  <line x1="550" y1="100" x2="598" y2="50" stroke="#3767A8" stroke-width="1.4" marker-end="url(#ab)"/>
+  <line x1="550" y1="110" x2="598" y2="110" stroke="#3767A8" stroke-width="1.4" marker-end="url(#ab)"/>
+  <line x1="550" y1="120" x2="598" y2="170" stroke="#3767A8" stroke-width="1.4" marker-end="url(#ab)"/>
+  <line x1="285" y1="150" x2="285" y2="200" stroke="#B83A31" stroke-width="1.4" marker-end="url(#ar)"/>
+  <text x="300" y="200" font-size="11" fill="#B83A31">recusa o inseguro</text>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 6 palavras</strong>
+  <dl>
+    <dt>IaC (Infrastructure as Code, infraestrutura como código)</dt>
+    <dd>Descrever recursos num arquivo de texto, que uma ferramenta lê para criar tudo igual, quantas vezes for preciso.</dd>
+    <dt>Template e stack (pilha)</dt>
+    <dd>O template é o arquivo do CloudFormation; a stack é o conjunto de recursos criados a partir dele.</dd>
+    <dt>StackSet</dt>
+    <dd>Um template implantado como stacks em várias contas e Regiões de uma vez.</dd>
+    <dt>Policy as code (política como código)</dt>
+    <dd>Regras de segurança escritas em arquivo, conferidas automaticamente contra os templates.</dd>
+    <dt>Pipeline</dt>
+    <dd>A esteira automática que testa e implanta mudanças a partir do repositório.</dd>
+    <dt>Drift (desvio)</dt>
+    <dd>Diferença entre o que o template descreve e o que existe de verdade, por mudança manual.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg></span>A analogia</h2>
+<h3>A planta da franquia</h3>
+<p>Uma franquia de lanchonetes não deixa cada dono montar a loja do seu jeito. Existe uma <strong>planta padrão</strong>. Antes de virar obra, a planta passa por um <strong>revisor de desenho</strong> (as medidas fecham?) e por um <strong>fiscal de normas</strong> (tem saída de emergência?). Na obra, um <strong>engenheiro na porta do canteiro</strong> barra o material fora da norma. A mesma planta é construída em 40 cidades de uma vez, e cada loja nova já nasce igual. A obra é feita por uma <strong>empreiteira com crachá próprio</strong>, não pelo franqueado. Algumas paredes têm uma placa "não mexer sem autorização". E um vistoriador compara a loja com a planta para achar reformas feitas por conta própria.</p>
+<table>
+  <tr><th>Na franquia</th><th>No CloudFormation</th></tr>
+  <tr><td>Planta padrão</td><td>Template</td></tr>
+  <tr><td>Revisor de desenho</td><td>cfn-lint (estrutura do template)</td></tr>
+  <tr><td>Fiscal de normas</td><td>CloudFormation Guard (regras de segurança)</td></tr>
+  <tr><td>Engenheiro na porta do canteiro</td><td>CloudFormation Hooks</td></tr>
+  <tr><td>Construir em 40 cidades e nas lojas novas</td><td>StackSets com implantação automática</td></tr>
+  <tr><td>Empreiteira com crachá próprio</td><td>Service role</td></tr>
+  <tr><td>Placa "não mexer"</td><td>Stack policy</td></tr>
+  <tr><td>Vistoriador</td><td>Drift detection</td></tr>
+</table>
+
+<!-- CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>A plataforma da Socó Crédito</h3>
+<p>A fintech fictícia Socó Crédito tem 40 contas e vai abrir mais. A equipe de segurança precisa de uma role de resposta a incidentes e de regras do Config iguais em todas, inclusive nas que ainda vão ser criadas. Os times de produto criam seus recursos por templates do CloudFormation. Numa revisão, o engenheiro Daniel acha um template com a senha do banco escrita em texto, outro criando um bucket sem criptografia, e um desenvolvedor que mudou à mão o grupo de segurança de uma stack de produção. Os desenvolvedores também têm permissões de administrador para poder rodar os templates.</p>
+
+<!-- O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></svg></span>O que quebra e por quê</h2>
+<ul class="clean">
+  <li><strong>Configuração conta a conta</strong>: a conta nova nasce sem a role de incidentes até alguém lembrar.</li>
+  <li><strong>Template sem revisão automática</strong>: o erro chega à produção, porque ninguém confere 200 templates à mão.</li>
+  <li><strong>Segredo no template</strong>: o arquivo vai para o repositório, e a senha junto.</li>
+  <li><strong>Desenvolvedor administrador</strong>: para criar pela pilha, ele ganhou poder de fazer qualquer coisa fora dela.</li>
+  <li><strong>Mudança manual</strong>: a stack diz uma coisa, o recurso faz outra, e a próxima atualização pode desfazer a correção ou quebrar.</li>
+</ul>
+
+<!-- AS PEÇAS -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></span>As peças</h2>
+
+<h3>1. StackSets: o mesmo template em muitas contas</h3>
+<ul class="clean">
+  <li>Dois modelos de permissão. <strong>Self-managed</strong>: você cria as roles nas contas. <strong>Service-managed</strong>: integrado ao Organizations, o StackSets cria as roles por você.</li>
+  <li>Com service-managed, dá para ligar a <strong>implantação automática</strong> nas contas que entrarem depois na OU alvo; e o administrador pode ser a management account ou um <strong>administrador delegado</strong> (aula 6.12).</li>
+  <li>A role de execução padrão recebe <code>AdministratorAccess</code>; uma role personalizada pode ter só as permissões que o template precisa.</li>
+  <li>Bom para baselines de segurança: roles de resposta a incidentes, regras do Config, configuração de logs.</li>
+</ul>
+
+<h3>2. Validar antes de criar</h3>
+<table>
+  <tr><th>Ferramenta</th><th>O que confere</th><th>Onde roda</th></tr>
+  <tr><td><strong>cfn-lint</strong></td><td>A estrutura do template</td><td>No pipeline ou no computador do desenvolvedor</td></tr>
+  <tr><td><strong>CloudFormation Guard</strong></td><td>Regras de política como código, numa linguagem declarativa própria, em qualquer JSON ou YAML; tem testes de unidade. Não confere sintaxe nem valores permitidos do template</td><td>No pipeline; sozinho não é aplicado no servidor</td></tr>
+  <tr><td><strong>CloudFormation Hooks</strong></td><td>Inspeciona a configuração dos recursos antes de criar; falha a operação ou só avisa. Pode usar regras do Guard, funções Lambda ou os controles proativos do Control Tower (aula 6.4)</td><td>No próprio CloudFormation, no servidor</td></tr>
+  <tr><td><strong>Validação de políticas do IAM Access Analyzer</strong></td><td>Gramática e boas práticas das políticas do IAM, e se uma política nova dá acesso novo em relação à anterior (essa checagem é cobrada)</td><td>No pipeline, pela API</td></tr>
+</table>
+<p>A ideia: o pipeline pega o erro cedo (lint, Guard, Access Analyzer) e o Hook garante no servidor, mesmo para quem não passou pelo pipeline. Ferramentas de IaC de terceiros, como Terraform, também valem na prova; o princípio de validar antes é o mesmo.</p>
+
+<h3>3. Proteger a pilha</h3>
+<ul class="clean">
+  <li><strong>Service role</strong>: o CloudFormation cria os recursos com as credenciais da role, não com as do usuário. O usuário só precisa poder passá-la (<code>iam:PassRole</code>), e não de permissão direta nos recursos. Cuidado: quem pode operar a stack usa a role, e ela não pode ser removida da stack depois.</li>
+  <li><strong>Stack policy</strong>: ao definir uma, <strong>todos</strong> os recursos da stack ficam protegidos contra atualização; libere com Allow explícito o que pode mudar. Deny vence Allow. Ela vale só para atualizações, não é controle de acesso e não pode ser removida (pode ser sobrescrita temporariamente numa atualização).</li>
+  <li><strong>Termination protection</strong>: desligada por padrão; quando ligada, a exclusão da stack falha.</li>
+  <li><strong>Drift detection</strong>: mostra se a stack está <code>IN_SYNC</code> ou <code>DRIFTED</code> e quais recursos foram modificados ou apagados; só compara propriedades definidas no template. No StackSet, mudanças feitas direto numa stack pelo CloudFormation não contam como drift do StackSet.</li>
+</ul>
+
+<h3>4. Segredos fora do template</h3>
+<ul class="clean">
+  <li><strong>Referências dinâmicas</strong>: o template aponta para um parâmetro SecureString do Parameter Store ou para um segredo do Secrets Manager, e o valor é buscado na hora da implantação (aula 5.6). São até 60 referências por template, e elas não funcionam em <code>UserData</code> do EC2.</li>
+  <li><strong>NoEcho</strong>: o parâmetro aparece como asteriscos nas descrições da stack e dos eventos, mas <strong>não</strong> é mascarado em <code>Metadata</code> nem em <code>Outputs</code>.</li>
+</ul>
+
+<div class="key">
+  <strong>Ideia central</strong>
+  StackSets com service-managed permissions implantam o mesmo template em todas as contas da OU, inclusive nas novas, a partir da management account ou de um administrador delegado. Valide antes: cfn-lint para a estrutura, Guard para as regras, Access Analyzer para as políticas, e Hooks no servidor para barrar o que escapou. Proteja: service role (o usuário só precisa de <code>iam:PassRole</code>), stack policy (tudo protegido por padrão), termination protection e drift detection. Segredos por referência dinâmica, nunca no template.
+</div>
+
+<!-- COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<ol class="clean">
+  <li><strong>Baseline em todas as contas</strong>: Daniel cria um StackSet service-managed, administrado pela conta de segurança como administrador delegado, com a role de incidentes e as regras do Config, e liga a implantação automática na raiz das OUs de workload.</li>
+  <li><strong>Pipeline</strong>: todo template passa por cfn-lint, por regras do Guard (bucket sem criptografia é reprovado) e pela validação do Access Analyzer nas políticas; mudanças que dão acesso novo pedem aprovação extra.</li>
+  <li><strong>No servidor</strong>: um Hook com as mesmas regras do Guard barra o bucket sem criptografia mesmo se alguém criar a stack fora do pipeline.</li>
+  <li><strong>Menos poder</strong>: os desenvolvedores perdem o perfil de administrador e passam a usar uma service role da stack, com <code>iam:PassRole</code> só para ela.</li>
+  <li><strong>Segredo</strong>: a senha do banco sai do template e vira uma referência dinâmica ao Secrets Manager.</li>
+  <li><strong>Produção</strong>: stacks de produção ganham termination protection e uma stack policy que protege o banco; a detecção de drift roda toda semana e o grupo de segurança mudado à mão é corrigido pelo template.</li>
+</ol>
+
+<h3>Consequências de fazer errado</h3>
+<table>
+  <tr><th>Erro</th><th>O que acontece</th></tr>
+  <tr><td>StackSet self-managed sem implantação automática</td><td>Contas novas ficam sem a baseline</td></tr>
+  <tr><td>Contar só com o Guard no pipeline</td><td>Quem cria a stack por fora escapa; use também Hooks</td></tr>
+  <tr><td>Achar que o Guard confere a sintaxe do template</td><td>Ele não confere; isso é do cfn-lint</td></tr>
+  <tr><td>Senha em parâmetro comum ou no template</td><td>O segredo vaza pelo repositório e pelas descrições da stack</td></tr>
+  <tr><td>NoEcho achando que esconde em Outputs</td><td>O valor aparece em Outputs e Metadata</td></tr>
+  <tr><td>Dar administrador ao desenvolvedor para usar a stack</td><td>Ele pode fazer tudo fora da stack também; use service role</td></tr>
+  <tr><td>Stack policy esperando controlar acesso</td><td>Ela só protege recursos em atualizações</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>StackSet</dt>
+  <dd>Um template implantado em várias contas e Regiões.</dd>
+  <dt>Service-managed permissions</dt>
+  <dd>Modelo do StackSets integrado ao Organizations, com roles criadas pelo serviço e implantação automática.</dd>
+  <dt>cfn-lint</dt>
+  <dd>Ferramenta que inspeciona a estrutura do template.</dd>
+  <dt>CloudFormation Guard</dt>
+  <dd>Política como código, open source, para validar JSON e YAML. <span class="avoid">Evite: "valida sintaxe".</span></dd>
+  <dt>CloudFormation Hooks</dt>
+  <dd>Verificações no servidor antes de criar recursos; falham ou avisam.</dd>
+  <dt>Service role</dt>
+  <dd>Role que o CloudFormation usa para criar os recursos da stack.</dd>
+  <dt>Stack policy</dt>
+  <dd>Regra que protege recursos da stack contra atualizações.</dd>
+  <dt>Termination protection</dt>
+  <dd>Impede a exclusão da stack.</dd>
+  <dt>Referência dinâmica</dt>
+  <dd>Busca um valor do Parameter Store ou do Secrets Manager na implantação.</dd>
+  <dt>NoEcho</dt>
+  <dd>Mascara um parâmetro nas descrições, mas não em Outputs e Metadata.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Uma equipe de segurança quer que uma role de resposta a incidentes exista em todas as contas da organização, inclusive nas contas criadas no futuro, com o menor esforço. O que usar?</p>
+  <button data-ok="0">Um StackSet self-managed, adicionando contas novas à mão.</button>
+  <button data-ok="1">Um StackSet com service-managed permissions e implantação automática nas OUs.</button>
+  <button data-ok="0">Uma SCP que cria a role.</button>
+  <button data-ok="0">Uma regra do Config que detecta a falta da role.</button>
+  <div class="why">Com service-managed permissions, o StackSets implanta sozinho nas contas que entram na OU. SCP não cria recursos.</div>
+</div>
+
+<div class="q">
+  <p>2. Um pipeline já roda o CloudFormation Guard, mas um desenvolvedor criou uma stack direto pelo console com um bucket sem criptografia. Como barrar isso no próprio CloudFormation?</p>
+  <button data-ok="0">Rodar o cfn-lint no pipeline.</button>
+  <button data-ok="0">Ligar a termination protection.</button>
+  <button data-ok="1">Ativar um CloudFormation Hook com as mesmas regras do Guard, que falha a operação.</button>
+  <button data-ok="0">Ligar a detecção de drift.</button>
+  <div class="why">O Guard sozinho não é aplicado no servidor. Hooks inspecionam os recursos antes de criar e podem falhar a operação, venha ela de onde vier.</div>
+</div>
+
+<div class="q">
+  <p>3. Desenvolvedores precisam criar stacks que criam roles e bancos, mas não devem ter essas permissões diretamente. Qual desenho segue o menor privilégio?</p>
+  <button data-ok="1">Uma service role para o CloudFormation com as permissões necessárias, e só iam:PassRole dessa role para os desenvolvedores.</button>
+  <button data-ok="0">Dar AdministratorAccess aos desenvolvedores.</button>
+  <button data-ok="0">Uma stack policy com Allow para os desenvolvedores.</button>
+  <button data-ok="0">Usar NoEcho nos parâmetros.</button>
+  <div class="why">Com a service role, o CloudFormation usa as credenciais da role; o usuário só precisa poder passá-la. Stack policy não é controle de acesso.</div>
+</div>
+
+<div class="q">
+  <p>4. Um template precisa da senha mestre de um banco RDS. Como evitar que a senha fique no template e apareça nas descrições da stack?</p>
+  <button data-ok="0">Um parâmetro com NoEcho e a senha também em Outputs.</button>
+  <button data-ok="0">Um valor padrão no parâmetro.</button>
+  <button data-ok="0">Uma tag com a senha no recurso.</button>
+  <button data-ok="1">Uma referência dinâmica a um segredo do Secrets Manager.</button>
+  <div class="why">A referência dinâmica busca o valor na implantação sem guardá-lo no template. NoEcho não mascara Outputs.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03-domain6.html">SCS-C03 exam guide, Content Domain 6: Security Foundations and Governance</a> (início do guia: <a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03.html">exam guide</a>). Tarefa 6.2, habilidade 6.2.1.</li>
+  <li>StackSets: <a href="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/what-is-cfnstacksets.html">overview</a>, <a href="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/stacksets-concepts.html">concepts</a> e <a href="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/stacksets-drift.html">drift</a>. <span class="next">Leia a seguir</span></li>
+  <li>Validação: <a href="https://docs.aws.amazon.com/cfn-guard/latest/ug/what-is-guard.html">CloudFormation Guard</a>, <a href="https://docs.aws.amazon.com/cloudformation-cli/latest/hooks-userguide/what-is-cloudformation-hooks.html">CloudFormation Hooks</a> e <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-policy-validation.html">Access Analyzer policy validation</a>.</li>
+  <li>Proteção: <a href="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-iam-servicerole.html">service role</a>, <a href="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/protect-stack-resources.html">stack policy</a>, <a href="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-cfn-protect-stacks.html">termination protection</a>, <a href="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-cfn-stack-drift.html">drift detection</a>, <a href="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/dynamic-references.html">dynamic references</a> e <a href="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/parameters-section-structure.html">NoEcho</a>.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>
