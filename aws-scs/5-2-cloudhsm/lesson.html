@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>5.2 AWS CloudHSM | SCS-C03</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; margin: 0 0 18px; }
+  pre .cm { color: #8C9BAB; } pre .kw { color: #9DB8E8; } pre .st { color: #E2C59A; }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  svg .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, pre, .box { break-inside: avoid; }
+  }
+</style>
+<style id="tl-css">.tempo-leitura{color:#5B6875;font-size:14px;margin:-4px 0 18px}</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">SCS-C03</a> / Domínio 5 / 5.2</p>
+<h1>5.2 AWS CloudHSM</h1>
+<p class="tempo-leitura">Tempo de leitura: cerca de 11 min</p>
+<p class="promise">Às vezes uma norma ou um contrato exige que as chaves fiquem num aparelho dedicado, que só a empresa controla. É o papel do AWS CloudHSM. Esta aula mostra o que ele é, como montar um cluster que não perde chaves, quem controla o quê (IAM de um lado, usuários do HSM do outro), quando escolhê-lo em vez do KMS e como juntar os dois com um custom key store.</p>
+
+<div class="box">
+  <strong>O que o guia oficial do exame pede aqui</strong>
+  <p>Domínio 5, tarefa 5.2: "Design and implement controls for data at rest" (projetar e implementar controles para dados em repouso). Habilidade 5.2.1: criptografia em repouso conforme o requisito, incluindo a escolha do serviço de chaves, CloudHSM ou KMS.</p>
+</div>
+
+<figure aria-label="Mapa da aula: o cluster do CloudHSM tem HSMs em zonas diferentes, com interfaces de rede na sua VPC; o KMS pode usar o cluster como custom key store">
+<svg viewBox="0 0 720 210" role="img">
+  <defs>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+  </defs>
+  <rect x="10" y="20" width="160" height="60" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="90" y="46" text-anchor="middle" font-size="13" fill="#263444">Aplicação</text>
+  <text x="90" y="64" text-anchor="middle" font-size="11" fill="#4A5D72">PKCS#11, JCE, KSP, OpenSSL</text>
+  <rect x="10" y="130" width="160" height="60" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="90" y="156" text-anchor="middle" font-size="13" fill="#263444">AWS KMS</text>
+  <text x="90" y="174" text-anchor="middle" font-size="11" fill="#4A5D72">custom key store</text>
+  <rect x="230" y="10" width="480" height="190" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="470" y="34" text-anchor="middle" font-size="13" fill="#5B4630">Cluster do CloudHSM (single-tenant)</text>
+  <rect x="260" y="60" width="130" height="60" rx="4" fill="#FFFFFF" stroke="#C9A96E"/>
+  <text x="325" y="95" text-anchor="middle" font-size="12" fill="#5B4630">HSM zona A</text>
+  <rect x="405" y="60" width="130" height="60" rx="4" fill="#FFFFFF" stroke="#C9A96E"/>
+  <text x="470" y="95" text-anchor="middle" font-size="12" fill="#5B4630">HSM zona B</text>
+  <rect x="550" y="60" width="130" height="60" rx="4" fill="#FFFFFF" stroke="#C9A96E"/>
+  <text x="615" y="95" text-anchor="middle" font-size="12" fill="#5B4630">HSM zona C</text>
+  <text x="470" y="160" text-anchor="middle" font-size="12" fill="#5B4630">Sincronizados; usuários e chaves só seus</text>
+  <line x1="170" y1="50" x2="258" y2="80" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="170" y1="160" x2="258" y2="110" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 6 palavras</strong>
+  <dl>
+    <dt>HSM (Hardware Security Module)</dt>
+    <dd>Módulo de segurança de hardware: um aparelho feito só para guardar chaves e fazer operações de criptografia, resistente a tentativas de violação.</dd>
+    <dt>Single-tenant</dt>
+    <dd>"Um inquilino só": o aparelho atende só a sua conta, ninguém mais.</dd>
+    <dt>FIPS 140</dt>
+    <dd>Norma do governo dos Estados Unidos que certifica módulos de criptografia; o nível 3 é um nível alto de proteção física e lógica.</dd>
+    <dt>PKCS#11, JCE, KSP/CNG</dt>
+    <dd>Interfaces padrão que programas usam para conversar com um HSM: PKCS#11 (genérica), JCE (Java), KSP e CNG (Windows).</dd>
+    <dt>TLS offload</dt>
+    <dd>Tirar do servidor web o trabalho pesado do TLS, deixando a chave privada do site guardada no HSM.</dd>
+    <dt>Custom key store</dt>
+    <dd>Um "armazém de chaves" do KMS que fica no seu cluster do CloudHSM, em vez dos HSMs do próprio KMS.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>A analogia</h2>
+<h3>Cofre do banco ou cofre-forte particular</h3>
+<p>Um banco oferece duas formas de guardar valores. Na primeira, você usa o <strong>cofre do banco</strong>: o banco opera tudo, abre e fecha para você, integra com os outros serviços da agência, e você decide quem pode pedir acesso. Na segunda, o banco instala um <strong>cofre-forte só seu</strong> numa sala do prédio: o banco cuida da luz, do ar e da segurança do prédio, mas só você tem a <strong>combinação</strong>. Se você esquecer a combinação, nem o banco consegue abrir. Por isso, quem tem cofre particular guarda <strong>cofres gêmeos</strong> em salas diferentes, sincronizados. E dá para ligar o cofre particular ao sistema do banco, para usar os serviços da agência com as chaves guardadas no seu cofre.</p>
+<table>
+  <tr><th>No banco</th><th>Na AWS</th></tr>
+  <tr><td>Cofre do banco, operado por ele</td><td>AWS KMS</td></tr>
+  <tr><td>Cofre-forte só seu</td><td>HSM do AWS CloudHSM (single-tenant)</td></tr>
+  <tr><td>O banco cuida do prédio</td><td>A AWS cuida do hardware, rede e manutenção</td></tr>
+  <tr><td>Só você tem a combinação</td><td>Usuários do HSM: a AWS não vê nem usa as chaves</td></tr>
+  <tr><td>Cofres gêmeos em salas diferentes</td><td>Cluster com HSMs em zonas de disponibilidade diferentes</td></tr>
+  <tr><td>Ligar o cofre particular ao sistema do banco</td><td>KMS custom key store no CloudHSM</td></tr>
+</table>
+
+<!-- CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>O cofre da Uvaia Pagamentos</h3>
+<p>A processadora de cartões fictícia Uvaia Pagamentos precisa cumprir um contrato com uma bandeira que exige chaves em HSM dedicado, validado no nível 3 do FIPS 140, sob controle exclusivo da empresa. Ela também quer tirar dos servidores web a chave privada do certificado do site, guardar as chaves da sua autoridade certificadora interna e, ao mesmo tempo, continuar usando o S3 e o EBS criptografados com chaves que fiquem no HSM dela. Na primeira tentativa, o time criou um cluster com um único HSM. O engenheiro de segurança Vítor revisa o desenho.</p>
+
+<!-- O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></svg></span>Por que é difícil</h2>
+<p>O controle exclusivo traz responsabilidade exclusiva: se a empresa perde as credenciais do HSM, ninguém recupera as chaves. Um cluster com um só HSM pode perder chaves criadas depois do último backup. E o IAM, que controla quase tudo na AWS, aqui só controla o cluster, não as chaves. A prova testa se você reconhece quando o requisito pede CloudHSM e quais cuidados vêm junto.</p>
+
+<!-- AS PEÇAS -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>As peças</h2>
+
+<h3>1. O que é o CloudHSM</h3>
+<ul class="clean">
+  <li>HSMs "single tenant, and either FIPS 140-2 level-3 or FIPS 140-3 level-3 validated for clusters in FIPS mode". O tipo atual é o <code>hsm2m.medium</code> (FIPS 140-3 nível 3); o antigo <code>hsm1.medium</code> está saindo de suporte. O modo do cluster (FIPS ou não FIPS) é escolhido na criação e não muda.</li>
+  <li>Você escolhe uma VPC da sua conta e sub-redes; cada HSM aparece ali como uma interface de rede, enquanto o aparelho fica numa VPC de propriedade do serviço.</li>
+  <li>"AWS cannot view or modify your users or keys and cannot perform any cryptographic operations using those keys." A AWS cuida de hardware, provisionamento, manutenção e backups.</li>
+  <li>Interfaces: PKCS#11, JCE, CNG e KSP, e um OpenSSL Dynamic Engine para mandar operações do OpenSSL ao cluster.</li>
+  <li>Usos: TLS offload em servidores web, chaves privadas de uma autoridade certificadora, Oracle TDE, assinatura e verificação de documentos, HMAC e CMAC, geração de números aleatórios.</li>
+</ul>
+
+<h3>2. Cluster e alta disponibilidade</h3>
+<ul class="clean">
+  <li>"A cluster is a collection of individual HSMs that AWS CloudHSM keeps in sync." De 1 a 28 HSMs (padrão de 6 por conta e Região). Espalhar por zonas de disponibilidade dá redundância.</li>
+  <li>A AWS recomenda pelo menos <strong>dois HSMs em duas zonas</strong> para produção, e pelo menos <strong>três</strong> para cargas críticas.</li>
+  <li>Com um só HSM, é possível perder chaves criadas desde o último backup diário.</li>
+  <li>Backups podem ser compartilhados com outras contas pelo AWS RAM, para que elas restaurem um cluster com as chaves e usuários do backup.</li>
+</ul>
+
+<h3>3. Quem controla o quê</h3>
+<table>
+  <tr><th></th><th>IAM</th><th>Usuários do HSM</th></tr>
+  <tr><td>Controla</td><td>A API do serviço: criar e apagar clusters e HSMs (ações <code>cloudhsm:</code>, sem permissões por recurso)</td><td>As chaves e as operações de criptografia dentro do HSM</td></tr>
+  <tr><td>Tipos</td><td>Usuários e roles da conta</td><td><strong>Admin</strong> (gerencia usuários), <strong>crypto user</strong> (cria, importa, exporta e usa chaves), appliance user (clonagem e sincronização)</td></tr>
+  <tr><td>Ferramenta</td><td>Console, CLI e SDK da AWS</td><td>CloudHSM CLI e o cliente do CloudHSM</td></tr>
+</table>
+<ul class="clean">
+  <li>"You do not use AWS Identity and Access Management (IAM) users or IAM policies to access resources within your AWS CloudHSM cluster."</li>
+  <li>Se perder as credenciais, a AWS não tem como recuperar as chaves. Tentativas repetidas de login errado bloqueiam o usuário.</li>
+</ul>
+
+<h3>4. CloudHSM ou KMS?</h3>
+<table>
+  <tr><th>Requisito na questão</th><th>Escolha</th></tr>
+  <tr><td>"HSM dedicado", "single-tenant", "controle exclusivo das chaves", "a AWS não pode ter acesso"</td><td>CloudHSM</td></tr>
+  <tr><td>Interfaces PKCS#11, JCE, CNG ou KSP; TLS offload; chave de CA própria; Oracle TDE</td><td>CloudHSM</td></tr>
+  <tr><td>Integração com S3, EBS, RDS e outros serviços, menos operação e custo</td><td>KMS</td></tr>
+  <tr><td>"FIPS 140 nível 3" sem exigir aparelho dedicado</td><td>KMS: "protected by FIPS 140-3 Security Level 3 validated hardware security modules"</td></tr>
+  <tr><td>Integração com serviços da AWS, mas chaves no seu HSM</td><td>KMS com custom key store no CloudHSM</td></tr>
+</table>
+
+<h3>5. KMS custom key store no CloudHSM</h3>
+<ul class="clean">
+  <li>"Combines the convenience and widespread integration of AWS KMS with the added control of an AWS CloudHSM cluster in your AWS account."</li>
+  <li>Exige que "the cluster must have at least two active HSMs in different Availability Zones" para criar chaves. O KMS usa um crypto user dedicado chamado <code>kmsuser</code>, que não deve ser usado para outra coisa.</li>
+  <li>Só chaves simétricas AES de 256 bits. Não aceita chaves assimétricas, HMAC, material importado, rotação automática nem chaves multi-Região.</li>
+  <li>Cada cluster se liga a um só key store; até 10 custom key stores por conta e Região.</li>
+</ul>
+
+<div class="key">
+  <strong>Ideia central</strong>
+  CloudHSM é HSM dedicado (single-tenant), FIPS 140-2 ou 140-3 nível 3, ligado à sua VPC; a AWS cuida do hardware e não vê nem usa as chaves. IAM controla só a API do cluster; as chaves ficam com os usuários do HSM (admin, crypto user), e credencial perdida é chave perdida. Produção: pelo menos 2 HSMs em 2 zonas, 3 para cargas críticas. Escolha CloudHSM para "dedicado", "controle exclusivo", PKCS#11 ou JCE, TLS offload e CA; KMS para integração e menos operação (ele já é FIPS 140-3 nível 3). Custom key store junta os dois: 2 HSMs ativos em zonas diferentes, só chaves AES simétricas.
+</div>
+
+<!-- COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<ol class="clean">
+  <li><strong>Cluster</strong>: Vítor recria o cluster em modo FIPS com três HSMs <code>hsm2m.medium</code> em três zonas, atendendo ao contrato e à recomendação para cargas críticas.</li>
+  <li><strong>Usuários</strong>: credenciais de admin guardadas em dois cofres físicos com dupla custódia, e um crypto user por aplicação. A política IAM do time de operações só permite gerenciar o cluster, sem apagar HSMs.</li>
+  <li><strong>Site</strong>: a chave privada do certificado passa para o HSM, e os servidores web usam o OpenSSL Dynamic Engine (TLS offload).</li>
+  <li><strong>Autoridade certificadora</strong>: as chaves da CA interna são geradas e usadas dentro do HSM via PKCS#11.</li>
+  <li><strong>S3 e EBS</strong>: um custom key store do KMS ligado ao cluster; as chaves KMS criadas nele criptografam buckets e volumes, e as chaves nunca saem do HSM da Uvaia.</li>
+</ol>
+
+<h3>Consequências de fazer errado</h3>
+<table>
+  <tr><th>Erro</th><th>O que acontece</th></tr>
+  <tr><td>Cluster com um único HSM</td><td>Chaves criadas desde o último backup podem ser perdidas</td></tr>
+  <tr><td>Perder as credenciais do admin</td><td>A AWS não consegue recuperar as chaves</td></tr>
+  <tr><td>Tentar controlar o uso das chaves por política IAM</td><td>IAM só gerencia o cluster; as chaves seguem os usuários do HSM</td></tr>
+  <tr><td>Escolher CloudHSM só porque a questão fala em FIPS nível 3</td><td>Custo e operação sem necessidade; o KMS já atende</td></tr>
+  <tr><td>Custom key store com um HSM ativo</td><td>Não dá para criar chaves no key store</td></tr>
+  <tr><td>Esperar chave assimétrica ou rotação automática no custom key store</td><td>Não é suportado</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>AWS CloudHSM</dt>
+  <dd>HSMs dedicados e validados pelo FIPS, ligados à sua VPC, com chaves só suas.</dd>
+  <dt>Cluster</dt>
+  <dd>Conjunto de HSMs mantidos em sincronia; espalhe por zonas.</dd>
+  <dt>Crypto user</dt>
+  <dd>Usuário do HSM que cria e usa chaves.</dd>
+  <dt>Admin do HSM</dt>
+  <dd>Usuário do HSM que gerencia os outros usuários. <span class="avoid">Evite: confundir com administrador do IAM.</span></dd>
+  <dt>Modo FIPS</dt>
+  <dd>Modo do cluster que só aceita chaves e algoritmos validados; definido na criação.</dd>
+  <dt>Custom key store</dt>
+  <dd>Armazém de chaves do KMS dentro do seu cluster do CloudHSM.</dd>
+  <dt>kmsuser</dt>
+  <dd>Crypto user que o KMS usa no cluster do custom key store.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Um contrato exige que as chaves fiquem em HSM dedicado a uma única empresa, que a AWS não possa usá-las e que a aplicação acesse o HSM por PKCS#11. Qual serviço atende?</p>
+  <button data-ok="0">AWS KMS com uma customer managed key.</button>
+  <button data-ok="1">AWS CloudHSM.</button>
+  <button data-ok="0">AWS Secrets Manager.</button>
+  <button data-ok="0">AWS Certificate Manager.</button>
+  <div class="why">CloudHSM oferece HSMs single-tenant, com chaves sob controle exclusivo do cliente e interfaces padrão como PKCS#11.</div>
+</div>
+
+<div class="q">
+  <p>2. Uma empresa quer usar a criptografia nativa do S3 e do EBS, mas com as chaves guardadas no seu próprio HSM dedicado. O que configurar?</p>
+  <button data-ok="0">SSE-C com a chave enviada a cada pedido.</button>
+  <button data-ok="0">Uma customer managed key comum do KMS.</button>
+  <button data-ok="0">Material de chave importado no KMS.</button>
+  <button data-ok="1">Um custom key store do KMS ligado a um cluster do CloudHSM com pelo menos dois HSMs ativos em zonas diferentes.</button>
+  <div class="why">O custom key store junta a integração do KMS com os serviços e o controle de um cluster do CloudHSM; ele exige dois HSMs ativos em zonas diferentes para criar chaves.</div>
+</div>
+
+<div class="q">
+  <p>3. Um time quer impedir, por política IAM, que um desenvolvedor use uma chave específica guardada no CloudHSM. Por que isso não funciona?</p>
+  <button data-ok="1">IAM só controla a API do serviço (clusters e HSMs); o uso das chaves dentro do HSM é controlado pelos usuários do próprio HSM.</button>
+  <button data-ok="0">Porque o CloudHSM não tem API.</button>
+  <button data-ok="0">Porque é preciso uma SCP em vez de política IAM.</button>
+  <button data-ok="0">Porque as chaves do CloudHSM são públicas.</button>
+  <div class="why">A documentação diz que não se usam usuários ou políticas IAM para acessar recursos dentro do cluster; o controle é feito pelos usuários do HSM.</div>
+</div>
+
+<div class="q">
+  <p>4. Uma empresa colocou um único HSM no cluster do CloudHSM de produção para economizar. Qual é o risco?</p>
+  <button data-ok="0">Nenhum; a AWS replica as chaves em tempo real para outros clientes.</button>
+  <button data-ok="0">A AWS passa a ter acesso às chaves.</button>
+  <button data-ok="1">Chaves criadas desde o último backup diário podem ser perdidas se o HSM falhar; a recomendação é pelo menos dois HSMs em zonas diferentes.</button>
+  <button data-ok="0">O cluster sai do modo FIPS.</button>
+  <div class="why">Com um só HSM, chaves criadas após o último backup podem se perder. A AWS recomenda dois HSMs em duas zonas para produção e três para cargas críticas.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03-domain5.html">SCS-C03 exam guide, Content Domain 5: Data Protection</a> (início do guia: <a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03.html">exam guide</a>). Tarefa 5.2, habilidade 5.2.1.</li>
+  <li>CloudHSM: <a href="https://docs.aws.amazon.com/cloudhsm/latest/userguide/introduction.html">introduction</a>, <a href="https://docs.aws.amazon.com/cloudhsm/latest/userguide/clusters.html">clusters</a>, <a href="https://docs.aws.amazon.com/cloudhsm/latest/userguide/cluster-hsm-types.html">cluster modes e tipos de HSM</a>, <a href="https://docs.aws.amazon.com/cloudhsm/latest/userguide/cluster-architecture.html">cluster architecture</a>, <a href="https://docs.aws.amazon.com/cloudhsm/latest/userguide/hsm-users.html">HSM users</a>, <a href="https://docs.aws.amazon.com/cloudhsm/latest/userguide/understanding-users.html">user types</a>, <a href="https://docs.aws.amazon.com/cloudhsm/latest/userguide/use-cases.html">use cases</a>, <a href="https://docs.aws.amazon.com/cloudhsm/latest/userguide/identity-access-management.html">IAM</a>, <a href="https://docs.aws.amazon.com/cloudhsm/latest/userguide/openssl-library.html">OpenSSL Dynamic Engine</a>, <a href="https://docs.aws.amazon.com/cloudhsm/latest/userguide/sharing.html">shared backups</a> e <a href="https://aws.amazon.com/cloudhsm/faqs/">FAQ</a>. <span class="next">Leia a seguir</span></li>
+  <li>KMS: <a href="https://docs.aws.amazon.com/kms/latest/developerguide/keystore-cloudhsm.html">AWS CloudHSM key stores</a> e <a href="https://docs.aws.amazon.com/kms/latest/developerguide/overview.html">AWS KMS overview</a>.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>
