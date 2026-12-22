@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>6.3 Tags | SCS-C03</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  .note { color: var(--muted); font-size: 14.5px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, .box { break-inside: avoid; }
+  }
+</style>
+<style id="tl-css">.tempo-leitura{color:#5B6875;font-size:14px;margin:-4px 0 18px}</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">SCS-C03</a> / Domínio 6 / 6.3</p>
+<h1>6.3 Tags</h1>
+<p class="tempo-leitura">Tempo de leitura: cerca de 10 min</p>
+<p class="promise">Uma tag é uma etiqueta de chave e valor colada num recurso. Parece detalhe de organização, mas na segurança ela decide quem pode mexer em quê, que servidor recebe correção, o que entra no backup e quem paga a conta. Esta aula mostra como padronizar, exigir e proteger tags numa organização inteira, e o que cada ferramenta faz e não faz.</p>
+
+<div class="box">
+  <strong>O que o guia oficial do exame pede aqui</strong>
+  <p>Domínio 6, tarefa 6.2: "Implement a secure and consistent deployment strategy for cloud resources". Habilidade 6.2.2: "Use tags to organize AWS resources into groups for management (for example, by grouping by department, cost center, environment)."</p>
+</div>
+
+<figure aria-label="Mapa da aula: a tag de um recurso alimenta acesso, correções, backup e custo; a organização padroniza, exige e confere">
+<svg viewBox="0 0 720 230" role="img">
+  <defs>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+  </defs>
+  <rect x="250" y="80" width="220" height="70" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="360" y="110" text-anchor="middle" font-size="13" fill="#5B4630">Recurso</text>
+  <text x="360" y="132" text-anchor="middle" font-size="11" fill="#5B4630">CentroCusto=Livros</text>
+  <rect x="10" y="20" width="170" height="44" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="95" y="47" text-anchor="middle" font-size="12" fill="#263444">Tag policy: padroniza</text>
+  <rect x="10" y="93" width="170" height="44" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="95" y="120" text-anchor="middle" font-size="12" fill="#263444">SCP: exige na criação</text>
+  <rect x="10" y="166" width="170" height="44" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="95" y="193" text-anchor="middle" font-size="12" fill="#263444">Config: acha quem falta</text>
+  <rect x="540" y="20" width="170" height="44" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="625" y="47" text-anchor="middle" font-size="12" fill="#2F8A5B">Acesso (ABAC)</text>
+  <rect x="540" y="93" width="170" height="44" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="625" y="120" text-anchor="middle" font-size="12" fill="#2F8A5B">Backup e correções</text>
+  <rect x="540" y="166" width="170" height="44" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="625" y="193" text-anchor="middle" font-size="12" fill="#2F8A5B">Custo por área</text>
+  <line x1="180" y1="42" x2="248" y2="95" stroke="#3767A8" stroke-width="1.4" marker-end="url(#ab)"/>
+  <line x1="180" y1="115" x2="248" y2="115" stroke="#3767A8" stroke-width="1.4" marker-end="url(#ab)"/>
+  <line x1="180" y1="188" x2="248" y2="135" stroke="#3767A8" stroke-width="1.4" marker-end="url(#ab)"/>
+  <line x1="470" y1="95" x2="538" y2="42" stroke="#3767A8" stroke-width="1.4" marker-end="url(#ab)"/>
+  <line x1="470" y1="115" x2="538" y2="115" stroke="#3767A8" stroke-width="1.4" marker-end="url(#ab)"/>
+  <line x1="470" y1="135" x2="538" y2="188" stroke="#3767A8" stroke-width="1.4" marker-end="url(#ab)"/>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 5 palavras</strong>
+  <dl>
+    <dt>Tag</dt>
+    <dd>Uma etiqueta com uma chave e um valor opcional, como <code>Ambiente=Producao</code>. Chave e valor diferenciam maiúsculas de minúsculas.</dd>
+    <dt>ABAC (Attribute-Based Access Control, controle de acesso por atributos)</dt>
+    <dd>Dar permissão comparando tags da pessoa com tags do recurso (aula 4.4).</dd>
+    <dt>Tag policy (política de tags)</dt>
+    <dd>Política do Organizations que padroniza chaves e valores de tags.</dd>
+    <dt>Condição de tag no IAM</dt>
+    <dd>Chaves como <code>aws:RequestTag</code> (tags enviadas no pedido), <code>aws:TagKeys</code> (quais chaves vieram) e <code>aws:ResourceTag</code> (tags que o recurso já tem).</dd>
+    <dt>Cost allocation tag (tag de alocação de custo)</dt>
+    <dd>Tag ativada no faturamento para aparecer nos relatórios de custo.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2H2v10l9.3 9.3a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4z"/><circle cx="7" cy="7" r="1"/></svg></span>A analogia</h2>
+<h3>As etiquetas do almoxarifado</h3>
+<p>No almoxarifado de uma empresa, toda caixa ganha uma etiqueta: de que setor é, quem é o dono, se é frágil. As etiquetas decidem coisas: só o pessoal do setor abre as caixas do setor, as frágeis vão para a prateleira acolchoada, e cada setor paga pelo espaço das suas caixas. Para isso funcionar, há um <strong>manual de etiquetas</strong> com a grafia certa ("Financeiro", não "financ."), um <strong>porteiro</strong> que não deixa entrar caixa sem etiqueta, um <strong>fiscal</strong> que percorre os corredores achando caixas sem etiqueta, e um <strong>lacre</strong> na etiqueta de "frágil" para ninguém arrancar.</p>
+<table>
+  <tr><th>No almoxarifado</th><th>Na AWS</th></tr>
+  <tr><td>Etiqueta da caixa</td><td>Tag do recurso</td></tr>
+  <tr><td>Manual com a grafia certa</td><td>Tag policy</td></tr>
+  <tr><td>Porteiro que barra caixa sem etiqueta</td><td>SCP com <code>aws:RequestTag</code> e <code>aws:TagKeys</code></td></tr>
+  <tr><td>Fiscal que percorre os corredores</td><td>Regra do Config <code>required-tags</code></td></tr>
+  <tr><td>Lacre na etiqueta importante</td><td>Negar adicionar e remover tags críticas a quem não deve</td></tr>
+  <tr><td>Etiquetadora em massa</td><td>Tag Editor</td></tr>
+</table>
+
+<!-- CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>As etiquetas bagunçadas da Editora Pitanga</h3>
+<p>A editora fictícia Pitanga tem 1.200 recursos em 12 contas. O acesso dos times usa ABAC pela tag <code>Time</code>, o plano de backup pega quem tem <code>Backup=diario</code> e as correções de segurança vão para servidores com <code>Ambiente=Producao</code>. Uma auditoria acha: a mesma tag escrita como <code>Producao</code>, <code>producao</code> e <code>PROD</code>; 300 recursos sem tag nenhuma; e um desenvolvedor que trocou a tag <code>Time</code> de um banco para conseguir acesso a ele. A engenheira Clara precisa pôr ordem nas etiquetas.</p>
+
+<!-- O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></svg></span>O que quebra e por quê</h2>
+<ul class="clean">
+  <li><strong>Grafia diferente</strong>: tags diferenciam maiúsculas de minúsculas no valor. Um servidor com <code>PROD</code> fica fora do patch que procura <code>Producao</code>.</li>
+  <li><strong>Sem tag</strong>: o recurso fica fora do backup e ninguém sabe de quem é nem quem paga.</li>
+  <li><strong>Tag que vira chave</strong>: se a tag decide o acesso e qualquer um pode trocá-la, trocar a tag é escalar privilégio.</li>
+</ul>
+
+<!-- AS PEÇAS -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2H2v10l9.3 9.3a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4z"/><circle cx="7" cy="7" r="1"/></svg></span>As peças</h2>
+
+<h3>1. O que etiquetar</h3>
+<p>As tags agrupam recursos por <strong>departamento</strong>, <strong>centro de custo</strong>, <strong>ambiente</strong>, <strong>dono</strong> e <strong>classificação dos dados</strong>. A estratégia de tags começa pequena, com as prioridades de agora, e melhora em ciclos, com responsáveis definidos. Duas regras da documentação: não use chaves que só diferem por maiúsculas, e <strong>não guarde dado sensível</strong> (PII ou segredos) em tags.</p>
+
+<h3>2. Tag policy: padronizar</h3>
+<ul class="clean">
+  <li>Define, para cada chave, a grafia aceita e os valores permitidos. Exige a organização com all features (aula 6.1).</li>
+  <li><strong>Com enforcement</strong> (<code>enforced_for</code> em tipos de recurso escolhidos, como <code>ec2:ALL_SUPPORTED</code>), impede criar ou marcar recursos com <strong>valor fora do padrão</strong>.</li>
+  <li><strong>Não obriga a tag a existir</strong>: recurso criado sem tag passa, e tags que a política não define não são avaliadas. A documentação manda usar uma SCP para barrar a criação sem tag.</li>
+  <li>A capacidade "required tag key" trabalha em modo de relatório, para ferramentas de infraestrutura como código (CloudFormation, Terraform, Pulumi).</li>
+  <li>O enforcement diferencia maiúsculas: <code>CostCenter</code>, <code>costCenter</code> e <code>Costcenter</code> são chaves diferentes. Teste numa conta antes, porque o enforcement pode barrar criação de recursos e até escalonamento automático.</li>
+</ul>
+
+<h3>3. SCP e IAM: exigir e proteger</h3>
+<ul class="clean">
+  <li><strong>Exigir na criação</strong>: uma SCP com Deny na ação de criar quando a tag não vem no pedido, usando a condição <code>Null</code> em <code>aws:RequestTag/Ambiente</code> ou em <code>aws:TagKeys</code>. A condição <code>Null</code> é o que pega o pedido sem tag nenhuma.</li>
+  <li><strong>Exigir valores</strong>: <code>StringEquals</code> em <code>aws:RequestTag/...</code> e <code>ForAllValues:StringEquals</code> em <code>aws:TagKeys</code> para aceitar só chaves conhecidas.</li>
+  <li><strong>Proteger tags críticas</strong>: negar as ações de adicionar e remover tags quando <code>aws:TagKeys</code> traz chaves como <code>Time</code> ou <code>Ambiente</code>, com exceção para a role da plataforma. Assim, quem tem acesso ao recurso não consegue mudar o que decide o acesso.</li>
+  <li>Nas condições de política, os <strong>nomes</strong> das chaves não diferenciam maiúsculas. E a documentação avisa: não controle <code>iam:PassRole</code> por tags de role com <code>ResourceTag</code>, porque o resultado não é confiável.</li>
+</ul>
+
+<h3>4. Config, Resource Groups e Tag Editor: achar e corrigir</h3>
+<ul class="clean">
+  <li><strong>Regra <code>required-tags</code></strong> do Config: confere até 6 chaves por vez (com valores opcionais) e marca como não conformes os recursos sem elas. Só detecta: não impede a criação. A automação pronta <code>AWS-SetRequiredTags</code> não funciona como remediação dessa regra; é preciso um documento de automação próprio.</li>
+  <li><strong>Resource Groups</strong>: grupos de recursos de uma mesma Região por consulta de tags (todas as tags precisam bater) ou por pilha do CloudFormation.</li>
+  <li><strong>Tag Editor</strong>: encontra recursos e adiciona, troca ou remove tags em vários de uma vez.</li>
+</ul>
+
+<h3>5. Tags na segurança e no custo</h3>
+<table>
+  <tr><th>Uso</th><th>Como a tag entra</th><th>Aula</th></tr>
+  <tr><td>ABAC</td><td>Tag da pessoa igual à tag do recurso</td><td>4.4</td></tr>
+  <tr><td>Correções</td><td>Grupos de servidores escolhidos por tag</td><td>3.9</td></tr>
+  <tr><td>Backup</td><td>Plano do AWS Backup que pega recursos por tag</td><td>5.8</td></tr>
+  <tr><td>Políticas centrais</td><td>Firewall Manager aplicando regras por tag</td><td>6.10</td></tr>
+  <tr><td>Custo</td><td>Cost allocation tags, ativadas pela management account; levam até 24 horas para aparecer</td><td>6.7</td></tr>
+</table>
+
+<h3>6. Qual ferramenta faz o quê</h3>
+<table>
+  <tr><th>Ferramenta</th><th>Padroniza valor</th><th>Obriga a existir</th><th>Acha quem não tem</th></tr>
+  <tr><td>Tag policy com enforcement</td><td>Sim</td><td>Não</td><td>Relatório de conformidade</td></tr>
+  <tr><td>SCP com <code>aws:RequestTag</code> e <code>Null</code></td><td>Pode</td><td><strong>Sim</strong>, na criação</td><td>Não</td></tr>
+  <tr><td>Regra <code>required-tags</code></td><td>Pode conferir valores</td><td>Não</td><td><strong>Sim</strong></td></tr>
+</table>
+
+<div class="key">
+  <strong>Ideia central</strong>
+  Tags decidem acesso, correções, backup e custo, então grafia e presença importam: valores diferenciam maiúsculas. Tag policy padroniza e, com enforcement, barra valor errado, mas não barra recurso sem tag. Para exigir a tag na criação, SCP com <code>aws:RequestTag</code> ou <code>aws:TagKeys</code> e a condição <code>Null</code>. Para achar quem não tem, a regra <code>required-tags</code> do Config. Proteja as tags que decidem acesso negando quem pode trocá-las. Nunca ponha dado sensível em tag.
+</div>
+
+<!-- COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<ol class="clean">
+  <li><strong>Padronizar</strong>: uma tag policy na raiz define <code>Ambiente</code> com os valores <code>Producao</code>, <code>Teste</code> e <code>Sandbox</code>, com enforcement nos tipos de recurso usados. <code>PROD</code> deixa de ser aceito.</li>
+  <li><strong>Exigir</strong>: uma SCP nega criar instâncias, volumes e bancos sem as tags <code>Ambiente</code>, <code>Time</code> e <code>CentroCusto</code> (condição <code>Null</code>).</li>
+  <li><strong>Proteger</strong>: outra SCP nega adicionar ou remover as chaves <code>Time</code> e <code>Ambiente</code> a todos menos a role da plataforma. O truque do desenvolvedor deixa de funcionar.</li>
+  <li><strong>Achar e corrigir o passado</strong>: a regra <code>required-tags</code> lista os 300 recursos sem tag; o Tag Editor corrige em massa.</li>
+  <li><strong>Custo</strong>: a tag <code>CentroCusto</code> é ativada como cost allocation tag na management account.</li>
+</ol>
+
+<h3>Consequências de fazer errado</h3>
+<table>
+  <tr><th>Erro</th><th>O que acontece</th></tr>
+  <tr><td>Contar com a tag policy para obrigar a tag</td><td>Recursos sem tag continuam sendo criados</td></tr>
+  <tr><td>Grafias diferentes do mesmo valor</td><td>Recursos ficam fora de patch, backup e políticas por tag</td></tr>
+  <tr><td>Deixar qualquer um trocar a tag usada no ABAC</td><td>Trocar a tag vira jeito de ganhar acesso</td></tr>
+  <tr><td>Enforcement sem testar</td><td>Criação de recursos e escalonamento automático podem falhar</td></tr>
+  <tr><td>Achar que <code>required-tags</code> impede a criação</td><td>Ela só aponta depois</td></tr>
+  <tr><td>Guardar dado sensível em tag</td><td>A tag aparece em relatórios, consoles e faturas</td></tr>
+  <tr><td>Não ativar a cost allocation tag</td><td>O custo por área não aparece nos relatórios</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>Tag policy</dt>
+  <dd>Política do Organizations que padroniza tags. <span class="avoid">Evite: dizer que ela obriga a tag a existir.</span></dd>
+  <dt>enforced_for</dt>
+  <dd>Parte da tag policy que lista os tipos de recurso onde o valor errado é barrado.</dd>
+  <dt>aws:RequestTag</dt>
+  <dd>Chave de condição com as tags enviadas no pedido.</dd>
+  <dt>aws:TagKeys</dt>
+  <dd>Chave de condição com a lista de chaves de tag do pedido.</dd>
+  <dt>aws:ResourceTag</dt>
+  <dd>Chave de condição com as tags que o recurso já tem.</dd>
+  <dt>Condição Null</dt>
+  <dd>Operador que testa se a chave veio ou não no pedido.</dd>
+  <dt>required-tags</dt>
+  <dd>Regra gerenciada do Config que acha recursos sem as tags exigidas.</dd>
+  <dt>Tag Editor</dt>
+  <dd>Ferramenta para achar recursos e editar tags em massa.</dd>
+  <dt>Cost allocation tag</dt>
+  <dd>Tag ativada no faturamento para separar custos.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Uma empresa aplicou uma tag policy com enforcement para a chave CostCenter, mas ainda aparecem instâncias criadas sem essa tag. Como impedir a criação sem a tag?</p>
+  <button data-ok="0">Ativar CostCenter como cost allocation tag.</button>
+  <button data-ok="1">Uma SCP negando a criação quando aws:RequestTag/CostCenter é nulo.</button>
+  <button data-ok="0">Ligar a regra required-tags com remediação automática pronta.</button>
+  <button data-ok="0">Aumentar a lista de valores permitidos na tag policy.</button>
+  <div class="why">A tag policy barra valores errados, mas não recurso sem tag. A SCP com Null em aws:RequestTag barra a criação sem a tag.</div>
+</div>
+
+<div class="q">
+  <p>2. O acesso a bancos é dado por ABAC comparando a tag Projeto. Um usuário trocou a tag do banco de outro projeto e ganhou acesso. Qual controle evita isso?</p>
+  <button data-ok="0">Uma tag policy listando os valores de Projeto.</button>
+  <button data-ok="0">A regra required-tags do Config.</button>
+  <button data-ok="1">Negar adicionar e remover a chave Projeto (via aws:TagKeys) a todos menos a role de administração.</button>
+  <button data-ok="0">Ativar Projeto como cost allocation tag.</button>
+  <div class="why">Se a tag decide o acesso, quem a altera precisa ser restrito. A tag policy só controla o formato do valor.</div>
+</div>
+
+<div class="q">
+  <p>3. A segurança precisa de uma lista contínua de volumes EBS e buckets que estão sem as tags Dono e Classificacao, sem bloquear nada. O que usar?</p>
+  <button data-ok="1">A regra gerenciada required-tags do AWS Config.</button>
+  <button data-ok="0">Uma SCP com condição Null.</button>
+  <button data-ok="0">Uma tag policy com enforcement.</button>
+  <button data-ok="0">Uma RCP no S3.</button>
+  <div class="why">A required-tags detecta e marca recursos sem as tags, sem impedir criações. SCP e tag policy com enforcement bloqueiam.</div>
+</div>
+
+<div class="q">
+  <p>4. O patch automático pega servidores com Ambiente=Producao, mas alguns servidores de produção não recebem correções. Eles têm Ambiente=producao. O que resolve na origem?</p>
+  <button data-ok="0">Trocar o patch para pegar todos os servidores da conta.</button>
+  <button data-ok="0">Ativar a tag como cost allocation tag.</button>
+  <button data-ok="0">Ligar o versionamento das tags.</button>
+  <button data-ok="1">Uma tag policy com enforcement aceitando só o valor Producao, e corrigir os existentes com o Tag Editor.</button>
+  <div class="why">Valores de tag diferenciam maiúsculas. A tag policy com enforcement barra a grafia errada, e o Tag Editor corrige o que já existe.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03-domain6.html">SCS-C03 exam guide, Content Domain 6: Security Foundations and Governance</a> (início do guia: <a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03.html">exam guide</a>). Tarefa 6.2, habilidade 6.2.2.</li>
+  <li>Tag policies: <a href="https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_tag-policies.html">overview</a> e <a href="https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_tag-policies-enforcement.html">enforcement</a>. <span class="next">Leia a seguir</span></li>
+  <li>IAM: <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/access_tags.html">controlling access using tags</a>. Config: <a href="https://docs.aws.amazon.com/config/latest/developerguide/required-tags.html">required-tags</a>.</li>
+  <li>Tags em geral: <a href="https://docs.aws.amazon.com/tag-editor/latest/userguide/tagging.html">tagging AWS resources</a>, <a href="https://docs.aws.amazon.com/whitepapers/latest/tagging-best-practices/tagging-best-practices.html">tagging best practices</a>, <a href="https://docs.aws.amazon.com/whitepapers/latest/tagging-best-practices/building-your-tagging-strategy.html">tagging strategy</a>, <a href="https://docs.aws.amazon.com/ARG/latest/userguide/resource-groups.html">Resource Groups</a> e <a href="https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/cost-alloc-tags.html">cost allocation tags</a>.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>
