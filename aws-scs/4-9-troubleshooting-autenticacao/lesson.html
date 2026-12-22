@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>4.9 Troubleshooting de autenticação | SCS-C03</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; margin: 0 0 18px; }
+  pre .cm { color: #8C9BAB; } pre .kw { color: #9DB8E8; } pre .st { color: #E2C59A; }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  svg .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, pre, .box { break-inside: avoid; }
+  }
+</style>
+<style id="tl-css">.tempo-leitura{color:#5B6875;font-size:14px;margin:-4px 0 18px}</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">SCS-C03</a> / Domínio 4 / 4.9</p>
+<h1>4.9 Troubleshooting de autenticação</h1>
+<p class="tempo-leitura">Tempo de leitura: cerca de 11 min</p>
+<p class="promise">Quando um login falha, o caminho mais rápido é seguir o pedido na ordem em que ele acontece e parar no primeiro "não". Esta aula mostra essa escada de diagnóstico e os sintomas que a prova usa: falha de login no console, usuário do Identity Center que não vê a conta, AssumeRole recusado, federação SAML quebrada, identity pool sem credenciais e AD Connector sem conexão.</p>
+
+<div class="box">
+  <strong>O que o guia oficial do exame pede aqui</strong>
+  <p>Domínio 4, tarefa 4.1 ("Design, implement, and troubleshoot authentication strategies"). Habilidade 4.1.3: investigar problemas de autenticação, citando o CloudTrail, o Amazon Cognito, os permission sets do IAM Identity Center e o AWS Directory Service.</p>
+</div>
+
+<figure aria-label="Mapa da aula: a escada de diagnóstico, de provar a identidade até os tetos">
+<svg viewBox="0 0 720 220" role="img">
+  <defs>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+  </defs>
+  <rect x="10" y="160" width="160" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="90" y="182" text-anchor="middle" font-size="12" fill="#263444">1. Provou quem é?</text>
+  <text x="90" y="199" text-anchor="middle" font-size="11" fill="#4A5D72">senha, MFA, IdP</text>
+  <rect x="190" y="110" width="160" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="270" y="132" text-anchor="middle" font-size="12" fill="#263444">2. Pode usar a role?</text>
+  <text x="270" y="149" text-anchor="middle" font-size="11" fill="#4A5D72">trust policy</text>
+  <rect x="370" y="60" width="160" height="50" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="450" y="82" text-anchor="middle" font-size="12" fill="#5B4630">3. A role pode a ação?</text>
+  <text x="450" y="99" text-anchor="middle" font-size="11" fill="#5B4630">permission policy</text>
+  <rect x="550" y="10" width="160" height="50" rx="4" fill="#FBE6E3" stroke="#B83A31"/>
+  <text x="630" y="32" text-anchor="middle" font-size="12" fill="#B83A31">4. Algum teto barra?</text>
+  <text x="630" y="49" text-anchor="middle" font-size="11" fill="#B83A31">SCP, boundary</text>
+  <line x1="170" y1="170" x2="188" y2="150" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="350" y1="120" x2="368" y2="100" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="530" y1="70" x2="548" y2="50" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 4 palavras</strong>
+  <dl>
+    <dt>CloudTrail</dt>
+    <dd>O registro de chamadas à AWS: quem fez o quê, quando e com que resultado, inclusive tentativas que falharam (aula 1.9).</dd>
+    <dt>ConsoleLogin</dt>
+    <dd>O evento do CloudTrail para cada login no console, com sucesso ou falha.</dd>
+    <dt>Asserção SAML</dt>
+    <dd>A mensagem assinada que o IdP manda à AWS dizendo quem fez login e qual role a pessoa pode assumir.</dd>
+    <dt>Controlador de domínio</dt>
+    <dd>O servidor do Active Directory que confere usuários e senhas.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>A analogia</h2>
+<h3>Por que a pessoa não entrou no show</h3>
+<p>Quando um fã não consegue entrar num show, o segurança refaz o caminho na ordem. Primeiro: o <strong>documento</strong> bate com o nome do ingresso? Depois: o <strong>ingresso</strong> é para este setor? Depois: o setor dá acesso ao <strong>camarote</strong> que ele quer? Por fim: há alguma <strong>regra da casa</strong> barrando, como limite de idade? A primeira resposta "não" mostra onde está o problema. Se o leitor de ingressos está com o <strong>relógio errado</strong>, todo ingresso parece vencido. E o <strong>livro de registro</strong> da portaria mostra cada tentativa, com o motivo da recusa.</p>
+<table>
+  <tr><th>No show</th><th>Na AWS</th></tr>
+  <tr><td>Documento bate com o ingresso</td><td>Autenticação: senha, MFA, login no IdP</td></tr>
+  <tr><td>Ingresso para este setor</td><td>Trust policy da role</td></tr>
+  <tr><td>Setor dá acesso ao camarote</td><td>Permission policy da role</td></tr>
+  <tr><td>Regra da casa</td><td>SCP, permission boundary</td></tr>
+  <tr><td>Relógio errado no leitor</td><td>Hora errada no dispositivo do MFA ou no login</td></tr>
+  <tr><td>Livro de registro da portaria</td><td>CloudTrail</td></tr>
+</table>
+
+<!-- CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>A fila de chamados da Cambuci Telecom</h3>
+<p>Na segunda-feira, o suporte de nuvem da operadora fictícia Cambuci Telecom recebe seis chamados. Uma analista não consegue entrar no console com seu usuário IAM. Um engenheiro recém-contratado entra no portal do Identity Center, mas não vê nenhuma conta. Um permission set novo falha ao ser aplicado na conta de faturamento. Um script não consegue assumir uma role na conta de dados. A federação SAML de uma conta antiga diz "Response does not contain the required audience". E o login dos WorkSpaces com o AD da empresa parou depois de uma mudança de firewall. O analista Henrique atende a fila.</p>
+
+<!-- O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></svg></span>Por que é difícil</h2>
+<p>"Não consigo entrar" pode ser falha em qualquer degrau, e a correção errada costuma ser dar mais permissão, o que não resolve e cria um problema novo. Cada serviço tem sua mensagem de erro e seu lugar para olhar. A prova descreve um sintoma e quatro correções plausíveis; só uma ataca o degrau certo.</p>
+
+<!-- AS PEÇAS -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>As peças</h2>
+
+<h3>1. Login no console: o evento ConsoleLogin</h3>
+<ul class="clean">
+  <li>Cada tentativa gera um evento <code>ConsoleLogin</code> (fonte <code>signin.amazonaws.com</code>) com <code>"ConsoleLogin": "Success"</code> ou <code>"Failure"</code> e, na falha, um <code>errorMessage</code> como <code>"Failed authentication"</code>. O campo <code>MFAUsed</code> diz se houve MFA.</li>
+  <li>A Região do evento varia: logins do root aparecem em us-east-1, us-east-2 ou us-west-2; usuários IAM pelo endpoint global costumam aparecer em us-east-1, e pelo endpoint regional, na Região dele. Procure na Região certa.</li>
+  <li>Causa comum com MFA: o aparelho do aplicativo autenticador fora de hora; a documentação pede que ele esteja sincronizado com uma fonte de horário confiável.</li>
+</ul>
+
+<h3>2. Identity Center: autenticou, mas não vê a conta</h3>
+<table>
+  <tr><th>Sintoma</th><th>Causa provável</th></tr>
+  <tr><td>Usuário não aparece no Identity Center</td><td>Falha no SCIM: falta nome, sobrenome ou display name ("Value at 'name.givenName' failed to satisfy constraint"), ou username, e-mail ou externalId duplicado</td></tr>
+  <tr><td>Entra no portal e não vê a conta</td><td>Sem atribuição (permission set) para ele ou para o grupo naquela conta, ou o grupo não foi provisionado</td></tr>
+  <tr><td>Estava atribuído e perdeu o acesso</td><td>O usuário ou grupo foi apagado e recriado no IdP com o mesmo nome; remova e refaça a atribuição</td></tr>
+  <tr><td>Login SAML no Identity Center falha</td><td>O NameID precisa bater exatamente com um username existente; o Identity Center não cria usuários na hora do login</td></tr>
+  <tr><td>Permission set falha numa conta</td><td>Uma customer managed policy referenciada não existe naquela conta com o mesmo nome e caminho</td></tr>
+  <tr><td>Erro ao mexer numa role <code>AWSReservedSSO_...</code></td><td>Essas roles são protegidas e só mudam pelo console do Identity Center</td></tr>
+</table>
+<p>Não resolva dando administrador: o problema é de provisionamento ou de atribuição.</p>
+
+<h3>3. AssumeRole recusado</h3>
+<ul class="clean">
+  <li><strong>Trust policy</strong>: a conta ou o principal que chama está no <code>Principal</code>? Sem isso, "it does not matter what permissions are granted to you in access policies".</li>
+  <li><strong>Permissão de quem chama</strong>: a política de identidade tem <code>sts:AssumeRole</code> no ARN da role?</li>
+  <li><strong>Condições da trust policy</strong>: external ID, MFA, tags do principal, IP, source identity exigida.</li>
+  <li><strong>Detalhes</strong>: nomes de role diferenciam maiúsculas; <code>DurationSeconds</code> vai de 900 segundos até a duração máxima da role (no máximo 12 horas), e no encadeamento até 1 hora; uma SCP pode negar <code>sts:AssumeRole</code> (aula 4.3).</li>
+</ul>
+
+<h3>4. Federação SAML: as mensagens de erro</h3>
+<table>
+  <tr><th>Mensagem</th><th>Causa e correção</th></tr>
+  <tr><td>Response signature invalid</td><td>Metadados do IdP mudaram (certificado renovado); atualize com <code>aws iam update-saml-provider</code></td></tr>
+  <tr><td>Issuer not present in specified provider</td><td>O emissor da resposta SAML não bate com o dos metadados carregados no IAM</td></tr>
+  <tr><td>Response does not contain the required audience</td><td>O identificador da parte confiável no IdP precisa ser exatamente a URL de audiência (entity ID) da AWS</td></tr>
+  <tr><td>RoleSessionName is required in AuthnResponse</td><td>Falta o atributo <code>https://aws.amazon.com/SAML/Attributes/RoleSessionName</code></td></tr>
+  <tr><td>Your request included an invalid SAML response</td><td>Falta o atributo <code>Role</code>, ou ele não está no formato "ARN da role, ARN do provedor" (ou tem espaços sobrando)</td></tr>
+  <tr><td>Not authorized to perform sts:AssumeRoleWithSAML</td><td>Nome da role errado, ou a trust policy não tem <code>sts:AssumeRoleWithSAML</code> com o ARN do provedor SAML como principal</td></tr>
+</table>
+
+<h3>5. Cognito identity pool sem credenciais</h3>
+<ul class="clean">
+  <li>Erro "Invalid identity pool configuration. Check assigned IAM roles for this pool." ao pedir credenciais: não há role atribuída para aquele tipo de usuário (autenticado ou convidado), ou a trust policy da role não deixa o identity pool assumi-la.</li>
+  <li>Confira a trust policy: <code>cognito-identity.amazonaws.com</code> como principal, <code>sts:AssumeRoleWithWebIdentity</code>, <code>aud</code> igual ao ID do pool e <code>amr</code> igual a <code>authenticated</code> ou <code>unauthenticated</code> (aula 4.7).</li>
+</ul>
+
+<h3>6. Login com AD pelo AD Connector</h3>
+<ul class="clean">
+  <li><strong>Portas</strong> mínimas entre as sub-redes do AD Connector e os controladores de domínio: TCP/UDP 53 (DNS), 88 (Kerberos) e 389 (LDAP). Com MFA, RADIUS na porta 1812.</li>
+  <li><strong>DNS</strong>: o AD Connector precisa dos IPs de dois servidores DNS ou controladores e lê os registros SRV <code>_ldap._tcp</code> e <code>_kerberos._tcp</code> do domínio.</li>
+  <li><strong>Conta de serviço</strong>: precisa ler usuários e grupos; criar e ingressar computadores no domínio só para Seamless Domain Join e WorkSpaces.</li>
+  <li>Usuários precisam de pré-autenticação Kerberos ligada.</li>
+</ul>
+
+<div class="key">
+  <strong>Ideia central</strong>
+  Siga a escada e pare no primeiro "não": provou quem é (senha, MFA, IdP; veja <code>ConsoleLogin</code> no CloudTrail, na Região certa) → pode assumir a role (trust policy, <code>sts:AssumeRole</code>, condições) → a role pode a ação (permission policy) → algum teto barra (SCP, boundary). Identity Center: SCIM, atribuição e customer managed policy existente em cada conta. SAML: cada mensagem aponta um atributo ou metadado. Identity pool: role atribuída e trust com <code>aud</code> e <code>amr</code>. AD Connector: portas 53, 88 e 389, DNS e conta de serviço. Nunca "conserte" dando administrador.
+</div>
+
+<!-- COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<ol class="clean">
+  <li><strong>Console</strong>: Henrique acha o <code>ConsoleLogin</code> com <code>Failure</code> e <code>MFAUsed: Yes</code>; o celular da analista estava com o horário manual errado. Corrigido o relógio, o código passa.</li>
+  <li><strong>Engenheiro novo</strong>: o usuário foi provisionado, mas o grupo dele no Entra ID ainda não tinha atribuição à conta. A atribuição do grupo ao permission set "Desenvolvedor" resolve, sem dar administrador.</li>
+  <li><strong>Permission set</strong>: a customer managed policy <code>LeituraFaturas</code> não existia na conta de faturamento. Criada com o mesmo nome e caminho, o permission set é aplicado.</li>
+  <li><strong>AssumeRole</strong>: a trust policy exigia <code>sts:ExternalId</code> e o script não passava o ID. O script passa a enviar o external ID.</li>
+  <li><strong>SAML</strong>: o identificador da parte confiável no IdP tinha uma barra a mais em relação à URL de audiência da AWS. Ajustado, o login volta.</li>
+  <li><strong>WorkSpaces</strong>: a mudança de firewall fechou a porta 88. Reaberta junto com 53 e 389, o AD Connector volta a autenticar.</li>
+</ol>
+
+<h3>Consequências de fazer errado</h3>
+<table>
+  <tr><th>Erro</th><th>O que acontece</th></tr>
+  <tr><td>Dar administrador a quem não vê a conta</td><td>Acesso demais, e a causa (atribuição ou SCIM) continua lá</td></tr>
+  <tr><td>Procurar o <code>ConsoleLogin</code> na Região errada</td><td>"Não há registro" e a investigação trava</td></tr>
+  <tr><td>Mexer na permission policy quando a falha é na trust policy</td><td>Nada muda; o AssumeRole continua recusado</td></tr>
+  <tr><td>Editar a role <code>AWSReservedSSO_</code> pelo IAM</td><td>Recusado; a mudança vai no permission set</td></tr>
+  <tr><td>Ignorar o texto exato do erro SAML</td><td>Correções às cegas no IdP</td></tr>
+  <tr><td>Abrir "todas as portas" para o AD Connector</td><td>Superfície de ataque maior sem necessidade</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>ConsoleLogin</dt>
+  <dd>Evento do CloudTrail de cada login no console, com resultado e uso de MFA.</dd>
+  <dt>Atribuição (assignment)</dt>
+  <dd>Usuário ou grupo + permission set + conta no Identity Center.</dd>
+  <dt>AWSReservedSSO_</dt>
+  <dd>Prefixo das roles criadas pelo Identity Center; protegidas contra edição no IAM.</dd>
+  <dt>Audience (SAML)</dt>
+  <dd>Identificador de destino da asserção; precisa bater exatamente com o da AWS.</dd>
+  <dt>Atributo Role (SAML)</dt>
+  <dd>Par "ARN da role, ARN do provedor" que diz qual role assumir.</dd>
+  <dt>Registros SRV</dt>
+  <dd>Registros DNS que indicam onde estão os serviços LDAP e Kerberos do domínio.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Um funcionário faz login no portal do IAM Identity Center, mas a lista de contas aparece vazia. O usuário existe e foi sincronizado do IdP. Qual é a primeira verificação?</p>
+  <button data-ok="0">Dar a ele o permission set AdministratorAccess em todas as contas.</button>
+  <button data-ok="1">Conferir se ele ou um grupo dele tem atribuição de um permission set às contas esperadas, e se o grupo foi provisionado.</button>
+  <button data-ok="0">Recriar o identity source.</button>
+  <button data-ok="0">Criar usuários IAM nas contas.</button>
+  <div class="why">Autenticar no portal e ter acesso a contas são etapas diferentes. Sem atribuição (ou com o grupo não provisionado), a lista fica vazia.</div>
+</div>
+
+<div class="q">
+  <p>2. A federação SAML de uma conta retorna "Response does not contain the required audience". Qual é a causa?</p>
+  <button data-ok="0">O certificado do IdP foi renovado.</button>
+  <button data-ok="0">Falta o atributo RoleSessionName.</button>
+  <button data-ok="0">A role não tem sts:AssumeRole.</button>
+  <button data-ok="1">O identificador da parte confiável configurado no IdP não bate exatamente com a URL de audiência da AWS.</button>
+  <div class="why">Esse erro aponta para a audiência. Certificado renovado gera "Response signature invalid", e falta de RoleSessionName tem mensagem própria.</div>
+</div>
+
+<div class="q">
+  <p>3. Um permission set com referência a uma customer managed policy é aplicado com sucesso em quatro contas e falha na quinta. Qual é a causa mais provável?</p>
+  <button data-ok="1">A customer managed policy não existe na quinta conta com o mesmo nome e caminho.</button>
+  <button data-ok="0">O permission set só pode ser aplicado em quatro contas.</button>
+  <button data-ok="0">A quinta conta não tem MFA.</button>
+  <button data-ok="0">A política gerenciada pela AWS está desatualizada.</button>
+  <div class="why">Referências a customer managed policies exigem que a política exista em cada conta de destino com o mesmo nome e caminho.</div>
+</div>
+
+<div class="q">
+  <p>4. Depois de uma mudança de firewall, o login dos usuários do AD local pelo AD Connector parou. O DNS continua funcionando. Qual porta deve ser verificada primeiro?</p>
+  <button data-ok="0">443, porque o AD Connector usa HTTPS.</button>
+  <button data-ok="0">3389, usada pelo RDP.</button>
+  <button data-ok="1">88 (Kerberos) e 389 (LDAP), além da 53 (DNS), que são as portas mínimas para os controladores de domínio.</button>
+  <button data-ok="0">22, usada pelo SSH.</button>
+  <div class="why">As portas mínimas do AD Connector são TCP/UDP 53, 88 e 389. Com o DNS ok, Kerberos e LDAP são os suspeitos.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03-domain4.html">SCS-C03 exam guide, Content Domain 4: Identity and Access Management</a> (início do guia: <a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03.html">exam guide</a>). Tarefa 4.1, habilidade 4.1.3.</li>
+  <li><a href="https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-event-reference-aws-console-sign-in-events.html">CloudTrail: console sign-in events</a>.</li>
+  <li>IAM: <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/troubleshoot_roles.html">troubleshooting roles</a> e <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/troubleshoot_saml.html">troubleshooting SAML</a>. <span class="next">Leia a seguir</span></li>
+  <li><a href="https://docs.aws.amazon.com/singlesignon/latest/userguide/troubleshooting.html">IAM Identity Center troubleshooting</a> e <a href="https://docs.aws.amazon.com/singlesignon/latest/userguide/permissionsetcustom.html">custom permission sets</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/cognito/latest/developerguide/troubleshooting.html">Cognito troubleshooting</a> e <a href="https://docs.aws.amazon.com/cognito/latest/developerguide/iam-roles.html">identity pool roles</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/directoryservice/latest/admin-guide/prereq_connector.html">AD Connector prerequisites</a>.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>
