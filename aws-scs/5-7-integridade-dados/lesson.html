@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>5.7 Integridade dos dados | SCS-C03</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  .note { color: var(--muted); font-size: 14.5px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, .box { break-inside: avoid; }
+  }
+</style>
+<style id="tl-css">.tempo-leitura{color:#5B6875;font-size:14px;margin:-4px 0 18px}</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">SCS-C03</a> / Domínio 5 / 5.7</p>
+<h1>5.7 Integridade dos dados</h1>
+<p class="tempo-leitura">Tempo de leitura: cerca de 13 min</p>
+<p class="promise">Integridade é a garantia de que um dado não foi mudado nem apagado sem permissão. Esta aula mostra as ferramentas que a prova cobra para isso: versionamento, MFA Delete e Object Lock no S3, Vault Lock no Glacier, assinatura de código com o AWS Signer e as somas de verificação que provam que um arquivo chegou igual.</p>
+
+<div class="box">
+  <strong>O que o guia oficial do exame pede aqui</strong>
+  <p>Domínio 5, tarefa 5.2: "Design and implement controls for data at rest" (projetar e implementar controles para dados em repouso). Habilidade 5.2.2: projetar mecanismos de integridade, por exemplo S3 Object Lock, S3 Glacier Vault Lock, versionamento, assinatura de código e validação de arquivos.</p>
+</div>
+
+<figure aria-label="Mapa da aula: camadas de proteção de integridade sobre um arquivo no S3">
+<svg viewBox="0 0 720 230" role="img">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#B83A31"/></marker>
+  </defs>
+  <rect x="10" y="80" width="150" height="70" rx="4" fill="#FBE6E3" stroke="#B83A31"/>
+  <text x="85" y="110" text-anchor="middle" font-size="13" fill="#B83A31">Ransomware</text>
+  <text x="85" y="132" text-anchor="middle" font-size="11" fill="#B83A31">apaga ou sobrescreve</text>
+  <rect x="230" y="20" width="230" height="44" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="345" y="47" text-anchor="middle" font-size="12" fill="#263444">Versionamento: guarda versões</text>
+  <rect x="230" y="78" width="230" height="44" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="345" y="105" text-anchor="middle" font-size="12" fill="#263444">MFA Delete: pede código para apagar</text>
+  <rect x="230" y="136" width="230" height="44" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="345" y="163" text-anchor="middle" font-size="12" fill="#5B4630">Object Lock: ninguém apaga até a data</text>
+  <rect x="540" y="60" width="170" height="110" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="625" y="100" text-anchor="middle" font-size="13" fill="#2F8A5B">Nota fiscal</text>
+  <text x="625" y="122" text-anchor="middle" font-size="11" fill="#2F8A5B">intacta, com checksum</text>
+  <line x1="160" y1="115" x2="226" y2="115" stroke="#B83A31" stroke-width="1.6" marker-end="url(#ar)"/>
+  <line x1="460" y1="42" x2="540" y2="90" stroke="#CBD3DB" stroke-width="1.2"/>
+  <line x1="460" y1="100" x2="540" y2="112" stroke="#CBD3DB" stroke-width="1.2"/>
+  <line x1="460" y1="158" x2="540" y2="140" stroke="#CBD3DB" stroke-width="1.2"/>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 6 palavras</strong>
+  <dl>
+    <dt>Integridade</dt>
+    <dd>O dado continua exatamente como foi gravado: ninguém alterou nem apagou sem permissão.</dd>
+    <dt>Ransomware</dt>
+    <dd>Ataque que criptografa ou apaga os dados da vítima e cobra um resgate para devolvê-los.</dd>
+    <dt>WORM (Write Once, Read Many, grave uma vez, leia várias)</dt>
+    <dd>Modelo em que o arquivo pode ser lido à vontade, mas não pode ser alterado nem apagado durante um prazo.</dd>
+    <dt>Versão do objeto</dt>
+    <dd>Cada gravação de um arquivo num bucket versionado vira uma versão própria, com um <code>versionId</code>.</dd>
+    <dt>Checksum (soma de verificação)</dt>
+    <dd>Um número curto calculado a partir do conteúdo; se um único bit mudar, o número muda.</dd>
+    <dt>Assinatura de código</dt>
+    <dd>Uma assinatura digital no pacote do programa que prova quem o publicou e que ele não foi alterado depois.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg></span>A analogia</h2>
+<h3>O arquivo do cartório</h3>
+<p>Um cartório guarda documentos que não podem sumir. Cada vez que alguém entrega uma nova via de um documento, a antiga vai para uma <strong>pasta de vias anteriores</strong>, em vez do lixo. Rasgar uma via de vez exige a assinatura do <strong>tabelião</strong> com o carimbo dele na hora. Alguns armários têm <strong>fechadura de tempo</strong>: num tipo, só o gerente com uma chave especial e um pedido por escrito abre antes da data; no outro, ninguém abre, nem o dono do cartório, até a data marcada. Quando um juiz manda, o documento recebe um <strong>lacre judicial</strong>, sem data para acabar. E os remédios que chegam ao cartório têm o <strong>lacre do fabricante</strong>: se estiver rompido, ninguém toma.</p>
+<table>
+  <tr><th>No cartório</th><th>Na AWS</th></tr>
+  <tr><td>Pasta de vias anteriores</td><td>Versionamento do S3</td></tr>
+  <tr><td>Assinatura do tabelião para rasgar de vez</td><td>MFA Delete</td></tr>
+  <tr><td>Armário que o gerente com chave especial abre</td><td>Object Lock em modo Governance</td></tr>
+  <tr><td>Armário que ninguém abre até a data</td><td>Object Lock em modo Compliance</td></tr>
+  <tr><td>Lacre judicial sem data</td><td>Legal hold</td></tr>
+  <tr><td>Lacre do fabricante</td><td>Assinatura de código (AWS Signer)</td></tr>
+</table>
+
+<!-- CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>As notas fiscais da Contábil Sabiá</h3>
+<p>O escritório fictício Contábil Sabiá guarda 800 mil notas fiscais de clientes no bucket <code>sabia-notas</code> e, por contrato, precisa mantê-las por 5 anos sem alteração. Uma chave de acesso de um administrador vaza. Numa sexta à noite, o invasor roda um script que apaga 120 mil arquivos e sobrescreve outros 30 mil com versões criptografadas, e deixa um bilhete pedindo resgate. Ao mesmo tempo, a função Lambda que gera os relatórios fiscais recebe uma versão do código alterada pelo invasor. A engenheira Renata é chamada na segunda de manhã.</p>
+
+<!-- O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></svg></span>O que quebra e por quê</h2>
+<ul class="clean">
+  <li><strong>Sem versionamento</strong>, um arquivo sobrescrito ou apagado some de vez: as 150 mil notas se perdem.</li>
+  <li><strong>Com versionamento, mas sem trava</strong>, quem tem permissão de apagar versões pode apagar também as cópias antigas. Uma chave de administrador roubada tem essa permissão.</li>
+  <li><strong>Sem assinatura de código</strong>, a Lambda aceita qualquer pacote que alguém com permissão de deploy enviar.</li>
+</ul>
+<p>O ponto comum é este: permissão do IAM sozinha não protege contra quem <strong>já tem</strong> a permissão. Integridade de verdade exige uma trava que nem o administrador consiga desfazer, ou que exija um segundo fator.</p>
+
+<!-- AS PEÇAS -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>As peças</h2>
+
+<h3>1. Versionamento e o delete marker</h3>
+<p>Um bucket tem três estados: sem versionamento (o padrão), versionamento ligado e versionamento suspenso. Depois de ligado, ele <strong>nunca</strong> volta a "sem versionamento"; só pode ser suspenso. Com versionamento ligado, o comportamento do DELETE é a pegadinha clássica:</p>
+<table>
+  <tr><th>Pedido</th><th>O que acontece</th></tr>
+  <tr><td>DELETE <strong>sem</strong> versionId</td><td>Nada é apagado. O S3 cria um <strong>delete marker</strong>, que vira a versão atual; um GET simples devolve 404, mas as versões antigas continuam lá</td></tr>
+  <tr><td>DELETE <strong>com</strong> o versionId do delete marker</td><td>Remove o marcador: o arquivo "volta"</td></tr>
+  <tr><td>DELETE <strong>com</strong> o versionId de uma versão de conteúdo</td><td>Apaga aquela versão <strong>para sempre</strong></td></tr>
+</table>
+<p>Para recuperar um arquivo sobrescrito, copie a versão antiga como nova versão atual. No ciclo de vida, regras diferentes valem para versões atuais e não atuais; a expiração de versões não atuais apaga de vez (aula 5.8).</p>
+
+<h3>2. MFA Delete</h3>
+<p>Com o MFA Delete ligado, duas ações passam a exigir o código do dispositivo MFA (Multi-Factor Authentication, autenticação de múltiplos fatores) junto com o pedido: <strong>apagar uma versão para sempre</strong> e <strong>mudar o estado do versionamento</strong>. Só o <strong>usuário root</strong> da conta dona do bucket pode ligá-lo, e só pela CLI ou pela API, nunca pelo console. Ele não funciona junto com configurações de ciclo de vida.</p>
+
+<h3>3. S3 Object Lock</h3>
+<p>O Object Lock aplica o modelo WORM a versões de objetos. Ele só funciona em buckets com versionamento ligado; dá para ligar em buckets novos ou existentes, mas depois de ligado não dá para desligar nem suspender o versionamento. A proteção é <strong>por versão</strong>: cada versão pode ter um prazo de retenção, um legal hold ou os dois, e o bucket pode ter uma retenção padrão em dias ou anos (no máximo 100 anos).</p>
+<table>
+  <tr><th></th><th>Quem consegue apagar ou encurtar antes do prazo</th></tr>
+  <tr><td><strong>Governance</strong></td><td>Só quem tem <code>s3:BypassGovernanceRetention</code> <strong>e</strong> envia o cabeçalho <code>x-amz-bypass-governance-retention:true</code>. Permissão comum de apagar não basta</td></tr>
+  <tr><td><strong>Compliance</strong></td><td><strong>Ninguém</strong>, nem o usuário root. O prazo não pode ser encurtado, só estendido. A única saída antes da data é fechar a conta da AWS</td></tr>
+  <tr><td><strong>Legal hold</strong></td><td>Não tem prazo: vale até alguém com <code>s3:PutObjectLegalHold</code> removê-lo. O bypass do Governance não remove legal hold</td></tr>
+</table>
+<p>Dois detalhes caem na prova. Um DELETE sem versionId num objeto travado ainda "funciona": cria um delete marker, porque o marcador não é protegido pelo WORM; a versão travada continua lá. E o ciclo de vida não apaga versões travadas: quem impõe retenção é o Object Lock, não uma regra de ciclo de vida nem uma tag com data.</p>
+
+<h3>4. Glacier Vault Lock</h3>
+<p>No Amazon Glacier original (o serviço de vaults), o <strong>Vault Lock</strong> aplica uma política WORM a um vault em dois passos: iniciar a trava, que anexa a política e devolve um lock ID, e completar a trava com esse ID em até <strong>24 horas</strong>, depois de testar. Se não completar no prazo, a política é descartada e dá para recomeçar. Depois de completa, a política <strong>não pode mais ser mudada nem apagada</strong>. Um vault pode ter uma política de acesso comum, que muda quando você quiser, e uma de Vault Lock, para regras de conformidade.</p>
+<p class="note">A documentação atual avisa que o Amazon Glacier original, baseado em vaults, não aceita mais novos clientes; os dados de quem já usa continuam acessíveis. Para novos projetos, o caminho é o S3 com Object Lock.</p>
+
+<h3>5. Assinatura de código com o AWS Signer</h3>
+<p>O <strong>AWS Signer</strong> é o serviço gerenciado de assinatura de código. Quem pode assinar é definido num <strong>signing profile</strong> (perfil de assinatura). Na <strong>Lambda</strong>, uma <strong>code signing configuration</strong> diz quais perfis são aceitos, e cada deploy de pacote .zip é conferido em quatro pontos: o pacote não foi alterado depois de assinado, a assinatura não expirou, ela vem de um perfil permitido e não foi revogada. Para falhas de expiração, perfil ou revogação, a política tem dois modos: <code>Warn</code> (o padrão: deixa publicar, mas registra métrica no CloudWatch e evento no CloudTrail) e <code>Enforce</code> (bloqueia o deploy). Camadas adicionadas também precisam vir assinadas. A configuração só barra deploys <strong>novos</strong>: o código que já está rodando continua até a próxima publicação.</p>
+<p>Para <strong>imagens de contêiner</strong>, o Signer trabalha com a ferramenta Notation, do Notary Project: a assinatura fica no registro, ao lado da imagem (por exemplo, no ECR), e o EKS pode conferir na hora de implantar.</p>
+
+<h3>6. Validação de arquivos</h3>
+<ul class="clean">
+  <li><strong>Checksums no S3</strong>: o S3 aceita vários algoritmos, entre eles CRC64NVME, CRC32, CRC32C, SHA-1, SHA-256 e MD5. Se nem você nem o SDK escolherem um, o S3 usa o <strong>CRC64NVME</strong>. Compare o valor guardado com o recalculado para provar que nada mudou.</li>
+  <li><strong>CloudTrail</strong>: com a validação de integridade dos logs ligada, a cada hora o CloudTrail entrega um <strong>digest file</strong> com o hash SHA-256 de cada log daquela hora, assinado com RSA, e cada digest carrega a assinatura do anterior. Ligar não valida nada sozinho: a conferência é feita com <code>aws cloudtrail validate-logs</code>.</li>
+  <li><strong>DataSync</strong>: sempre confere checksums durante a cópia e pode verificar no fim só o que foi copiado (o recomendado), tudo, ou nada além da cópia.</li>
+</ul>
+
+<div class="key">
+  <strong>Ideia central</strong>
+  Versionamento guarda as versões, mas quem pode apagar versões pode apagar as cópias. MFA Delete exige o código do root para apagar versões ou mudar o versionamento. Object Lock trava por versão: Governance cede a quem tem a permissão de bypass e envia o cabeçalho; Compliance não cede a ninguém, nem ao root; legal hold não tem prazo e o bypass não o remove. Vault Lock fica imutável depois de completo (24 horas para testar). AWS Signer com code signing em modo Enforce bloqueia código não confiável na Lambda. Checksums e digest files do CloudTrail provam que nada mudou.
+</div>
+
+<!-- COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<p>Por sorte, o versionamento estava ligado. Renata recupera os 120 mil arquivos apagando só os delete markers, e as 30 mil notas sobrescritas copiando a versão anterior de cada uma como atual. Depois, fecha as portas:</p>
+<ol class="clean">
+  <li><strong>Object Lock em Compliance com retenção padrão de 5 anos</strong> num bucket novo para as notas: nem uma chave de administrador roubada consegue apagar ou sobrescrever uma versão nesse prazo. Isso remove o "quem tem permissão apaga as cópias".</li>
+  <li><strong>Governance</strong> num bucket de rascunhos, onde a equipe às vezes precisa corrigir algo: só uma role de emergência tem <code>s3:BypassGovernanceRetention</code>.</li>
+  <li><strong>Legal hold</strong> nas notas de um cliente em processo judicial, até o advogado liberar.</li>
+  <li><strong>Code signing em Enforce</strong> na Lambda de relatórios, aceitando só o perfil de assinatura do pipeline: o pacote alterado pelo invasor seria recusado.</li>
+  <li><strong>Prova</strong>: validação de integridade dos logs do CloudTrail ligada e conferida com <code>validate-logs</code> na investigação, e checksums SHA-256 gravados com cada nota.</li>
+</ol>
+
+<h3>Consequências de fazer errado</h3>
+<table>
+  <tr><th>Erro</th><th>O que acontece</th></tr>
+  <tr><td>Contar só com permissões do IAM</td><td>Uma credencial de administrador roubada apaga tudo, inclusive as versões</td></tr>
+  <tr><td>Usar Governance quando a regra diz "ninguém pode apagar"</td><td>Quem tem a permissão de bypass apaga; a regra não é cumprida</td></tr>
+  <tr><td>Usar Compliance com prazo errado num teste</td><td>Os objetos ficam travados até a data; só fechando a conta</td></tr>
+  <tr><td>Achar que DELETE sem versionId apagou o arquivo</td><td>Só criou um delete marker; o dado continua lá (e ocupa espaço)</td></tr>
+  <tr><td>Apagar pelo versionId da versão de conteúdo</td><td>Aquela versão some para sempre</td></tr>
+  <tr><td>Esperar que o bypass do Governance remova um legal hold</td><td>Não remove; o objeto continua travado</td></tr>
+  <tr><td>Code signing em Warn achando que bloqueia</td><td>O código não confiável é publicado; só fica um aviso</td></tr>
+  <tr><td>Ligar a validação do CloudTrail e nunca rodar validate-logs</td><td>Ninguém percebe se um log foi alterado</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>Delete marker</dt>
+  <dd>Marcador criado por um DELETE sem versionId num bucket versionado; esconde o objeto sem apagá-lo.</dd>
+  <dt>MFA Delete</dt>
+  <dd>Exige o código MFA do root para apagar versões de vez ou mudar o versionamento. <span class="avoid">Evite: achar que dá para ligar no console.</span></dd>
+  <dt>Object Lock</dt>
+  <dd>WORM por versão de objeto no S3, com retenção e legal hold.</dd>
+  <dt>Governance mode</dt>
+  <dd>Retenção que cede a quem tem s3:BypassGovernanceRetention e envia o cabeçalho de bypass.</dd>
+  <dt>Compliance mode</dt>
+  <dd>Retenção que não cede a ninguém, nem ao root; o prazo só pode aumentar.</dd>
+  <dt>Legal hold</dt>
+  <dd>Trava sem prazo, removida só por quem tem s3:PutObjectLegalHold. <span class="avoid">Evite: confundir com retenção.</span></dd>
+  <dt>Vault Lock</dt>
+  <dd>Política WORM de um vault do Glacier, imutável depois de completada.</dd>
+  <dt>Signing profile</dt>
+  <dd>Perfil do AWS Signer que define um publicador confiável.</dd>
+  <dt>Code signing configuration</dt>
+  <dd>Regra da Lambda que lista os perfis aceitos e o modo Warn ou Enforce.</dd>
+  <dt>Digest file</dt>
+  <dd>Arquivo horário do CloudTrail com os hashes dos logs, assinado, para provar que não mudaram.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Um regulador exige que registros financeiros no S3 não possam ser apagados nem alterados por 7 anos por nenhum usuário, inclusive administradores e o root. Qual configuração?</p>
+  <button data-ok="0">Versionamento com uma bucket policy que nega s3:DeleteObject.</button>
+  <button data-ok="0">Object Lock em modo Governance com retenção de 7 anos.</button>
+  <button data-ok="1">Object Lock em modo Compliance com retenção de 7 anos.</button>
+  <button data-ok="0">Uma regra de ciclo de vida que move os objetos para o Glacier depois de 7 anos.</button>
+  <div class="why">Só o modo Compliance impede todos, inclusive o root, e o prazo não pode ser encurtado. Governance cede a quem tem a permissão de bypass, e uma bucket policy pode ser mudada por um administrador.</div>
+</div>
+
+<div class="q">
+  <p>2. Num bucket versionado, um usuário rodou um script que fez DELETE sem versionId em 5.000 objetos. O GET agora devolve 404. Como recuperar com o menor esforço?</p>
+  <button data-ok="1">Apagar os delete markers, usando o versionId de cada marcador.</button>
+  <button data-ok="0">Restaurar um backup do AWS Backup, porque os objetos foram apagados.</button>
+  <button data-ok="0">Suspender o versionamento para os objetos voltarem.</button>
+  <button data-ok="0">Ligar o MFA Delete, que restaura os objetos apagados.</button>
+  <div class="why">DELETE sem versionId só cria delete markers; as versões continuam lá. Apagar o marcador faz o objeto voltar.</div>
+</div>
+
+<div class="q">
+  <p>3. Um usuário com s3:BypassGovernanceRetention tenta apagar uma versão em modo Governance enviando o cabeçalho de bypass, e recebe acesso negado. A versão também tem um legal hold. Por quê?</p>
+  <button data-ok="0">O cabeçalho de bypass só funciona no modo Compliance.</button>
+  <button data-ok="0">É preciso ser o usuário root para usar o bypass.</button>
+  <button data-ok="0">O MFA Delete bloqueia todo bypass.</button>
+  <button data-ok="1">O bypass do Governance não remove o legal hold; ele precisa ser retirado por quem tem s3:PutObjectLegalHold.</button>
+  <div class="why">Retenção e legal hold são independentes. O bypass vale só para a retenção em Governance.</div>
+</div>
+
+<div class="q">
+  <p>4. Uma empresa quer que funções Lambda só aceitem pacotes publicados pelo pipeline oficial e que um pacote alterado ou de outro publicador seja bloqueado. O que configurar?</p>
+  <button data-ok="0">Uma code signing configuration em modo Warn.</button>
+  <button data-ok="1">Um signing profile no AWS Signer para o pipeline e uma code signing configuration em modo Enforce que aceite só esse perfil.</button>
+  <button data-ok="0">Object Lock no bucket onde o pacote é guardado.</button>
+  <button data-ok="0">Validação de integridade dos logs do CloudTrail.</button>
+  <div class="why">O modo Enforce bloqueia o deploy de pacotes sem assinatura válida de um perfil permitido. O Warn só avisa.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03-domain5.html">SCS-C03 exam guide, Content Domain 5: Data Protection</a> (início do guia: <a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03.html">exam guide</a>). Tarefa 5.2, habilidade 5.2.2.</li>
+  <li>S3: <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html">Object Lock</a>, <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock-configure.html">configuring Object Lock</a>, <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock-managing.html">managing Object Lock</a>, <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/Versioning.html">versioning</a>, <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/DeletingObjectVersions.html">deleting versions</a>, <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/ManagingDelMarkers.html">delete markers</a> e <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/MultiFactorAuthenticationDelete.html">MFA Delete</a>. <span class="next">Leia a seguir</span></li>
+  <li>Checksums e ciclo de vida: <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/checking-object-integrity.html">checking object integrity</a>, <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/checking-object-integrity-upload.html">checksums on upload</a> e <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lifecycle-mgmt.html">lifecycle</a>.</li>
+  <li>Glacier: <a href="https://docs.aws.amazon.com/amazonglacier/latest/dev/vault-lock.html">Vault Lock</a> e <a href="https://docs.aws.amazon.com/amazonglacier/latest/dev/vault-lock-policy.html">Vault Lock policies</a>.</li>
+  <li>Assinatura e validação: <a href="https://docs.aws.amazon.com/signer/latest/developerguide/Welcome.html">AWS Signer</a>, <a href="https://docs.aws.amazon.com/lambda/latest/dg/configuration-codesigning.html">Lambda code signing</a>, <a href="https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-log-file-validation-intro.html">CloudTrail log file validation</a>, <a href="https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-log-file-validation-cli.html">validate-logs</a> e <a href="https://docs.aws.amazon.com/datasync/latest/userguide/configure-data-verification-options.html">DataSync verification</a>.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>
