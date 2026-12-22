@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>6.10 Políticas centrais e compartilhamento | SCS-C03</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  .note { color: var(--muted); font-size: 14.5px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, .box { break-inside: avoid; }
+  }
+</style>
+<style id="tl-css">.tempo-leitura{color:#5B6875;font-size:14px;margin:-4px 0 18px}</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">SCS-C03</a> / Domínio 6 / 6.10</p>
+<h1>6.10 Políticas centrais e compartilhamento</h1>
+<p class="tempo-leitura">Tempo de leitura: cerca de 10 min</p>
+<p class="promise">Com muitas contas, configurar firewall conta a conta e copiar recursos entre elas vira bagunça. Esta aula mostra três serviços que resolvem isso a partir de um ponto central: o Firewall Manager aplica as mesmas regras de firewall em todas as contas, o AWS RAM compartilha um recurso sem copiá-lo e o Service Catalog oferece um cardápio de recursos já aprovados.</p>
+
+<div class="box">
+  <strong>O que o guia oficial do exame pede aqui</strong>
+  <p>Domínio 6, tarefa 6.2: "Implement a secure and consistent deployment strategy for cloud resources". Habilidade 6.2.3: "Deploy and enforce policies and configurations from a central source (for example, AWS Firewall Manager)." Habilidade 6.2.4: "Securely share resources across AWS accounts (for example, AWS Service Catalog, AWS Resource Access Manager [AWS RAM])."</p>
+</div>
+
+<figure aria-label="Mapa da aula: uma conta central aplica firewall, compartilha recursos e publica um catálogo para as outras contas">
+<svg viewBox="0 0 720 230" role="img">
+  <defs>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+  </defs>
+  <rect x="10" y="20" width="200" height="50" rx="4" fill="#FBE6E3" stroke="#B83A31"/>
+  <text x="110" y="50" text-anchor="middle" font-size="12" fill="#B83A31">Firewall Manager</text>
+  <rect x="10" y="90" width="200" height="50" rx="4" fill="#ECEAFB" stroke="#5A4BD1"/>
+  <text x="110" y="120" text-anchor="middle" font-size="12" fill="#5A4BD1">AWS RAM</text>
+  <rect x="10" y="160" width="200" height="50" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="110" y="190" text-anchor="middle" font-size="12" fill="#5B4630">Service Catalog</text>
+  <rect x="470" y="20" width="240" height="190" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="590" y="48" text-anchor="middle" font-size="12" fill="#4A5D72">Contas de aplicação</text>
+  <rect x="490" y="64" width="200" height="38" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/>
+  <text x="590" y="88" text-anchor="middle" font-size="11" fill="#263444">mesmas regras de firewall</text>
+  <rect x="490" y="112" width="200" height="38" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/>
+  <text x="590" y="136" text-anchor="middle" font-size="11" fill="#263444">sub-redes compartilhadas</text>
+  <rect x="490" y="160" width="200" height="38" rx="4" fill="#FFFFFF" stroke="#CBD3DB"/>
+  <text x="590" y="184" text-anchor="middle" font-size="11" fill="#263444">produtos aprovados</text>
+  <line x1="210" y1="45" x2="488" y2="83" stroke="#3767A8" stroke-width="1.4" marker-end="url(#ab)"/>
+  <line x1="210" y1="115" x2="488" y2="131" stroke="#3767A8" stroke-width="1.4" marker-end="url(#ab)"/>
+  <line x1="210" y1="185" x2="488" y2="179" stroke="#3767A8" stroke-width="1.4" marker-end="url(#ab)"/>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 5 palavras</strong>
+  <dl>
+    <dt>Firewall Manager</dt>
+    <dd>Serviço que define políticas de firewall uma vez e as aplica em todas as contas e recursos da organização.</dd>
+    <dt>AWS RAM (Resource Access Manager, gerenciador de acesso a recursos)</dt>
+    <dd>Serviço que compartilha um recurso de uma conta com outras, sem copiá-lo.</dd>
+    <dt>AWS Service Catalog</dt>
+    <dd>Catálogo de produtos de TI aprovados que as equipes lançam sozinhas.</dd>
+    <dt>Portfólio e produto</dt>
+    <dd>No Service Catalog, um portfólio agrupa produtos; cada produto é um template (CloudFormation ou Terraform) aprovado.</dd>
+    <dt>VPC compartilhada</dt>
+    <dd>Uma VPC cuja dona compartilha sub-redes com outras contas da organização.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg></span>A analogia</h2>
+<h3>A rede de hotéis</h3>
+<p>Uma rede de hotéis tem uma <strong>central de segurança</strong> que define as regras de portaria uma vez e as aplica em todos os hotéis, inclusive nos que abrirem depois. A rede tem uma <strong>lavanderia industrial</strong> só, usada por todos os hotéis; cada hotel manda a sua roupa, mas a lavanderia continua sendo da matriz, e um hotel não mexe na roupa do outro. E, para reformas, há um <strong>catálogo de móveis aprovados</strong>: o gerente escolhe e a matriz entrega, já dentro do padrão de segurança, sem que o gerente precise de autorização para comprar por conta própria.</p>
+<table>
+  <tr><th>Na rede de hotéis</th><th>Na AWS</th></tr>
+  <tr><td>Central de segurança com regras de portaria</td><td>Firewall Manager</td></tr>
+  <tr><td>Lavanderia única usada por todos</td><td>Recurso compartilhado pelo AWS RAM, como sub-redes</td></tr>
+  <tr><td>Um hotel não mexe na roupa do outro</td><td>Participantes da VPC compartilhada não veem os recursos dos outros</td></tr>
+  <tr><td>Catálogo de móveis aprovados</td><td>Service Catalog</td></tr>
+  <tr><td>A matriz que entrega o móvel</td><td>A launch role, que cria o recurso no lugar do usuário</td></tr>
+</table>
+
+<!-- CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>As 25 contas da Hotéis Garça</h3>
+<p>A rede fictícia Hotéis Garça tem 25 contas. Cada time montou o seu WAF com regras diferentes, e três sites de reserva estão sem WAF nenhum. Cada conta tem uma VPC própria, com 25 NAT gateways e 25 conexões com o data center. E os times novos criam buckets e bancos à mão, muitas vezes sem criptografia, porque receberam permissões largas para conseguir trabalhar. O engenheiro Otto precisa padronizar sem centralizar todo o trabalho em si mesmo.</p>
+
+<!-- O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></svg></span>O que quebra e por quê</h2>
+<ul class="clean">
+  <li><strong>Regras de firewall locais</strong> ficam diferentes entre contas, e recurso novo nasce sem proteção até alguém lembrar.</li>
+  <li><strong>Copiar infraestrutura</strong> em cada conta multiplica custo e pontos de erro.</li>
+  <li><strong>Permissão larga para "conseguir trabalhar"</strong> deixa cada pessoa criar recursos fora do padrão.</li>
+</ul>
+
+<!-- AS PEÇAS -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>As peças</h2>
+
+<h3>1. AWS Firewall Manager</h3>
+<ul class="clean">
+  <li>Define a proteção uma vez e a aplica automaticamente nas contas e recursos, <strong>inclusive nos novos</strong>.</li>
+  <li><strong>Tipos de política</strong>: AWS WAF, Shield Advanced, grupos de segurança e network ACLs da VPC, AWS Network Firewall e Route 53 Resolver DNS Firewall, além de regras de terceiros do Marketplace.</li>
+  <li><strong>Políticas de grupo de segurança</strong>: aplicar grupos comuns, auditar regras para achar e corrigir as fora do padrão, e auditar o uso para limpar grupos sem uso ou repetidos. A documentação recomenda começar as auditorias com a correção automática desligada, e essas políticas não cobrem grupos de segurança compartilhados pelo RAM.</li>
+  <li><strong>Escopo</strong>: todos os recursos de um tipo ou só os que têm certas tags, nas contas escolhidas.</li>
+  <li><strong>Pré-requisitos</strong>: organização no AWS Organizations, uma conta <strong>administradora do Firewall Manager</strong> e o <strong>AWS Config</strong> ligado nas contas e Regiões (com gravação contínua, como visto na aula 6.5).</li>
+  <li>A cobrança é a dos serviços por baixo, como WAF e Config.</li>
+</ul>
+
+<h3>2. AWS RAM</h3>
+<ul class="clean">
+  <li>Compartilha recursos com contas, com a organização, com OUs ou com usuários e roles do IAM. A conta dona <strong>continua dona</strong>.</li>
+  <li>A <strong>permissão gerenciada</strong> do compartilhamento define o que as outras contas podem fazer com o recurso; as políticas do IAM delas não podem passar desse limite.</li>
+  <li><strong>Dentro da organização</strong>, com o compartilhamento ligado pela management account (organização com all features), não há convite: o acesso vale direto. Para contas de fora, vai um convite.</li>
+  <li>Exemplos de recursos: sub-redes de VPC, Transit Gateways, prefix lists, clusters Aurora, configurações do License Manager, regras de encaminhamento do Route 53 e a CA privada (aula 5.4).</li>
+  <li><strong>VPC compartilhada</strong>: a conta dona compartilha sub-redes com contas <strong>da mesma organização</strong>. Cada participante cria e gerencia os próprios recursos nas sub-redes, mas não vê nem mexe nos recursos de outros participantes ou da dona.</li>
+</ul>
+
+<h3>3. AWS Service Catalog</h3>
+<ul class="clean">
+  <li>Administradores montam <strong>portfólios</strong> de <strong>produtos</strong> aprovados (templates do CloudFormation ou do Terraform), com restrições e tags aplicadas na criação, e dão acesso a usuários e grupos.</li>
+  <li><strong>Launch constraint</strong>: a role do IAM que o Service Catalog assume para lançar, atualizar e encerrar o produto. Sem ela, o usuário precisa das próprias permissões; com ela, o usuário fica só com o mínimo para usar o produto. Vale por produto dentro do portfólio, e pode usar o nome da role para servir em várias contas.</li>
+</ul>
+
+<h3>4. RAM ou Service Catalog?</h3>
+<table>
+  <tr><th></th><th>AWS RAM</th><th>AWS Service Catalog</th></tr>
+  <tr><td>O que circula</td><td>O <strong>próprio recurso</strong>, que continua numa conta só</td><td>Um <strong>modelo aprovado</strong>; cada equipe cria a sua cópia</td></tr>
+  <tr><td>Controle</td><td>Permissão gerenciada do compartilhamento</td><td>Launch constraint, restrições e tags</td></tr>
+  <tr><td>Exemplo</td><td>A conta de rede compartilha sub-redes com as contas de aplicação</td><td>Times criam buckets só no padrão criptografado</td></tr>
+</table>
+
+<div class="key">
+  <strong>Ideia central</strong>
+  Firewall Manager: políticas de WAF, Shield Advanced, grupos de segurança, NACLs, Network Firewall e DNS Firewall definidas uma vez e aplicadas em todas as contas, inclusive novas; exige Organizations, conta administradora e Config ligado. AWS RAM: compartilha o próprio recurso, que continua com a dona, com permissão gerenciada; dentro da organização, sem convite; VPC compartilhada só na mesma organização. Service Catalog: cardápio de produtos aprovados, com launch constraint para o usuário não precisar de permissões largas.
+</div>
+
+<!-- COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<ol class="clean">
+  <li><strong>WAF igual em todo lugar</strong>: a conta de segurança vira administradora do Firewall Manager; uma política de WAF cobre todos os load balancers e distribuições com a tag <code>Publico=sim</code>, e os três sites sem WAF passam a ter. Uma política de auditoria de grupos de segurança, começando sem correção automática, lista as regras abertas.</li>
+  <li><strong>Rede única</strong>: a conta de rede cria uma VPC e compartilha as sub-redes com as contas de aplicação pelo RAM, sem convite; os NAT gateways e conexões repetidos somem.</li>
+  <li><strong>Cardápio</strong>: um portfólio do Service Catalog oferece "bucket com criptografia e logs" e "banco com backup e criptografia", com uma launch role; as permissões largas dos times são retiradas.</li>
+</ol>
+
+<h3>Consequências de fazer errado</h3>
+<table>
+  <tr><th>Erro</th><th>O que acontece</th></tr>
+  <tr><td>Firewall Manager sem o Config nas contas</td><td>As políticas não conseguem avaliar e aplicar</td></tr>
+  <tr><td>Auditoria de grupos de segurança com correção automática logo de cara</td><td>Regras legítimas podem ser removidas e sistemas param</td></tr>
+  <tr><td>Esperar compartilhar sub-redes com conta de outra organização</td><td>VPC compartilhada só vale na mesma organização</td></tr>
+  <tr><td>Copiar a infraestrutura em cada conta em vez de compartilhar</td><td>Custo e configuração multiplicados</td></tr>
+  <tr><td>Service Catalog sem launch constraint</td><td>O usuário ainda precisa das próprias permissões largas</td></tr>
+  <tr><td>Confundir RAM com Service Catalog</td><td>RAM compartilha o recurso; Service Catalog compartilha o modelo</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>Firewall Manager</dt>
+  <dd>Aplicação central de políticas de firewall em todas as contas.</dd>
+  <dt>Conta administradora do Firewall Manager</dt>
+  <dd>A conta que gerencia todas as políticas do Firewall Manager da organização.</dd>
+  <dt>AWS RAM</dt>
+  <dd>Compartilhamento de recursos entre contas. <span class="avoid">Evite: dizer que copia o recurso.</span></dd>
+  <dt>Permissão gerenciada</dt>
+  <dd>O que as contas que recebem o compartilhamento podem fazer com o recurso.</dd>
+  <dt>VPC compartilhada</dt>
+  <dd>Sub-redes de uma conta usadas por outras contas da mesma organização.</dd>
+  <dt>Portfólio</dt>
+  <dd>Conjunto de produtos do Service Catalog com acesso dado a usuários e grupos.</dd>
+  <dt>Launch constraint</dt>
+  <dd>Role que o Service Catalog assume para criar o produto no lugar do usuário.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Uma empresa quer que todo Application Load Balancer de todas as contas da organização, inclusive os criados no futuro, tenha o mesmo conjunto de regras do WAF. O que usar?</p>
+  <button data-ok="1">Uma política de WAF no AWS Firewall Manager, com a conta de segurança como administradora e o Config ligado nas contas.</button>
+  <button data-ok="0">Um StackSet com o web ACL, atualizado à mão a cada ALB novo.</button>
+  <button data-ok="0">Uma SCP exigindo WAF.</button>
+  <button data-ok="0">Compartilhar o web ACL pelo AWS RAM.</button>
+  <div class="why">O Firewall Manager aplica as políticas de WAF em todas as contas e recursos, inclusive novos. Ele exige a conta administradora e o Config.</div>
+</div>
+
+<div class="q">
+  <p>2. Uma equipe de rede quer que 15 contas de aplicação usem as mesmas sub-redes, sem criar uma VPC em cada conta, e sem que um time veja os recursos do outro. O que usar?</p>
+  <button data-ok="0">Service Catalog com um produto de VPC.</button>
+  <button data-ok="0">Peering entre 15 VPCs.</button>
+  <button data-ok="1">Compartilhar as sub-redes de uma VPC pelo AWS RAM com as contas da organização.</button>
+  <button data-ok="0">Firewall Manager com política de grupos de segurança.</button>
+  <div class="why">Na VPC compartilhada, a dona compartilha sub-redes pelo RAM; cada participante gerencia só os próprios recursos. O Service Catalog criaria uma VPC em cada conta.</div>
+</div>
+
+<div class="q">
+  <p>3. Times novos devem criar buckets S3 só no padrão aprovado (criptografia e logs), sem ganhar permissões diretas para criar buckets. O que configurar?</p>
+  <button data-ok="0">Compartilhar um bucket pelo AWS RAM.</button>
+  <button data-ok="0">Uma política do Firewall Manager.</button>
+  <button data-ok="0">Dar s3:* aos times e auditar com o Config.</button>
+  <button data-ok="1">Um produto no Service Catalog com uma launch constraint, que cria o bucket com a role dela.</button>
+  <div class="why">Com a launch constraint, o Service Catalog cria o recurso com a role da restrição, e o usuário fica só com o mínimo para lançar o produto.</div>
+</div>
+
+<div class="q">
+  <p>4. A conta de rede compartilhou um Transit Gateway pelo RAM com as contas da organização, mas uma conta de um parceiro, de outra organização, também precisa usá-lo. O que acontece no compartilhamento com ela?</p>
+  <button data-ok="0">Ela recebe acesso direto, como as contas da organização.</button>
+  <button data-ok="1">Ela recebe um convite e precisa aceitá-lo dentro do prazo.</button>
+  <button data-ok="0">Não é possível compartilhar com contas de fora da organização.</button>
+  <button data-ok="0">É preciso copiar o Transit Gateway para a conta do parceiro.</button>
+  <div class="why">Dentro da organização com o compartilhamento ligado não há convite; para contas de fora, o RAM envia um convite.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03-domain6.html">SCS-C03 exam guide, Content Domain 6: Security Foundations and Governance</a> (início do guia: <a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03.html">exam guide</a>). Tarefa 6.2, habilidades 6.2.3 e 6.2.4.</li>
+  <li>Firewall Manager: <a href="https://docs.aws.amazon.com/waf/latest/developerguide/fms-chapter.html">overview</a>, <a href="https://docs.aws.amazon.com/waf/latest/developerguide/fms-prereq.html">prerequisites</a> e <a href="https://docs.aws.amazon.com/waf/latest/developerguide/security-group-policies.html">security group policies</a>. <span class="next">Leia a seguir</span></li>
+  <li>AWS RAM: <a href="https://docs.aws.amazon.com/ram/latest/userguide/what-is.html">what is</a> e <a href="https://docs.aws.amazon.com/ram/latest/userguide/getting-started-sharing.html">sharing</a>. VPC: <a href="https://docs.aws.amazon.com/vpc/latest/userguide/vpc-sharing.html">VPC sharing</a>.</li>
+  <li>Service Catalog: <a href="https://docs.aws.amazon.com/servicecatalog/latest/adminguide/introduction.html">introduction</a> e <a href="https://docs.aws.amazon.com/servicecatalog/latest/adminguide/constraints-launch.html">launch constraints</a>.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>
