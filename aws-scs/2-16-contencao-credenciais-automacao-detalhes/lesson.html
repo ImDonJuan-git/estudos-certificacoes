@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>2.16 Contenção, credenciais e automação: detalhes dos simulados | SCS-C03</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; margin: 0 0 18px; }
+  pre .cm { color: #8C9BAB; } pre .kw { color: #9DB8E8; } pre .st { color: #E2C59A; }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  svg .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, pre, .box { break-inside: avoid; }
+  }
+</style>
+<style id="tl-css">.tempo-leitura{color:#5B6875;font-size:14px;margin:-4px 0 18px}</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">SCS-C03</a> / Domínio 2 / 2.16</p>
+<h1>2.16 Contenção, credenciais e automação: detalhes dos simulados</h1>
+<p class="tempo-leitura">Tempo de leitura: cerca de 10 min</p>
+<p class="promise">Esta aula junta os detalhes finos de resposta a incidentes que derrubam candidatos nos simulados: a contenção que parece feita e não está, a credencial que parece revogada e volta, e a automação que funciona no teste e erra no incidente real. Cada um é uma pegadinha pequena com consequência grande.</p>
+
+<div class="box">
+  <strong>O que o guia oficial do exame pede aqui</strong>
+  <p>Domínio 2. Habilidade 2.2.4: "Respond to affected resources by containing and eradicating threats, and recover resources" (conter, erradicar e recuperar). Habilidade 2.1.4: "Use AWS services to automatically remediate incidents" (remediar incidentes automaticamente).</p>
+</div>
+
+<figure aria-label="Mapa da aula: três grupos de pegadinhas, contenção, credenciais e automação">
+<svg viewBox="0 0 720 190" role="img">
+  <rect x="10" y="20" width="220" height="150" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="120" y="48" text-anchor="middle" font-size="13" fill="#5B4630">Contenção</text>
+  <text x="120" y="78" text-anchor="middle" font-size="12" fill="#5B4630">conexão rastreada</text>
+  <text x="120" y="100" text-anchor="middle" font-size="12" fill="#5B4630">Auto Scaling, várias ENIs</text>
+  <text x="120" y="122" text-anchor="middle" font-size="12" fill="#5B4630">snapshot não tem memória</text>
+  <rect x="250" y="20" width="220" height="150" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="360" y="48" text-anchor="middle" font-size="13" fill="#5B4630">Credenciais</text>
+  <text x="360" y="78" text-anchor="middle" font-size="12" fill="#5B4630">desativar a chave</text>
+  <text x="360" y="100" text-anchor="middle" font-size="12" fill="#5B4630">revogar sessões não basta</text>
+  <text x="360" y="122" text-anchor="middle" font-size="12" fill="#5B4630">corrigir a trust policy</text>
+  <rect x="490" y="20" width="220" height="150" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="600" y="48" text-anchor="middle" font-size="13" fill="#2F8A5B">Automação</text>
+  <text x="600" y="78" text-anchor="middle" font-size="12" fill="#2F8A5B">idempotência</text>
+  <text x="600" y="100" text-anchor="middle" font-size="12" fill="#2F8A5B">DLQ no alvo</text>
+  <text x="600" y="122" text-anchor="middle" font-size="12" fill="#2F8A5B">supressão larga esconde</text>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 5 palavras</strong>
+  <dl>
+    <dt>Idempotência</dt>
+    <dd>Poder executar a mesma ação duas vezes sem estragar nada: o resultado da segunda vez é igual ao da primeira.</dd>
+    <dt>DLQ (dead-letter queue)</dt>
+    <dd>Fila de "cartas mortas": guarda as mensagens que não puderam ser entregues, para investigar e reprocessar.</dd>
+    <dt>ENI</dt>
+    <dd>A placa de rede virtual de uma instância; uma instância pode ter mais de uma, cada uma com seus security groups.</dd>
+    <dt>Trust policy</dt>
+    <dd>A parte da role que diz quem pode assumi-la com <code>sts:AssumeRole</code>.</dd>
+    <dt>Regra de supressão</dt>
+    <dd>Regra do GuardDuty que arquiva automaticamente findings que batem com um critério.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>A analogia</h2>
+<h3>Trancar o intruso que já está dentro</h3>
+<p>Um intruso entrou num prédio. Trocar a fechadura da porta da frente não tira quem já está lá dentro (a conexão aberta). Se o prédio tem duas portas, trancar só uma não adianta (várias ENIs). Cancelar o crachá que ele usou de nada serve se o porteiro continua aceitando o nome dele na lista e emite um crachá novo (trust policy). E o alarme automático do prédio precisa ser feito com cuidado: se ele dispara duas vezes, não pode "lembrar" a porta trancada como se fosse o estado normal; e se a central de alarme estiver desligada, o aviso precisa ficar guardado numa caixa, e não sumir.</p>
+<table>
+  <tr><th>No prédio</th><th>Na AWS</th></tr>
+  <tr><td>Quem já está dentro com a fechadura trocada</td><td>Conexão rastreada que o security group novo não derruba</td></tr>
+  <tr><td>A segunda porta</td><td>Outra ENI com outro security group</td></tr>
+  <tr><td>O porteiro que emite crachá novo</td><td>A trust policy que continua aceitando o invasor</td></tr>
+  <tr><td>O alarme que dispara duas vezes</td><td>Evento repetido que a automação precisa tolerar (idempotência)</td></tr>
+  <tr><td>A caixa que guarda o aviso não entregue</td><td>A DLQ no alvo da regra do EventBridge</td></tr>
+</table>
+
+<!-- CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>A quarentena que não deu certo na Cambuci Tech</h3>
+<p>A empresa fictícia Cambuci tem uma automação de quarentena: quando o GuardDuty acusa uma instância, uma Lambda troca os security groups dela por um de isolamento. No último incidente, tudo deu errado: o invasor continuou conectado; a instância tinha uma segunda ENI que ninguém isolou; uma execução repetida da Lambda guardou o grupo de quarentena como se fosse o original; e, num deploy, a Lambda foi apagada por engano e os eventos daquela noite sumiram. Além disso, revogaram as sessões da role usada pelo invasor, e uma hora depois ele estava de volta. O engenheiro Mateus precisa consertar.</p>
+
+<!-- O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></svg></span>Por que é difícil</h2>
+<p>Cada ação de resposta resolve uma coisa só. Trocar o security group corta conexões novas, não as já abertas. Revogar sessões mata as credenciais emitidas, não impede que o invasor peça novas. Automação que não aguenta repetição ou falha de entrega erra justamente no pior momento. Antes de agir, defina <strong>o que</strong> quer interromper: comunicação de rede, uso de uma credencial, nova assunção de role, ou atividade no recurso. Uma ação não resolve as outras.</p>
+
+<!-- AS PEÇAS -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>As peças</h2>
+
+<h3>1. Contenção e evidências</h3>
+<ul class="clean">
+  <li><strong>Conexões rastreadas não caem</strong> com a troca do security group: elas continuam até expirar. Para cortar na hora, uma NACL na sub-rede (aula 2.3). Teste com uma conexão <strong>nova</strong>, que deve falhar.</li>
+  <li><strong>Confira todas as ENIs</strong> da instância e se o security group de isolamento não é compartilhado com outros recursos (mexer num grupo compartilhado afeta tudo que o usa).</li>
+  <li><strong>Auto Scaling:</strong> coloque a instância em standby e suspenda a substituição de não saudáveis antes de isolar; senão o grupo pode terminá-la e levar a evidência.</li>
+  <li><strong>Snapshot guarda o disco, não a memória.</strong> Se o plano pede memória, capture antes de parar a instância (aula 2.8).</li>
+  <li><strong>Cadeia de custódia:</strong> origem, horário, responsável e cada transferência; hashes dos artefatos; cópia de referência protegida contra alteração.</li>
+  <li><strong>Snapshot cifrado para a conta forense:</strong> com <code>aws/ebs</code> não se compartilha; copie com chave do cliente, compartilhe a chave e o snapshot.</li>
+</ul>
+
+<h3>2. Credenciais comprometidas</h3>
+<ul class="clean">
+  <li><strong>Chave de acesso exposta:</strong> desative a chave. Apagar o arquivo do repositório ou trocar a senha do console não desativa a chave. Depois, analise o CloudTrail e migre a integração para credenciais temporárias.</li>
+  <li><strong>Duas chaves, uma vazada:</strong> desative a vazada e investigue a outra antes de decidir.</li>
+  <li><strong>Role comprometida:</strong> o Revoke active sessions nega as sessões emitidas antes de agora; quem assume a role depois "is not affected" (não é afetado). Se o invasor ainda satisfaz a <strong>trust policy</strong> (ou tem permissão para chamar <code>sts:AssumeRole</code>), ele assume a role de novo. Revogar sessões é contenção; corrigir a trust policy e as permissões de quem pode assumir a role é erradicação.</li>
+</ul>
+
+<h3>3. Automação de resposta segura</h3>
+<ul class="clean">
+  <li><strong>Idempotência.</strong> Eventos podem chegar repetidos: várias fontes entregam "pelo menos uma vez" (o GuardDuty diz isso do Malware Protection for S3, e o S3 das suas notificações), e uma automação pode rodar de novo. A Lambda de quarentena deve salvar os security groups originais <strong>antes da primeira alteração</strong> e reconhecer repetições (por exemplo, pelo ID do incidente mais o ID do recurso). Senão, a segunda execução grava o grupo de quarentena como se fosse o "original". O guia afirma que o próprio EventBridge pode entregar o mesmo evento mais de uma vez; as páginas do EventBridge lidas para esta aula não trazem essa frase, mas a regra de projetar para repetição vale de qualquer jeito.</li>
+  <li><strong>Retentativas e DLQ.</strong> Por padrão, o EventBridge tenta entregar ao alvo por 24 horas e até 185 vezes, com espera crescente; esgotadas as tentativas, o evento é descartado. Para não perder, configure uma <strong>DLQ</strong> no alvo da regra: uma fila <strong>SQS padrão</strong> (FIFO não é aceita), na mesma Região da regra, com política que permita <code>sqs:SendMessage</code> ao principal <code>events.amazonaws.com</code> para aquela regra. Alguns erros, como falta de permissão ou alvo inexistente (a Lambda apagada), vão direto para a DLQ, sem novas tentativas.</li>
+  <li><strong>Filtro de severidade:</strong> teste a regra com eventos reais, positivos e negativos, antes de ligar uma contenção automática. Uma automação certa acerta quando agir e quando não agir.</li>
+  <li><strong>Regra de supressão larga demais:</strong> "Suppressed findings are not sent to AWS Security Hub CSPM, Amazon Simple Storage Service, Amazon Detective, or Amazon EventBridge" (findings suprimidos não vão ao Security Hub CSPM, ao S3, ao Detective nem ao EventBridge), e não disparam varredura de malware. Uma supressão larga esconde da resposta o que deveria chegar.</li>
+</ul>
+
+<div class="key">
+  <strong>Ideia central</strong>
+  Defina o que interromper antes de agir. Contenção: security group não derruba conexão rastreada (use NACL), confira todas as ENIs, proteja do Auto Scaling, memória antes do snapshot. Credenciais: desative a chave; Revoke active sessions não impede novas sessões, então corrija a trust policy. Automação: idempotente (salve o estado original antes da primeira mudança), DLQ SQS padrão no alvo do EventBridge (24 horas e 185 tentativas por padrão), teste o filtro, e cuidado com supressões largas.
+</div>
+
+<!-- COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<table>
+  <tr><th>Falha</th><th>Correção de Mateus</th></tr>
+  <tr><td>Invasor continuou conectado</td><td>A automação também aplica uma NACL de bloqueio na sub-rede de quarentena e testa uma conexão nova</td></tr>
+  <tr><td>Segunda ENI esquecida</td><td>A Lambda lista todas as ENIs da instância e isola cada uma</td></tr>
+  <tr><td>Grupo "original" errado</td><td>A Lambda grava os grupos originais numa tabela, com a chave "ID do incidente + ID da instância", antes de qualquer mudança; se a chave já existe, não regrava</td></tr>
+  <tr><td>Eventos perdidos no deploy</td><td>DLQ SQS padrão no alvo da regra, com alarme quando chegar mensagem</td></tr>
+  <tr><td>Invasor voltou pela role</td><td>Além de revogar as sessões, a trust policy deixa de aceitar a conta antiga que ele usava</td></tr>
+</table>
+
+<h3>Consequências de fazer errado</h3>
+<table>
+  <tr><th>Erro</th><th>O que acontece</th></tr>
+  <tr><td>Confiar só na troca do security group</td><td>A sessão aberta do invasor continua</td></tr>
+  <tr><td>Revogar sessões sem corrigir a trust policy</td><td>O invasor assume a role de novo</td></tr>
+  <tr><td>Automação sem idempotência</td><td>A restauração devolve o grupo de quarentena, não o original</td></tr>
+  <tr><td>Alvo do EventBridge sem DLQ</td><td>Eventos esgotados ou com erro de alvo somem</td></tr>
+  <tr><td>DLQ FIFO</td><td>Não é aceita pelo EventBridge</td></tr>
+  <tr><td>Supressão larga no GuardDuty</td><td>Findings reais não chegam à automação nem ao Detective</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>Idempotência</dt>
+  <dd>Repetir a ação sem efeito extra; essencial em automações de resposta.</dd>
+  <dt>DLQ do EventBridge</dt>
+  <dd>Fila SQS padrão que guarda eventos não entregues ao alvo.</dd>
+  <dt>Política de retentativa</dt>
+  <dd>Por padrão, 24 horas e até 185 tentativas, com espera crescente.</dd>
+  <dt>Revoke active sessions</dt>
+  <dd>Nega sessões antigas da role. <span class="avoid">Evite: achar que impede o invasor de assumir a role de novo.</span></dd>
+  <dt>Regra de supressão</dt>
+  <dd>Arquiva findings automaticamente; eles não seguem para EventBridge, Security Hub CSPM, S3 e Detective.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Depois de usar Revoke active sessions numa role comprometida, o time vê o invasor usando a mesma role uma hora depois. Qual é a causa mais provável?</p>
+  <button data-ok="0">A revogação leva 24 horas para valer.</button>
+  <button data-ok="1">A revogação só nega sessões já emitidas; o invasor ainda satisfaz a trust policy e assumiu a role de novo.</button>
+  <button data-ok="0">A revogação só funciona em usuários do IAM.</button>
+  <button data-ok="0">O CloudTrail está registrando eventos antigos.</button>
+  <div class="why">Quem assume a role depois da revogação não é afetado. É preciso corrigir a trust policy e quem pode chamar sts:AssumeRole.</div>
+</div>
+
+<div class="q">
+  <p>2. Uma regra do EventBridge aciona uma Lambda de quarentena. A empresa quer guardar os eventos que não puderem ser entregues, por exemplo se a Lambda for apagada por engano. O que configurar?</p>
+  <button data-ok="0">Uma fila SQS FIFO como DLQ no alvo da regra.</button>
+  <button data-ok="0">Um archive do EventBridge sem DLQ.</button>
+  <button data-ok="1">Uma fila SQS padrão como DLQ no alvo da regra, com política permitindo sqs:SendMessage ao EventBridge.</button>
+  <button data-ok="0">Aumentar o tempo limite da Lambda.</button>
+  <div class="why">DLQs do EventBridge são filas SQS padrão (FIFO não é aceita) e recebem os eventos com falha de entrega, inclusive erros como alvo inexistente.</div>
+</div>
+
+<div class="q">
+  <p>3. Uma Lambda de quarentena salva os security groups "originais" da instância a cada execução. Às vezes ela roda duas vezes para o mesmo incidente, e a restauração devolve o grupo de quarentena. Como corrigir?</p>
+  <button data-ok="1">Salvar os grupos originais só antes da primeira alteração e reconhecer repetições pelo ID do incidente e do recurso.</button>
+  <button data-ok="0">Desligar as retentativas do EventBridge.</button>
+  <button data-ok="0">Apagar o security group de quarentena depois de cada execução.</button>
+  <button data-ok="0">Rodar a Lambda em outra Região.</button>
+  <div class="why">A automação precisa ser idempotente: a segunda execução não pode sobrescrever o estado original salvo na primeira.</div>
+</div>
+
+<div class="q">
+  <p>4. Uma equipe criou uma regra de supressão no GuardDuty para reduzir ruído, e agora a automação de resposta não recebe findings que deveria receber. Por quê?</p>
+  <button data-ok="0">Regras de supressão desligam o GuardDuty na Região.</button>
+  <button data-ok="0">Regras de supressão só valem no console.</button>
+  <button data-ok="0">O EventBridge recebe os findings, mas com atraso de 6 horas.</button>
+  <button data-ok="1">Findings suprimidos são arquivados e não são enviados ao EventBridge; uma regra larga demais esconde findings reais.</button>
+  <div class="why">A documentação diz que findings suprimidos não vão ao Security Hub CSPM, S3, Detective nem EventBridge.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03-domain2.html">SCS-C03 exam guide, Content Domain 2: Incident Response</a> (início do guia: <a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03.html">exam guide</a>). Habilidades 2.1.4 e 2.2.4.</li>
+  <li><a href="https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-rule-dlq.html">EventBridge dead-letter queues</a> e <a href="https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-rule-retry-policy.html">retry policy</a>. <span class="next">Leia a seguir</span></li>
+  <li><a href="https://docs.aws.amazon.com/guardduty/latest/ug/findings_suppression-rule.html">GuardDuty suppression rules</a> e <a href="https://docs.aws.amazon.com/guardduty/latest/ug/how-malware-protection-for-s3-gdu-works.html">Malware Protection for S3 (entrega pelo menos uma vez)</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/security-group-connection-tracking.html">Security group connection tracking</a> e <a href="https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-enter-exit-standby.html">Auto Scaling standby</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_revoke-sessions.html">Revoke IAM role temporary security credentials</a> e <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/id-credentials-access-keys-update.html">updating access keys</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/ebs/latest/userguide/ebs-modifying-snapshot-permissions.html">Share an EBS snapshot</a>.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>
