@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>3.10 Computação: acesso administrativo | SCS-C03</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; margin: 0 0 18px; }
+  pre .cm { color: #8C9BAB; } pre .kw { color: #9DB8E8; } pre .st { color: #E2C59A; }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  svg .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, pre, .box { break-inside: avoid; }
+  }
+</style>
+<style id="tl-css">.tempo-leitura{color:#5B6875;font-size:14px;margin:-4px 0 18px}</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">SCS-C03</a> / Domínio 3 / 3.10</p>
+<h1>3.10 Computação: acesso administrativo</h1>
+<p class="tempo-leitura">Tempo de leitura: cerca de 13 min</p>
+<p class="promise">Administradores precisam entrar nos servidores para manutenção. O jeito antigo, porta 22 aberta e um bastion com chaves compartilhadas, é exatamente o que os atacantes procuram. Esta aula compara as três formas modernas (Session Manager, EC2 Instance Connect e EC2 Instance Connect Endpoint), mostra como controlar quem entra pelo IAM e o que fica gravado, e o detalhe que a prova adora: o conteúdo do port forwarding não é gravado.</p>
+
+<div class="box">
+  <strong>O que o guia oficial do exame pede aqui</strong>
+  <p>Domínio 3, tarefa 3.2 (controles de segurança para cargas de computação). Habilidade 3.2.5: configurar acesso administrativo seguro, citando o Session Manager e o EC2 Instance Connect.</p>
+</div>
+
+<figure aria-label="Mapa da aula: o bastion exige porta aberta; o Session Manager usa conexão de saída do agente; o Instance Connect Endpoint fica dentro da VPC">
+<svg viewBox="0 0 720 220" role="img">
+  <defs>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#B83A31"/></marker>
+  </defs>
+  <rect x="10" y="85" width="130" height="50" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="75" y="115" text-anchor="middle" font-size="13" fill="#263444">Administrador</text>
+  <rect x="220" y="10" width="200" height="50" rx="4" fill="#FBE6E3" stroke="#B83A31"/>
+  <text x="320" y="40" text-anchor="middle" font-size="13" fill="#B83A31">Bastion, porta 22 aberta</text>
+  <rect x="220" y="85" width="200" height="50" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="320" y="115" text-anchor="middle" font-size="13" fill="#5B4630">Session Manager (IAM)</text>
+  <rect x="220" y="160" width="200" height="50" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="320" y="190" text-anchor="middle" font-size="13" fill="#5B4630">Instance Connect Endpoint</text>
+  <rect x="520" y="85" width="190" height="50" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="615" y="115" text-anchor="middle" font-size="13" fill="#2F8A5B">Instância privada</text>
+  <line x1="140" y1="100" x2="218" y2="40" stroke="#B83A31" stroke-width="1.6" marker-end="url(#ar)"/>
+  <line x1="420" y1="40" x2="518" y2="98" stroke="#B83A31" stroke-width="1.6" marker-end="url(#ar)"/>
+  <line x1="140" y1="110" x2="218" y2="110" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="518" y1="110" x2="422" y2="110" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <text x="470" y="102" text-anchor="middle" font-size="11" fill="#4A5D72">agente liga para fora</text>
+  <line x1="140" y1="120" x2="218" y2="182" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="420" y1="185" x2="518" y2="125" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 6 palavras</strong>
+  <dl>
+    <dt>SSH (Secure Shell)</dt>
+    <dd>Protocolo para abrir um terminal remoto num servidor Linux; usa a porta 22 e, em geral, um par de chaves.</dd>
+    <dt>RDP (Remote Desktop Protocol)</dt>
+    <dd>Protocolo de área de trabalho remota do Windows; usa a porta 3389.</dd>
+    <dt>Bastion host</dt>
+    <dd>Servidor-portaria numa sub-rede pública por onde os administradores passam para chegar aos servidores privados.</dd>
+    <dt>Par de chaves (key pair)</dt>
+    <dd>Chave pública no servidor e chave privada (o arquivo <code>.pem</code>) com quem acessa; quem tem o arquivo, entra.</dd>
+    <dt>Port forwarding</dt>
+    <dd>Redirecionamento de porta: um túnel que liga uma porta do seu computador a uma porta lá dentro da rede, por exemplo a de um banco de dados.</dd>
+    <dt>Nó gerenciado</dt>
+    <dd>Servidor que o Systems Manager controla: tem SSM Agent, permissão e caminho de rede até o serviço (aula 3.9).</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>A analogia</h2>
+<h3>A sala-cofre de um banco</h3>
+<p>Antes, a sala-cofre tinha uma <strong>porta dos fundos</strong> para a rua, e a chave era copiada para todo técnico. Ninguém sabia quantas cópias existiam, e um ex-funcionário ainda tinha uma. Hoje a sala não tem porta para a rua. Quando um técnico precisa entrar, o <strong>vigia de dentro</strong> liga para a central, que confere o <strong>crachá</strong> do técnico e abre uma passagem acompanhada, com <strong>câmera gravando</strong> tudo que ele faz. Existe também a <strong>senha descartável</strong>, que vale um minuto para usar a fechadura antiga, e uma <strong>portaria interna</strong> que leva até salas sem janela para a rua, por no máximo uma hora. Se o técnico pede um <strong>malote lacrado</strong> para levar algo até outra sala, a câmera registra que o malote passou, mas não vê o que estava dentro.</p>
+<table>
+  <tr><th>No banco</th><th>Na AWS</th></tr>
+  <tr><td>Porta dos fundos com chave copiada</td><td>Bastion com porta 22 aberta e arquivo <code>.pem</code> compartilhado</td></tr>
+  <tr><td>Vigia de dentro que liga para a central</td><td>SSM Agent fazendo conexão de saída para o Systems Manager</td></tr>
+  <tr><td>Crachá conferido pela central</td><td>Permissão <code>ssm:StartSession</code> no IAM</td></tr>
+  <tr><td>Câmera gravando</td><td>Logs de sessão no S3 ou no CloudWatch Logs, e o CloudTrail</td></tr>
+  <tr><td>Senha descartável de um minuto</td><td>EC2 Instance Connect (chave pública válida por 60 segundos)</td></tr>
+  <tr><td>Portaria interna, no máximo uma hora</td><td>EC2 Instance Connect Endpoint (túnel de até 1 hora)</td></tr>
+  <tr><td>Malote lacrado</td><td>Port forwarding e SSH pelo Session Manager: conteúdo não gravado</td></tr>
+</table>
+
+<!-- CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>O bastion da Umbu Pagamentos</h3>
+<p>A empresa fictícia Umbu Pagamentos tem um bastion com a porta 22 aberta para <code>0.0.0.0/0</code> (qualquer IP), e os 14 administradores usam o mesmo arquivo <code>.pem</code>. O log do bastion mostra milhares de tentativas de login por dia. Um ex-funcionário saiu há três meses e ninguém trocou a chave. Na auditoria, perguntam quem apagou um arquivo de configuração num servidor de produção, e ninguém sabe dizer. Além disso, o time de dados precisa consultar um banco RDS privado a partir dos notebooks. A analista Lívia recebe a tarefa de acabar com o bastion.</p>
+
+<!-- O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></svg></span>Por que é difícil</h2>
+<p>O bastion junta três riscos: uma porta aberta que atrai ataques, chaves que vazam e nunca vencem, e nenhuma ligação entre a pessoa e o que ela fez. Trocar por outra ferramenta resolve só se a ferramenta certa for escolhida para cada caso, e se o registro for configurado. A pegadinha da prova está nos detalhes: o que cada opção exige de rede, quanto tempo a credencial vale, e o que fica ou não fica gravado.</p>
+
+<!-- AS PEÇAS -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>As peças</h2>
+
+<h3>1. As quatro opções lado a lado</h3>
+<table>
+  <tr><th>Opção</th><th>Porta de entrada aberta?</th><th>Credencial</th><th>Quando escolher</th></tr>
+  <tr><td><strong>Session Manager</strong></td><td>Não; o agente faz conexão de saída</td><td>IAM, sem chave SSH</td><td>Padrão recomendado</td></tr>
+  <tr><td><strong>EC2 Instance Connect</strong></td><td>Sim, a 22, vinda do serviço ou da sua rede</td><td>Chave pública temporária, 60 segundos</td><td>Quando precisa de SSH nativo e a instância é alcançável</td></tr>
+  <tr><td><strong>EC2 Instance Connect Endpoint</strong></td><td>Só a partir do security group do endpoint</td><td>IAM (<code>OpenTunnel</code>) mais a chave SSH ou a senha RDP</td><td>SSH ou RDP a instâncias privadas, sem IP público nem bastion</td></tr>
+  <tr><td>Bastion host</td><td>Sim, para a internet</td><td>Chaves fixas</td><td>Evite</td></tr>
+</table>
+
+<h3>2. Session Manager: sem porta, sem bastion, sem chave</h3>
+<ul class="clean">
+  <li>O Session Manager "provides secure node management without the need to open inbound ports, maintain bastion hosts, or manage SSH keys". O SSM Agent da instância abre a conexão <strong>de saída</strong>; por isso o security group pode não ter nenhuma regra de entrada.</li>
+  <li><strong>Requisito</strong>: a instância precisa ser nó gerenciado. Em sub-rede privada sem internet, crie os interface endpoints da VPC <code>ssm</code>, <code>ssmmessages</code> e <code>ec2messages</code> (aula 3.9).</li>
+  <li><strong>Quem entra</strong>: decidido por política IAM. A ação <code>ssm:StartSession</code> pode ser limitada a instâncias com uma tag, pela condição <code>ssm:resourceTag/...</code>. Para que cada pessoa só encerre ou retome as <strong>próprias</strong> sessões, as ações <code>ssm:TerminateSession</code> e <code>ssm:ResumeSession</code> usam a condição com <code>${aws:userid}</code>.</li>
+  <li><strong>Com que usuário do sistema</strong>: por padrão, o usuário criado pelo serviço, <code>ssm-user</code>, que tem sudo. Com o <strong>Run As</strong> (Linux e macOS), cada pessoa entra com um usuário próprio do sistema, definido pela tag <code>SSMSessionRunAs</code> no usuário ou role do IAM. O usuário root não é aceito.</li>
+  <li><strong>Criptografia</strong>: o tráfego já vai em TLS; dá para criptografar os dados da sessão com uma chave do KMS, além do TLS. Quem abre a sessão e a instância precisam de permissão para usar a chave.</li>
+  <li><strong>Tempo</strong>: a sessão cai após 20 minutos parada (ajustável de 1 a 60). Por padrão não há duração máxima; ela pode ser definida de 1 a 1.440 minutos.</li>
+</ul>
+
+<h3>3. O que fica gravado, e o que não fica</h3>
+<ul class="clean">
+  <li><strong>Logs de sessão</strong>: o Session Manager registra os comandos digitados e a saída, conforme as preferências, e envia para um bucket <strong>S3</strong> ou um grupo do <strong>CloudWatch Logs</strong>. Há opções para aceitar só bucket ou grupo criptografado. Se o bucket usa chave KMS do cliente, o instance profile precisa de permissão na chave.</li>
+  <li><strong>CloudTrail</strong>: registra as chamadas de API das sessões, como <code>StartSession</code>, <code>ResumeSession</code> e <code>TerminateSession</code>. O CloudTrail diz <strong>quem abriu a sessão e quando</strong>; o log de sessão diz <strong>o que foi feito dentro</strong>.</li>
+  <li><strong>A pegadinha</strong>: "Logging isn't available for Session Manager sessions that connect through port forwarding or SSH". O SSH já criptografa os dados dentro do túnel, e o Session Manager só transporta. A abertura da sessão aparece no CloudTrail, mas o conteúdo não aparece nos logs de sessão. Se a auditoria exige o conteúdo, use sessões interativas comuns ou outro desenho.</li>
+</ul>
+
+<h3>4. Port forwarding: chegar a um banco privado sem abrir portas</h3>
+<ul class="clean">
+  <li>O documento <code>AWS-StartPortForwardingSessionToRemoteHost</code> cria um túnel do seu computador, passando por uma instância gerenciada, até outro host, como um endpoint do RDS na porta 3306. O host de destino não precisa ser gerenciado pelo Systems Manager; a instância só precisa alcançá-lo pela rede.</li>
+  <li>O documento <code>AWS-StartPortForwardingSession</code> encaminha para uma porta da própria instância, e o <code>AWS-StartSSHSession</code> leva uma conexão SSH comum por dentro do Session Manager.</li>
+  <li>Os três caem na pegadinha acima: o conteúdo do túnel não vai para os logs de sessão.</li>
+</ul>
+
+<h3>5. EC2 Instance Connect: chave SSH de 60 segundos</h3>
+<ul class="clean">
+  <li>"The EC2 Instance Connect API pushes an SSH public key to the instance metadata where it remains for 60 seconds." Você conecta com SSH normal nesse intervalo. Ninguém guarda chave fixa.</li>
+  <li>Permissão pela ação <code>ec2-instance-connect:SendSSHPublicKey</code>, limitada por instância ou tag e pela condição <code>ec2:osuser</code> (qual usuário do sistema). Cada envio aparece no CloudTrail como <code>SendSSHPublicKey</code>, com a instância e o usuário.</li>
+  <li><strong>Exige rede</strong>: porta 22 aberta no security group, vinda da lista de prefixos do serviço (<code>com.amazonaws.&lt;região&gt;.ec2-instance-connect</code>) quando se usa o console, ou da sua rede. Para conectar pela internet, a instância precisa de IP público. Sem IP público, use o endpoint.</li>
+  <li>Sem custo adicional.</li>
+</ul>
+
+<h3>6. EC2 Instance Connect Endpoint: SSH e RDP para instâncias privadas</h3>
+<ul class="clean">
+  <li>Permite conectar "without using a bastion host, or requiring that your virtual private cloud (VPC) has direct internet connectivity". A instância não precisa de IP público. Funciona como um proxy TCP que confere a identidade, e aceita SSH (22) e RDP (3389).</li>
+  <li>Permissão pela ação <code>ec2-instance-connect:OpenTunnel</code>, com condições como <code>ec2-instance-connect:remotePort</code>, <code>ec2-instance-connect:privateIpAddress</code> e <code>ec2-instance-connect:maxTunnelDuration</code> (de 1 a 3.600 segundos).</li>
+  <li><strong>Security groups</strong>: o do endpoint libera <strong>saída</strong> para o security group da instância na porta 22 ou 3389; o da instância libera <strong>entrada</strong> vinda do security group do endpoint. Ninguém abre porta para a internet.</li>
+  <li>Limites: 1 endpoint por VPC, 5 por conta em cada Região, 20 conexões simultâneas por endpoint, e conexão de no máximo 1 hora. É feito para tráfego de administração; transferências grandes são limitadas. Não tem custo próprio.</li>
+  <li>Cada conexão, com sucesso ou não, aparece no CloudTrail como <code>OpenTunnel</code>.</li>
+</ul>
+
+<div class="key">
+  <strong>Ideia central</strong>
+  Padrão: Session Manager. Sem porta de entrada, sem bastion, sem chave SSH; acesso por <code>ssm:StartSession</code> no IAM (limitável por tag), Run As para usuário próprio, KMS além do TLS, logs de sessão no S3 ou CloudWatch Logs e chamadas no CloudTrail. Port forwarding e SSH pelo Session Manager não têm o conteúdo gravado. SSH nativo: EC2 Instance Connect, chave pública de 60 segundos, exige porta 22 e alcance. Instância privada com SSH ou RDP: EC2 Instance Connect Endpoint, <code>OpenTunnel</code>, túnel de até 1 hora, 1 por VPC. Bastion com chave compartilhada: evite.
+</div>
+
+<!-- COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<ol class="clean">
+  <li>Lívia torna todos os servidores nós gerenciados, com os interface endpoints do SSM nas sub-redes privadas.</li>
+  <li>Cria políticas IAM: os administradores de pagamentos podem <code>ssm:StartSession</code> só em instâncias com a tag <code>Sistema=Pagamentos</code>, e cada um só encerra as próprias sessões. Liga o Run As com a tag <code>SSMSessionRunAs</code>, para cada pessoa ter seu usuário no sistema.</li>
+  <li>Ativa logs de sessão num bucket S3 criptografado, criptografia KMS das sessões, tempo parado de 15 minutos e duração máxima de 60 minutos.</li>
+  <li>Para o time de dados, port forwarding até o RDS com <code>AWS-StartPortForwardingSessionToRemoteHost</code>. Ela registra no plano de auditoria que esse túnel aparece no CloudTrail, mas sem conteúdo; as consultas ficam registradas pelos logs do próprio banco.</li>
+  <li>Os dois servidores Windows de um fornecedor, que exigem RDP, passam a ser acessados por um EC2 Instance Connect Endpoint.</li>
+  <li>Remove a regra da porta 22 de todos os security groups, desliga o bastion e apaga o par de chaves antigo.</li>
+</ol>
+
+<h3>Consequências de fazer errado</h3>
+<table>
+  <tr><th>Erro</th><th>O que acontece</th></tr>
+  <tr><td>Porta 22 aberta para 0.0.0.0/0</td><td>Tentativas de login o dia todo; uma senha ou chave fraca basta</td></tr>
+  <tr><td>Chave <code>.pem</code> compartilhada</td><td>Ex-funcionário continua entrando; não há como saber quem fez o quê</td></tr>
+  <tr><td>Session Manager sem logs de sessão configurados</td><td>Só o CloudTrail mostra que a sessão abriu; os comandos se perdem</td></tr>
+  <tr><td>Contar com logs de sessão para port forwarding</td><td>O conteúdo do túnel não é gravado</td></tr>
+  <tr><td>Instância privada sem os endpoints do SSM</td><td>Ela não aparece no Session Manager</td></tr>
+  <tr><td>EC2 Instance Connect para instância sem IP público e sem rota</td><td>A conexão não chega; use o Instance Connect Endpoint</td></tr>
+  <tr><td>Política com <code>ssm:StartSession</code> em todas as instâncias</td><td>Qualquer administrador entra em qualquer servidor</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>Session Manager</dt>
+  <dd>Recurso do Systems Manager para abrir terminal em nós gerenciados sem porta de entrada, com acesso por IAM e registro.</dd>
+  <dt>Run As</dt>
+  <dd>Opção que faz a sessão usar um usuário do sistema definido por pessoa, em vez do <code>ssm-user</code>.</dd>
+  <dt>Logs de sessão</dt>
+  <dd>Comandos e saída gravados no S3 ou CloudWatch Logs. <span class="avoid">Evite: achar que incluem port forwarding e SSH.</span></dd>
+  <dt>EC2 Instance Connect</dt>
+  <dd>Envia uma chave SSH pública que vale 60 segundos; exige porta 22 e alcance de rede.</dd>
+  <dt>EC2 Instance Connect Endpoint</dt>
+  <dd>Endpoint na VPC para SSH ou RDP a instâncias privadas; túnel de até 1 hora.</dd>
+  <dt>OpenTunnel</dt>
+  <dd>Ação e evento do CloudTrail de cada conexão pelo Instance Connect Endpoint.</dd>
+  <dt>Bastion host</dt>
+  <dd>Servidor-portaria público. <span class="avoid">Evite: é a opção que a prova quer que você substitua.</span></dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Uma empresa quer que administradores acessem instâncias Linux em sub-redes privadas sem nenhuma porta de entrada aberta, sem bastion e com os comandos gravados. As sub-redes não têm saída para a internet. O que configurar?</p>
+  <button data-ok="0">EC2 Instance Connect com a lista de prefixos do serviço na porta 22.</button>
+  <button data-ok="1">Session Manager com interface endpoints ssm, ssmmessages e ec2messages, e logs de sessão para o S3 ou CloudWatch Logs.</button>
+  <button data-ok="0">Um bastion numa sub-rede pública com MFA.</button>
+  <button data-ok="0">Um NAT gateway e SSH com chave compartilhada.</button>
+  <div class="why">O Session Manager não precisa de porta de entrada, porque o agente faz conexão de saída; sem internet, os interface endpoints dão o caminho. Os logs de sessão gravam os comandos.</div>
+</div>
+
+<div class="q">
+  <p>2. Um auditor pede o conteúdo das consultas feitas por analistas a um RDS privado. Os analistas acessam o banco por port forwarding do Session Manager, e os logs de sessão estão ligados. O que é verdade?</p>
+  <button data-ok="0">O conteúdo do túnel está no bucket de logs de sessão.</button>
+  <button data-ok="0">O CloudTrail registra cada consulta SQL.</button>
+  <button data-ok="1">O CloudTrail mostra a abertura das sessões, mas o conteúdo de sessões de port forwarding não é gravado pelos logs de sessão; é preciso outra fonte, como os logs do banco.</button>
+  <button data-ok="0">Basta ligar a criptografia KMS das sessões para o conteúdo ser gravado.</button>
+  <div class="why">A documentação diz que o registro não está disponível para sessões de port forwarding ou SSH. O CloudTrail registra StartSession, não o tráfego.</div>
+</div>
+
+<div class="q">
+  <p>3. Dois servidores Windows em sub-rede privada, sem IP público, precisam ser acessados por RDP por fornecedores, sem bastion e com cada conexão registrada no CloudTrail. Qual opção atende?</p>
+  <button data-ok="0">EC2 Instance Connect, que envia uma chave por 60 segundos.</button>
+  <button data-ok="0">Abrir a porta 3389 para o IP do fornecedor.</button>
+  <button data-ok="0">Port forwarding com AWS-StartSSHSession.</button>
+  <button data-ok="1">EC2 Instance Connect Endpoint, com permissão ec2-instance-connect:OpenTunnel limitada à porta 3389 e security groups entre o endpoint e as instâncias.</button>
+  <div class="why">O Instance Connect Endpoint aceita SSH e RDP para instâncias sem IP público, e cada conexão gera o evento OpenTunnel. O EC2 Instance Connect é para SSH com chave e exige alcance de rede.</div>
+</div>
+
+<div class="q">
+  <p>4. Com o Session Manager, uma empresa quer que cada engenheiro entre nos servidores com o próprio usuário do sistema operacional, e não com um usuário comum a todos. O que usar?</p>
+  <button data-ok="1">Run As, com a tag SSMSessionRunAs no usuário ou role do IAM indicando o usuário do sistema.</button>
+  <button data-ok="0">Um par de chaves por engenheiro guardado no Secrets Manager.</button>
+  <button data-ok="0">A condição ec2:osuser em ssm:StartSession.</button>
+  <button data-ok="0">O usuário root com sudo desligado.</button>
+  <div class="why">Por padrão as sessões usam o ssm-user. O Run As, para Linux e macOS, faz cada sessão usar o usuário do sistema indicado; root não é aceito. A condição ec2:osuser é do EC2 Instance Connect.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03-domain3.html">SCS-C03 exam guide, Content Domain 3: Infrastructure Security</a> (início do guia: <a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03.html">exam guide</a>). Tarefa 3.2, habilidade 3.2.5.</li>
+  <li>Session Manager: <a href="https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager.html">overview</a>, <a href="https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager-logging.html">logging</a>, <a href="https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager-auditing.html">auditing com CloudTrail</a>, <a href="https://docs.aws.amazon.com/systems-manager/latest/userguide/session-preferences-enable-encryption.html">KMS encryption</a>, <a href="https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager-working-with-sessions-start.html">starting sessions e port forwarding</a>, <a href="https://docs.aws.amazon.com/systems-manager/latest/userguide/getting-started-restrict-access-quickstart.html">IAM policies</a>, <a href="https://docs.aws.amazon.com/systems-manager/latest/userguide/session-preferences-run-as.html">Run As</a>, <a href="https://docs.aws.amazon.com/systems-manager/latest/userguide/session-preferences-timeout.html">idle timeout</a> e <a href="https://docs.aws.amazon.com/systems-manager/latest/userguide/session-preferences-max-timeout.html">max duration</a>. <span class="next">Leia a seguir</span></li>
+  <li>EC2 Instance Connect: <a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/connect-linux-inst-eic.html">overview</a>, <a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-connect-configure-IAM-role.html">IAM</a> e <a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-connect-prerequisites.html">prerequisites</a>.</li>
+  <li>EC2 Instance Connect Endpoint: <a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/connect-with-ec2-instance-connect-endpoint.html">overview</a>, <a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/permissions-for-ec2-instance-connect-endpoint.html">permissions</a>, <a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/eice-security-groups.html">security groups</a>, <a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/eice-quotas.html">quotas</a> e <a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/log-ec2-instance-connect-endpoint-using-cloudtrail.html">CloudTrail</a>.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>
