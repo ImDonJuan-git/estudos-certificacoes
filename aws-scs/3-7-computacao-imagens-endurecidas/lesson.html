@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>3.7 Computação: imagens endurecidas | SCS-C03</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --subtle: #F5F7F9;
+    --ink: #1B2632; --body: #263444; --muted: #4A5D72; --faint: #677A8E;
+    --line: #E3E8ED; --line2: #CBD3DB;
+    --sand-bg: #FCFAF7; --sand-line: #E6D5C1; --sand-ink: #5B4630;
+    --term: #5A4BD1; --term-bg: #ECEAFB;
+    --ok: #2F8A5B; --ok-bg: #E3F3EA; --bad: #B83A31; --bad-bg: #FBE6E3;
+    --focus: #3767A8;
+    --blue: #3767A8; --amber: #B87A12; --purple: #5A4BD1; --green: #2F8A5B; --teal: #0E7C86; --sandc: #8A6A3F;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font: 16px/1.65 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 80px; }
+  .crumb { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--faint); margin: 0 0 10px; }
+  .crumb a { color: var(--faint); }
+  h1 { font-weight: 700; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); margin: 0 0 8px; text-wrap: balance; }
+  .promise { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+  h2 { font-family: Oxanium, Onest, sans-serif; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; margin: 52px 0 6px; }
+  h2 .ic { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
+  h2 .ic svg { width: 15px; height: 15px; }
+  h3 { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .c-blue { color: var(--blue); } .c-amber { color: var(--amber); } .c-purple { color: var(--purple); }
+  .c-green { color: var(--green); } .c-teal { color: var(--teal); } .c-sand { color: var(--sandc); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; font-variant-numeric: tabular-nums; }
+  p code, li code, td code, dd code, dt code, h3 code { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+  pre { background: #0F161E; color: #D9DFE5; border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; margin: 0 0 18px; }
+  pre .cm { color: #8C9BAB; } pre .kw { color: #9DB8E8; } pre .st { color: #E2C59A; }
+  figure { margin: 18px 0 22px; border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: var(--bg); }
+  figure svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Onest, system-ui, sans-serif; }
+  svg .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+  .box { background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; margin: 18px 0; }
+  .box > strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
+  .box dl { margin: 0; }
+  .box dt { color: var(--ink); font-weight: 500; margin-top: 8px; }
+  .box dd { margin: 0; }
+  .key { background: var(--sand-bg); border: 1px solid var(--sand-line); border-radius: 4px; padding: 16px 18px; margin: 20px 0; }
+  .key strong { color: var(--sand-ink); font-weight: 600; display: block; margin-bottom: 4px; }
+  ul.clean, ol.clean { padding-left: 22px; margin: 0 0 14px; }
+  ul.clean li, ol.clean li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15px; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
+  th { background: var(--subtle); color: var(--ink); font-weight: 500; }
+  .terms dt { color: var(--term); font-weight: 500; margin-top: 12px; }
+  .terms dd { margin: 2px 0 0; }
+  .terms .avoid { color: var(--faint); font-size: 14px; }
+  .q { border: 1px solid var(--line); border-radius: 4px; padding: 16px; margin: 0 0 16px; }
+  .q > p { color: var(--ink); font-weight: 500; }
+  .q button { display: block; width: 100%; text-align: left; font: inherit; color: var(--body); background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; }
+  .q button:hover { background: var(--subtle); }
+  .q button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .q button.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .q button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .q .why { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--subtle); }
+  .q.done .why { display: block; }
+  .src li { margin-bottom: 8px; }
+  .next { background: var(--sand-bg); border: 1px solid var(--sand-line); color: var(--sand-ink); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; margin-left: 6px; }
+  a { color: var(--blue); }
+  @media print {
+    .q .why { display: block; }
+    h2 { break-after: avoid; }
+    figure, .q, pre, .box { break-inside: avoid; }
+  }
+</style>
+<style id="tl-css">.tempo-leitura{color:#5B6875;font-size:14px;margin:-4px 0 18px}</style>
+</head>
+<body>
+<main>
+
+<p class="crumb"><a href="../index.html">SCS-C03</a> / Domínio 3 / 3.7</p>
+<h1>3.7 Computação: imagens endurecidas</h1>
+<p class="tempo-leitura">Tempo de leitura: cerca de 13 min</p>
+<p class="promise">Todo servidor e todo contêiner nasce de uma imagem. Se a imagem vem com falhas, todas as cópias herdam as falhas. Esta aula mostra como fabricar imagens seguras em série com o EC2 Image Builder, como obrigar as contas a usar só as imagens aprovadas, e os cuidados próprios das imagens de contêiner.</p>
+
+<div class="box">
+  <strong>O que o guia oficial do exame pede aqui</strong>
+  <p>Domínio 3, tarefa 3.2: "Design, implement, and troubleshoot security controls for compute workloads" (projetar, implementar e investigar controles de segurança para cargas de computação). Habilidade 3.2.1: criar e manter AMIs e imagens de contêiner endurecidas, citando o Systems Manager e o EC2 Image Builder.</p>
+</div>
+
+<figure aria-label="Mapa da aula: a fábrica de imagens constrói, testa e distribui a golden AMI; as contas só aceitam imagens aprovadas">
+<svg viewBox="0 0 720 210" role="img">
+  <defs>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3767A8"/></marker>
+  </defs>
+  <rect x="10" y="20" width="120" height="60" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="70" y="55" text-anchor="middle" font-size="13" fill="#263444">Imagem base</text>
+  <rect x="160" y="10" width="400" height="80" rx="4" fill="#FCFAF7" stroke="#C9A96E"/>
+  <text x="360" y="32" text-anchor="middle" font-size="13" fill="#5B4630">Pipeline do EC2 Image Builder</text>
+  <text x="235" y="62" text-anchor="middle" font-size="12" fill="#5B4630">Construir</text>
+  <text x="235" y="78" text-anchor="middle" font-size="11" fill="#5B4630">STIG, CIS, patches</text>
+  <text x="360" y="62" text-anchor="middle" font-size="12" fill="#5B4630">Testar</text>
+  <text x="360" y="78" text-anchor="middle" font-size="11" fill="#5B4630">Inspector</text>
+  <text x="485" y="62" text-anchor="middle" font-size="12" fill="#5B4630">Distribuir</text>
+  <text x="485" y="78" text-anchor="middle" font-size="11" fill="#5B4630">contas e Regiões</text>
+  <rect x="590" y="20" width="120" height="60" rx="4" fill="#E3F3EA" stroke="#2F8A5B"/>
+  <text x="650" y="55" text-anchor="middle" font-size="13" fill="#2F8A5B">Golden AMI</text>
+  <line x1="130" y1="50" x2="158" y2="50" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <line x1="560" y1="50" x2="588" y2="50" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+  <rect x="160" y="130" width="190" height="60" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="255" y="157" text-anchor="middle" font-size="13" fill="#263444">Allowed AMIs</text>
+  <text x="255" y="176" text-anchor="middle" font-size="11" fill="#4A5D72">barra a imagem não aprovada</text>
+  <rect x="380" y="130" width="190" height="60" rx="4" fill="#F5F7F9" stroke="#CBD3DB"/>
+  <text x="475" y="157" text-anchor="middle" font-size="13" fill="#263444">Regra do Config</text>
+  <text x="475" y="176" text-anchor="middle" font-size="11" fill="#4A5D72">acha quem escapou</text>
+  <line x1="650" y1="80" x2="560" y2="128" stroke="#3767A8" stroke-width="1.6" marker-end="url(#ao)"/>
+</svg>
+</figure>
+
+<div class="box">
+  <strong>Antes, 6 palavras</strong>
+  <dl>
+    <dt>AMI (Amazon Machine Image)</dt>
+    <dd>Imagem de máquina da Amazon: o "molde" de onde nasce uma instância EC2, com sistema operacional e programas.</dd>
+    <dt>Imagem de contêiner</dt>
+    <dd>O pacote com a aplicação e tudo que ela precisa para rodar num contêiner; fica guardada num repositório como o Amazon ECR (Elastic Container Registry).</dd>
+    <dt>Endurecer (hardening)</dt>
+    <dd>Tirar o que não é necessário e aplicar configurações seguras, para sobrar menos por onde atacar.</dd>
+    <dt>Golden AMI</dt>
+    <dd>"AMI de ouro": a imagem base aprovada pela segurança, que todos devem usar.</dd>
+    <dt>CIS Benchmarks e STIG</dt>
+    <dd>Manuais públicos de configuração segura. CIS (Center for Internet Security) é uma organização sem fins lucrativos; STIG (Security Technical Implementation Guide) é o padrão da agência de defesa dos Estados Unidos, a DISA.</dd>
+    <dt>CVE (Common Vulnerabilities and Exposures)</dt>
+    <dd>O número público de uma falha conhecida num programa, como uma "placa" que identifica cada vulnerabilidade.</dd>
+  </dl>
+</div>
+
+<!-- ANALOGIA -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>A analogia</h2>
+<h3>A cozinha central de uma rede de padarias</h3>
+<p>Uma rede de padarias não deixa cada loja inventar a própria massa. Uma <strong>cozinha central</strong> segue uma <strong>receita aprovada</strong>, com <strong>ingredientes</strong> padronizados. Cada fornada passa pelo <strong>controle de qualidade</strong> antes de sair; se reprovar, não é entregue. O caminhão leva a massa para <strong>todas as lojas</strong>, e a cozinha repete o processo sempre que chega um ingrediente novo. Na porta de cada loja, o <strong>gerente</strong> só aceita massa da cozinha central. Cada lote tem um <strong>número que nunca se repete</strong> e um <strong>lacre</strong>, para ninguém trocar a massa no caminho. E um <strong>fiscal</strong> passa nas lojas para conferir se alguma está usando massa de fora.</p>
+<table>
+  <tr><th>Na padaria</th><th>Na AWS</th></tr>
+  <tr><td>Cozinha central</td><td>Pipeline do EC2 Image Builder</td></tr>
+  <tr><td>Receita aprovada e ingredientes</td><td>Image recipe e components (STIG, CIS, patches)</td></tr>
+  <tr><td>Controle de qualidade</td><td>Estágio de teste, com varredura do Amazon Inspector</td></tr>
+  <tr><td>Caminhão para todas as lojas</td><td>Distribuição para outras Regiões e contas</td></tr>
+  <tr><td>Nova fornada quando chega ingrediente novo</td><td>Agendamento que só roda quando há atualização</td></tr>
+  <tr><td>Gerente que só aceita massa da cozinha</td><td>Allowed AMIs</td></tr>
+  <tr><td>Número de lote único e lacre</td><td>Tag immutability no ECR e assinatura da imagem</td></tr>
+  <tr><td>Fiscal que confere as lojas</td><td>Regra do AWS Config <code>approved-amis-by-id</code></td></tr>
+</table>
+
+<!-- CENÁRIO -->
+<h2 class="c-blue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>O cenário</h2>
+<h3>As imagens caseiras da Cacau Seguros</h3>
+<p>A seguradora fictícia Cacau Seguros tem 300 instâncias EC2 em 4 contas e duas Regiões. Cada time monta a própria AMI na mão. O Inspector mostra 1.200 vulnerabilidades, a maioria repetida porque veio da mesma imagem antiga. Um estagiário lançou uma instância a partir de uma AMI pública de terceiros que achou na busca. No time de contêineres, o Dockerfile copia um arquivo <code>.env</code> com a senha do banco para dentro da imagem, o contêiner roda como root, e alguém sobrescreveu a tag <code>v1.4</code> no ECR com outra imagem. O engenheiro Davi recebe a missão de arrumar tudo.</p>
+
+<!-- O QUE QUEBRA -->
+<h2 class="c-amber"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></svg></span>Por que é difícil</h2>
+<p>Imagem é multiplicador: uma falha na imagem vira 300 falhas. Corrigir servidor por servidor nunca acaba, porque a próxima instância nasce da mesma imagem velha. Fazer uma imagem boa uma vez também não basta: em semanas ela fica desatualizada. E ter a imagem aprovada não adianta se nada impede alguém de usar outra. A prova cobra as três partes: fabricar, manter atualizada e obrigar o uso.</p>
+
+<!-- AS PEÇAS -->
+<h2 class="c-teal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>As peças</h2>
+
+<h3>1. EC2 Image Builder: a fábrica de imagens</h3>
+<ul class="clean">
+  <li>Serviço gerenciado que automatiza "the creation, management, and deployment of customized, secure, and up-to-date server images": cria AMIs e imagens de contêiner. Usar o Image Builder não custa nada; paga-se o que ele usa, como a instância de construção, os snapshots e a varredura do Inspector.</li>
+  <li><strong>Recipe</strong> (receita): a imagem base mais a lista de <strong>components</strong> aplicados a ela. Existe a image recipe (AMI) e a container recipe.</li>
+  <li><strong>Components</strong>: documentos em YAML ou JSON. Os de <strong>build</strong> instalam e configuram; os de <strong>test</strong> testam uma instância lançada da imagem nova.</li>
+  <li><strong>Infrastructure configuration</strong>: onde a construção roda (tipo de instância, sub-rede, security group, logs). <strong>Distribution configuration</strong>: para onde a imagem vai.</li>
+  <li><strong>Pipeline</strong>: junta tudo e roda os estágios <strong>build</strong> e <strong>test</strong>. Regra importante: "Image Builder distributes your image only if all of the configured tests have succeeded". Imagem reprovada não é distribuída.</li>
+  <li><strong>Distribuição</strong>: copia a imagem para qualquer Região escolhida, e as permissões de lançamento da AMI podem ser compartilhadas com contas específicas. Recipes e components podem ser compartilhados pelo AWS RAM, inclusive com a organização.</li>
+</ul>
+
+<h3>2. Componentes de endurecimento: STIG e CIS</h3>
+<table>
+  <tr><th></th><th>STIG</th><th>CIS</th></tr>
+  <tr><td>Quem define o padrão</td><td>DISA, agência de defesa dos Estados Unidos</td><td>Center for Internet Security, organização sem fins lucrativos</td></tr>
+  <tr><td>Como chega ao Image Builder</td><td>Componentes fornecidos pela AWS, sem custo adicional, em níveis Low, Medium e High</td><td>Componentes mantidos pela própria CIS; é preciso assinar no AWS Marketplace</td></tr>
+  <tr><td>O que fazem</td><td>Procuram configurações erradas e rodam um script de correção</td><td>Aplicam as recomendações de nível 1 do CIS Benchmark; rodam por último na receita; não valem para container recipes</td></tr>
+</table>
+
+<h3>3. Testar e manter atualizada</h3>
+<ul class="clean">
+  <li><strong>Varredura no teste</strong>: com a integração ao Amazon Inspector ligada, a imagem é varrida em busca de CVEs. Para AMIs, a AWS recomenda a varredura sob demanda da AMI final; dá para definir uma severidade máxima aceita, e uma falha CRITICAL sempre reprova a imagem. Detalhes do Inspector na aula 1.4.</li>
+  <li><strong>Agendamento</strong>: o pipeline roda por expressão cron ou por taxa. A condição padrão de início é <code>EXPRESSION_MATCH_AND_DEPENDENCY_UPDATES_AVAILABLE</code>: na hora marcada, só constrói se houver versão nova da imagem base ou dos components. A outra opção, <code>EXPRESSION_MATCH_ONLY</code>, constrói sempre que o horário bate.</li>
+  <li>Resultado: quando sai um patch na imagem base, a fábrica gera, testa e distribui a nova golden AMI sozinha. O patching das instâncias que já rodam é assunto da aula 3.9.</li>
+</ul>
+
+<h3>4. Obrigar o uso da golden AMI</h3>
+<ul class="clean">
+  <li><strong>Allowed AMIs</strong> (AMIs permitidas), no EC2: define critérios, como os <strong>provedores de imagem</strong> aceitos (<code>amazon</code>, <code>aws-marketplace</code>, IDs de conta), nomes, idade e resultado de varredura. Tem três estados: <strong>disabled</strong>, <strong>audit-mode</strong> (só marca <code>ImageAllowed</code> como true ou false, sem barrar) e <strong>enabled</strong> ("Instances can only be launched using allowed AMIs").</li>
+  <li>É uma configuração <strong>por conta e por Região</strong>. Para aplicar em várias contas e Regiões de uma vez, use uma <strong>declarative policy</strong> do AWS Organizations (aula 6.2).</li>
+  <li>Atenção: o Allowed AMIs só controla AMIs <strong>públicas ou compartilhadas</strong> com a conta. AMIs da própria conta sempre podem ser usadas.</li>
+  <li><strong>Detectar</strong> o que escapou: as regras gerenciadas do AWS Config <code>approved-amis-by-id</code> (lista de IDs) e <code>approved-amis-by-tag</code> (até 10 pares de tag) marcam como NON_COMPLIANT as instâncias em execução criadas de AMIs fora da lista. Elas não impedem o lançamento; só apontam.</li>
+  <li><strong>Systems Manager</strong>: depois que a instância nasce, o State Manager mantém os nós "in a state that you define" por meio de <strong>associations</strong> (associações), por exemplo garantindo um agente instalado todo dia; o Run Command aplica um comando em muitos nós de uma vez. Ambos sem custo adicional em EC2 (aula 2.6).</li>
+</ul>
+
+<h3>5. Imagens de contêiner</h3>
+<ul class="clean">
+  <li><strong>Base mínima</strong>: o guia de boas práticas do EKS manda tirar binários desnecessários, considerar remover shells e utilitários como <code>curl</code>, e usar build em várias etapas (multi-stage) para a imagem final não levar ferramentas de compilação. No extremo, a imagem parte do zero (<code>scratch</code>) e contém só a aplicação.</li>
+  <li><strong>Usuário não root</strong>: "Add the USER directive to your Dockerfiles to run as a non-root user".</li>
+  <li><strong>Sem segredos na imagem</strong>: quem baixa a imagem lê tudo que está nela. Guarde senhas no Secrets Manager ou como parâmetro criptografado no Parameter Store e injete no contêiner na hora de rodar, como recomenda a documentação do ECS.</li>
+  <li><strong>Tag immutability</strong> no ECR: depois de ligada, enviar uma imagem com tag que já existe dá o erro <code>ImageTagAlreadyExistsException</code>. Isso impede que alguém troque a imagem por trás de uma tag. Vale para todas as tags; há a opção de exceções por nome ou curinga.</li>
+  <li><strong>Varredura</strong> no ECR: a <strong>básica</strong> olha só o sistema operacional (manual ou ao enviar); a <strong>avançada</strong> usa o Amazon Inspector, cobre também pacotes de linguagem e roda ao enviar e de forma contínua, atualizando o resultado quando surge CVE nova.</li>
+  <li><strong>Assinatura</strong>: o ECR pode assinar as imagens sozinho ao recebê-las (managed signing, com o AWS Signer), ou você assina com o <strong>Notation</strong> e o plugin do AWS Signer. A assinatura fica no mesmo repositório. No EKS, um controlador de admissão (como Kyverno, ou Gatekeeper com Ratify) verifica a assinatura antes de deixar o pod rodar.</li>
+</ul>
+
+<div class="key">
+  <strong>Ideia central</strong>
+  Fabrique, mantenha e obrigue. Fabrique com o EC2 Image Builder: recipe com components de endurecimento (STIG da AWS, CIS pelo Marketplace), teste com o Inspector e distribuição só se os testes passarem, para outras contas e Regiões. Mantenha com o agendamento que reconstrói quando há atualização. Obrigue com Allowed AMIs (por conta e Região, em escala por declarative policy) e detecte com as regras do Config <code>approved-amis-by-id</code> e <code>by-tag</code>. Em contêiner: base mínima, usuário não root, segredos injetados na execução, tags imutáveis, varredura e assinatura.
+</div>
+
+<!-- COMO RESOLVE -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>Como resolve</h2>
+<ol class="clean">
+  <li>Davi cria um pipeline no Image Builder: base Amazon Linux, component STIG Medium, os agentes da empresa, teste com varredura do Inspector, e distribuição para as 4 contas nas duas Regiões.</li>
+  <li>O agendamento roda toda segunda às 3h com a condição padrão: só constrói se houver base ou component novo.</li>
+  <li>Liga o Allowed AMIs primeiro em <strong>audit-mode</strong> para ver quem seria barrado, depois em <strong>enabled</strong>, aceitando só imagens da conta de imagens da Cacau. Aplica tudo por uma declarative policy na organização. O estagiário não acha mais a AMI pública de terceiros.</li>
+  <li>Cria a regra <code>approved-amis-by-tag</code> no Config para achar as instâncias antigas, que vão sendo trocadas.</li>
+  <li>No contêiner: build multi-stage, <code>USER app</code>, senha do banco tirada da imagem e lida do Secrets Manager na execução, tag immutability ligada no repositório, varredura avançada e assinatura gerenciada do ECR verificada no EKS por um controlador de admissão.</li>
+</ol>
+
+<h3>Consequências de fazer errado</h3>
+<table>
+  <tr><th>Erro</th><th>O que acontece</th></tr>
+  <tr><td>Corrigir instâncias uma a uma e manter a imagem velha</td><td>Cada instância nova nasce com as mesmas falhas</td></tr>
+  <tr><td>Golden AMI feita uma vez, sem pipeline agendado</td><td>Em semanas a imagem aprovada fica cheia de CVEs</td></tr>
+  <tr><td>Confiar só na regra do Config para impedir AMIs</td><td>A regra só aponta depois; a instância já está rodando</td></tr>
+  <tr><td>Ligar Allowed AMIs direto em enabled</td><td>Lançamentos legítimos podem quebrar; comece em audit-mode</td></tr>
+  <tr><td>Achar que Allowed AMIs barra AMIs da própria conta</td><td>Não barra: ele só controla AMIs públicas ou compartilhadas</td></tr>
+  <tr><td>Senha dentro da imagem de contêiner</td><td>Quem consegue baixar a imagem consegue a senha</td></tr>
+  <tr><td>Tags mutáveis no ECR</td><td>Uma imagem maliciosa pode ser publicada com a tag de uma versão confiável</td></tr>
+</table>
+
+<!-- TERMOS -->
+<h2 class="c-purple"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></span>Termos</h2>
+<dl class="terms">
+  <dt>Golden AMI</dt>
+  <dd>Imagem base aprovada que todas as contas devem usar.</dd>
+  <dt>Image recipe</dt>
+  <dd>Imagem base mais a lista de components a aplicar.</dd>
+  <dt>Component</dt>
+  <dd>Documento YAML ou JSON que instala, configura (build) ou testa (test).</dd>
+  <dt>Image pipeline</dt>
+  <dd>Automação que constrói, testa e distribui a imagem, manualmente ou por agendamento.</dd>
+  <dt>Allowed AMIs</dt>
+  <dd>Configuração do EC2 que limita quais AMIs públicas ou compartilhadas podem ser vistas e usadas. <span class="avoid">Evite: achar que vale para AMIs da própria conta.</span></dd>
+  <dt>approved-amis-by-id e approved-amis-by-tag</dt>
+  <dd>Regras gerenciadas do Config que marcam instâncias de AMIs fora da lista. <span class="avoid">Evite: achar que impedem o lançamento.</span></dd>
+  <dt>Tag immutability</dt>
+  <dd>Opção do repositório ECR que impede sobrescrever uma tag existente.</dd>
+  <dt>Notation e AWS Signer</dt>
+  <dd>Ferramenta de assinatura de imagens e o serviço da AWS que guarda o perfil de assinatura.</dd>
+</dl>
+
+<!-- CHECK -->
+<h2 class="c-green"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>Teste</h2>
+
+<div class="q">
+  <p>1. Uma empresa quer gerar automaticamente uma AMI endurecida pelo padrão STIG sempre que sair uma versão nova da imagem base, testá-la contra vulnerabilidades e entregá-la em três Regiões. Qual solução exige menos esforço?</p>
+  <button data-ok="1">Um pipeline do EC2 Image Builder com component STIG, varredura do Inspector no teste, distribuição para as três Regiões e agendamento com a condição de atualização de dependências.</button>
+  <button data-ok="0">Uma função Lambda que cria a AMI com CreateImage toda noite e copia para as Regiões.</button>
+  <button data-ok="0">Uma regra do AWS Config approved-amis-by-id em cada Região.</button>
+  <button data-ok="0">Run Command aplicando patches em todas as instâncias toda semana.</button>
+  <div class="why">O Image Builder faz construção, endurecimento, teste e distribuição; o agendamento padrão só constrói quando a base ou os components mudam. O Config só detecta, e o Run Command corrige instâncias, não a imagem.</div>
+</div>
+
+<div class="q">
+  <p>2. A segurança quer impedir, em 40 contas e todas as Regiões, que instâncias sejam lançadas a partir de AMIs públicas de terceiros, aceitando só imagens da conta central de imagens. O que usar?</p>
+  <button data-ok="0">A regra do Config approved-amis-by-tag com remediação manual.</button>
+  <button data-ok="0">Tag immutability no Amazon ECR.</button>
+  <button data-ok="1">Allowed AMIs com o provedor de imagem restrito à conta central, aplicado por declarative policy do AWS Organizations.</button>
+  <button data-ok="0">Um component CIS no Image Builder.</button>
+  <div class="why">Allowed AMIs barra o uso de AMIs públicas ou compartilhadas fora dos critérios, e a declarative policy aplica a configuração em várias contas e Regiões ao mesmo tempo.</div>
+</div>
+
+<div class="q">
+  <p>3. Um time descobre que alguém publicou no ECR uma imagem diferente usando a tag <code>v2.0</code>, já usada em produção. Qual controle teria impedido isso?</p>
+  <button data-ok="0">Varredura básica ao enviar.</button>
+  <button data-ok="0">Allowed AMIs em enabled.</button>
+  <button data-ok="0">Uma regra do Config approved-amis-by-id.</button>
+  <button data-ok="1">Tag immutability no repositório, que recusa enviar uma tag existente com ImageTagAlreadyExistsException.</button>
+  <div class="why">Com tags imutáveis, uma tag aponta sempre para a mesma imagem. A varredura procura CVEs, e Allowed AMIs e Config tratam de AMIs, não de imagens de contêiner.</div>
+</div>
+
+<div class="q">
+  <p>4. O Dockerfile de uma aplicação copia um arquivo com a senha do banco para dentro da imagem. Qual é a correção recomendada?</p>
+  <button data-ok="0">Ligar a varredura avançada do ECR para esconder o arquivo.</button>
+  <button data-ok="1">Guardar a senha no Secrets Manager (ou parâmetro criptografado no Parameter Store) e injetá-la no contêiner na execução.</button>
+  <button data-ok="0">Assinar a imagem com o AWS Signer.</button>
+  <button data-ok="0">Rodar o contêiner como root para proteger o arquivo.</button>
+  <div class="why">Quem baixa a imagem lê tudo dentro dela. A documentação do ECS recomenda guardar segredos no Secrets Manager ou Parameter Store e injetá-los em tempo de execução. Assinatura prova a origem, não esconde conteúdo.</div>
+</div>
+
+<!-- FONTES -->
+<h2 class="c-sand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Fontes</h2>
+<ul class="src">
+  <li><a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03-domain3.html">SCS-C03 exam guide, Content Domain 3: Infrastructure Security</a> (início do guia: <a href="https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03.html">exam guide</a>). Tarefa 3.2, habilidade 3.2.1.</li>
+  <li>EC2 Image Builder: <a href="https://docs.aws.amazon.com/imagebuilder/latest/userguide/what-is-image-builder.html">what is Image Builder</a>, <a href="https://docs.aws.amazon.com/imagebuilder/latest/userguide/how-image-builder-works.html">how it works</a>, <a href="https://docs.aws.amazon.com/imagebuilder/latest/userguide/toe-stig.html">STIG components</a>, <a href="https://docs.aws.amazon.com/imagebuilder/latest/userguide/toe-cis.html">CIS components</a>, <a href="https://docs.aws.amazon.com/imagebuilder/latest/userguide/integ-inspector.html">Inspector integration</a> e <a href="https://docs.aws.amazon.com/imagebuilder/latest/APIReference/API_Schedule.html">Schedule (API)</a>. <span class="next">Leia a seguir</span></li>
+  <li><a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-allowed-amis.html">Allowed AMIs</a>.</li>
+  <li>AWS Config: <a href="https://docs.aws.amazon.com/config/latest/developerguide/approved-amis-by-id.html">approved-amis-by-id</a> e <a href="https://docs.aws.amazon.com/config/latest/developerguide/approved-amis-by-tag.html">approved-amis-by-tag</a>.</li>
+  <li>Systems Manager: <a href="https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-state.html">State Manager</a> e <a href="https://docs.aws.amazon.com/systems-manager/latest/userguide/run-command.html">Run Command</a>.</li>
+  <li>Amazon ECR: <a href="https://docs.aws.amazon.com/AmazonECR/latest/userguide/image-tag-mutability.html">tag mutability</a>, <a href="https://docs.aws.amazon.com/AmazonECR/latest/userguide/image-scanning.html">image scanning</a>, <a href="https://docs.aws.amazon.com/AmazonECR/latest/userguide/image-signing.html">image signing</a> e <a href="https://docs.aws.amazon.com/AmazonECR/latest/userguide/managed-signing.html">managed signing</a>; AWS Signer: <a href="https://docs.aws.amazon.com/signer/latest/developerguide/kubernetes-verification.html">verificação no Kubernetes</a>.</li>
+  <li><a href="https://docs.aws.amazon.com/eks/latest/best-practices/image-security.html">EKS best practices: image security</a> e <a href="https://docs.aws.amazon.com/AmazonECS/latest/developerguide/security-secrets-management.html">ECS: secrets management</a>.</li>
+</ul>
+
+</main>
+<script>
+  document.querySelectorAll('.q').forEach(function (q) {
+    var bs = Array.prototype.slice.call(q.querySelectorAll('button'));
+    for (var i = bs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bs[i]; bs[i] = bs[j]; bs[j] = t; }
+    var why = q.querySelector('.why');
+    bs.forEach(function (b) { q.insertBefore(b, why); });
+    q.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (q.classList.contains('done')) return;
+        q.classList.add('done');
+        b.classList.add(b.dataset.ok === '1' ? 'right' : 'wrong');
+        if (b.dataset.ok !== '1') q.querySelector('button[data-ok="1"]').classList.add('right');
+      });
+    });
+  });
+</script>
+<script>
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    document.querySelectorAll('figure svg').forEach(function (s) {
+      var rects = Array.prototype.map.call(s.querySelectorAll('rect'), function (r) { return r.getBBox(); });
+      s.querySelectorAll('text').forEach(function (t) {
+        var b = t.getBBox();
+        var hs = rects.filter(function (r) { return b.y >= r.y - 1 && b.y + b.height <= r.y + r.height + 1 && b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width; });
+        hs.sort(function (a, c) { return a.width * a.height - c.width * c.height; });
+        if (hs[0] && b.width > hs[0].width - 12) { t.setAttribute('textLength', hs[0].width - 12); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      });
+    });
+  });
+</script>
+</body>
+</html>
